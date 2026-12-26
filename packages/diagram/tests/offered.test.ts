@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { aimAt } from '../src/editor/ports';
@@ -14,6 +13,7 @@ import { endAt, newDiagram, plain, type Shape } from '../src/model';
 import { OFFERED, shapesFor } from '../src/offered';
 import { wordsOf } from '../src/words';
 import { clear, click, open, shape, thingsOf } from './editorStage';
+import { all, one } from './page';
 import { cells, fileOf, vertex } from './samples';
 
 setupDom();

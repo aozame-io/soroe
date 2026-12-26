@@ -33,7 +33,7 @@ export const IMPACT: readonly (readonly [pattern: RegExp, score: number, who: st
   ],
   [/^(?:src|bin|vendor)\/|^packages\/[^/]+\/(?:src|jsx|dom)\//u, 0.7, '使う人のだれもが通る所'],
   [/^bun\.lock$|^mise\.toml$|^\.github\//u, 0.4, '開発と CI の土台'],
-  [/^(?:docs|site|examples)\/|^packages\/ui-catalog\//u, 0.2, '文書・サイト・例'],
+  [/^(?:docs|site|examples)\//u, 0.2, '文書・サイト・例'],
   [/^scripts\//u, 0.2, '開発用のスクリプト'],
 ];
 

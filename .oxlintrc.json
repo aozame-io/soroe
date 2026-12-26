@@ -57,7 +57,7 @@
       }
     },
     {
-      // **Soroe 自身の画面は Soroe UI の部品で作る**（packages/ui）。素の要素は、見た目・フォーカス・指で押せる
+      // **Soroe の画面は packages/ui の部品で作る**。素の要素は、見た目・フォーカス・指で押せる
       // 大きさがそろわず、直すたびに漏れる。部品で足りないときは部品を広げる。どうしても素の要素が要る所
       // （サイドバーの何千もの行など）だけ、`oxlint-disable-next-line react/forbid-elements -- 理由` を付ける
       "files": ["src/client/manager/**/*.tsx", "src/addons/**/*.tsx"],
@@ -68,16 +68,16 @@
             "forbid": [
               {
                 "element": "button",
-                "message": "Soroe UI の Button・IconButton・ToggleButton・Tool を使う"
+                "message": "`#ui/jsx` の Button・IconButton・ToggleButton・Tool を使う"
               },
               {
                 "element": "input",
-                "message": "Soroe UI の TextField・Choice・Switch を使う"
+                "message": "`#ui/jsx` の TextField・Choice・Switch を使う"
               },
-              { "element": "select", "message": "Soroe UI の Select か ToolSelect を使う" },
-              { "element": "textarea", "message": "Soroe UI の TextArea を使う" },
-              { "element": "a", "message": "Soroe UI の Link か ButtonLink を使う" },
-              { "element": "dialog", "message": "Soroe UI の Dialog を使う" }
+              { "element": "select", "message": "`#ui/jsx` の Select か ToolSelect を使う" },
+              { "element": "textarea", "message": "`#ui/jsx` の TextArea を使う" },
+              { "element": "a", "message": "`#ui/jsx` の Link か ButtonLink を使う" },
+              { "element": "dialog", "message": "`#ui/jsx` の Dialog を使う" }
             ]
           }
         ]
@@ -200,17 +200,8 @@
       // チェックボックスなどは change でよい。`type={…}` は何の欄か分からないので見ない
       "files": [
         "packages/ui/jsx/**/*.tsx",
-        "packages/charts/src/**/*.tsx",
-        "packages/maps/src/**/*.tsx",
-        "packages/markdown/src/**/*.tsx",
-        "packages/pdf/src/**/*.tsx",
-        "packages/model/src/**/*.tsx",
-        "packages/code/src/**/*.tsx",
-        "packages/office/src/**/*.tsx",
-        "packages/street-map/src/**/*.tsx",
         "packages/diagram/src/**/*.tsx",
-        "packages/diagram-app/src/**/*.tsx",
-        "packages/ui-catalog/**/*.tsx"
+        "packages/diagram-app/src/**/*.tsx"
       ],
       "rules": {
         "no-restricted-syntax": [

@@ -1,6 +1,6 @@
 /**
  * Compiles the editor for each framework, and its CSS once for all, in the same shape as `@soroe/ui`
- * (../ui/build.ts, which says why): `bun packages/diagram/build.ts <folder>` writes
+ * (npm): `bun packages/diagram/build.ts <folder>` writes
  *
  * - `preact/`, `react/`, `hono/`: a script for each source file, which imports its own CSS from `styles/`
  * - `preact.server.js`, `react.server.js`, `hono.server.js`: everything in one file, for what runs it
@@ -16,7 +16,7 @@ import { basename, join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { fixNames, FRAMEWORKS, SOURCES, type Framework } from '../ui/build';
+import { fixNames, FRAMEWORKS, SOURCES, type Framework } from './frameworks';
 
 /** How the CSS gets to the page: the editor imports its own, `DiagramStyles` draws it all, or neither. */
 type Styles = 'import' | 'component' | 'none';

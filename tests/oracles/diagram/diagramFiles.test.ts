@@ -138,7 +138,7 @@ const CELL: Cell = {
 
 oracle<Input>({
   law: 'opening and saving a .drawio file loses nothing, and an edit changes no other cell',
-  authority: 'docs/ui/diagram.md "What is kept in a file"',
+  authority: 'docs/diagram.md "What is kept in a file"',
   inputs,
   edges: [
     { cells: [], edited: 0, strange: [] },

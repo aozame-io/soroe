@@ -95,8 +95,8 @@ addons.setConfig({
 | `iconCorners` | `'round'` | `'sharp'` gives the lines square ends and pointed corners                       |
 | `iconStroke`  | 1.3       | The width of the lines, on the 16×16 grid of an icon. Solid icons are 0.3 wider |
 
-The three work together. They are the styles of [`@soroe/icons`](../ui/icons.md#styles), which draws the icons of the
-catalog UI. As with the sizes, docs pages and your stories are not affected.
+The three work together. They are the same as the styles of [`@najimu/icons`](https://aozame-io.github.io/najimu/icons#styles), which has
+the icons of the catalog UI for your own app. As with the sizes, docs pages and your stories are not affected.
 
 Differs from Storybook: its theme has no variables for icons. These three are Soroe's own.
 

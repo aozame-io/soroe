@@ -14,7 +14,7 @@ export type IconProps = Omit<
 > & {
   /**
    * The width and the height: pixels, or a CSS length. Left out, the icon is as large as the text
-   * around it. Inside a component of `@soroe/ui`, the component decides.
+   * around it. Inside a component, the component decides.
    */
   size?: number | string;
   /** Any CSS color, also `var(--accent)`. Left out, it is that of the text around it. */

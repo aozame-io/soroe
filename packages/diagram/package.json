@@ -21,7 +21,7 @@
     "url": "git+https://github.com/aozame-io/soroe.git",
     "directory": "packages/diagram"
   },
-  "//": "npm に出す形は pack.ts が作る（mise run pack:diagram → dist/diagram）。ここは元のファイルで、exports はこのリポジトリのカタログと試験が読む。**npm にまだ名前が無いので、まだ公開しない**: publishConfig.directory を書いていないあいだ、リリース（scripts/releasePackages.ts）はこのパッケージを飛ばす。名前を作ったら（docs/RELEASE.md「パッケージを足すとき」）、`\"publishConfig\": { \"directory\": \"../../dist/diagram\" }` を足す。色と文字は @soroe/ui のトークン、言葉は UiProvider から取る。src/canvas/ は図を知らない土台で、ほかのフォルダを import しない（tests/canvas.test.ts が確かめる）",
+  "//": "npm に出す形は pack.ts が作る（mise run pack:diagram → dist/diagram）。ここは元のファイルで、exports は packages/diagram-app と試験が読む。**npm にまだ名前が無いので、まだ公開しない**: publishConfig.directory を書いていないあいだ、リリース（scripts/releasePackages.ts）はこのパッケージを飛ばす。名前を作ったら（docs/RELEASE.md「パッケージを足すとき」）、`\"publishConfig\": { \"directory\": \"../../dist/diagram\" }` を足す。色と文字は @soroe/ui のトークン、言葉は UiProvider から取る。src/canvas/ は図を知らない土台で、ほかのフォルダを import しない（tests/canvas.test.ts が確かめる）",
   "type": "module",
   "exports": {
     "./hono": "./src/index.ts",
@@ -30,18 +30,22 @@
     "./react": "./src/index.ts"
   },
   "imports": {
-    "#icons": "@soroe/icons",
+    "#icons": {
+      "react": "@soroe/icons/react",
+      "hono": "@soroe/icons/hono",
+      "default": "@soroe/icons/preact"
+    },
     "#jsx": {
       "react": "./src/runtime.react.ts",
       "hono": "./src/runtime.hono.ts",
       "preact": "./src/runtime.preact.ts",
-      "default": "./src/runtime.soroe.ts"
+      "default": "./src/runtime.preact.ts"
     },
     "#jsx/*": {
       "react": "react/*",
       "hono": "hono/jsx/*",
       "preact": "./src/runtime.preact.ts",
-      "default": "./src/runtime.soroe.ts"
+      "default": "./src/runtime.preact.ts"
     },
     "#soroe-ui": {
       "react": "@soroe/ui/react",
@@ -50,8 +54,8 @@
     }
   },
   "devDependencies": {
-    "@soroe/icons": "workspace:*",
-    "@soroe/ui": "workspace:*",
+    "@soroe/icons": "0.1.0-alpha.9",
+    "@soroe/ui": "0.1.0-alpha.9",
     "dts-bundle-generator": "10.0.0",
     "hono": "5.0.3",
     "mathjax-full": "3.2.2",

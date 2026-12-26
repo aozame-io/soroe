@@ -23,8 +23,6 @@ const TEXTS = [
   'docs/ja/**/*.md',
   'site/*.ts',
   'src/client/locales/ja.ts',
-  'packages/{ui,ui-catalog}/**/*.{ts,tsx,mdx}',
-  'packages/ui-catalog/texts/ja.md',
   'examples/**/*.{ts,tsx,js,jsx,vue,svelte,astro,mdx,json,html}',
 ];
 

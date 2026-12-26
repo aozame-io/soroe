@@ -11,7 +11,7 @@ import s from './icons.module.css';
 const IN_SOLID = 'var(--soroe-icon-solid, 0)';
 
 /**
- * The closed shapes of a drawing, up to its last `Z`, and then its lines. As in `@soroe/icons`, what a
+ * The closed shapes of a drawing, up to its last `Z`, and then its lines. As in packages/icons, what a
  * theme changes is in `style` and the attributes have the look without a theme.
  */
 function paths(drawing: string, tone: [plain: string, themed?: string], seen = ''): string {
@@ -27,7 +27,7 @@ const style = (parts: string[]): string => (parts.length > 0 ? ` style="${parts.
 const SEEN_IN_SOLID = `opacity:${IN_SOLID}`;
 
 /**
- * What is inside the `<svg>` of an icon, as `@soroe/icons` draws it: the shapes take the fill of the
+ * What is inside the `<svg>` of an icon, as packages/icons draws it: the shapes take the fill of the
  * theme, and in a solid theme `filled` is seen in place of `line`, where the icon has such a drawing.
  */
 function iconMarkup(line: string, filled?: string): string {
@@ -36,7 +36,7 @@ function iconMarkup(line: string, filled?: string): string {
     ? paths(line, tone)
     : `${paths(line, tone, `opacity:calc(1 - ${IN_SOLID})`)}${paths(filled, ['1'], SEEN_IN_SOLID)}`;
 }
-/** A drawing of `@soroe/icons` as an icon for a button or a tool: `drawing(pin, solidPin)`. */
+/** A drawing of packages/icons as an icon for a button or a tool: `drawing(pin, solidPin)`. */
 export const drawing = (line: string, filled?: string): { svg: string } => ({
   svg: iconMarkup(line, filled),
 });
@@ -47,7 +47,7 @@ export const CHEVRON = /* @__PURE__ */ iconMarkup(d.chevronRight);
 /** The line drawing of an icon, and the one for a solid theme where it has one. */
 type Drawings = readonly [line: string, filled?: string];
 
-/** The names that addons use, and the icons of @soroe/icons they stand for. */
+/** The names that addons use, and the icons they stand for. */
 const ICONS = {
   search: [d.search, f.search],
   zoomIn: [d.zoomIn, f.zoomIn],

@@ -31,14 +31,12 @@ const firefox = process.env['E2E_BROWSER'] === 'firefox';
 const other = webkit || firefox;
 /** e2e/fixtures/hmr を使う spec。ファイルを書き換えて dev サーバーが追いつくかを見るものなので、dev でだけ回す */
 const HMR = ['**/hmr.spec.ts', '**/managerFirstVisit.spec.ts'];
-/** Soroe UI の部品の試験。カタログの立て方では変わらないので、ビルドでだけ回す */
-const UI = ['**/uiApp.spec.ts', '**/uiFiles.spec.ts', '**/uiIcons.spec.ts'];
 /** 合成（refs）の試験。並べる相手がビルドしたカタログなので、ビルドでだけ回す */
 const REFS = '**/refs.spec.ts';
 /** 人が見る回で、ビルドを相手に回すのは、dev に無い試験だけ */
 const onlyRest = watch !== undefined && only !== 'build';
 /** onlyRest のときにビルドから立てるカタログ。vanilla は refs が並べる相手 */
-const REST: Catalog[] = ['ui', 'uiReact', 'refs', 'vanilla'];
+const REST: Catalog[] = ['refs', 'vanilla'];
 const chrome = process.env['BUN_CHROME_PATH'];
 
 /**
@@ -46,11 +44,11 @@ const chrome = process.env['BUN_CHROME_PATH'];
  * dev とビルドの食い違いは Chromium の回で拾えるので、CI の時間を倍にしない。`E2E_MODE=dev` なら全部回す。
  */
 function specsOf(mode: Mode): { testIgnore?: string[]; testMatch?: string[] } {
-  if (mode === 'build' && onlyRest) return { testMatch: [...UI, REFS] };
+  if (mode === 'build' && onlyRest) return { testMatch: [REFS] };
   if (mode === 'build') return { testIgnore: HMR };
   return other && only !== 'dev'
     ? { testMatch: [...HMR, '**/testWidget.spec.ts'] }
-    : { testIgnore: [...UI, REFS] };
+    : { testIgnore: [REFS] };
 }
 
 function catalogsOf(mode: Mode): Catalog[] {

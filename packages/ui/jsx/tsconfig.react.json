@@ -1,8 +1,0 @@
-{
-  // React としての型チェック（tsconfig.json を参照）
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "customConditions": ["react"]
-  },
-  "include": ["index.ts", "../tests/fixtures/*.tsx", "../../../types"]
-}

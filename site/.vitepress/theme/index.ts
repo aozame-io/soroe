@@ -1,18 +1,16 @@
 /** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真、訳が古いとき・正式版でないときの知らせを足す。 */
 import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme-without-fonts';
-import { defineAsyncComponent, defineComponent, h, onMounted, watch } from 'vue';
+import { defineComponent, h, onMounted, watch } from 'vue';
 
 import dark from '../../../docs/images/showcase-dark.png';
 import light from '../../../docs/images/showcase-light.png';
 import { LANGUAGE_KEY } from '../../firstLanguage';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { DEMO_DIR } from '../../meta';
-import { partOf } from '../../parts';
 import type { ThemeConfig } from '../config';
 import { Gallery } from './Gallery';
 import { NotFound } from './NotFound';
-import { UiExample } from './UiExample';
 
 import './style.css';
 
@@ -37,11 +35,8 @@ const Layout = defineComponent(() => {
   });
   const labels = () => LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH;
 
-  const isUi = () => partOf(page.value.relativePath) === 'ui/';
-
   /** Soroe のトップページの画面写真。押すと、写っているカタログの実物が開く */
   const screenshot = () => {
-    if (isUi()) return undefined;
     const { alt, open } = labels().screenshot;
     return h(
       'a',
@@ -72,11 +67,10 @@ const Layout = defineComponent(() => {
       return h('p', { class: 'soroe-notice' }, [
         text.prerelease.replace('{version}', version),
         ' ',
-        h('code', isUi() ? `bun add @soroe/ui@${tag}` : `bun add -d @soroe/soroe@${tag}`),
+        h('code', `bun add -d @soroe/soroe@${tag}`),
       ]);
     }
-    const released =
-      isUi() && notice.released !== undefined ? `${notice.released}ui/` : notice.released;
+    const { released } = notice;
     return h('p', { class: 'soroe-notice' }, [
       text.unreleased,
       ' ',
@@ -98,14 +92,5 @@ export default {
   Layout,
   enhanceApp({ app }) {
     app.component('CatalogGallery', Gallery); // docs/gallery.md
-    // docs/ui/icons.md だけで使う。全部の絵を、ほかのページでは読み込まない
-    app.component(
-      'IconList',
-      defineAsyncComponent(async () => {
-        const { IconList } = await import('./IconList');
-        return IconList;
-      }),
-    );
-    app.component('UiExample', UiExample); // docs/ui/ の動く見本
   },
 } satisfies Theme;

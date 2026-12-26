@@ -14,21 +14,11 @@ export default {
   // package.json の imports（`#internal/*`）は src/ownPaths.ts の ownPath() に渡す文字列で使う。
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
   // （使われているかは tests/repo/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
-  // packages/ui・packages/charts・packages/maps・packages/markdown・packages/pdf・packages/model・packages/code・packages/office・packages/street-map・packages/diagram の `#jsx/*` は、JSX の変換が作る import だけが使う
+  // packages/diagram の `#jsx/*` は、JSX の変換が作る import だけが使う
   ignoreIssues: {
     'package.json': ['subpaths'],
-    'packages/ui/package.json': ['subpaths'],
-    'packages/charts/package.json': ['subpaths'],
-    'packages/maps/package.json': ['subpaths'],
-    'packages/markdown/package.json': ['subpaths'],
-    'packages/pdf/package.json': ['subpaths'],
-    'packages/model/package.json': ['subpaths'],
-    'packages/code/package.json': ['subpaths'],
-    'packages/office/package.json': ['subpaths'],
-    'packages/street-map/package.json': ['subpaths'],
     'packages/diagram/package.json': ['subpaths'],
     'packages/diagram-app/package.json': ['subpaths'],
-    'packages/ui-catalog/package.json': ['subpaths'],
   },
   workspaces: {
     // 本体（soroe）
@@ -150,8 +140,6 @@ export default {
       ],
     },
     // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む
-    // *.data.ts の default export は、VitePress が data loader として読む
-    site: { entry: ['.vitepress/theme/*.data.ts'] },
     // a11y アドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
     'packages/addon-a11y': {},
     // Baseline アドオン。preset・preview・manager は soroe が addons の名前から解決して読む（exports にある）
@@ -165,83 +153,6 @@ export default {
     'packages/addon-slides': { ignoreDependencies: ['@soroe/soroe'] },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
-    // デザインシステム。src は本体の画面が使う部品なので、外から使う入口は index.ts だけ
-    'packages/ui': {
-      // jsx/ は build.ts がパスで読み、tests/fixtures は jsx.test.ts がパスで束ねる
-      entry: [
-        'build.ts',
-        'jsx/runtime.*.ts',
-        'types.ts',
-        'tests/fixtures/*.ts',
-        // pack.test.ts がほかの場所に写して、利用者のアプリとして束ねる
-        'tests/fixtures/reactApp/main.tsx',
-      ],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // そのカタログ。設定・preview・ストーリー・MDX は CLI が実行時にパスで読み、プラグインは bunfig.toml から読まれる
-    'packages/ui-catalog': {
-      entry: [
-        '**/soroe.config.ts',
-        '**/.soroe/{manager,preview}.ts',
-        '**/stories/**/*.stories.{ts,tsx}',
-        '**/docs/*.mdx',
-        // react/reactPlugin.ts と hono/honoPlugin.ts が JSX の import を、パスで差し替える先
-        '{react,hono}/jsxRuntime.ts',
-        '{preactPlugin,react/reactPlugin,hono/honoPlugin}.ts',
-        '**/runtime*.ts',
-      ],
-      // soroe.config.ts の addons に、名前で書く
-      ignoreDependencies: ['@soroe/addon-a11y', '@soroe/addon-mdx'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // アイコン。pack.ts が src/all.ts をフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）。
-    // cut.ts はソリッドの絵を描くときにコマンドで使う
-    'packages/icons': {
-      entry: ['src/runtime.*.ts', 'src/all.ts', 'cut.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // チャート。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
-    'packages/charts': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // 地図。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
-    'packages/maps': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // Markdown の部品。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
-    'packages/markdown': {
-      entry: ['src/runtime.*.ts', 'types.ts', 'typesRich.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // PDF ビューアー。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）。
-    // pdfjs-dist は import() で読む（src/pdfjs.ts）
-    'packages/pdf': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // 3D モデルのビューアー。形は PDF と同じ。three は import() で読む（src/three.ts）
-    'packages/model': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // コードのビューアー。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
-    'packages/code': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // Excel と Word のビューアー。PDF と同じ形
-    'packages/office': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // 拡大して道まで見る地図。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）。
-    // maplibre-gl は import() で読む（src/maplibre.ts）
-    'packages/street-map': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
     // 図のエディター。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
     'packages/diagram': {
       entry: ['src/runtime.*.ts', 'types.ts'],

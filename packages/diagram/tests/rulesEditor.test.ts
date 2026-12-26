@@ -2,11 +2,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../src/file/read';
 import type { Rule } from '../src/rule';
 import { wordsOf } from '../src/words';
 import { canvas, clear, click, drag, inked, open, press, thing, thingsOf } from './editorStage';
+import { all, one } from './page';
 import { LATE, LOAD, THREE, withRules } from './ruleSamples';
 import { cells, fileOf } from './samples';
 

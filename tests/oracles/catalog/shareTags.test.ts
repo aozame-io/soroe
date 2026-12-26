@@ -17,7 +17,8 @@ const texts = array(constantFrom(...PIECES, '*', '_', '\\', '`', ' ', 'a', '豆'
 
 oracle({
   law: 'for every title and description, a site reads from the HTML what the page has said',
-  authority: 'docs/ui/components/links.md: shareTagsHtml gives the same elements as text',
+  authority:
+    'packages/ui/src/shareTags.ts and shareText.ts: shareTagsHtml gives the same elements as text',
   inputs: record({ title: texts, description: texts }),
   edges: [
     { title: '"><script>x</script>', description: '&lt;b&gt;' },
@@ -36,7 +37,8 @@ oracle({
 
 oracle({
   law: 'for every title, the Markdown is one link to the page and nothing else',
-  authority: 'docs/ui/components/links.md: signs of Markdown in a title do nothing',
+  authority:
+    'packages/ui/src/shareTags.ts and shareText.ts: signs of Markdown in a title do nothing',
   inputs: texts.map((text) => `x${text}x`),
   edges: ['x](https://b.example)x', 'x**x', 'x<img src=y>x', 'x&copy;x'],
   check: async (title) => {
@@ -50,7 +52,8 @@ oracle({
 
 oracle({
   law: 'for every text and box, the words take no more lines than there are, and only the end is missing',
-  authority: 'docs/ui/components/links.md: a long title is written smaller, and cut at last',
+  authority:
+    'packages/ui/src/shareTags.ts and shareText.ts: a long title is written smaller, and cut at last',
   inputs: record({
     text: string({ maxLength: 200 }),
     extra: texts,

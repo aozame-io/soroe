@@ -2,7 +2,7 @@
  * 公開するサイト（ドキュメントと例のカタログ）を site/.vitepress/dist に作る（`mise run site:build`）。
  * main に入ると .github/workflows/site.yml がこれを GitHub Pages に出す。
  *
- * 切れたリンクは VitePress が、見出しの無い `#…` のリンク、目次（docs/README.md と docs/ui/README.md）に無いページ、例のカタログの一覧（docs/examples.md）の
+ * 切れたリンクは VitePress が、見出しの無い `#…` のリンク、目次（docs/README.md）に無いページ、例のカタログの一覧（docs/examples.md）の
  * 食い違い、訳（docs/ja・docs/zh）と原文の食い違いはこのスクリプトが落とす。
  */
 import { cp, exists } from 'node:fs/promises';
@@ -15,9 +15,6 @@ import { linkJapaneseFont, writeJapaneseFont } from '../site/japaneseFont';
 import { LLMS_FILE, llmsPages, llmsText } from '../site/llms';
 import { ENGLISH } from '../site/locales';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
-import { PARTS, partOf } from '../site/parts';
-import { buildExamples } from '../site/ui/examples';
-import { EXAMPLES_DIR } from '../site/ui/markdown';
 import { headingProblems, inspectTranslations } from './docsTranslations';
 import { buildReviewedShowcase } from './reviewedShowcase';
 
@@ -25,16 +22,12 @@ const root = resolve(import.meta.dir, '..');
 const docs = join(root, 'docs');
 const dist = join(root, 'site/.vitepress/dist');
 
-/** 目次に出さないページ。Soroe と Soroe UI のトップページだけ */
-const UNLISTED = new Set(PARTS.map((part) => `${part}index.md`));
-
 async function problems(): Promise<string[]> {
-  const sidebars = await Promise.all(PARTS.map((part) => readSidebar(docs, part)));
-  const listed = new Set(
-    sidebars.flat().flatMap(({ items }) => items.map(({ link }) => link.slice(1))),
-  );
+  const sidebar = await readSidebar(docs);
+  const listed = new Set(sidebar.flatMap(({ items }) => items.map(({ link }) => link.slice(1))));
   const pages = await englishPages(docs);
-  const unlisted = pages.filter((page) => !listed.has(page) && !UNLISTED.has(page));
+  // トップページは、目次に出さない
+  const unlisted = pages.filter((page) => !listed.has(page) && page !== 'index.md');
 
   const examples = await Bun.file(join(docs, 'examples.md')).text();
   const linked = new Set(
@@ -44,7 +37,7 @@ async function problems(): Promise<string[]> {
       .map((rest) => rest.slice(0, rest.indexOf('/'))),
   );
   return [
-    ...unlisted.map((page) => `docs/${page} が目次（docs/${partOf(page)}README.md）に無い`),
+    ...unlisted.map((page) => `docs/${page} が目次（docs/README.md）に無い`),
     ...Object.keys(DEMOS)
       .filter((name) => !linked.has(name))
       .map((name) => `例のカタログ ${name} へのリンクが docs/examples.md に無い`),
@@ -56,15 +49,10 @@ async function problems(): Promise<string[]> {
 
 /** llms.txt と、そこから行く Markdown（docs/ のページそのまま）を出力に置く。AI は HTML よりこちらを読む */
 async function writeLlms(home: string): Promise<void> {
-  const parts = await Promise.all(
-    PARTS.map(async (part) => ({
-      title: part === '' ? 'Soroe' : 'Soroe UI',
-      sections: await readSidebar(docs, part),
-    })),
-  );
-  await Bun.write(join(dist, LLMS_FILE), llmsText(home, ENGLISH.description, parts));
+  const sections = await readSidebar(docs);
+  await Bun.write(join(dist, LLMS_FILE), llmsText(home, ENGLISH.description, sections));
   await Promise.all(
-    llmsPages(parts).map((page) => Bun.write(join(dist, page), Bun.file(join(docs, page)))),
+    llmsPages(sections).map((page) => Bun.write(join(dist, page), Bun.file(join(docs, page)))),
   );
 }
 
@@ -92,11 +80,6 @@ const html = new Map(
 const channel = currentChannel(process.env);
 const base = BASE + channel.path;
 stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
-await buildExamples(
-  docs,
-  join(dist, EXAMPLES_DIR),
-  join(root, 'site/.vitepress/cache/ui-examples'),
-);
 await writeJapaneseFont(root, dist);
 await writeLlms(SITE + channel.path);
 // oxlint-disable-next-line no-restricted-syntax -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる

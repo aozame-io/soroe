@@ -26,23 +26,16 @@ type Draw<T extends TreeItem, V> = {
   row: (row: Shown<T>, state: RowState) => V;
   /** Draws what is in an open item. */
   group: (id: string, parts: Part<V>[]) => V;
-  /** Draws the line in an open item whose content is on its way. Undefined: there is none. */
-  line?: ((row: Shown<T>) => V | undefined) | undefined;
   /** While this is the same, a row with the same state is too. */
   by: unknown;
 };
 
 type KeptRow<V> = RowState & { from: Shown; by: unknown; view: V };
-type KeptLine<V> = { from: Shown; by: unknown; view: V | undefined };
 type KeptGroup<V> = { parts: Part<V>[]; view: V };
 
 export type TreeRows<T extends TreeItem, V> = {
   /** The items that show. The same list until the tree or what is open changes. */
-  shown: (
-    items: readonly T[],
-    expanded: readonly string[],
-    hasFailed?: (item: T) => boolean,
-  ) => ShownRows<T>;
+  shown: (items: readonly T[], expanded: readonly string[]) => ShownRows<T>;
   /**
    * The parts of the top level. A row that is on the page stays there, and what did not change is
    * the same object as before, which every framework then leaves alone.
@@ -61,30 +54,25 @@ function add<V>(parts: Part<V>[], part: Part<V>): void {
 }
 
 export function createTreeRows<T extends TreeItem, V>(): TreeRows<T, V> {
-  let last:
-    | { items: readonly T[]; expanded: readonly string[]; hasFailed: unknown; rows: ShownRows<T> }
-    | undefined;
+  let last: { items: readonly T[]; expanded: readonly string[]; rows: ShownRows<T> } | undefined;
   let isWhole = true;
   let keptRows = new Map<string, KeptRow<V>>();
-  let keptLines = new Map<string, KeptLine<V>>();
   let keptGroups = new Map<string, KeptGroup<V>>();
   return {
-    shown: (items, expanded, hasFailed) => {
-      if (last?.items !== items || last.expanded !== expanded || last.hasFailed !== hasFailed) {
+    shown: (items, expanded) => {
+      if (last?.items !== items || last.expanded !== expanded) {
         const open = new Set(expanded);
-        const list = shownItems(items, open, hasFailed);
+        const list = shownItems(items, open);
         last = {
           items,
           expanded,
-          hasFailed,
           rows: { list, open, places: new Map(list.map(({ id }, i) => [id, i])) },
         };
       }
       return last.rows;
     },
-    draw: ({ list, open, places }, { selected, at, row, group, line, by }) => {
+    draw: ({ list, open, places }, { selected, at, row, group, by }) => {
       const rows = new Map<string, KeptRow<V>>();
-      const lines = new Map<string, KeptLine<V>>();
       const groups = new Map<string, KeptGroup<V>>();
       const middle = at === undefined ? 0 : (places.get(at) ?? 0);
       let left = isWhole ? AT_FIRST : AFTER;
@@ -119,15 +107,6 @@ export function createTreeRows<T extends TreeItem, V>(): TreeRows<T, V> {
         groups.set(id, kept);
         return kept.view;
       };
-      const drawLine = (from: Shown<T>): V | undefined => {
-        // Not before the row it belongs to
-        if (line === undefined || !open.has(from.id) || !rows.has(from.id)) return undefined;
-        const before = keptLines.get(from.id);
-        const isSame = before !== undefined && before.by === by && isSameRow(before.from, from);
-        const kept = isSame ? before : { from, by, view: line(from) };
-        lines.set(from.id, kept);
-        return kept.view;
-      };
       let i = 0;
       /** The rows of one level, from the one at `i`. */
       const drawLevel = (level: number): Part<V>[] => {
@@ -137,15 +116,12 @@ export function createTreeRows<T extends TreeItem, V>(): TreeRows<T, V> {
           add(parts, drawRow(from, i));
           i += 1;
           const inside = list[i]?.level === level + 1 ? drawLevel(level + 1) : [];
-          const words = drawLine(from);
-          if (words !== undefined) inside.push(words);
           if (inside.length > 0) add(parts, drawGroup(from.id, inside));
         }
         return parts;
       };
       const parts = drawLevel(1);
       keptRows = rows;
-      keptLines = lines;
       keptGroups = groups;
       isWhole = rows.size === list.length;
       return { parts, isWhole };

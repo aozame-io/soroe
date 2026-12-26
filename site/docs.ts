@@ -1,23 +1,21 @@
 /**
  * docs/ の Markdown を、GitHub で読める形のままサイトに載せるための読み替え。
- * サイドバーは目次の README.md から作るので、ページを足すときは目次に 1 行足すだけでよい。目次は Soroe（docs/README.md）と
- * Soroe UI（docs/ui/README.md）に 1 つずつあり、訳も同じ形で docs/<言語>/ の中にある。
+ * サイドバーは目次の docs/README.md から作るので、ページを足すときは目次に 1 行足すだけでよい。訳の目次も同じ形で
+ * docs/<言語>/ の中にある。
  */
 import { readFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 
 import { LOCALES, translationOf } from './locales';
 import { DEMO_DIR, REPO, SITE } from './meta';
-import { PARTS, type Part } from './parts';
 
 type SidebarItem = { text: string; link: string };
 export type SidebarSection = { text: string; collapsed: boolean; items: SidebarItem[] };
 
 /** サイトに載せない、開発者向けのページ（日本語）とサンプルの土台。リンクは GitHub に向ける */
 export const EXCLUDED = [
-  ...['', ...Object.keys(LOCALES).map((code) => `${code}/`)].flatMap((language) =>
-    PARTS.map((part) => `${language}${part}README.md`),
-  ),
+  'README.md',
+  ...Object.keys(LOCALES).map((code) => `${code}/README.md`),
   'ACCESSIBILITY.md',
   'AI-AGENTS.md',
   'ARCHITECTURE.md',
@@ -26,6 +24,7 @@ export const EXCLUDED = [
   'RELEASE.md',
   'STORYBOOK-PARITY.md',
   'TEST-QUALITY.md',
+  'UI.md',
   '_translations.md',
   '_fixture/**',
   '.snippets/**',
@@ -41,18 +40,14 @@ const isExcluded = (path: string): boolean =>
   EXCLUDED.some((pattern) => new Bun.Glob(pattern).match(path));
 
 /** 目次の「## 見出し」と、その下のリンクを順に拾う。少なければ、初めから全部開いておく */
-export function sidebarFromReadme(
-  readme: string,
-  code?: string,
-  part: Part = '',
-): SidebarSection[] {
-  const base = code === undefined ? `/${part}` : `/${code}/${part}`;
+export function sidebarFromReadme(readme: string, code?: string): SidebarSection[] {
+  const base = code === undefined ? '/' : `/${code}/`;
   const sections = readme.split(/^## /mu).slice(1);
   return sections.flatMap((section, index) => {
     const heading = section.slice(0, section.indexOf('\n')).trim();
     const items = [...section.matchAll(/\[([^\]]+)\]\(\.\/([^)#]+\.md)\)/gu)].flatMap(
       ([, text = '', path = '']) =>
-        isExcluded(`${part}${path}`)
+        isExcluded(path)
           ? []
           : [{ text: text.replace(/^\w/u, (c) => c.toUpperCase()), link: `${base}${path}` }],
     );
@@ -62,14 +57,10 @@ export function sidebarFromReadme(
   });
 }
 
-/** 目次を読んで、片方の側のサイドバーを作る */
-export async function readSidebar(
-  docs: string,
-  part: Part,
-  code?: string,
-): Promise<SidebarSection[]> {
-  const readme = await readFile(join(docs, code ?? '', part, 'README.md'), 'utf8');
-  return sidebarFromReadme(readme, code, part);
+/** 目次を読んで、サイドバーを作る */
+export async function readSidebar(docs: string, code?: string): Promise<SidebarSection[]> {
+  const readme = await readFile(join(docs, code ?? '', 'README.md'), 'utf8');
+  return sidebarFromReadme(readme, code);
 }
 
 /**

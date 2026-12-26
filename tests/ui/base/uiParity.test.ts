@@ -58,17 +58,3 @@ test('the parts without an icon', async () => {
     expect(drawn(view)).toEqual([shape(el)]);
   });
 });
-
-test('a disabled menu of a bar does not open', async () => {
-  const { jsx, render } = await import('#preact');
-  const { ToolMenu } = await import('#ui/jsx');
-  const box = document.createElement('div');
-  const menu = { icon: 'grid', label: 'States', items: [], onToggle: () => undefined } as const;
-  const opens = (disabled: boolean): boolean => {
-    render(jsx(ToolMenu, { ...menu, disabled }), box);
-    const summary = box.querySelector('summary');
-    return summary?.dispatchEvent(new Event('click', { cancelable: true })) ?? false;
-  };
-  expect(opens(true)).toBe(false);
-  expect(opens(false)).toBe(true);
-});

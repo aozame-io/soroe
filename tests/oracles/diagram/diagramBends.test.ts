@@ -38,7 +38,7 @@ const inputs = record({
   which: nat(20),
   to: point,
 });
-const authority = 'docs/ui/diagram.md "Bending a line"';
+const authority = 'docs/diagram.md "Bending a line"';
 const edges: Input[] = [
   {
     a: { x: 0, y: 0 },

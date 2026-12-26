@@ -22,13 +22,6 @@
 
 ソースは [`examples/showcase`](../../examples/showcase) にあります。ほぼコンポーネントとストーリーだけのカタログは、[シンプルな React 版](https://aozame-io.github.io/soroe/demo/react/)をご覧ください。
 
-## Soroe UI {#soroe-ui}
-
-**[Soroe UI を開く](https://aozame-io.github.io/soroe/demo/ui/)**: Soroe 自身の画面を作っているコンポーネントと、
-Web アプリでよく使うコンポーネントを集めたカタログです。Preact・React・hono/jsx で使えます。トークン、
-コンポーネントの一覧、キー操作のテスト、アクセシビリティの検査まで、1 つのデザインシステム全体を Soroe のカタログにした例で、
-ライトとダークの両方で見られます。ソースは [`packages/ui`](../../packages/ui) にあります。
-
 ## 1 つのアプリを 7 つのレンダラーで {#one-app-seven-renderers}
 
 どれも同じショップの管理画面で、10 個のコンポーネントと 45 個のストーリーがあります。フォームのテストは play 関数で書き、
@@ -73,4 +66,4 @@ React の店の管理画面を 10 通りの見た目で用意しました。ど�
 | [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 暖かい焦げ茶、オレンジのアクセント、ロゴ画像                           |
 | [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | ドットのウェブフォント、紺と黄色、大きめの文字、角丸なし               |
 
-<!-- translated from: 097fd95ce719 -->
+<!-- translated from: 06dcc3055cd4 -->

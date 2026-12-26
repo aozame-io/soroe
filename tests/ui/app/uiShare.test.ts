@@ -1,4 +1,4 @@
-/** What a page says about itself for its link (ShareTags) and the picture for it (ShareImage). */
+/** What a page says about itself for its link (shareTags) and the picture for it (ShareImage). */
 import { afterEach, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
@@ -6,7 +6,8 @@ import { setupDom } from '../../dom';
 import { all, clear, draw, one } from '../../stage';
 
 setupDom();
-const ui = await import('../../../packages/ui/jsx/index');
+const ui = await import('../../../packages/ui/jsx/soroe');
+const { shareMarkdown, shareTags, shareTagsHtml } = await import('#ui/shareTags');
 const { SHARE_ACCENTS, SHARE_COLORS } = await import('../../../packages/ui/jsx/shareColors');
 const { fitText, linesOf } = await import('../../../packages/ui/jsx/shareText');
 
@@ -15,14 +16,12 @@ afterEach(clear);
 const PAGE = { title: 'Coffee beans', url: 'https://shop.example/beans' };
 const image = { src: '/beans.png', alt: 'A bag of beans', width: 1200, height: 630 };
 /** What a site reads: the value of each name. */
-const read = (info: Parameters<typeof ui.shareTags>[0]): Record<string, string> =>
+const read = (info: Parameters<typeof shareTags>[0]): Record<string, string> =>
   Object.fromEntries(
-    ui
-      .shareTags(info)
-      .map(({ attributes: a }) => [
-        a['property'] ?? a['name'] ?? a['rel'] ?? '',
-        a['content'] ?? a['href'] ?? '',
-      ]),
+    shareTags(info).map(({ attributes: a }) => [
+      a['property'] ?? a['name'] ?? a['rel'] ?? '',
+      a['content'] ?? a['href'] ?? '',
+    ]),
   );
 
 describe('shareTags', () => {
@@ -35,7 +34,7 @@ describe('shareTags', () => {
     });
   });
   test('everything it can say, with what belongs to the picture after the picture', () => {
-    const tags = ui.shareTags({
+    const tags = shareTags({
       ...PAGE,
       description: 'Two kinds.',
       image: { ...image, type: 'image/png' },
@@ -72,7 +71,7 @@ describe('shareTags', () => {
     expect(read({ ...PAGE, locale })['og:locale']).toBe(value as string);
   });
   test('an oEmbed answer is a link with the title of the page', () => {
-    const last = ui.shareTags({ ...PAGE, embed: '/oembed?id=1' }).at(-1);
+    const last = shareTags({ ...PAGE, embed: '/oembed?id=1' }).at(-1);
     expect(last).toEqual({
       tag: 'link',
       attributes: {
@@ -84,22 +83,15 @@ describe('shareTags', () => {
     });
   });
   test('an address that no site could read is an error, not a card that never shows', () => {
-    expect(() => ui.shareTags({ ...PAGE, url: '/beans' })).toThrow('url has to be');
-    expect(() => ui.shareTags({ ...PAGE, image: { src: 'data:image/png,x', alt: '' } })).toThrow(
+    expect(() => shareTags({ ...PAGE, url: '/beans' })).toThrow('url has to be');
+    expect(() => shareTags({ ...PAGE, image: { src: 'data:image/png,x', alt: '' } })).toThrow(
       'image.src has to be',
     );
-    expect(() => ui.shareTags({ ...PAGE, embed: 'file:///x' })).toThrow('embed has to be');
+    expect(() => shareTags({ ...PAGE, embed: 'file:///x' })).toThrow('embed has to be');
   });
-  test('the component and the text say the same', () => {
-    const info = { ...PAGE, title: 'Beans & "more" <b>', image, embed: '/oembed' };
-    draw(ui.ShareTags, info);
-    const drawn = all('meta, link').map((el) =>
-      Object.fromEntries([...el.attributes].map(({ name, value }) => [name, value])),
-    );
-    expect(drawn).toEqual(
-      ui.shareTags(info).map(({ attributes }) => attributes as Record<string, string>),
-    );
-    expect(ui.shareTagsHtml(info).split('\n')[0]).toBe(
+  test('as text, with nothing in a value read as markup', () => {
+    const html = shareTagsHtml({ ...PAGE, title: 'Beans & "more" <b>' });
+    expect(html.split('\n')[0]).toBe(
       '<meta property="og:title" content="Beans &amp; &quot;more&quot; &lt;b>">',
     );
   });
@@ -107,13 +99,13 @@ describe('shareTags', () => {
 
 describe('shareMarkdown', () => {
   test('the picture and the title, both linked to the page', () => {
-    expect(ui.shareMarkdown({ ...PAGE, image })).toBe(
+    expect(shareMarkdown({ ...PAGE, image })).toBe(
       '[![A bag of beans](https://shop.example/beans.png)](https://shop.example/beans)\n\n' +
         '[**Coffee beans**](https://shop.example/beans)',
     );
   });
   test('signs of Markdown in the title and in the address do nothing', () => {
-    const text = ui.shareMarkdown({ title: 'a](x)\n*b*', url: 'https://shop.example/a(b)?q= c' });
+    const text = shareMarkdown({ title: 'a](x)\n*b*', url: 'https://shop.example/a(b)?q= c' });
     expect(text).toBe(String.raw`[**a\]\(x\) \*b\***](https://shop.example/a%28b%29?q=%20c)`);
   });
 });

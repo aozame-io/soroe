@@ -21,7 +21,7 @@ describe('the list of screens in the PR description', () => {
   test('a screen gets the usual size; its own size, dark and fullPage are kept', () => {
     const shots = parseRecipe(
       recipe(
-        '[{"name":" 一覧 ","catalog":"examples/react","path":"/?path=/grid"},{"name":"狭い","catalog":"packages/ui-catalog/dom","path":"/iframe.html?id=a--b","width":390,"height":844,"dark":true,"fullPage":true}]',
+        '[{"name":" 一覧 ","catalog":"examples/react","path":"/?path=/grid"},{"name":"狭い","catalog":"examples/showcase","path":"/iframe.html?id=a--b","width":390,"height":844,"dark":true,"fullPage":true}]',
       ),
     );
     expect(shots).toEqual([
@@ -38,7 +38,7 @@ describe('the list of screens in the PR description', () => {
       },
       {
         name: '狭い',
-        catalog: 'packages/ui-catalog/dom',
+        catalog: 'examples/showcase',
         path: '/iframe.html?id=a--b',
         width: 390,
         height: 844,

@@ -99,7 +99,7 @@ test('the renderers of the catalogs that the E2E opens are not skipped', async (
     }),
   );
   const renderers = [...new Set(used)].toSorted();
-  expect(renderers).toEqual(['hono', 'preact', 'react', 'vanilla']);
+  expect(renderers).toEqual(['hono', 'react', 'vanilla']);
   const files = renderers.map((name) =>
     existsSync(join(ROOT, `src/renderers/${name}.tsx`))
       ? `src/renderers/${name}.tsx`

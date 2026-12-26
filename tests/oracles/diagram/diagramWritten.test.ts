@@ -85,7 +85,7 @@ function isBack(lines: Chart['lines'], from: number, to: number): boolean {
 
 oracle<Chart>({
   law: 'a text gives each of its shapes and lines once, in places of their own',
-  authority: 'docs/ui/diagram.md "From a text"',
+  authority: 'docs/diagram.md "From a text"',
   inputs,
   edges: [
     { shapes: [{ form: 0, group: 0, words: 0 }], lines: [{ from: 0, to: 0, words: 1 }] },

@@ -11,9 +11,6 @@
  * 3. with `--test`, every story is rendered in Chrome with its play function and a11y checks
  *    (`soroe test`), and `*.test.ts(x)` samples run with `bun test` (happy-dom, from the fixture)
  *
- * A block with `live` (docs/ui/) is a component of Soroe UI that the site also runs in the page. It
- * gets a story here, so that `--test` opens it in Chrome and checks its accessibility.
- *
  * Code blocks in ts / tsx / js / jsx / mdx must say `file=…`, or `nocheck` when they cannot run
  * on their own (a framework that is not installed here, a fragment of a larger file). The projects
  * live in docs/.snippets (git-ignored) so that `@soroe/soroe` and `react` resolve like they do in a
@@ -21,7 +18,7 @@
  */
 /* oxlint-disable no-await-in-loop -- ページのプロジェクトを順に書き、順に検査する（並べるとビルドの出力が混ざり、どこで落ちたか読めない） */
 import { cp, mkdir, rm, symlink } from 'node:fs/promises';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { translationOf } from '../site/locales';
 
@@ -71,24 +68,6 @@ export function parseBlocks(page: string, text: string): Snippet[] {
   });
   return blocks;
 }
-
-/** The story of a `live` block, beside its file. */
-const liveStory = (name: string): string => `import { UiProvider } from '@soroe/ui/react';
-
-import Example from './${name}';
-
-export default {
-  title: 'Live/${name}',
-  component: Example,
-  render: () => (
-    <UiProvider locale="en-US">
-      <Example />
-    </UiProvider>
-  ),
-};
-
-export const Default = {};
-`;
 
 function where(b: Block): string {
   return `${relative(ROOT, b.page)}:${String(b.line)}`;
@@ -150,60 +129,8 @@ async function main(): Promise<number> {
   await symlink(ROOT, join(OUT, 'node_modules/@soroe/soroe'), 'dir');
   const uses = (name: string): boolean =>
     [...projects.values()].flat().some(({ body }) => body.includes(`@soroe/${name}/`));
-  // The charts, the map, the PDF viewer, the Office viewers, the street map and the diagram editor read the provider of Soroe UI, and Markdown its tokens, so they come with it
-  if (
-    uses('ui') ||
-    uses('charts') ||
-    uses('maps') ||
-    uses('markdown') ||
-    uses('pdf') ||
-    uses('model') ||
-    uses('code') ||
-    uses('office') ||
-    uses('street-map') ||
-    uses('diagram')
-  ) {
-    // サイトの設定も parseBlocks を読むので、型を束ねる道具はここまで読まない
-    const { packUi } = await import('../packages/ui/pack');
-    await packUi(join(OUT, 'node_modules/@soroe/ui'));
-  }
-  if (uses('icons')) {
-    const { packIcons } = await import('../packages/icons/pack');
-    await packIcons(join(OUT, 'node_modules/@soroe/icons'));
-  }
-  if (uses('markdown')) {
-    const { packMarkdown } = await import('../packages/markdown/pack');
-    await packMarkdown(join(OUT, 'node_modules/@soroe/markdown'));
-  }
-  if (uses('maps')) {
-    const { packMaps } = await import('../packages/maps/pack');
-    await packMaps(join(OUT, 'node_modules/@soroe/maps'));
-  }
-  if (uses('charts')) {
-    const { packCharts } = await import('../packages/charts/pack');
-    await packCharts(join(OUT, 'node_modules/@soroe/charts'));
-  }
-  if (uses('office')) {
-    const { packOffice } = await import('../packages/office/pack');
-    await packOffice(join(OUT, 'node_modules/@soroe/office'));
-  }
-  if (uses('pdf')) {
-    const { packPdf } = await import('../packages/pdf/pack');
-    await packPdf(join(OUT, 'node_modules/@soroe/pdf'));
-  }
-  if (uses('model')) {
-    const { packModel } = await import('../packages/model/pack');
-    await packModel(join(OUT, 'node_modules/@soroe/model'));
-  }
-  if (uses('code')) {
-    const { packCode } = await import('../packages/code/pack');
-    await packCode(join(OUT, 'node_modules/@soroe/code'));
-  }
-  if (uses('street-map')) {
-    const { packStreetMap } = await import('../packages/street-map/pack');
-    await packStreetMap(join(OUT, 'node_modules/@soroe/street-map'));
-  }
   if (uses('diagram')) {
+    // サイトの設定も parseBlocks を読むので、型を束ねる道具はここまで読まない
     const { packDiagram } = await import('../packages/diagram/pack');
     await packDiagram(join(OUT, 'node_modules/@soroe/diagram'));
   }
@@ -219,10 +146,6 @@ async function main(): Promise<number> {
       const target = join(dir, s.attrs.get('file') ?? '');
       await mkdir(dirname(target), { recursive: true });
       await Bun.write(target, s.body);
-      if (s.attrs.has('live')) {
-        const name = basename(target, '.tsx');
-        await Bun.write(join(dirname(target), `${name}.stories.tsx`), liveStory(name));
-      }
     }
     // What `bun add -d @fontsource-variable/noto-sans-jp` does in the docs (a dependency of site/)
     if (snippets.some((s) => s.body.includes(`./node_modules/${FONT_PACKAGE}`))) {

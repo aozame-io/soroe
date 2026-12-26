@@ -24,26 +24,26 @@ npm view @soroe/soroe dist-tags
 - 在设置中写入 `share` 后，粘贴到 Slack、Discord 或 X 的[故事链接](./sharing/links.md)会显示故事的标题和图片
 - `@soroe/soroe/playwright` 的 [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) 可以在你自己的 Playwright 测试中打开故事，在 WebKit 和 Firefox 中也可以使用
 
-自 0.1.0-alpha.8 以来，[Soroe UI](./ui/index.md) 的新增内容：
+自 0.1.0-alpha.8 以来，[Soroe UI](https://aozame-io.github.io/najimu/zh/) 的新增内容：
 
-- [`DragArea`](./ui/components/drag-and-drop.md) 可以通过拖动或方向键移动你自己的元素：在一个列表中、在列表之间以及在树中。不使用框架时可以用 `@soroe/ui/drag`
-- [`Guide` 和 `GuideTips`](./ui/components/guides.md) 在屏幕上讲解操作步骤；使用 [`GuideEditor`](./ui/components/guides.md#make-guides-on-the-screen)，不写代码的人也能制作这样的引导
-- [`CsvViewer`、`JsonViewer` 和 `SheetView`](./ui/components/viewers.md) 显示 CSV 和 JSON 文件，以及有数十万行的表格。[`FontViewer`](./ui/components/fonts.md) 显示字体文件。[`FilePreview`](./ui/components/files.md#with-viewers) 可以用它们打开文件
-- [对文件的评论](./ui/components/comments.md)：在这些查看器中可以评论单元格和值，在你自己的查看器中可以使用 `CommentArea`。文件更新后，评论会重新找到原来的位置
-- [`QrCode` 和 `Barcode`](./ui/components/codes.md) 生成二维码和条形码，[`CodeScanner`](./ui/components/camera.md#read-a-code) 读取它们，[`PhotoCamera`](./ui/components/camera.md) 用于拍照
-- [`TiltCard`、`PaymentCard`、`MemberCard` 和 `Ticket`](./ui/components/cards.md)：可以用手转动的 3D 卡片
-- [`DeviceFrame`](./ui/components/devices.md) 在图片或应用的一部分周围绘制手机、平板、笔记本电脑或显示器的边框
-- 用于链接预览的 [`LinkCard`、`ShareTags` 和 `ShareImage`](./ui/components/links.md)：应用中的卡片，以及你的页面提供给其他网站的信息
-- [`CodeRunner`](./ui/components/code-runner.md) 在与应用隔离的环境中运行以文本形式给出的 JavaScript
-- [`InstallSteps`](./ui/installable.md) 说明如何将网页应用添加到 iPhone 的主屏幕或 Mac 的程序坞
-- [`CopyButton`](./ui/components/buttons.md) 也可以复制图片，[`LocationButton`](./ui/components/location.md) 可以获取当前位置
+- [`DragArea`](https://aozame-io.github.io/najimu/zh/components/drag-and-drop) 可以通过拖动或方向键移动你自己的元素：在一个列表中、在列表之间以及在树中。不使用框架时可以用 `@soroe/ui/drag`
+- [`Guide` 和 `GuideTips`](https://aozame-io.github.io/najimu/zh/components/guides) 在屏幕上讲解操作步骤；使用 [`GuideEditor`](https://aozame-io.github.io/najimu/zh/components/guides#make-guides-on-the-screen)，不写代码的人也能制作这样的引导
+- [`CsvViewer`、`JsonViewer` 和 `SheetView`](https://aozame-io.github.io/najimu/zh/components/viewers) 显示 CSV 和 JSON 文件，以及有数十万行的表格。[`FontViewer`](https://aozame-io.github.io/najimu/zh/components/fonts) 显示字体文件。[`FilePreview`](https://aozame-io.github.io/najimu/zh/components/files#with-viewers) 可以用它们打开文件
+- [对文件的评论](https://aozame-io.github.io/najimu/zh/components/comments)：在这些查看器中可以评论单元格和值，在你自己的查看器中可以使用 `CommentArea`。文件更新后，评论会重新找到原来的位置
+- [`QrCode` 和 `Barcode`](https://aozame-io.github.io/najimu/zh/components/codes) 生成二维码和条形码，[`CodeScanner`](https://aozame-io.github.io/najimu/zh/components/camera#read-a-code) 读取它们，[`PhotoCamera`](https://aozame-io.github.io/najimu/zh/components/camera) 用于拍照
+- [`TiltCard`、`PaymentCard`、`MemberCard` 和 `Ticket`](https://aozame-io.github.io/najimu/zh/components/cards)：可以用手转动的 3D 卡片
+- [`DeviceFrame`](https://aozame-io.github.io/najimu/zh/components/devices) 在图片或应用的一部分周围绘制手机、平板、笔记本电脑或显示器的边框
+- 用于链接预览的 [`LinkCard`、`ShareTags` 和 `ShareImage`](https://aozame-io.github.io/najimu/zh/components/links)：应用中的卡片，以及你的页面提供给其他网站的信息
+- [`CodeRunner`](https://aozame-io.github.io/najimu/zh/components/code-runner) 在与应用隔离的环境中运行以文本形式给出的 JavaScript
+- [`InstallSteps`](https://aozame-io.github.io/najimu/zh/installable) 说明如何将网页应用添加到 iPhone 的主屏幕或 Mac 的程序坞
+- [`CopyButton`](https://aozame-io.github.io/najimu/zh/components/buttons) 也可以复制图片，[`LocationButton`](https://aozame-io.github.io/najimu/zh/components/location) 可以获取当前位置
 
 变更：
 
 - 在 `Board`、`Dashboard` 和 `SortableList` 中，被拖动的内容会跟随指针移动，其他内容会让出位置。此前它留在原处，只用一条线显示将要放置的位置
 - 将文件拖到 `FileBrowser` 的边缘时，列表会滚动
 
-以下内容已在源代码中，但尚未发布到 npm。插件有[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)；Soroe UI 有[图表](./ui/charts.md)、[地图](./ui/maps.md)、[街道地图](./ui/street-map.md)、[Markdown](./ui/markdown.md) 及其[编辑器](./ui/markdown-editor.md)、[富文本编辑器](./ui/rich-text-editor.md)、[PDF 查看器](./ui/pdf.md)、[代码与更改查看器](./ui/code.md)、[Excel 和 Word 查看器](./ui/office.md)、[3D 模型查看器](./ui/model.md)和[绘图编辑器](./ui/diagram.md)。
+以下内容已在源代码中，但尚未发布到 npm。插件有[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)；Soroe UI 有[图表](https://aozame-io.github.io/najimu/zh/charts)、[地图](https://aozame-io.github.io/najimu/zh/maps)、[街道地图](https://aozame-io.github.io/najimu/zh/street-map)、[Markdown](https://aozame-io.github.io/najimu/zh/markdown) 及其[编辑器](https://aozame-io.github.io/najimu/zh/markdown-editor)、[富文本编辑器](https://aozame-io.github.io/najimu/zh/rich-text-editor)、[PDF 查看器](https://aozame-io.github.io/najimu/zh/pdf)、[代码与更改查看器](https://aozame-io.github.io/najimu/zh/code)、[Excel 和 Word 查看器](https://aozame-io.github.io/najimu/zh/office)、[3D 模型查看器](https://aozame-io.github.io/najimu/zh/model)和[绘图编辑器](./diagram.md)。
 
 ## 0.1.0-alpha.8 {#010-alpha8}
 
@@ -59,18 +59,18 @@ npm view @soroe/soroe dist-tags
 - 目录会说明正在等待什么；故事无法加载时，会显示 **Try again** 按钮
 - 输入错误的 `soroe` 命令或选项时，会提示正确的名称；`soroe --help` 开头有面向编码智能体的速查。文档网站提供 `llms.txt`
 
-自 0.0.5 以来，[Soroe UI](./ui/index.md) 的新增内容：
+自 0.0.5 以来，[Soroe UI](https://aozame-io.github.io/najimu/zh/) 的新增内容：
 
-- 聊天：[逐段到达的消息](./ui/components/chat.md)、[助手的思考过程、工具和来源](./ui/components/assistant.md)、[会话列表、回应、回复和提及](./ui/components/messaging.md)、[录音](./ui/components/recorder.md)、[语音对话](./ui/components/voice.md)和[表情符号选择器](./ui/components/emoji.md)
-- 数据：[`Board`](./ui/components/data.md#cards-in-columns)、[`DataGrid`](./ui/components/data.md#a-table-to-edit)、可以移动日程并改变其长度的 [`Schedule`](./ui/components/dates.md#a-schedule)、[`Dashboard`](./ui/components/dashboards.md) 和 [`FileBrowser`](./ui/components/files.md)。`DataTable` 可以自行[排序和筛选](./ui/components/data.md#sorting-and-filtering)
-- 媒体：[图片、图库、轮播和视频](./ui/components/media.md)、[音乐播放器](./ui/components/music.md)、[用于自制播放器的 `useMedia`](./ui/components/playback.md)，以及[裁剪和头像](./ui/components/cropping.md)
-- 工具：[颜色选择器和调色板的部件](./ui/components/colors.md)、[时钟和计时器](./ui/components/time.md)、[计算器](./ui/components/calculator.md)、[屏幕键盘](./ui/components/keyboard.md)，以及能显示另一个页面并与之通信的 [`Frame`](./ui/components/frames.md)
-- 页面：[行尾一侧的侧面板，以及可以收起为图标的导航](./ui/components/layout.md#the-page-around-an-app)、[错误页面](./ui/components/feedback.md#a-page-that-cannot-be-shown)、[下载进度](./ui/components/feedback.md#downloads)和[切换页面时的进度线](./ui/components/feedback.md#between-pages)
-- 手机：[从底部出现的面板、屏幕底部的标签栏，以及行后面的操作](./ui/phones.md)
-- 所有显示服务器内容的组件都用[相同的 props 表示加载中、错误和重试](./ui/components/feedback.md#loading-and-failing-inside-a-component)
-- [可复制的页面](./ui/screens/index.md)：登录、设置，以及 15 封账户邮件
-- [图标](./ui/icons.md#styles)可以是实心、双色调或尖角样式，可以为整个应用统一设置，也可以逐个设置
-- 可用于[无需构建的页面和 Claude 的 Artifact](./ui/artifacts.md)，字体以 `@soroe/ui/fonts.css` 提供
+- 聊天：[逐段到达的消息](https://aozame-io.github.io/najimu/zh/components/chat)、[助手的思考过程、工具和来源](https://aozame-io.github.io/najimu/zh/components/assistant)、[会话列表、回应、回复和提及](https://aozame-io.github.io/najimu/zh/components/messaging)、[录音](https://aozame-io.github.io/najimu/zh/components/recorder)、[语音对话](https://aozame-io.github.io/najimu/zh/components/voice)和[表情符号选择器](https://aozame-io.github.io/najimu/zh/components/emoji)
+- 数据：[`Board`](https://aozame-io.github.io/najimu/zh/components/data#cards-in-columns)、[`DataGrid`](https://aozame-io.github.io/najimu/zh/components/data#a-table-to-edit)、可以移动日程并改变其长度的 [`Schedule`](https://aozame-io.github.io/najimu/zh/components/dates#a-schedule)、[`Dashboard`](https://aozame-io.github.io/najimu/zh/components/dashboards) 和 [`FileBrowser`](https://aozame-io.github.io/najimu/zh/components/files)。`DataTable` 可以自行[排序和筛选](https://aozame-io.github.io/najimu/zh/components/data#sorting-and-filtering)
+- 媒体：[图片、图库、轮播和视频](https://aozame-io.github.io/najimu/zh/components/media)、[音乐播放器](https://aozame-io.github.io/najimu/zh/components/music)、[用于自制播放器的 `useMedia`](https://aozame-io.github.io/najimu/zh/components/playback)，以及[裁剪和头像](https://aozame-io.github.io/najimu/zh/components/cropping)
+- 工具：[颜色选择器和调色板的部件](https://aozame-io.github.io/najimu/zh/components/colors)、[时钟和计时器](https://aozame-io.github.io/najimu/zh/components/time)、[计算器](https://aozame-io.github.io/najimu/zh/components/calculator)、[屏幕键盘](https://aozame-io.github.io/najimu/zh/components/keyboard)，以及能显示另一个页面并与之通信的 [`Frame`](https://aozame-io.github.io/najimu/zh/components/frames)
+- 页面：[行尾一侧的侧面板，以及可以收起为图标的导航](https://aozame-io.github.io/najimu/zh/components/layout#the-page-around-an-app)、[错误页面](https://aozame-io.github.io/najimu/zh/components/feedback#a-page-that-cannot-be-shown)、[下载进度](https://aozame-io.github.io/najimu/zh/components/feedback#downloads)和[切换页面时的进度线](https://aozame-io.github.io/najimu/zh/components/feedback#between-pages)
+- 手机：[从底部出现的面板、屏幕底部的标签栏，以及行后面的操作](https://aozame-io.github.io/najimu/zh/phones)
+- 所有显示服务器内容的组件都用[相同的 props 表示加载中、错误和重试](https://aozame-io.github.io/najimu/zh/components/feedback#loading-and-failing-inside-a-component)
+- [可复制的页面](https://aozame-io.github.io/najimu/zh/screens/)：登录、设置，以及 15 封账户邮件
+- [图标](https://aozame-io.github.io/najimu/zh/icons#styles)可以是实心、双色调或尖角样式，可以为整个应用统一设置，也可以逐个设置
+- 可用于[无需构建的页面和 Claude 的 Artifact](https://aozame-io.github.io/najimu/zh/artifacts)，字体以 `@soroe/ui/fonts.css` 提供
 
 变更：
 
@@ -78,7 +78,7 @@ npm view @soroe/soroe dist-tags
 - `afterEach` 和无障碍检查会[等待动画结束](./writing-tests/interaction-testing.md)，与 Storybook 一致
 - `soroe test --coverage` 写入 `lcov.info` 的路径现在相对于项目，与 Vitest 一致
 - Soroe UI 在触摸屏上更大：按钮更容易按，输入框的文字为 16px，iPhone 不会因此放大页面
-- Soroe UI 在打开、关闭或移动位置时会有[动画](./ui/theming.md#motion)；对于在系统中设置减少动态效果的用户则没有。关闭的对话框和轻提示会在页面中保留 0.15 秒，因此测试需要等待它们消失
+- Soroe UI 在打开、关闭或移动位置时会有[动画](https://aozame-io.github.io/najimu/zh/theming#motion)；对于在系统中设置减少动态效果的用户则没有。关闭的对话框和轻提示会在页面中保留 0.15 秒，因此测试需要等待它们消失
 
 修复：
 
@@ -129,8 +129,8 @@ npm view @soroe/soroe dist-tags
 - 侧边栏的搜索框为空时，会列出[最近打开的条目](./get-started/browse-stories.md)
 - 无法加载的 [`refs` 目录](./sharing/composition.md)会显示在侧边栏的树下方，并带有 **Try again** 按钮
 - [`<Canvas withToolbar>`](./writing-docs/doc-blocks.md) 新增了从头重新渲染故事的按钮
-- Soroe UI 新增 17 个组件：[`ButtonGroup`](./ui/components/buttons.md#buttons-that-belong-together)、[`ChoiceCard`](./ui/components/choosing.md#choices-as-cards)、[`TreeSelect`](./ui/components/choosing.md#one-out-of-a-tree)、[`Rating`](./ui/components/choosing.md#a-rating)、[`TimeSelect` 和 `MonthSelect`](./ui/components/dates.md#a-time-or-a-month-from-a-list)、[`AvatarGroup`](./ui/components/data.md#several-people)、[`Stat`](./ui/components/data.md#numbers-that-matter)、[`Timeline` 和 `RelativeTime`](./ui/components/data.md#what-happened-and-when)、[`Highlight`](./ui/components/data.md#words-that-were-searched-for)、[`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring)、[`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag)、[`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape)、[`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click)、[`HoverCard`](./ui/components/overlays.md#a-card-below-a-link)和 [`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)
-- Soroe UI 新增了一些 props：[`TextField` 中的图标或单位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、[`Card` 的各个部分](./ui/components/layout.md#the-parts-of-a-card)、`Notice` 的标题和关闭按钮、`Avatar` 的尺寸、`Breadcrumbs` 的 `max`、`Progress` 的 `text`、`Skeleton` 的 `shape`，以及 `Tabs` 条目的 `disabled`
+- Soroe UI 新增 17 个组件：[`ButtonGroup`](https://aozame-io.github.io/najimu/zh/components/buttons#buttons-that-belong-together)、[`ChoiceCard`](https://aozame-io.github.io/najimu/zh/components/choosing#choices-as-cards)、[`TreeSelect`](https://aozame-io.github.io/najimu/zh/components/choosing#one-out-of-a-tree)、[`Rating`](https://aozame-io.github.io/najimu/zh/components/choosing#a-rating)、[`TimeSelect` 和 `MonthSelect`](https://aozame-io.github.io/najimu/zh/components/dates#a-time-or-a-month-from-a-list)、[`AvatarGroup`](https://aozame-io.github.io/najimu/zh/components/data#several-people)、[`Stat`](https://aozame-io.github.io/najimu/zh/components/data#numbers-that-matter)、[`Timeline` 和 `RelativeTime`](https://aozame-io.github.io/najimu/zh/components/data#what-happened-and-when)、[`Highlight`](https://aozame-io.github.io/najimu/zh/components/data#words-that-were-searched-for)、[`ProgressCircle`](https://aozame-io.github.io/najimu/zh/components/feedback#progress-as-a-ring)、[`Splitter`](https://aozame-io.github.io/najimu/zh/components/layout#two-parts-with-a-line-to-drag)、[`AspectRatio`](https://aozame-io.github.io/najimu/zh/components/layout#a-box-that-keeps-its-shape)、[`ContextMenu`](https://aozame-io.github.io/najimu/zh/components/overlays#the-same-actions-on-a-right-click)、[`HoverCard`](https://aozame-io.github.io/najimu/zh/components/overlays#a-card-below-a-link)和 [`InlineEdit`](https://aozame-io.github.io/najimu/zh/components/text-fields#text-that-is-changed-where-it-stands)
+- Soroe UI 新增了一些 props：[`TextField` 中的图标或单位](https://aozame-io.github.io/najimu/zh/components/text-fields#an-icon-or-a-unit-in-the-field)、[`Card` 的各个部分](https://aozame-io.github.io/najimu/zh/components/layout#the-parts-of-a-card)、`Notice` 的标题和关闭按钮、`Avatar` 的尺寸、`Breadcrumbs` 的 `max`、`Progress` 的 `text`、`Skeleton` 的 `shape`，以及 `Tabs` 条目的 `disabled`
 
 变更：
 
@@ -158,7 +158,7 @@ npm view @soroe/soroe dist-tags
 
 ## 0.0.4 {#004}
 
-预发布版本 [0.1.0-alpha.4](#010-alpha4)、[0.1.0-alpha.5](#010-alpha5) 和 [0.1.0-alpha.6](#010-alpha6) 中的全部新增内容（见下文列表），现已包含在默认版本中。[Soroe UI](./ui/index.md) 及其[图标](./ui/icons.md)也在其中：安装 `@soroe/ui` 和 `@soroe/icons` 时不需要加 `@alpha`。
+预发布版本 [0.1.0-alpha.4](#010-alpha4)、[0.1.0-alpha.5](#010-alpha5) 和 [0.1.0-alpha.6](#010-alpha6) 中的全部新增内容（见下文列表），现已包含在默认版本中。[Soroe UI](https://aozame-io.github.io/najimu/zh/) 及其[图标](https://aozame-io.github.io/najimu/zh/icons)也在其中：安装 `@soroe/ui` 和 `@soroe/icons` 时不需要加 `@alpha`。
 
 如果你在使用 0.0.3，请更新：0.0.3 的开发服务器会响应任意主机名，其他网站的页面可以读取它的 `index.json` 和清单。具体变化见 [0.1.0-alpha.6](#010-alpha6) 的“变更”。
 
@@ -197,7 +197,7 @@ npm view @soroe/soroe dist-tags
 - [视觉测试](./writing-tests/visual-testing.md#what-is-captured)会在可见元素带有 `aria-busy="true"` 时等待，并能发现大面积的细微颜色变化
 - [多语言的文档页面](./writing-docs/autodocs.md#in-more-than-one-language)：说明、标题和 MDX 页面会跟随工具栏的语言
 - 面向 AI 代理：[构建好的目录可以作为 MCP 服务器](./ai/mcp.md#a-built-catalog)，`docs show` 会列出子组件，[测试结果](./ai/tools.md#testing-stories)带有失败所在的文件和行，以及故事的控制台输出
-- Soroe UI 新增[应用外层的页面](./ui/components/layout.md#the-page-around-an-app)、[可在任何地方发出的提示消息](./ui/components/feedback.md#a-message-that-goes-away)、[经过你的路由器的链接](./ui/components/navigation.md)、`busy` 按钮，以及表单中每个控件的 `name`
+- Soroe UI 新增[应用外层的页面](https://aozame-io.github.io/najimu/zh/components/layout#the-page-around-an-app)、[可在任何地方发出的提示消息](https://aozame-io.github.io/najimu/zh/components/feedback#a-message-that-goes-away)、[经过你的路由器的链接](https://aozame-io.github.io/najimu/zh/components/navigation)、`busy` 按钮，以及表单中每个控件的 `name`
 - 插件可以用 [`loadStory()` 和 `createElement()`](./addons/addons-api.md) 在一个故事中绘制另一个故事
 - 侧边栏的搜索框新增清除按钮
 - [`soroe test --changed`](./writing-tests/in-ci.md#only-what-changed) 只测试与你的更改有关的故事
@@ -236,13 +236,13 @@ npm view @soroe/soroe dist-tags
 - 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)，也可以用 `stories` 添加[自己的故事文件](./addons/writing-presets.md)
 - 插件可以用 `storyFrame()` 和 `walkPlay()` [在单独的框架中显示故事](./addons/addons-api.md)，并停在任意一步交互
 - 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
-- Soroe UI 的 [`Tree`](./ui/components/data.md) 可以自行绘制行的内容，也能显示几千个项目
+- Soroe UI 的 [`Tree`](https://aozame-io.github.io/najimu/zh/components/data) 可以自行绘制行的内容，也能显示几千个项目
 - 即使故事中途重新渲染（例如用 `useArgs` 更改自己的 args），`soroe test` 也会把 [play 函数](./writing-stories/play-function.md)执行到底。以前其余部分会被跳过，而测试仍算通过
 - [视觉测试](./writing-tests/visual-testing.md#what-is-captured)也会截取 `<body>` 中的对话框、菜单和提示消息
 - [文档页面](./writing-docs/autodocs.md)会跟随目录界面的浅色或深色主题，跟随界面的故事背后的页面也是如此。深色主题下加载目录时不再闪白
 - 背景工具中的灰色改名为“浅灰色”和“深灰色”，不再容易与[深色模式](./addons/bundled/dark-mode.md)混淆
-- [自定义 Soroe UI 的外观](./ui/theming.md#your-own-colors)：用 `UiProvider` 的 `tokens` 设置颜色、圆角、大小和字体，
-  用 `size` 和 `accent` 修改[单个组件](./ui/theming.md#change-one-component)
+- [自定义 Soroe UI 的外观](https://aozame-io.github.io/najimu/zh/theming#your-own-colors)：用 `UiProvider` 的 `tokens` 设置颜色、圆角、大小和字体，
+  用 `size` 和 `accent` 修改[单个组件](https://aozame-io.github.io/najimu/zh/theming#change-one-component)
 - [让故事等待](./writing-tests/interaction-testing.md#choose-when-interactions-run)你来运行交互：用交互面板中的开关设置
 - 切换故事更快；在双核 CPU 的机器上，`soroe test` 用时更短
 
@@ -258,8 +258,8 @@ npm view @soroe/soroe dist-tags
 自 0.0.3 以来的新增内容：
 
 - [在文档和说明中搜索](./get-started/browse-stories.md#search-in-docs-and-descriptions)：侧边栏的搜索还能找到 MDX 和 Markdown 页面的文字、组件、属性和标签，点击即可打开对应位置
-- [Soroe UI](./ui/index.md)：Soroe 自己的界面所使用的组件，可用于 React、Preact 和 hono/jsx 应用，包名为 `@soroe/ui`
-- 同样可用于这三个框架的[图标](./ui/icons.md)，每个图标是一个组件，包名为 `@soroe/icons`
+- [Soroe UI](https://aozame-io.github.io/najimu/zh/)：Soroe 自己的界面所使用的组件，可用于 React、Preact 和 hono/jsx 应用，包名为 `@soroe/ui`
+- 同样可用于这三个框架的[图标](https://aozame-io.github.io/najimu/zh/icons)，每个图标是一个组件，包名为 `@soroe/icons`
 - [比较每个故事更改前后的样子](./sharing/compare.md)：滑块、并排或差异视图
 - [任意视口尺寸](./essentials/viewport.md#any-size)：拖动预览的边缘，输入宽度和高度，并可锁定宽高比
 - 视口菜单中新增从手机到显示器的[真实设备](./essentials/viewport.md#device-lists)
@@ -372,4 +372,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 331048d7c1ad -->
+<!-- translated from: 3bf231bddb97 -->

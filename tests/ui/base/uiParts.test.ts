@@ -7,7 +7,7 @@ import { setupDom } from '../../dom';
 
 setupDom();
 const { jsx, render } = await import('#preact');
-const ui = await import('../../../packages/ui/jsx/index');
+const ui = await import('../../../packages/ui/jsx/soroe');
 
 function draw(view: ComponentChildren): Element {
   const box = document.createElement('div');
@@ -24,62 +24,6 @@ test('a field that is wrong says so, and one that is right says nothing', () => 
     expect(attributes(draw(jsx(part, { invalid: true })), 'aria-invalid')).toEqual(['true']);
     expect(attributes(draw(jsx(part, {})), 'aria-invalid')).toEqual([null]);
   });
-});
-
-test('a form field ties the control to its label, hint and error', () => {
-  const field = (more: { error?: string; hint?: string; required?: string }): Element =>
-    draw(
-      jsx(ui.FormField, {
-        id: 'x',
-        label: 'Name',
-        children: (control) => jsx(ui.TextField, control),
-        ...more,
-      }),
-    );
-  const names = ['id', 'aria-describedby', 'aria-invalid', 'required'];
-  expect(attributes(field({}).querySelector('input'), ...names)).toEqual(['x', null, null, null]);
-  const wrong = field({ hint: 'Short', error: 'Empty', required: 'Required' });
-  expect(attributes(wrong.querySelector('input'), ...names)).toEqual([
-    'x',
-    'x-hint x-error',
-    'true',
-    '',
-  ]);
-  expect(wrong.querySelector('label')?.textContent).toBe('NameRequired');
-  expect(wrong.querySelector('#x-hint')?.textContent).toBe('Short');
-  expect(wrong.querySelector('#x-error')?.textContent).toBe('Empty');
-  // There before the error is, or it would not be read
-  expect(attributes(field({}).querySelector('#x-error'), 'aria-live')).toEqual(['polite']);
-});
-
-test('headings have the level they are given', () => {
-  const tags = ([1, 2, 3] as const).map(
-    (level) => draw(jsx(ui.Heading, { level, children: 'T' })).localName,
-  );
-  expect(tags).toEqual(['h1', 'h2', 'h3']);
-});
-
-test('a notice interrupts only when it is an alert, and an area reads what appears in it', () => {
-  const notice = (alert: boolean): Element => draw(jsx(ui.Notice, { alert, children: 'Saved' }));
-  expect([notice(false), notice(true)].map((el) => el.getAttribute('role'))).toEqual([
-    null,
-    'alert',
-  ]);
-  expect(attributes(draw(jsx(ui.NoticeArea, {})), 'role')).toEqual(['status']);
-});
-
-test('progress and a spinner have a name, unless the text beside it says it', () => {
-  const progress = draw(jsx(ui.Progress, { label: 'Tests', value: 1, max: 4 }));
-  expect(attributes(progress, 'aria-label', 'value', 'max')).toEqual(['Tests', '1', '4']);
-  const spinner = (label?: string): (string | null)[] =>
-    attributes(
-      draw(jsx(ui.Spinner, label === undefined ? {} : { label })),
-      'role',
-      'aria-label',
-      'aria-hidden',
-    );
-  expect(spinner('Loading')).toEqual(['img', 'Loading', null]);
-  expect(spinner()).toEqual([null, null, 'true']);
 });
 
 test('tabs and their view name each other, and Tab always finds one', () => {
@@ -111,10 +55,28 @@ test('a dialog is named by its heading and described by its text', () => {
   expect(said).toEqual(['Delete it?', 'For good.']);
 });
 
-test('a link and a disclosure are those of the browser', () => {
-  const link = draw(jsx(ui.Link, { href: '/a', children: 'A' }));
-  expect([link.localName, link.getAttribute('href')]).toEqual(['a', '/a']);
-  const more = draw(jsx(ui.Disclosure, { title: 'More', children: 'Text', open: true }));
-  expect([more.localName, more.hasAttribute('open')]).toEqual(['details', true]);
-  expect(more.querySelector('summary')?.textContent).toBe('More');
+test('where there is nothing, an icon, a title and what to do next are around the words', () => {
+  const box = draw(
+    jsx(ui.Empty, {
+      icon: 'search',
+      title: 'No results',
+      actions: 'Clear',
+      children: 'Try another word.',
+    }),
+  );
+  expect(box.querySelectorAll('svg')).toHaveLength(1);
+  expect(box.querySelector('strong')?.textContent).toBe('No results');
+  expect(box.textContent).toBe('No resultsTry another word.Clear');
+});
+
+test('another accent is on the element itself, one for both themes or one for each', () => {
+  const accentOf = (accent: string | { light: string; dark: string }): string | undefined => {
+    const button = draw(jsx(ui.Button, { accent, children: 'Save' }));
+    expect(button.classList.contains('has-accent')).toBe(true);
+    return button instanceof HTMLElement
+      ? button.style.getPropertyValue('--soroe-accent')
+      : undefined;
+  };
+  expect(accentOf('#0f7b4d')).toBe('#0f7b4d');
+  expect(accentOf({ light: '#0f7b4d', dark: '#7fe0b0' })).toBe('light-dark(#0f7b4d, #7fe0b0)');
 });

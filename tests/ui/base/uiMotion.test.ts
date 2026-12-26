@@ -1,12 +1,11 @@
 /** How things come and go where CSS alone cannot do it: `animate` is stood in for, as happy-dom has none. */
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
 
-import type { ComponentType } from '../../../vendor/preact';
 import { flush, setupDom, waitFor } from '../../dom';
-import { all, clear, draw, named, one } from '../../stage';
+import { all, clear, draw } from '../../stage';
 
 setupDom();
-const ui = await import('../../../packages/ui/jsx/index');
+const ui = await import('../../../packages/ui/jsx/soroe');
 const { glide, leave, motionMs, slideMark, topsOf } =
   await import('../../../packages/ui/jsx/motion');
 
@@ -87,24 +86,6 @@ describe('a list', () => {
     glide(el, new Map([...el.children].map((row) => [row, 500])));
     expect(played).toEqual([]);
   });
-  test('the items of a SortableList glide when the user moves one', async () => {
-    const show = (...ids: string[]): void =>
-      draw(ui.SortableList as ComponentType<object>, {
-        label: 'Tasks',
-        items: ids.map((id) => ({ id, title: id })),
-        onOrder: (items: { id: string }[]) => show(...items.map(({ id }) => id)),
-      });
-    show('a', 'b');
-    await flush();
-    // Where a row is follows from its place in the list
-    all('li').forEach((row) => {
-      row.getBoundingClientRect = () => new DOMRect(0, all('li').indexOf(row) * 30, 100, 30);
-    });
-    const key = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
-    named('Move a').dispatchEvent(key);
-    await waitFor(() => played.length === 2);
-    expect(all('li').map((row) => row.textContent)).toEqual(['b', 'a']);
-  });
 });
 
 describe('the mark of the chosen one', () => {
@@ -164,14 +145,5 @@ describe('what leaves', () => {
     leave(placed('div'), done);
     leave(null, done);
     expect(done).toHaveBeenCalledTimes(2);
-  });
-  test('a toast fades out when it is closed', async () => {
-    const onClose = mock();
-    draw(ui.Toast, { children: 'Saved', onClose });
-    await flush();
-    one('button').click();
-    expect(onClose).not.toHaveBeenCalled();
-    await waitFor(() => onClose.mock.calls.length > 0);
-    expect(played).toHaveLength(1);
   });
 });

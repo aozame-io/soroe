@@ -15,7 +15,7 @@ function isStoryResult(value: unknown): value is StoryResult {
   );
 }
 
-export async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void> {
+async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void> {
   const deadline = Date.now() + timeout;
   // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- ページ側の準備完了を順番にポーリングするため
   while (!(await runtimeReady(view))) {

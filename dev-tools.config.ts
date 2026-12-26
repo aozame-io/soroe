@@ -10,7 +10,7 @@ import type { Architecture, DevToolsConfig } from '@aozame/dev-tools';
 type LayerRules = NonNullable<Architecture['layers']>[number];
 
 /** 見るコード。試験・例・ビルド用のスクリプトは、どこからでも読めるので入れない */
-const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx,drag,draw,page}/**/*.{ts,tsx,js}'];
+const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx,draw,page,picture}/**/*.{ts,tsx,js}'];
 
 /**
  * ブラウザーで動く入口。ここから辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。
@@ -21,16 +21,8 @@ const BROWSER = {
     'src/client/**',
     'src/renderers/**',
     'src/addons/**',
-    'packages/ui/{src,jsx,drag,draw,page}/**',
+    'packages/ui/{src,jsx,draw,page,picture}/**',
     'packages/icons/src/**',
-    'packages/charts/src/**',
-    'packages/maps/src/**',
-    'packages/markdown/src/**',
-    'packages/pdf/src/**',
-    'packages/model/src/**',
-    'packages/code/src/**',
-    'packages/office/src/**',
-    'packages/street-map/src/**',
     'packages/diagram/src/**',
     'packages/diagram-app/src/**',
     'packages/addon-*/src/{manager,preview}.ts',
@@ -92,21 +84,8 @@ const FORBIDDEN: Architecture['forbidden'] = [
   },
   {
     name: 'design-system',
-    why: 'Soroe UI・アイコン・チャート・地図・Markdown の部品・PDF ビューアー・Excel と Word のビューアー・図のエディターは、Soroe の外でも使う部品。本体やアドオンを読まない',
-    from: [
-      'packages/ui/**',
-      'packages/icons/**',
-      'packages/charts/**',
-      'packages/maps/**',
-      'packages/markdown/**',
-      'packages/pdf/**',
-      'packages/model/**',
-      'packages/code/**',
-      'packages/office/**',
-      'packages/street-map/**',
-      'packages/diagram/**',
-      'packages/diagram-app/**',
-    ],
+    why: '画面の部品とアイコンは、本体の画面の下の層。本体やアドオンを読まない。図のエディターも同じ',
+    from: ['packages/ui/**', 'packages/icons/**', 'packages/diagram/**', 'packages/diagram-app/**'],
     to: ['src/**', 'packages/addon-*/**', 'packages/eslint-plugin/**'],
     known: [],
   },
@@ -242,19 +221,18 @@ export default {
       'src/**/*.{ts,tsx}',
       'bin/**/*.js',
       'packages/*/src/**/*.{ts,tsx,js}',
-      'packages/ui/{jsx,drag,draw,page,picture}/**/*.{ts,tsx}',
+      'packages/ui/{jsx,draw,page,picture}/**/*.{ts,tsx}',
     ],
     // bun test では数えられないもの。
     // - bin/cli.js: npm の入口。bun を探して src/cli.ts を起こすだけで、Node で動く（tests/install.ts が試す）
     // - packages/addon-a11y/src/index.ts: runAxe（src/run.ts。数えている）を渡すだけの 1 行
-    // - runtime.*・iconNames.library.ts: フレームワークごとに違う数行の名前。固めた形の試験（各パッケージの tests/）が、
+    // - runtime.*: フレームワークごとに違う数行の名前。固めた形の試験（各パッケージの tests/）が、
     //   カバレッジの届かない Chrome か別のプロセスで動かす
     except: [
       'bin/cli.js',
       'packages/addon-a11y/src/index.ts',
-      'packages/{charts,pdf,model,code,office,street-map,diagram,icons,maps,markdown}/src/runtime.{hono,preact,react}.ts',
-      'packages/ui/jsx/iconNames.library.ts',
-      'packages/ui/jsx/runtime.{hono,preact,react}.ts',
+      'packages/{diagram,icons}/src/runtime.{hono,preact,react}.ts',
+      'packages/ui/jsx/runtime.preact.ts',
     ],
   },
   move: { aliases: { '#internal/': 'src/' }, except: ['vendor/**'] },

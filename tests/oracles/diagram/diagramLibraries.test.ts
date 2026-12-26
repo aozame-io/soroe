@@ -48,7 +48,7 @@ const seen = async (text: string): Promise<unknown[]> => {
 
 oracle<Input>({
   law: 'a library that is written and read again has the same shapes under the same names',
-  authority: 'docs/ui/diagram.md "Shapes of your own"',
+  authority: 'docs/diagram.md "Shapes of your own"',
   inputs,
   edges: [
     [],

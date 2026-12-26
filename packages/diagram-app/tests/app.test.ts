@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
-import { all, clear, draw, one } from '../../../tests/stage';
+import { all, clear, draw, one } from '../../diagram/tests/page';
 import { App, type AppProps } from '../src/app';
 import { platform, type FileHandle } from '../src/platform';
 import { createSession } from '../src/session';

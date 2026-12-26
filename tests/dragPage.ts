@@ -1,7 +1,5 @@
 /** A page to drag on: happy-dom lays nothing out, so the lists and what is in them get their places here. */
-import { mock, spyOn } from 'bun:test';
-
-import type { DragArea, DragDrop, DragMove, DragOptions } from '@soroe/ui/drag';
+import { spyOn } from 'bun:test';
 
 import { flush } from './dom';
 
@@ -50,7 +48,7 @@ export function layOut(): () => void {
   };
 }
 
-export type Pointer = { type?: string; button?: number; buttons?: number; id?: number };
+type Pointer = { type?: string; button?: number; buttons?: number; id?: number };
 
 /** What a mouse or a finger tells the page. */
 export async function point(
@@ -63,93 +61,4 @@ export async function point(
   const more = { clientX: x, clientY: y, pointerType: type, pointerId: id, button, buttons };
   on.dispatchEvent(Object.assign(event, more));
   await flush(1);
-}
-
-/** Takes what is at the first place along the others, and lets it go at the last. */
-export async function drag(...way: (readonly [x: number, y: number])[]): Promise<void> {
-  const [from = [0, 0], ...rest] = way;
-  await point('down', from);
-  // oxlint-disable-next-line no-restricted-syntax -- one after the other, as a hand does
-  for (const at of rest) {
-    // oxlint-disable-next-line no-await-in-loop -- as above
-    await point('move', at);
-  }
-  await point('up', way.at(-1) ?? from);
-  await flush(1);
-}
-
-export const press = (el: Element, key: string, more: KeyboardEventInit = {}): KeyboardEvent => {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more });
-  el.dispatchEvent(event);
-  return event;
-};
-
-export const byId = (id: string): HTMLElement => {
-  const el = document.querySelector<HTMLElement>(
-    `[data-drag-item="${id}"], [data-drag-list="${id}"], [data-drop-place="${id}"]`,
-  );
-  if (el === null) throw new Error(`no ${id}`);
-  return el;
-};
-
-export const listHtml = (id: string, at: string, items: readonly string[], more = ''): string =>
-  `<ul data-drag-list="${id}" data-drag-label="${id.toUpperCase()}" data-at="${at}" ${more}>${items
-    .map((item) => `<li data-drag-item="${item}" tabindex="0">${item}</li>`)
-    .join('')}</ul>`;
-
-/** The ids of the items of a list, in the order that the user sees now: the room is a `_`. */
-export const seen = (list: string): string =>
-  [...byId(list).children]
-    .filter((el) => el instanceof HTMLElement && el.dataset['dragging'] === undefined)
-    .map((el) =>
-      el.matches('[data-drag-room]')
-        ? '_'
-        : ((el instanceof HTMLElement ? el.dataset['dragItem'] : undefined) ?? '?'),
-    )
-    .join('');
-
-export type Told = {
-  root: HTMLElement;
-  area: DragArea;
-  moves: DragMove[];
-  drops: DragDrop[];
-  said: string[];
-};
-
-/** An app without a framework: it draws a move by moving the elements. */
-export function areaWith(
-  dragArea: (root: HTMLElement, options: () => DragOptions) => DragArea,
-  html: string,
-  options: DragOptions = {},
-): Told {
-  const root = document.createElement('div');
-  root.innerHTML = html;
-  document.body.append(root);
-  const told = { moves: [] as DragMove[], drops: [] as DragDrop[], said: [] as string[] };
-  const onMove = mock((move: DragMove) => {
-    told.moves.push(move);
-    const items = move.ids.map((id) => byId(id));
-    const list = byId(move.to.list);
-    const rest = [...list.children].filter(
-      (el): el is HTMLElement =>
-        el instanceof HTMLElement &&
-        el.matches('[data-drag-item]') &&
-        !move.ids.includes(el.dataset['dragItem'] ?? ''),
-    );
-    const next = rest[move.to.index];
-    if (next === undefined) list.append(...items);
-    else next.before(...items);
-  });
-  const area = dragArea(root, () => ({
-    duration: () => 0,
-    say: (text) => {
-      told.said.push(text);
-    },
-    onMove,
-    onDrop: (drop) => {
-      told.drops.push(drop);
-    },
-    ...options,
-  }));
-  return { root, area, ...told };
 }

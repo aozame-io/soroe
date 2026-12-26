@@ -1,5 +1,5 @@
 /**
- * 読み上げの試験が相手にするカタログを 1 つ、ビルドして配る（`bun e2e/screenReader/serve.ts <react|ui>`）。
+ * 読み上げの試験が相手にするカタログを 1 つ、ビルドして配る（`bun e2e/screenReader/serve.ts <react>`）。
  *
  * e2e/servers.ts の `commandOf` はシェルの `&&` と `exec` と `$PWD` で書いてあり、Windows の cmd では動かない。
  * 読み上げの試験は Windows（NVDA）でも回すので、ここは Bun から起こす。
@@ -10,7 +10,7 @@ import { SERVERS } from '../servers';
 import { SR_PORTS, type SrCatalog } from './targets';
 
 const name = process.argv[2];
-if (name !== 'react' && name !== 'ui') throw new Error('usage: serve.ts <react|ui>');
+if (name !== 'react') throw new Error('usage: serve.ts <react>');
 const catalog: SrCatalog = name;
 
 const root = resolve(import.meta.dir, '../..');

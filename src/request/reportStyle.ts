@@ -1,6 +1,6 @@
 /**
  * The look of the pages Soroe writes to disk for people (the visual test report, the coverage
- * pages, the manifest page): Soroe UI's colors, sizes and fonts as plain CSS. These pages are
+ * pages, the manifest page): the colors, sizes and fonts as plain CSS. These pages are
  * opened from a folder or from a CI artifact, where no stylesheet or font can be fetched, so the
  * values are written into each page. They follow the system's light or dark mode.
  */

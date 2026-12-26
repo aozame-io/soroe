@@ -1,4 +1,4 @@
-/** The focus in the sidebar tree. Its keys are those of Soroe UI's `Tree`. */
+/** The focus in the sidebar tree. Its keys are those of the `Tree` of packages/ui. */
 import { sidebarBody } from '../ui';
 
 /** Moves the focus to the row with the tab stop. False when there is no row. */

@@ -9,11 +9,11 @@ import type { IconSize } from '../src/icons';
 
 import s from '../src/icons.module.css';
 
-/** An icon of `@soroe/icons` or of any other set: `<SearchIcon />`. */
+/** An icon: `<SearchIcon />`. */
 export type IconLike = ReactElement | NamedIcon;
 
 export type IconProps = {
-  /** One that somebody gave, or a component of `@soroe/icons` itself: `name={CheckIcon}`. */
+  /** One that somebody gave, or the component of an icon itself: `name={CheckIcon}`. */
   name: IconLike | Drawing;
   /** The sizes are tokens (`--soroe-icon-*`). */
   size?: IconSize;

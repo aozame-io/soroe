@@ -7,21 +7,12 @@ import { SITE } from '../../site/meta';
 import { HELP } from '../../src/cli/cliOptions';
 
 describe('llms.txt', () => {
-  const parts = [
-    {
-      title: 'Soroe',
-      sections: sidebarFromReadme(
-        '## Start\n- [Install](./start/install.md)\n## API\n- [CLI](./api/cli.md)',
-      ),
-    },
-    {
-      title: 'Soroe UI',
-      sections: sidebarFromReadme('## Guide\n- [Install](./install.md)', undefined, 'ui/'),
-    },
-  ];
+  const sections = sidebarFromReadme(
+    '## Start\n- [Install](./start/install.md)\n## API\n- [CLI](./api/cli.md)',
+  );
 
   test('目次の見出しごとに、Markdown のページへの絶対 URL を並べる', () => {
-    expect(llmsText('https://example.com/soroe/alpha/', 'A catalog.', parts)).toBe(
+    expect(llmsText('https://example.com/soroe/alpha/', 'A catalog.', sections)).toBe(
       [
         '# Soroe',
         '',
@@ -37,20 +28,12 @@ describe('llms.txt', () => {
         '',
         '- [CLI](https://example.com/soroe/alpha/api/cli.md)',
         '',
-        '## Soroe UI: Guide',
-        '',
-        '- [Install](https://example.com/soroe/alpha/ui/install.md)',
-        '',
       ].join('\n'),
     );
   });
 
   test('置くページは、リンクにあるものを 1 回ずつ', () => {
-    expect(llmsPages([...parts, ...parts])).toEqual([
-      'start/install.md',
-      'api/cli.md',
-      'ui/install.md',
-    ]);
+    expect(llmsPages([...sections, ...sections])).toEqual(['start/install.md', 'api/cli.md']);
   });
 
   test('CLI のヘルプが案内する場所と同じ', () => {

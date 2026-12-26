@@ -2,12 +2,12 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { bentTo, textPlace } from '../src/lines/bends';
 import type { Diagram, Line } from '../src/model';
 import { canvas, clear, click, drag, key, open, press, thing, thingsOf } from './editorStage';
+import { all, one } from './page';
 import { cells, fileOf, PAIR } from './samples';
 
 setupDom();

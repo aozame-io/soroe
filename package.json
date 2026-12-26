@@ -148,27 +148,14 @@
   "files": [
     "bin",
     "src",
-    "packages/icons/src",
-    "!packages/icons/src/runtime.{hono,react}.ts",
-    "!packages/icons/src/{all,icons.solid}.ts",
-    "packages/ui/draw",
-    "!packages/ui/draw/{area,index,svg}.ts",
-    "packages/ui/jsx/*.ts",
-    "packages/ui/jsx/*.tsx",
-    "!packages/ui/jsx/iconNames.library.ts",
-    "!packages/ui/jsx/index.ts",
-    "!packages/ui/jsx/runtime.{hono,react}.ts",
-    "packages/ui/page",
-    "!packages/ui/page/{index,look,measure,pick}.ts",
-    "packages/ui/picture",
-    "!packages/ui/picture/{index,picture}.ts",
-    "packages/ui/src",
+    "packages/icons",
+    "packages/ui",
     "vendor",
     "/LICENSE",
     "/README.md",
     "/THIRD_PARTY_NOTICES.md"
   ],
-  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない。packages/ui は画面のデザインシステムで、組み立てた dist/ui を @soroe/ui として出す（フォルダ自体は private）",
+  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない。packages/ui と packages/icons は、本体の画面の部品とアイコン。package.json の無いただのフォルダで、パッケージとしては出さず、本体の中に入れて配る",
   "workspaces": [
     "packages/*",
     "site"
@@ -346,6 +333,7 @@
     "@happy-dom/global-registrator": "21.0.4",
     "@mdx-js/mdx": "3.1.1",
     "@mswjs/interceptors": "0.45.15",
+    "@najimu/ui": "0.1.0",
     "@playwright/test": "1.66.1",
     "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-baseline": "workspace:*",
@@ -353,7 +341,6 @@
     "@soroe/addon-flow": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
     "@soroe/addon-slides": "workspace:*",
-    "@soroe/ui": "workspace:*",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-start": "1.170.1",
     "@testing-library/dom": "10.4.2",
@@ -403,8 +390,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.4.4",
-    "vue": "3.5.48",
-    "zxing-wasm": "3.1.9"
+    "vue": "3.5.48"
   },
   "overrides": {
     "css-what": "8.1.0",

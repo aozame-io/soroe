@@ -1,4 +1,4 @@
-/** レポートのグラフ。Soroe UI にグラフは無いので SVG で描き、色と文字は --soroe-* の変数から取る。 */
+/** レポートのグラフ。Najimu にグラフは無いので SVG で描き、色と文字は --najimu-* の変数から取る。 */
 
 export type Point = { label: string; value: number };
 

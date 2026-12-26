@@ -2,11 +2,11 @@
 import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { one } from '../../../tests/stage';
 import { drawSvg } from '../src/draw/svg';
 import { wordsOf } from '../src/words';
 import { diagramFromText } from '../src/written/written';
 import { clear, click, open, thingsOf } from './editorStage';
+import { one } from './page';
 
 setupDom();
 afterEach(clear);

@@ -89,7 +89,7 @@ function inked({ x, y, width, height, rotation, letters }: Item): [number, numbe
 
 oracle<{ items: Item[]; looks: Look[] }>({
   law: 'wherever the view goes, what touches the part in sight is drawn, in its order, and a second look at the same draws nothing anew',
-  authority: 'docs/ui/diagram.md "Large drawings"',
+  authority: 'docs/diagram.md "Large drawings"',
   inputs: record({
     items: array(item, { minLength: 1, maxLength: 12 }),
     looks: array(look, { minLength: 1, maxLength: 8 }),

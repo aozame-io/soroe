@@ -1,12 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { ComponentProps, ReactNode } from '#jsx';
+import type { ComponentProps } from '#jsx';
 
 import { cx } from '../src/dom';
-import type { MenuItem as ToolMenuItem } from '../src/toolbar';
 import { ariaBool } from './aria';
 import { Icon, type IconLike } from './icon';
-import { MenuBody, MenuCheckbox, MenuDetails } from './menu';
 
 import s from '../src/toolbar.module.css';
 
@@ -63,51 +61,4 @@ export function ToolButton({
 /** A line between groups of tools with different roles. */
 export function ToolSeparator() {
   return <span className={s['sep']} />;
-}
-
-export type ToolMenuProps = {
-  icon: IconLike;
-  label: string;
-  items: readonly ToolMenuItem[];
-  onToggle: (id: string, checked: boolean) => void;
-  disabled?: boolean;
-  /** Below the checkboxes: `MenuField`s. */
-  children?: ReactNode;
-};
-
-/** A button of a bar that opens a list of checkboxes. */
-export function ToolMenu({
-  icon,
-  label,
-  items,
-  onToggle,
-  disabled = false,
-  children,
-}: ToolMenuProps) {
-  return (
-    <MenuDetails>
-      <summary
-        className={cx(s['tool'], items.some((item) => item.checked) && s['is-active'])}
-        title={label}
-        aria-label={label}
-        aria-disabled={disabled ? 'true' : undefined}
-        onClick={(e: { preventDefault: () => void }) => {
-          if (disabled) e.preventDefault();
-        }}
-      >
-        <Icon name={icon} size="l" />
-      </summary>
-      <MenuBody role="group" aria-label={label} className={s['popup']}>
-        {items.map(({ id, title, checked }) => (
-          <MenuCheckbox
-            key={id}
-            title={title}
-            checked={checked}
-            onChange={(on) => onToggle(id, on)}
-          />
-        ))}
-        {children}
-      </MenuBody>
-    </MenuDetails>
-  );
 }

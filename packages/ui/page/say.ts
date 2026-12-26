@@ -1,6 +1,6 @@
 /**
  * What the tools over a page say. They are written in English in their code, and whoever uses them
- * gives the words of another language for those (`t` of Soroe's catalog, the words of Soroe UI).
+ * gives the words of another language for those (`t` of Soroe's catalog).
  */
 const TEXTS = [
   'Horizontal ruler: add a vertical guide',

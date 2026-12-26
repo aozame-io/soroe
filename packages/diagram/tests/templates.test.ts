@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { drawSvg } from '../src/draw/svg';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
@@ -11,6 +10,7 @@ import { familyOf, placeOf } from '../src/shapes/place';
 import type { Language } from '../src/templates/template';
 import { drawnAlone, nameOf, TEMPLATES } from '../src/templates/templates';
 import { clear, click, open, thingsOf } from './editorStage';
+import { all, one } from './page';
 import { cells, fileOf, vertex } from './samples';
 
 setupDom();

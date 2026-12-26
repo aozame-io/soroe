@@ -1,29 +1,4 @@
 {
-  "packages/charts/build.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "packages/charts/pack.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "packages/charts/src/path.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "packages/charts/src/points.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "packages/charts/tests/pack.test.ts": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
   "packages/diagram-app/build.ts": {
     "no-restricted-syntax": {
       "count": 1

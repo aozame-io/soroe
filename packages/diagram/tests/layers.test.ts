@@ -2,7 +2,6 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { copyOf } from '../src/editor/copies';
@@ -12,6 +11,7 @@ import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { newDiagram, plain, type Diagram, type Page } from '../src/model';
 import { canvas, clear, click, key, open, press, thing, thingsOf } from './editorStage';
+import { all, one } from './page';
 import { cells, fileOf, PAIR, vertex } from './samples';
 
 setupDom();

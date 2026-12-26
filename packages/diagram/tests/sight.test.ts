@@ -2,9 +2,9 @@
 import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all } from '../../../tests/stage';
 import { readDrawio } from '../src/file/read';
 import { canvas, clear, key, open, said, shape, thing } from './editorStage';
+import { all } from './page';
 import { cells, fileOf, vertex } from './samples';
 
 setupDom();

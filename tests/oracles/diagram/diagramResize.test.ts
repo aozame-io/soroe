@@ -71,7 +71,7 @@ const FIRST: Input = {
 
 oracle<Input>({
   law: 'a handle leaves the opposite side where it is, and with Alt the middle',
-  authority: 'docs/ui/diagram.md "With a mouse"',
+  authority: 'docs/diagram.md "With a mouse"',
   inputs,
   edges: [
     { ...FIRST, x: -500, y: -500 },

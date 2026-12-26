@@ -5,29 +5,24 @@
  */
 import type { SidebarSection } from './docs';
 
-/** サイトの 1 つの側（Soroe・Soroe UI）の、名前と目次 */
-export type LlmsPart = { title: string; sections: readonly SidebarSection[] };
-
 /** ビルドした出力に置く名前 */
 export const LLMS_FILE = 'llms.txt';
 
-/**
- * llms.txt の中身。`home` はこのビルドを置く URL（末尾は `/`）。1 つ目の側の見出しはそのまま、
- * 2 つ目からは「側の名前: 見出し」にする。
- */
-export function llmsText(home: string, summary: string, parts: readonly LlmsPart[]): string {
-  const [first] = parts;
-  const blocks = parts.flatMap((part) =>
-    part.sections.map(({ text, items }) =>
-      [
-        `## ${part === first ? text : `${part.title}: ${text}`}`,
-        '',
-        ...items.map((item) => `- [${item.text}](${home}${item.link.slice(1)})`),
-      ].join('\n'),
-    ),
+/** llms.txt の中身。`home` はこのビルドを置く URL（末尾は `/`） */
+export function llmsText(
+  home: string,
+  summary: string,
+  sections: readonly SidebarSection[],
+): string {
+  const blocks = sections.map(({ text, items }) =>
+    [
+      `## ${text}`,
+      '',
+      ...items.map((item) => `- [${item.text}](${home}${item.link.slice(1)})`),
+    ].join('\n'),
   );
   return [
-    `# ${first?.title ?? ''}`,
+    '# Soroe',
     '',
     `> ${summary}`,
     '',
@@ -39,10 +34,6 @@ export function llmsText(home: string, summary: string, parts: readonly LlmsPart
 }
 
 /** llms.txt から行けるページ（docs/ からのパス）。この Markdown を出力に置く */
-export const llmsPages = (parts: readonly LlmsPart[]): string[] => [
-  ...new Set(
-    parts.flatMap(({ sections }) =>
-      sections.flatMap(({ items }) => items.map(({ link }) => link.slice(1))),
-    ),
-  ),
+export const llmsPages = (sections: readonly SidebarSection[]): string[] => [
+  ...new Set(sections.flatMap(({ items }) => items.map(({ link }) => link.slice(1)))),
 ];

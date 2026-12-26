@@ -21,10 +21,6 @@
 
 其源代码位于 [`examples/showcase`](../../examples/showcase)。如果想看几乎只有组件和故事的目录，请查看[简洁的 React 版](https://aozame-io.github.io/soroe/demo/react/)。
 
-## Soroe UI {#soroe-ui}
-
-**[打开 Soroe UI](https://aozame-io.github.io/soroe/demo/ui/)**：构成 Soroe 自身界面的组件，以及 Web 应用中常用的组件，适用于 Preact、React 和 hono/jsx。它展示了如何把一整套设计系统放进 Soroe：设计令牌、组件列表、键盘操作测试和无障碍检查，并支持浅色与深色。源代码在 [`packages/ui`](../../packages/ui)。
-
 ## 同一个应用，七种渲染器 {#one-app-seven-renderers}
 
 同一个商店管理后台：10 个组件和 45 个故事，包括用 play 函数编写的表单测试，以及用 [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) 模拟请求的
@@ -68,4 +64,4 @@
 | [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 温暖的深棕色，橙色强调色，带徽标图片                         |
 | [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | 像素网络字体，藏青加黄色，更大的文字，没有圆角               |
 
-<!-- translated from: 097fd95ce719 -->
+<!-- translated from: 06dcc3055cd4 -->

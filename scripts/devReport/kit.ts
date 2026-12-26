@@ -1,9 +1,19 @@
 /**
- * レポートのページを組む道具。部品は Soroe UI（packages/ui を `mise run pack:ui` で dist/ui に書き出したもの）を、
- * 作るときに HTML にする。hono/jsx の版を使うのは、文字列にするのに外のパッケージが要らないから。
+ * レポートのページを組む道具。部品は npm の Najimu（`@najimu/ui`）を、作るときに HTML にする。
+ * hono/jsx の版を使うのは、文字列にするのが hono だけで済むから。
  */
-import { join, resolve } from 'node:path';
-
+import {
+  Badge,
+  Card,
+  Grid,
+  Heading,
+  Muted,
+  Notice,
+  Stack,
+  Stat,
+  Table,
+  UiProvider,
+} from '@najimu/ui/hono';
 import { type Child, type FC, jsx } from 'hono/jsx';
 
 import type { Collected } from './collect';
@@ -11,7 +21,8 @@ import { rec } from './json';
 import type { Compared, Summary } from './summary';
 import { WINDOW_LABEL } from './time';
 
-export const UI_DIR = resolve(import.meta.dir, '../../dist/ui');
+/** 部品とトークンのスタイルを全部入れた 1 枚 */
+export const STYLES = Bun.fileURLToPath(import.meta.resolve('@najimu/ui/styles.css'));
 
 export const show = (value: number | null, unit = ''): string =>
   value === null ? '—' : `${value.toLocaleString('ja-JP')}${unit}`;
@@ -19,23 +30,17 @@ export const show = (value: number | null, unit = ''): string =>
 type Props = Record<string, unknown> | null;
 const isPart = (value: unknown): value is FC => typeof value === 'function';
 
-/** Soroe UI の部品の名前か、HTML の要素の名前で、要素を作る */
 type Node = ReturnType<typeof jsx>;
-async function element(): Promise<(name: string, props: Props, ...children: Child[]) => Node> {
-  if (!(await Bun.file(join(UI_DIR, 'hono/index.js')).exists()))
-    throw new Error('dist/ui が無い。先に `mise run pack:ui` を走らせる');
-  const loaded: unknown = await import(join(UI_DIR, 'hono/index.js'));
-  const ui = rec(loaded);
-  return (name, props, ...children) => {
-    const part = ui[name];
-    return jsx(isPart(part) ? part : name, props, ...children);
-  };
-}
+const parts = rec({ Badge, Card, Grid, Heading, Muted, Notice, Stack, Stat, Table, UiProvider });
+/** Najimu の部品の名前か、HTML の要素の名前で、要素を作る */
+const h = (name: string, props: Props, ...children: Child[]): Node => {
+  const part = parts[name];
+  return jsx(isPart(part) ? part : name, props, ...children);
+};
 
-export type Kit = Awaited<ReturnType<typeof kit>>;
+export type Kit = ReturnType<typeof kit>;
 /** ページのどの節も使う部品 */
-export async function kit(data: Collected, summary: Summary) {
-  const h = await element();
+export function kit(data: Collected, summary: Summary) {
   const span = WINDOW_LABEL[data.bucket];
   const stat = (label: string, value: string, hint: string, more: object = {}): Child =>
     h('Stat', { label, value, hint, ...more });

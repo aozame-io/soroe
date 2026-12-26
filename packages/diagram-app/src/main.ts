@@ -1,6 +1,5 @@
 /** Starts the app in its page. */
 import '@soroe/ui/fonts.css';
-import '@soroe/ui/tokens.css';
 import { jsx, render } from '#jsx';
 
 import { App } from './app';

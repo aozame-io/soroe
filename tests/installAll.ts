@@ -2,11 +2,11 @@
  * 公開するパッケージを **全部いっしょに** npm で入れて、組み合わせて動くかを確かめる（`mise run test:install:all`）。
  *
  * `test:install` は本体と MDX のアドオンを npm・pnpm・yarn で入れる。`test:types` は型だけを見る。
- * a11y のアドオン・ESLint のプラグイン・Soroe UI・アイコンを、使う人と同じく tarball から入れて動かす試験は
+ * a11y のアドオンと ESLint のプラグインを、使う人と同じく tarball から入れて動かす試験は
  * 無かったので、ここで 1 つのプロジェクトにまとめる:
  *
  *   1. 公開するパッケージ（scripts/releasePackages.ts の `packages()`）を全部 `npm install` する
- *   2. `soroe init` の見本に、MDX と a11y のアドオン、Soroe UI の部品とアイコンを使うストーリーを足す
+ *   2. `soroe init` の見本に、MDX と a11y のアドオン、ストーリー 1 つとそれを載せるページを足す
  *   3. `soroe build`、`soroe test`（a11y の検査つき）
  *   4. ESLint にプラグインの `flat/recommended` を入れて、ストーリーに当てる（決まりが効くことも見る）
  *
@@ -19,7 +19,7 @@ import { join, resolve } from 'node:path';
 
 import { declarations } from '../scripts/declarations';
 import { manifest, packages } from '../scripts/releasePackages';
-import { assertIncludes, exists, fail } from './installHelpers';
+import { assertIncludes, fail } from './installHelpers';
 import { packed } from './packed';
 
 const root = resolve(import.meta.dir, '..');
@@ -42,22 +42,10 @@ async function run(cmd: string[], allowFailure = false): Promise<{ code: number;
   return { code, out: text };
 }
 
-const story = `import { CheckIcon } from '@soroe/icons/react';
-import { Badge, Button, Stack, UiProvider } from '@soroe/ui/react';
-
-export default { title: 'Packages/Together' };
+const story = `export default { title: 'Packages/Together' };
 
 export const Parts = {
-  render: () => (
-    <UiProvider locale="en-US">
-      <Stack>
-        <Badge>New</Badge>
-        <Button>
-          <CheckIcon /> Save
-        </Button>
-      </Stack>
-    </UiProvider>
-  ),
+  render: () => <button type="button">Save</button>,
 };
 `;
 
@@ -128,7 +116,7 @@ async function main(): Promise<void> {
   assertIncludes(index, '"packages-together--parts"', 'index.json');
   assertIncludes(index, '"guides-together--docs"', 'index.json');
 
-  // a11y の検査つきで、実物の Chrome で描く。Soroe UI の部品に違反は無い
+  // a11y の検査つきで、実物の Chrome で描く
   const tested = await run([soroe, 'test']);
   assertIncludes(tested.out, 'Packages/Together', 'soroe test');
   assertIncludes(tested.out, '0 failed', 'soroe test');
@@ -141,8 +129,6 @@ async function main(): Promise<void> {
   // recommended では警告なので、終了コードではなく、決まりの名前が出たかを見る
   const linted = await run(['npx', 'eslint', 'src/stories/Bad.stories.tsx'], true);
   assertIncludes(linted.out, '@soroe/prefer-pascal-case', 'eslint');
-  if (!(await exists(join(project, 'node_modules/@soroe/ui/package.json'))))
-    fail('@soroe/ui がありません');
   console.error('\nok: すべてのパッケージがいっしょに動きました');
 }
 

@@ -7,7 +7,7 @@ import { setupDom } from '../../dom';
 
 setupDom();
 const { jsx, render } = await import('#preact');
-const ui = await import('../../../packages/ui/jsx/index');
+const ui = await import('../../../packages/ui/jsx/soroe');
 
 function draw(view: ComponentChildren): HTMLElement {
   const box = document.createElement('div');

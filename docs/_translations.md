@@ -12,8 +12,6 @@
 
 訳が間に合わなくても、サイトのビルドは落ちない。古い訳のページには、英語版へのリンクを付けた知らせが出る。
 ページを足したときは、`docs/README.md` と同じ行を `docs/ja/README.md` と `docs/zh/README.md` にも足す。
-Soroe UI のページ（`docs/ui/`）は Soroe とは別のサイトとして見せるので、目次も `docs/ui/README.md`（訳は
-`docs/ja/ui/README.md` と `docs/zh/ui/README.md`）に分けてある。
 
 ## 書き方
 
@@ -50,12 +48,6 @@ Claude Code なら `/yomiyasu docs/ja/faq.md` で呼べる。ほかのエージ�
 - 短い主題のあとに、息継ぎのためだけの「、」を打たない（「`play` は、」より「`play` は」）
 
 スキルの版を上げるときは、yomiyasu のリリースの `skills/yomiyasu` でフォルダごと置き換える（今は 3.6.0）。中身は手で直さない。
-
-## Soroe UI の props の表
-
-`docs/ui/` の `<!-- props: … -->` は、部品のソースのコメント（英語）から表になる。印は原文のまま残し、説明の訳は
-`packages/ui-catalog/texts/` の `propsJa.ts` と `propsZh.ts` に、英語の説明をキーにして書く（カタログの表も使う）。無い説明は英語のまま出て、
-`mise run docs:translated` に並ぶ。
 
 ## 言語を足すとき
 
