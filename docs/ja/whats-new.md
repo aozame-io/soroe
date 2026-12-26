@@ -25,6 +25,11 @@ npm view @soroe/soroe dist-tags
 
 ソースには入っていますが、npm にはまだありません。
 
+次のものが増えました。
+
+- アドオンから [`walkPlay`](./addons/addons-api.md#preview) を呼ぶと、play 関数が最後まで動いたかと、動かなかったときの理由が分かります
+- アドオンのプリセットのどの関数にも、[プロジェクトのフォルダ](./addons/writing-presets.md#the-project-folder)が `root` として渡ります
+
 次の書き方が変わりました。
 
 - アドオンから [`toolButton` と `toolMenu`](./addons/addons-api.md#building-ui) を呼ぶとき、引数をオブジェクト 1 つで渡します。`toolButton('copy', 'Copy', onClick)` は
@@ -487,4 +492,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2a08be86a057 -->
+<!-- translated from: f6a3b8849beb -->

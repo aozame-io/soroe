@@ -137,7 +137,19 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 gets the page's index entry and its parameters. `storyFrame(id)`, also specific to Soroe, returns an iframe that
 shows a story with the globals on screen; `storyFrame(id, { until: 2 })` stops its play function after two
 interactions. `walkPlay(iframe, id, visit)` plays a story in an iframe of your page and calls `visit` before the first
-interaction and after each, with the labels of what has run (`done`) and the story's `document`.
+interaction and after each, with the labels of what has run (`done`) and the story's `document`. It resolves to how that
+ended (_after 0.1.0-alpha.9_; nothing before):
+
+| `status`    | Meaning                                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `'passed'`  | The play function ran to its end                                                                                                         |
+| `'failed'`  | The story could not be drawn, or its play function threw. `error` is the message. `visit` also gets the page where an interaction failed |
+| `'stopped'` | The walk ended before the play function did, and `error` says why: the iframe left the page, the story took too long, or `visit` threw   |
+
+```ts nocheck
+const end = await walkPlay(iframe, id, visit);
+if (end.status !== 'passed') console.warn(end.error);
+```
 
 `loadStory(id)`, specific to Soroe as well, loads a story so that another story can draw it as a part of itself. It
 resolves to the story's `component`, `args`, `argTypes` and `parameters`, with `prepare(context)`, which runs its

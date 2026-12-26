@@ -15,6 +15,8 @@ const ja = {
   'Moves as a list': '遷移の一覧',
   'Interaction flow': '操作の流れ',
   'Playing the interactions…': 'インタラクションを再生しています…',
+  '“{story}” did not play to its end: {error}':
+    '「{story}」は最後まで再生できませんでした：{error}',
   Start: '最初',
   'Screen {n}': '画面 {n}',
   '{from} to {to}': '{from} から {to} へ',
@@ -38,6 +40,7 @@ const zhCn: Record<Text, string> = {
   'Moves as a list': '跳转列表',
   'Interaction flow': '交互流程',
   'Playing the interactions…': '正在运行交互…',
+  '“{story}” did not play to its end: {error}': '“{story}”未能运行到最后：{error}',
   Start: '起始',
   'Screen {n}': '页面 {n}',
   '{from} to {to}': '从 {from} 到 {to}',

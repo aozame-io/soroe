@@ -90,6 +90,7 @@ after every interaction, and draws each new look of the page as a screen.
 - Stories that pass the same screen share its box, so two of them become one diagram that branches.
 - The last screen of a story has the story's name.
 - Interactions that change nothing you can see, such as a check, add no screen. Without any new screen there is no diagram.
+- When a play function fails, the diagram ends there, and a line above it names the story and the error.
 
 The stories play when you scroll to the diagram, one after another. A play function stays inside its story, so arrows
 from one page of your app to another still need a `*.flow.json` file.

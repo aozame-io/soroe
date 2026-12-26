@@ -140,7 +140,7 @@ test('a walk stops before the first interaction and after each', async () => {
   await opens(frame);
   await sayPlay(frame, 'paused', [one ?? {}, ahead]);
   await sayPlay(frame, 'passed', [one ?? {}, two ?? {}]);
-  await walk;
+  expect(await walk).toEqual({ status: 'passed' });
   expect(seen).toEqual([[], ['one'], ['one', 'two']]);
   expect(told.get(frame)).toEqual(['next', 'next']);
 });
@@ -153,8 +153,52 @@ test('a visitor that fails ends its walk, and not the turns after it', async () 
   });
   await flush();
   await opens(frame);
-  await walk;
+  expect(await walk).toEqual({ status: 'stopped', error: 'visit() threw an error.' });
   expect(log.mock.lastCall?.[1]).toEqual(new Error('no'));
+});
+
+test('a walk says why the play function failed', async () => {
+  const frame = withWindow(document.createElement('iframe'));
+  const seen: string[][] = [];
+  const walk = walkFrame(frame, 'a', ({ done }) => {
+    seen.push(done);
+  });
+  await flush();
+  await opens(frame);
+  say(frame, {
+    type: 'playStatus',
+    status: 'failed',
+    steps: [{ label: 'one', status: 'failed', depth: 0 }],
+    error: 'No button',
+  });
+  expect(await walk).toEqual({ status: 'failed', error: 'No button' });
+  // The page where it failed is visited as well
+  expect(seen).toEqual([[], ['one']]);
+});
+
+test('a story that cannot be drawn is not visited', async () => {
+  const frame = withWindow(document.createElement('iframe'));
+  let visits = 0;
+  const walk = walkFrame(frame, 'a', () => {
+    visits += 1;
+  });
+  await flush();
+  await sayPlay(frame, 'paused');
+  say(frame, { type: 'storyError', message: 'No data' });
+  expect(await walk).toEqual({ status: 'failed', error: 'No data' });
+  expect(visits).toBe(0);
+});
+
+test('a walk whose frame is taken away says so', async () => {
+  const frame = withWindow(document.createElement('iframe'));
+  const walk = walkFrame(frame, 'a', () => undefined);
+  await flush();
+  await opens(frame);
+  frame.remove();
+  expect(await walk).toEqual({
+    status: 'stopped',
+    error: 'The iframe was removed from the page.',
+  });
 });
 
 test('a frame that is gone holds nobody up, and one that never got its turn does not load', async () => {

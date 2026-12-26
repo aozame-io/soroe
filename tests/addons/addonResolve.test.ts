@@ -5,6 +5,8 @@ import { join } from 'node:path';
 
 import { BUILTIN_ADDONS, type ResolvedAddon, resolveAddons } from '../../src/config/addonResolve';
 import { loadConfig } from '../../src/config/config';
+import type { AddonEntry } from '../../src/options/define';
+import { serverLink } from '../../src/status/serverChannel';
 
 const tmp = join(tmpdir(), `soroe-addon-resolve-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
@@ -157,6 +159,50 @@ describe('addon resolution', () => {
     expect(preset?.previewAnnotations).toEqual([join(presetDir, 'extra.ts')]);
     const folder = await resolveAddons(tmp, ['./with-preset'], {});
     expect(folder.at(-1)?.previewAnnotations).toEqual([]);
+  });
+
+  test('every function of a preset gets the project folder, with and without options', async () => {
+    const root = join(tmp, 'rooted');
+    await Bun.write(
+      join(root, 'told/preset.ts'),
+      `const told = (hook) => (value, options) => {
+        (globalThis.toldPresets ??= []).push([hook, options.root, options.a]);
+        return value;
+      };
+      export const managerEntries = told('managerEntries');
+      export const previewAnnotations = told('previewAnnotations');
+      export const stories = told('stories');
+      export const staticDirs = told('staticDirs');
+      export const experimental_indexers = told('experimental_indexers');
+      export const experimental_manifests = told('experimental_manifests');
+      export const experimental_serverChannel = told('experimental_serverChannel');
+      export const mdxCompiler = (options) => told('mdxCompiler')(undefined, options);`,
+    );
+    const heardBy = async (entry: AddonEntry): Promise<unknown> => {
+      Reflect.set(globalThis, 'toldPresets', []);
+      const addon = last(await resolveAddons(root, [entry], {}));
+      await addon?.stories?.([]);
+      await addon?.staticDirs?.([], root);
+      addon?.indexers?.([]);
+      await addon?.manifests?.({}, { manifestEntries: [], index: { v: 5, entries: {} }, root });
+      await addon?.serverChannel?.(serverLink(new Set()).channel);
+      await addon?.mdxCompiler?.();
+      return Reflect.get(globalThis, 'toldPresets');
+    };
+    const hooks = [
+      'managerEntries',
+      'previewAnnotations',
+      'stories',
+      'staticDirs',
+      'experimental_indexers',
+      'experimental_manifests',
+      'experimental_serverChannel',
+      'mdxCompiler',
+    ];
+    expect(await heardBy('./told')).toEqual(hooks.map((hook) => [hook, root, undefined]));
+    expect(await heardBy({ name: './told', options: { a: 1 } })).toEqual(
+      hooks.map((hook) => [hook, root, 1]),
+    );
   });
 
   test('an addon with no entry point is an error', async () => {

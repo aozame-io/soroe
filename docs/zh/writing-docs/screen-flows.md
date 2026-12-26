@@ -82,6 +82,7 @@ export default defineConfig({
 - 经过同一页面的故事共用一个方框，因此两个故事会合成一张带分支的图。
 - 故事的最后一个页面以该故事的名称命名。
 - 看不出变化的交互（例如检查）不会增加页面。没有任何新页面时，就不会有图。
+- play 函数失败时，图到此为止，图的上方会显示是哪个故事以及错误消息。
 
 滚动到图的位置时，故事会依次运行。play 函数只在自己的故事内运行，因此应用中从一个页面到另一个页面的箭头仍需写在 `*.flow.json` 文件里。
 
@@ -104,4 +105,4 @@ addons: [{ name: '@soroe/addon-flow', options: { flowGlob: 'flows/*.flow.json' }
 **与 Storybook 的区别**：Storybook 本身没有这样的页面。文件格式与插件
 [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) 相同，因此同一个文件两边都能用。它的功能中，覆盖率颜色、标签、状态、触发元素高亮和布局编辑在这里没有。
 
-<!-- translated from: 84dc397bf85d -->
+<!-- translated from: cecb16643acb -->

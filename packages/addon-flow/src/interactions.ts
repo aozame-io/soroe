@@ -52,7 +52,7 @@ async function playOne(
   place: HTMLElement,
   { id, name }: Story,
   settings: Settings,
-): Promise<{ play: Play; height: number }> {
+): Promise<{ play: Play; height: number; error: string | undefined }> {
   const frame = h('iframe', { class: css['walk'] ?? '', tabindex: '-1', 'aria-hidden': 'true' });
   frame.width = String(settings.width);
   frame.height = String(settings.height ?? PHONE.height);
@@ -60,15 +60,27 @@ async function playOne(
   const stops: Stop[] = [];
   let height = LOWEST;
   let actions: ReturnType<typeof watchActions> | undefined;
-  await walkPlay(frame, id, ({ done, document: page }) => {
+  const end = await walkPlay(frame, id, ({ done, document: page }) => {
     actions ??= watchActions(page);
     const [label, words] = [done.at(-1) ?? '', actions.take()];
     stops.push({ until: done.length, label, look: lookOf(page), words });
     height = Math.max(height, heightOf(page));
   });
   frame.remove();
-  return { play: { id, name, stops }, height };
+  const error = end.status === 'passed' ? undefined : end.error;
+  return { play: { id, name, stops }, height, error };
 }
+
+/** The first line says what failed; Testing Library puts the whole page below it. */
+const problem = (story: string, error: string): HTMLElement =>
+  h(
+    'p',
+    { class: css['problem'] ?? '', lang: uiLanguage() },
+    t('“{story}” did not play to its end: {error}', {
+      story,
+      error: error.split('\n', 1)[0] ?? '',
+    }),
+  );
 
 async function draw(section: HTMLElement, stories: Story[], settings: Settings): Promise<void> {
   // They wait for each other: two at once would take each other's focus
@@ -84,8 +96,15 @@ async function draw(section: HTMLElement, stories: Story[], settings: Settings):
       screen: (n) => t('Screen {n}', { n: String(n) }),
     },
   );
-  if (flow === undefined) section.remove();
-  else section.querySelector('[role="status"]')?.replaceWith(...diagram(flow));
+  // What comes after the failure is missing from the diagram
+  const problems = played.flatMap(({ play, error }) =>
+    error === undefined ? [] : [problem(play.name, error)],
+  );
+  if (flow === undefined && problems.length === 0) section.remove();
+  else
+    section
+      .querySelector('[role="status"]')
+      ?.replaceWith(...problems, ...(flow === undefined ? [] : diagram(flow)));
 }
 
 /** Plays and draws once the reader gets there. */

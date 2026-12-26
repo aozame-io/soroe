@@ -8,6 +8,7 @@
  * - `'<name>'`: `<name>/manager` and `<name>/preview` (package exports or files in the folder)
  *   are loaded when they exist, and `<name>/preset` is applied when it exists.
  * - `{ name, options }`: the same, with `options` handed to the preset.
+ * - Every preset function also gets `root` in its options: the project's folder, which `--cwd` may set.
  */
 import { basename, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -226,7 +227,7 @@ async function load(
   react: boolean,
 ): Promise<ResolvedAddon | undefined> {
   const given = typeof entry === 'string' ? entry : entry.name;
-  const options = typeof entry === 'string' ? {} : (entry.options ?? {});
+  const options = { ...(typeof entry === 'string' ? {} : entry.options), root };
   const alias = await storybookAddon(given, root, react);
   if (alias !== undefined && alias.use === undefined) return undefined;
   const name = alias?.use ?? given;
