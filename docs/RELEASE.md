@@ -138,7 +138,7 @@ mise run release:version -- 0.1.0-alpha.1 # 0.0.2 から 0.1.0 のプレリリ�
 npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動いたときだけ公開してよい」と設定する。
 
 - 公開するジョブは GitHub ホストのランナー（`ubuntu-24.04`）で動かす。npm の Trusted Publishing はそれ以外のランナーに対応していない
-- npm CLI 11.5.1 以上・Node 22.14 以上が要る（mise の node で満たす）
+- npm CLI 11.5.1 以上・Node 22.14 以上が要る（dist-tag を寄せるには npm 11.21.0 以上）。Node はランナーに入っているもの、npm は `scripts/releasePackages.ts` に書いた版を npx で使う
 - provenance（どのコミット・どのワークフローから作ったかの署名）は **リポジトリが公開のときだけ** 付く。npm は非公開リポジトリからの provenance を受け付けない（付けると公開ごと落ちる）ので、`scripts/release.ts` がリポジトリの公開・非公開を見て切り替える。`package.json` の `repository` がこのリポジトリと一致している必要がある
 
 ### パッケージを足すとき

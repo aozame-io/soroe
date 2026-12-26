@@ -3,49 +3,20 @@
  * script and its types. The icons are plain functions, so bundlers drop the ones an app leaves out.
  * `<framework>/solid` gives the solid icons under the plain names, for an app that uses only those.
  */
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { generateDtsBundle } from 'dts-bundle-generator';
-
+import { frameworkTypes } from '../ui/frameworkTypes';
 import { buildIcons, FRAMEWORKS, type Framework } from './build';
 import { listIcons, picture, solidName } from './list';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
 /** The types, with the picture of each icon in its comment: editors show it. */
-async function declarations(framework: Framework, temp: string): Promise<string> {
-  const config = join(temp, `${framework}.json`);
-  const entry = join(HERE, 'src/all.ts');
-  await Bun.write(
-    config,
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ESNext',
-        lib: ['ESNext', 'DOM', 'DOM.Iterable'],
-        module: 'ESNext',
-        moduleResolution: 'bundler',
-        strict: true,
-        exactOptionalPropertyTypes: true,
-        skipLibCheck: true,
-        customConditions: [framework],
-        types: [],
-      },
-      files: [entry],
-    }),
-  );
-  const [dts] = generateDtsBundle(
-    [
-      {
-        filePath: entry,
-        libraries: { importedLibraries: [...FRAMEWORKS], allowedTypesLibraries: [] },
-        output: { noBanner: true },
-      },
-    ],
-    { preferredConfigPath: config },
-  );
-  if (dts === undefined) throw new Error(`no declarations for ${framework}`);
-  const icons = await listIcons();
+async function declarations(framework: Framework): Promise<string> {
+  const [dts, icons] = await Promise.all([
+    frameworkTypes(join(HERE, 'src/all.ts'), framework),
+    listIcons(),
+  ]);
   // The solid icons have no comment in their file: they get the words of the line icon
   return icons.reduce((text, icon) => {
     const line = `/** ${icon.words} */\nexport declare const ${icon.name}:`;
@@ -70,22 +41,16 @@ async function solidOnly(framework: Framework): Promise<{ js: string; dts: strin
 
 export async function packIcons(outdir: string): Promise<void> {
   await buildIcons(outdir);
-  // Not there until something is installed for this package alone
-  await mkdir(join(HERE, 'node_modules'), { recursive: true });
-  const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
-  try {
-    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
-    for (const framework of FRAMEWORKS) {
-      // oxlint-disable no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
-      await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
+  await Promise.all(
+    FRAMEWORKS.map(async (framework) => {
       const { js, dts } = await solidOnly(framework);
-      await Bun.write(join(outdir, framework, 'solid.js'), js);
-      await Bun.write(join(outdir, framework, 'solid.d.ts'), dts);
-      // oxlint-enable no-await-in-loop
-    }
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
+      await Promise.all([
+        Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework)),
+        Bun.write(join(outdir, framework, 'solid.js'), js),
+        Bun.write(join(outdir, framework, 'solid.d.ts'), dts),
+      ]);
+    }),
+  );
   // oxlint-disable-next-line no-restricted-syntax -- 2 つだけ
   for (const file of ['README.md', 'LICENSE'])
     // oxlint-disable-next-line no-await-in-loop -- 同上

@@ -122,13 +122,13 @@ jobs:
         with:
           ref: ${{ needs.version.outputs.sha }}
           persist-credentials: false
-      - name: mise（node と bun、依存関係）
+      - name: mise（bun と依存関係）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.13
-          # node は npm 11.5.1 以上のため（Trusted Publishing）。bun は mise の postinstall が依存を入れ、
-          # 同梱物（package.json の files にある生成物）を書き出すため。型の宣言を作る tsc も依存から
-          install_args: node bun
+          # mise の postinstall が依存を入れ、同梱物（package.json の files にある生成物）を書き出す。
+          # Node はランナーのもの、npm は scripts/releasePackages.ts の版を npx で使う
+          install_args: bun
           # 公開するジョブではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
           cache: false
       - name: npm に公開

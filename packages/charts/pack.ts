@@ -3,51 +3,14 @@
  * the stylesheet are those of build.ts, with type declarations for each framework. The shape is that
  * of `@soroe/ui` (../ui/pack.ts says why each condition of `exports` is where it is).
  */
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { generateDtsBundle } from 'dts-bundle-generator';
-
-import { FRAMEWORKS, SOURCES, type Framework } from '../ui/build';
+import { FRAMEWORKS, type Framework } from '../ui/build';
+import { frameworkTypes } from '../ui/frameworkTypes';
 import { buildCharts } from './build';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
-
-/** The declarations of all charts in one file, with the types of the framework. */
-async function declarations(framework: Framework, temp: string): Promise<string> {
-  const config = join(temp, `${framework}.json`);
-  await Bun.write(
-    config,
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ESNext',
-        lib: ['ESNext', 'DOM', 'DOM.Iterable'],
-        module: 'ESNext',
-        moduleResolution: 'bundler',
-        jsx: 'react-jsx',
-        strict: true,
-        exactOptionalPropertyTypes: true,
-        skipLibCheck: true,
-        customConditions: [framework],
-        types: [],
-      },
-      files: [join(HERE, 'types.ts')],
-    }),
-  );
-  const [dts] = generateDtsBundle(
-    [
-      {
-        filePath: join(HERE, 'types.ts'),
-        libraries: { importedLibraries: [...FRAMEWORKS], allowedTypesLibraries: [] },
-        output: { noBanner: true },
-      },
-    ],
-    { preferredConfigPath: config },
-  );
-  if (dts === undefined) throw new Error(`no declarations for ${framework}`);
-  return dts.replaceAll('#jsx/', `${SOURCES[framework]}/`);
-}
 
 /** The framework an app needs: from the major version the charts are tested with. */
 const since = (framework: Framework): string =>
@@ -75,16 +38,14 @@ const TEXTS = ['README.md', 'LICENSE'];
 
 export async function packCharts(outdir: string): Promise<void> {
   await buildCharts(outdir);
-  // Not there until something is installed for this package alone
-  await mkdir(join(HERE, 'node_modules'), { recursive: true });
-  const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
-  try {
-    for (const framework of FRAMEWORKS)
-      // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
-      await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
+  await Promise.all(
+    FRAMEWORKS.map(async (framework) =>
+      Bun.write(
+        join(outdir, `${framework}.d.ts`),
+        await frameworkTypes(join(HERE, 'types.ts'), framework),
+      ),
+    ),
+  );
   const { name, version, description, keywords, license, homepage, bugs, repository } = own;
   const manifest = {
     name,

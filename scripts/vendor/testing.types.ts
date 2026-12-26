@@ -1,13 +1,12 @@
 /**
  * Entry of vendor/testing.d.ts: the types of vendor/testing.js (scripts/vendor/testing.ts), with
- * every type of the bundled libraries inlined (dts-bundle-generator), so users type-check
+ * every type of the bundled libraries inlined (scripts/bundleTypes.ts), so users type-check
  * `@soroe/soroe/test` without installing them.
  */
 // oxlint-disable import/export -- CommonJS の型定義から名前を数えられないだけで、実際は名前つきで出している
 import type { MatchersObject } from '@vitest/expect';
 
-// oxlint-disable-next-line import/no-namespace -- jest-dom の型は namespace の中にしか無い
-import type * as matchers from '../../node_modules/@testing-library/jest-dom/types/matchers';
+import type matchers from '../../node_modules/@testing-library/jest-dom/types/matchers';
 
 export * from '@testing-library/dom';
 export { userEvent, type UserEvent } from '@testing-library/user-event';

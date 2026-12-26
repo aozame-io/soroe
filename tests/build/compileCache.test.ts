@@ -195,7 +195,7 @@ async function bundle(root: string, entry: string, plugin: BunPlugin): Promise<s
 async function withPackages(root: string): Promise<void> {
   await mkdir(join(root, 'node_modules'), { recursive: true });
   await Promise.all(
-    ['vue', '@vue', 'svelte', '@soroe', 'satteri', 'typescript'].map((name) =>
+    ['vue', '@vue', 'svelte', '@soroe', 'satteri'].map((name) =>
       symlink(join(repo, 'node_modules', name), join(root, 'node_modules', name)),
     ),
   );

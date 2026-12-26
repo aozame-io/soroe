@@ -1,9 +1,10 @@
 /**
- * 型の宣言（scripts/declarations.ts が書き出した `dts/`）の中の、ほかのファイルを読む所を整えて確かめる。
- * - 相対パスに拡張子を書く（使う側の moduleResolution が node16・nodenext でも解決されるように）
- * - 読む先が宣言だけかを確かめる（1 つでもソースに戻ると、使う側の tsc はそこからまたソースを検査する）
+ * 型の宣言（scripts/declarations.ts が書き出した `dts/`）の中の、ほかのファイルを読む所を確かめる。
+ * - 読む先が宣言だけで、相対パスに拡張子まで書いてあるか（1 つでもソースに戻ると、使う側の tsc はそこからまたソースを
+ *   検査する。拡張子が無いと、使う側の moduleResolution が node16・nodenext のとき、型が全部消える）
+ * - 入口の型からたどれない宣言を消す
  */
-import { readdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, rmdir } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { isRecord, publishManifestOf, TYPES_DIR, type Json } from './publishManifest';
@@ -26,39 +27,11 @@ function insideSpecifiers(text: string): string[] {
     .filter((s) => s.startsWith('.') || s.startsWith('#'));
 }
 
-/**
- * 相対パスを、拡張子まで書いた形にする（`./a` → `./a.js`・`./a/index.js`。その横の a.d.ts が読まれる）。
- * 先に宣言が無ければ undefined。`./a.js` や `./Story.svelte` のように、もう拡張子があるものはそのまま返す
- */
-async function explicit(from: string, specifier: string): Promise<string | undefined> {
-  const base = resolve(dirname(from), specifier);
-  if (/\.[cm]?js$/u.test(specifier))
-    return (await exists(base.replace(/\.[cm]?js$/u, '.d.ts'))) ? specifier : undefined;
-  if (await exists(`${base}.d.ts`)) {
-    // 手で書いた、TypeScript ではないファイルの宣言（copyWritten が Story.d.svelte.ts も置く）は、そのままの名前で読む
-    const twin = base.replace(/\.(?<ext>[a-z]+)$/u, '.d.$<ext>.ts');
-    return twin !== base && (await exists(twin)) ? specifier : `${specifier}.js`;
-  }
-  if (await exists(join(base, 'index.d.ts'))) return `${specifier.replace(/\/$/u, '')}/index.js`;
-  return undefined;
-}
-
-/**
- * 宣言の中の相対パスに拡張子を書く。ソースは拡張子なしで import している（バンドラーの解決）が、使う側の
- * moduleResolution が node16・nodenext（`tsc --init` の既定）だと、拡張子の無い相対パスは解決されず、型が全部消える
- */
-export async function withExtensions(file: string): Promise<void> {
-  const text = await readFile(file, 'utf8');
-  const relatives = [...new Set(insideSpecifiers(text).filter((s) => s.startsWith('.')))];
-  const written = await Promise.all(relatives.map((specifier) => explicit(file, specifier)));
-  let next = text;
-  relatives.forEach((specifier, i) => {
-    const to = written[i];
-    if (to === undefined || to === specifier) return;
-    next = next.replaceAll(`'${specifier}'`, `'${to}'`).replaceAll(`"${specifier}"`, `"${to}"`);
-  });
-  if (next !== text) await writeFile(file, next);
-}
+/** 相対パス（`./a.js`）の先に、宣言（横の a.d.ts）があるか */
+const declared = (from: string, specifier: string): Promise<boolean> =>
+  /\.[cm]?js$/u.test(specifier)
+    ? exists(resolve(dirname(from), specifier).replace(/\.[cm]?js$/u, '.d.ts'))
+    : Promise.resolve(false);
 
 /** `#…` の先が宣言か（公開する package.json の imports で引く。`#vendor/a.js` は横の a.d.ts） */
 function aliasResolves(dir: string, published: Json, specifier: string): Promise<boolean> {
@@ -98,10 +71,7 @@ export async function unclosed(dir: string): Promise<string[]> {
           if (specifier.startsWith('#')) return aliasResolves(dir, published, specifier);
           const target = resolve(dirname(file), specifier);
           // dts/ の外に出る相対パスは、公開物の中のソースを指してしまう
-          return (
-            !relative(root, target).startsWith('..') &&
-            (await explicit(file, specifier)) === specifier
-          );
+          return !relative(root, target).startsWith('..') && (await declared(file, specifier));
         }),
       );
       return specifiers
@@ -118,18 +88,13 @@ function typesTargets(value: unknown): string[] {
   return isRecord(value) ? Object.values(value).flatMap(typesTargets) : [];
 }
 
-/** 宣言 1 つが読む、同じ `dts/` の中の宣言（相対パスと、宣言を指す `#…`）。`.svelte` などは 2 つの名前の両方 */
+/** 宣言 1 つが読む、同じ `dts/` の中の宣言（相対パスと、宣言を指す `#…`） */
 async function reads(dir: string, published: Json, file: string): Promise<string[]> {
   const imports = isRecord(published['imports']) ? published['imports'] : {};
   const found = insideSpecifiers(await readFile(file, 'utf8')).flatMap((specifier) => {
     if (specifier.startsWith('#'))
       return typesTargets(imports[specifier]).map((t) => resolve(dir, t));
-    const base = resolve(dirname(file), specifier);
-    return [
-      base.replace(/\.[cm]?js$/u, '.d.ts'),
-      `${base}.d.ts`,
-      base.replace(/\.(?<ext>[a-z]+)$/u, '.d.$<ext>.ts'),
-    ];
+    return [resolve(dirname(file), specifier).replace(/\.[cm]?js$/u, '.d.ts')];
   });
   const there = await Promise.all(found.map(exists));
   return found.filter((_, i) => there[i] === true);
@@ -148,7 +113,7 @@ async function removeEmpty(folder: string): Promise<void> {
 /**
  * 入口（公開する package.json の exports の `types`）からたどれない宣言を消す。消した数を返す。
  * imports の別名（`#ui` など）は使う側からは読めないので入口ではない。残る宣言が読む別名の先だけが残る。
- * tsc は、入口が import するファイル全部の宣言を書き出すが、宣言どうしが読み合うのはその一部だけ（実装が使うだけの
+ * `bun build --dts` は、入口が import するファイル全部の宣言を書き出すが、宣言どうしが読み合うのはその一部だけ（実装が使うだけの
  * ファイルの型は、どの入口の型にも出てこない）。小さいファイルは入れるときに 1 つずつ時間とディスクを使うので、配らない
  */
 export async function prune(dir: string): Promise<number> {
