@@ -32,11 +32,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Only holds the pad, to name it */
-.turn {
-  display: contents;
-}
-
 /* over the whole device, so that the drag does not go to the story */
 .turn-pad {
   position: absolute;

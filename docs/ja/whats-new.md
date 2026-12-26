@@ -33,6 +33,8 @@ npm view @soroe/soroe dist-tags
 次の不具合を直しました。
 
 - ツールの多いカタログが、ウィンドウの幅によっては固まって動かなくなっていた
+- スクロールしたページを PNG や WebP で保存すると、開いているダイアログや、ドキュメントページの目次のように画面に留まる部分が、
+  スクロールする前の位置に写っていた
 
 ## 0.1.0-alpha.9 {#010-alpha9}
 
@@ -487,4 +489,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2a08be86a057 -->
+<!-- translated from: ff5219b13b4c -->

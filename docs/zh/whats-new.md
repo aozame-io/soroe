@@ -29,6 +29,7 @@ npm view @soroe/soroe dist-tags
 修复：
 
 - 工具较多的目录在某些窗口宽度下页面会失去响应
+- 将滚动后的页面保存为 PNG 或 WebP 时，打开的对话框以及固定在窗口中的部分（例如文档页面的目录）会出现在滚动之前的位置
 
 ## 0.1.0-alpha.9 {#010-alpha9}
 
@@ -387,4 +388,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2a08be86a057 -->
+<!-- translated from: ff5219b13b4c -->

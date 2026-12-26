@@ -36,4 +36,5 @@ export {
   Tree,
   type TreeItem,
   type TreeRow,
+  UiProvider,
 } from '@najimu/ui/preact';

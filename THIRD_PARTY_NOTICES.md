@@ -4,9 +4,9 @@
 
 Soroe installs no dependencies. The libraries its preview runs (Testing Library, user-event,
 jest-dom, Vitest's expect / spy, chai and marked, with their own dependencies), Preact and
-Najimu, with which the catalog's own screens are drawn, modern-screenshot, with which the export addon draws PNG and WebP pictures,
-and postcss-import, which its bundler runs in projects with a PostCSS config, are bundled into `vendor/` when the package is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled
-package with its license. axe-core (MPL-2.0) is not bundled: `@soroe/addon-a11y` depends on it.
+Najimu, with which the catalog's own screens are drawn (it holds modern-screenshot, for PNG and WebP pictures),
+and postcss-import, which its bundler runs in projects with a PostCSS config, are bundled into `vendor/` when the package
+is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled package with its license. axe-core (MPL-2.0) is not bundled: `@soroe/addon-a11y` depends on it.
 
 ## Geist and Geist Mono
 
