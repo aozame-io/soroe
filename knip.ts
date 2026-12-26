@@ -21,6 +21,8 @@ export default {
     // 本体（soroe）
     '.': {
       entry: [
+        // 開発レポートの設定。site.yml が、別に取ってくる Sodatsu に読ませる
+        'sodatsu.config.ts',
         // CLI（package.json の bin）と公開する入口（exports）は knip が自分で見つける。
         // 下の 2 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
         'src/client/preview/runtime.ts',
