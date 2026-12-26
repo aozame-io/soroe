@@ -35,6 +35,7 @@ npm view @soroe/soroe dist-tags
 
 修复：
 
+- args 中含有文件的字节数据时，文档页面会失去响应；代码很长的故事下方不显示“显示代码”。现在字节数据会缩短显示，代码只有前 10 万个字符会着色
 - 工具较多的目录在某些窗口宽度下页面会失去响应
 - 将滚动后的页面保存为 PNG 或 WebP 时，打开的对话框以及固定在窗口中的部分（例如文档页面的目录）会出现在滚动之前的位置
 
@@ -395,4 +396,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 434bb48271ce -->
+<!-- translated from: 8f55f189dc13 -->
