@@ -1,11 +1,12 @@
-import { cx, h, hasClass, icon, tabList, toggleClass } from '#ui';
+import { cx, h, hasClass, tabList, toggleClass } from '#ui';
+import button from '#ui/styles/button';
 
 import { t } from '../i18n';
+import { icon } from '../icons';
 import { mustFind } from './dom';
 import { shortcutLabel } from './settings/shortcuts';
 import { previewSrc } from './urlParams';
 
-import button from '#ui/button.module.css';
 import c from './review/compare.module.css';
 import s from './shell.module.css';
 import side from './sidebar/sidebar.module.css';

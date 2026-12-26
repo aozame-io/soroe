@@ -55,12 +55,12 @@ import { ADDON_ID, EVENTS, GLOBAL_KEY, PANEL_ID, PARAM_KEY, TOOL_ID } from './co
 function Tool(): HTMLElement {
   const [globals, updateGlobals] = useGlobals();
   const active = globals[GLOBAL_KEY] === true;
-  return toolButton(
-    'outline',
-    'Outline elements',
-    () => updateGlobals({ [GLOBAL_KEY]: !active }),
-    active,
-  );
+  return toolButton({
+    icon: 'outline',
+    label: 'Outline elements',
+    onClick: () => updateGlobals({ [GLOBAL_KEY]: !active }),
+    pressed: active,
+  });
 }
 
 function Panel(): HTMLElement {
@@ -173,4 +173,4 @@ export const Default: StoryObj<typeof meta> = {};
 API は同じで、描画だけが違います（Storybook では React 要素、Soroe では DOM を返します）。id とキーは共有の定数ファイルに置き、
 `render` だけをそれぞれ別に書いてください。
 
-<!-- translated from: 6a2b53035cef -->
+<!-- translated from: d13c1af65fec -->

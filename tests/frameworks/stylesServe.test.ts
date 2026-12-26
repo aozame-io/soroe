@@ -105,7 +105,7 @@ describe('the dev server', () => {
     const own = join(import.meta.dir, '../../src/client/preview/styles.css');
     expect(await load({ path: own })).toBeUndefined();
     // soroe's own CSS Modules have the same problem as the project's
-    const button = join(import.meta.dir, '../../packages/ui/src/button.module.css');
+    const button = join(import.meta.dir, '../../src/client/manager/shell.module.css');
     const ownModule = await load({ path: button });
     expect(ownModule?.contents).toStartWith('export {');
   });

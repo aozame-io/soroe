@@ -4,7 +4,7 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { ERROR_ART } from '#ui/errorArt';
+import { errorArtSvg } from '#ui/errorArt';
 
 import { notFound, notFoundHtml, pageLanguage, wantsPage } from '../../src/build/notFoundPage';
 import { serveDir, serverUrl } from '../../src/build/serveStatic';
@@ -66,7 +66,7 @@ describe('the page', () => {
   test('is one file: the tokens and the styles are in it, and it loads nothing', async () => {
     const html = await notFoundHtml('/a', 'en');
     expect(html).toContain('--soroe-base-gray-0:');
-    expect(html).toContain('[data-soroe-theme="dark"]');
+    expect(html).toContain('[data-soroe-theme=dark]');
     expect(html).toContain('min-height: 100dvh');
     expect(html).not.toMatch(/@import|<link|src=|url\(/u);
     expect(html).toContain('<a href="/">Open the catalog</a>');
@@ -74,10 +74,9 @@ describe('the page', () => {
   });
   test('has the drawing of a missing page, hidden from screen readers', async () => {
     const html = await notFoundHtml('/a', 'en');
-    const shapes = /<svg[^>]+aria-hidden="true">(?<shapes>.+?)<\/svg>/u.exec(html)?.groups?.[
-      'shapes'
-    ];
-    expect(shapes?.match(/<(?:rect|circle|path|line) /gu)?.length).toBe(ERROR_ART.notFound.length);
+    const art = errorArtSvg('notFound');
+    expect(art).toContain('aria-hidden="true"');
+    expect(html).toContain(art.slice(art.indexOf('>')));
   });
 });
 

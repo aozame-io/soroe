@@ -1,3 +1,4 @@
+import { cx, drawing, h } from '#ui';
 /** The bar of drawing tools above the canvas. Its buttons stay the same elements, and keep the focus. */
 import {
   arrowUpRight,
@@ -13,10 +14,9 @@ import {
   trash,
   type as letter,
   undo,
-} from '#icons/drawings';
-import { trash as solidTrash } from '#icons/drawings/solid';
-import { cx, drawing, h } from '#ui';
-import type { Act, Can, Pen, Tool } from '#ui/draw/pen';
+} from '#ui/drawings';
+import { trash as solidTrash } from '#ui/drawingsSolid';
+import type { Act, Can, Pen, Tool } from '#ui/pen';
 
 import { t } from '../../client/i18n';
 import type { MessageKey } from '../../client/locales/ja';
@@ -56,14 +56,17 @@ function actButton(
   label: string,
   onClick: () => void,
 ): HTMLButtonElement {
-  const el = toolButton(drawing(...d), label, onClick);
-  el.removeAttribute('aria-pressed');
-  return el;
+  return toolButton({ icon: drawing(...d), label, onClick });
 }
 
 /** A button that shows a color or a width instead of an icon. */
-function sampleButton(label: string, sample: HTMLElement, onClick: () => void): HTMLButtonElement {
-  const el = toolButton(drawing(''), label, onClick);
+function sampleButton(
+  label: string,
+  sample: HTMLElement,
+  onClick: () => void,
+  pressed?: boolean,
+): HTMLButtonElement {
+  const el = toolButton({ icon: drawing(''), label, onClick, pressed });
   el.replaceChildren(sample);
   return el;
 }
@@ -71,18 +74,29 @@ function sampleButton(label: string, sample: HTMLElement, onClick: () => void): 
 export function createBar({ take, act, close: onClose }: Options): Bar {
   const tools = TOOLS.map(([tool, name, d]) => ({
     tool,
-    el: toolButton(drawing(d), t(name), () => take({ tool })),
+    el: toolButton({
+      icon: drawing(d),
+      label: t(name),
+      onClick: () => take({ tool }),
+      pressed: false,
+    }),
   }));
   const colors = COLORS.map(([name, color]) => ({
     color,
-    el: sampleButton(t(name), h('span', { class: s['color'], style: `background: ${color}` }), () =>
-      take({ color }),
+    el: sampleButton(
+      t(name),
+      h('span', { class: s['color'], style: `background: ${color}` }),
+      () => take({ color }),
+      false,
     ),
   }));
   const widths = WIDTHS.map(([name, width]) => ({
     width,
-    el: sampleButton(t(name), h('span', { class: s['width'], style: `height: ${width}px` }), () =>
-      take({ width }),
+    el: sampleButton(
+      t(name),
+      h('span', { class: s['width'], style: `height: ${width}px` }),
+      () => take({ width }),
+      false,
     ),
   }));
   const acts = ACTS.map(([what, name, ...d]) => ({
@@ -97,7 +111,6 @@ export function createBar({ take, act, close: onClose }: Options): Bar {
     more.setAttribute('aria-expanded', String(open));
     el.toggleAttribute('data-open', open);
   });
-  more.removeAttribute('aria-pressed');
   more.setAttribute('aria-expanded', 'false');
 
   const el = h(

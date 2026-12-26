@@ -1,8 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Backgrounds (with grid), outline and viewport tools, in Storybook 9's globals shapes. */
-import { EyeIcon, GridIcon, ImageIcon, SmartphoneIcon, SquareDashedIcon } from '#icons';
-import { Icon, ToolButton, ToolSelect } from '#ui/jsx';
+import { EyeIcon, GridIcon, ImageIcon, SmartphoneIcon, SquareDashedIcon } from '#ui/icons';
+import { ToolButton, ToolSelect } from '#ui/jsx';
 
 import {
   type Background,
@@ -22,6 +22,7 @@ import { VISION_FILTERS } from '../../visionFilters';
 import type { App } from '../app';
 import { toggleOutline } from '../canvas/outline';
 import { freeSize } from '../canvas/viewportResize';
+import { Icon } from '../icon';
 import { globalOf, state } from '../state';
 import { notOnDocs, onDocsPage } from '../storyOnly';
 

@@ -99,7 +99,12 @@ addons.register('acme/lint', () => {
 ### 构建 UI {#building-ui}
 
 `render` 函数返回 DOM。`h(tag, attributes, ...children)` 创建元素；`toolButton`、`toolSelect`（打开取值列表的按钮）、`toolMenu`（复选框列表）、`toolSeparator` 和 `icon` 与
-内置工具栏的外观一致。如果要使用框架，请创建一个元素，并自行挂载到其中。
+内置工具栏的外观一致。
+
+- `toolButton({ icon, label, onClick, pressed, disabled })`：`label` 是按钮的名称和提示。只有可以开启和关闭的工具才需要传入 `pressed`。
+- `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`：`children` 显示在复选框下方。
+
+如果要使用框架，请创建一个元素，并自行挂载到其中。
 
 ## 预览 {#preview}
 
@@ -139,4 +144,4 @@ addons.register('acme/lint', () => {
 - 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
 - 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
 
-<!-- translated from: 98732f58a2a4 -->
+<!-- translated from: 951e9da60636 -->

@@ -4,7 +4,7 @@
  * Soroe adds the ratio that can be kept.
  */
 import { jsx, render } from '#preact';
-import { type Angle, FRONT, isFront } from '#ui/deviceTilt';
+import type { DeviceAngle } from '#ui/devices';
 
 import { viewportGlobal, viewportOptions } from '../../addons';
 import type { App } from '../app';
@@ -23,6 +23,7 @@ import {
   sizeCanvas,
   watchCanvas,
 } from './canvasSize';
+import { FRONT, isFront } from './deviceFrame';
 import { ViewportBar, ViewportHandles } from './viewportFrame';
 import { fitSize, ratioOf, type Side, type Size, turnedRatio } from './viewportSize';
 
@@ -207,7 +208,7 @@ function startDrag(side: Side, e: PointerEvent): void {
   handle.addEventListener('pointercancel', end, { signal });
 }
 
-function turnTo(angle: Angle): void {
+function turnTo(angle: DeviceAngle): void {
   setAngle(angle);
   draw();
 }

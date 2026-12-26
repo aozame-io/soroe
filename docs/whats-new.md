@@ -20,6 +20,19 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-alpha.9
+
+In the source, not on npm yet.
+
+Changed:
+
+- Addons call [`toolButton` and `toolMenu`](./addons/addons-api.md#building-ui) with one object: `toolButton('copy', 'Copy', onClick)` is now
+  `toolButton({ icon: 'copy', label: 'Copy', onClick })`. What was the `footer` of `toolMenu` comes after the object
+
+Fixed:
+
+- In a catalog with many tools, the page stopped responding at some widths of the window
+
 ## 0.1.0-alpha.9
 
 Added to the catalog since 0.1.0-alpha.8:

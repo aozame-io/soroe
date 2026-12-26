@@ -1,5 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import type { ComponentChildren } from '#preact';
+import { cx } from '#ui';
 /** One row of the sidebar tree: the entry, its ⋯ button, and the toggle of a story's tests. */
 import {
   ChevronRightIcon,
@@ -8,14 +10,13 @@ import {
   FileTextIcon,
   FlaskIcon,
   FolderIcon,
-} from '#icons';
-import type { ComponentChildren } from '#preact';
-import { cx } from '#ui';
-import { Icon, IconButton } from '#ui/jsx';
+} from '#ui/icons';
+import { IconButton } from '#ui/jsx';
 
 import { STATUS_DESCRIPTIONS, statusValueShortName } from '../../../status/statusStore';
 import { t } from '../../i18n';
 import { Dom } from '../canvas/view';
+import { Icon } from '../icon';
 import type { SidebarItem, SidebarOptions } from './sidebarOptions';
 import { statusIcons, statusRowClass, type RowStatus } from './sidebarStatus';
 import { rowId, type TreeNode } from './sidebarTree';

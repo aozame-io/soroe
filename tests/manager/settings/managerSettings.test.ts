@@ -48,13 +48,13 @@ describe('settings pages', () => {
   test('a /settings/ path opens the page instead of the canvas', () => {
     expect(app().classList.contains('is-page')).toBe(true);
     expect($('.soroe-settings h1').textContent).toBe('Keyboard shortcuts');
-    expect($$('.soroe-settings .soroe-tab').map((t) => t.textContent)).toEqual([
+    expect($$('.soroe-settings .soroe-tabs-tab').map((t) => t.textContent)).toEqual([
       'About',
       'Keyboard shortcuts',
       'Language',
       'Theme',
     ]);
-    expect($('.soroe-tab[aria-selected="true"]').textContent).toBe('Keyboard shortcuts');
+    expect($('.soroe-tabs-tab[aria-selected="true"]').textContent).toBe('Keyboard shortcuts');
     // every Storybook command, then the addon's
     expect($$('.soroe-shortcut-row span:first-child').map((s) => s.textContent)).toContain(
       'Open story in editor',
@@ -89,7 +89,7 @@ describe('settings pages', () => {
     key('b', { code: 'KeyB', altKey: true }, panel);
     await flush();
     expect(panel.getAttribute('aria-invalid')).toBe('true');
-    expect(panel.classList.contains('is-invalid')).toBe(true);
+    expect(panel.classList.contains('soroe-field-is-invalid')).toBe(true);
     panel.dispatchEvent(new Event('blur'));
     await flush();
     expect(panel.value).toBe('Alt A');
@@ -125,7 +125,7 @@ describe('settings pages', () => {
   });
 
   test('tabs, Escape and the close button', () => {
-    $$('.soroe-settings .soroe-tab')[0]?.click();
+    $$('.soroe-settings .soroe-tabs-tab')[0]?.click();
     expect(path()).toBe('/settings/about');
     expect($('.soroe-about').textContent).toContain('You are on soroe 0.0.9.');
     // the name `soroe` is not ours on npm
@@ -156,7 +156,7 @@ describe('settings pages', () => {
     api?.changeSettingsTab('shortcuts');
     expect(path()).toBe('/story/button--primary');
     api?.changeSettingsTab('about');
-    expect($$('.soroe-settings .soroe-tab').map((t) => t.textContent)).toEqual([
+    expect($$('.soroe-settings .soroe-tabs-tab').map((t) => t.textContent)).toEqual([
       'About',
       'Language',
       'Theme',

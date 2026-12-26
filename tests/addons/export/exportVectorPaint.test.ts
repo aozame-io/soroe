@@ -4,14 +4,13 @@
  */
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
-import type { toVector as ToVector } from '#ui/picture/vector';
-
+import type { vector as Vector } from '../../../src/addons/export/capture';
 import { urlOf } from '../../dom';
 import { find, look, page, place, root } from '../../exportPage';
 
-let toVector: typeof ToVector;
+let vector: typeof Vector;
 beforeAll(async () => {
-  ({ toVector } = await import('#ui/picture/vector'));
+  ({ vector } = await import('../../../src/addons/export/capture'));
 });
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -23,7 +22,7 @@ const AREA = { x: 0, y: 0, w: 200, h: 100 };
 const FONT = 'font-family="Inter, sans-serif" font-size="16" fill="#000000" xml:space="preserve"';
 
 async function picture(): Promise<{ defs: string; body: string; skipped: string[] }> {
-  const { svg, skipped } = await toVector(AREA);
+  const { svg, skipped } = await vector(AREA);
   const inner = svg.slice(svg.indexOf('>') + 1, -'</svg>'.length);
   const defs = /^<defs>(?<defs>.*?)<\/defs>/su.exec(inner)?.groups?.['defs'] ?? '';
   return { defs, body: inner.replace(/^<defs>.*?<\/defs>/su, ''), skipped };

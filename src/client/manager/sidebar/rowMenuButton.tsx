@@ -1,10 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { EllipsisIcon } from '#icons';
-import { Icon, Tool } from '#ui/jsx';
+import { EllipsisIcon } from '#ui/icons';
+import { Tool } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { hasRowMenu, openRowMenuFrom, registerRowMenu, rowMenuRole } from './rowMenu';
 import type { TreeNode } from './sidebarTree';
 

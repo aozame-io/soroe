@@ -50,6 +50,6 @@ export function renderPanel(app: App): void {
     body.show(active.render(ctx, panelBody));
   } catch (error) {
     console.error(`[soroe] panel "${active.id}" failed to render`, error);
-    body.show(errorBox(String(error)));
+    body.show(errorBox({}, String(error)));
   }
 }

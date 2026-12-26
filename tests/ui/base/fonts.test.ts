@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import { buildStatic } from '../../../src/build/static';
 import { themes, themeToCssVars } from '../../../src/theming';
+import { tokensOf } from '../readTokens';
 
 const out = await mkdtemp(join(tmpdir(), 'soroe-fonts-'));
 afterAll(() => rm(out, { recursive: true, force: true }));
@@ -66,14 +67,10 @@ test("a theme sets the fonts only when it has its own: Soroe's differ by languag
   expect(vars['--soroe-font-mono']).toBe('Menlo');
 });
 
-test('the font of `themes` is the one of the design system', async () => {
-  const css = await Bun.file(
-    join(import.meta.dir, '../../../packages/ui/src/tokens/purpose.css'),
-  ).text();
+test('the font of `themes` is the one of the screens', () => {
   const families = (text = ''): string[] =>
     text.split(',').map((f) => f.trim().replaceAll(/["']/gu, ''));
-  const token = (name: string): string | undefined =>
-    new RegExp(`${name}:(?<value>[^;]+);`, 'u').exec(css)?.groups?.['value'];
+  const token = (name: string): string | undefined => tokensOf('light').get(name);
   expect(families(themes.light.fontBase)).toEqual(families(token('--soroe-font')));
   expect(families(themes.light.fontCode)).toEqual(families(token('--soroe-font-mono')));
 });

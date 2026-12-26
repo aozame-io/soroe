@@ -3,16 +3,14 @@
  * which reads any pixel; where there is none, the user points at an element in the canvas.
  */
 import { menuAnchor } from '#ui';
-import { sameColor } from '#ui/page/color';
-import type { Rgba } from '#ui/page/contrast';
-import { pickPixel } from '#ui/page/pixel';
-import type { Picked } from '#ui/page/pointer';
+import { sameColor, type Rgba } from '#ui/color';
+import { pickPixel } from '#ui/pixel';
 
 import { t } from '../../client/i18n';
 import { addons, type API, toolButton, types } from '../../manager';
 import { drawnAgain } from '../stayOpen';
 import { resultBox, type Result } from './result';
-import { ADDON_ID, LOOKUP, PICKED, POINT, VARIABLES } from './shared';
+import { ADDON_ID, LOOKUP, PICKED, POINT, type Picked, VARIABLES } from './shared';
 
 /** The "…" button of the toolbar, for a tool in its box, which closes when the tool is pressed. */
 const standIn = (tool: HTMLElement): HTMLElement | null =>
@@ -28,7 +26,12 @@ function createTool(api: API): { el: HTMLElement; label: () => void; pick: () =>
   let result: Result | undefined;
   let box: HTMLElement | undefined;
 
-  const tool = toolButton('eyedropper', title(), () => pick());
+  const tool = toolButton({
+    icon: 'eyedropper',
+    label: title(),
+    onClick: () => pick(),
+    pressed: false,
+  });
   const el = menuAnchor({}, tool);
 
   const mark = (): void => {

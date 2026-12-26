@@ -1,7 +1,6 @@
 /** A button of the sidebar with a box that opens below it (./sidebarMenu.tsx, ./tagFilterPanel.tsx). */
 import { render, type ComponentChildren } from '#preact';
-import { menuAnchor } from '#ui';
-import { menuItemForKey } from '#ui/keys';
+import { menuAnchor, menuItemForKey } from '#ui';
 
 /** What gets the focus in an open box. */
 const FIRST = ':is([role="menu"], [role="dialog"]) :is(button, input, a)';

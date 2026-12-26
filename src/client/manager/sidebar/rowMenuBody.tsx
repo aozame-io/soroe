@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import type { Icon } from '#icons';
+import type { Icon } from '#ui/icons';
 import { MenuItem } from '#ui/jsx';
 
 import { t } from '../../i18n';

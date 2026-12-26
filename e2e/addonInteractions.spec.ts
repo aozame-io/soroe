@@ -12,7 +12,7 @@ test.describe('addon-interactions', () => {
     const steps = catalog.panelContent().locator(`${part('play')} ol > li`);
     await expect(steps.filter({ hasText: 'type "hello"' })).toHaveCount(1);
     await expect(steps.filter({ hasText: 'counter shows 5/10' })).toHaveCount(1);
-    await expect(steps.locator(`${part('dot')}${part('is-danger')}`)).toHaveCount(0);
+    await expect(steps.locator(`.soroe-badge-dot.soroe-badge-is-danger`)).toHaveCount(0);
     await expect(catalog.previewRoot().locator('input')).toHaveValue('hello');
   });
 
@@ -104,7 +104,7 @@ test.describe('addon-interactions', () => {
   test('should mark the tab of a story with a play function', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-forms-textfield--typing');
     await expect(
-      catalog.page.getByRole('tab', { name: /^Interactions/u }).locator(part('dot')),
+      catalog.page.getByRole('tab', { name: /^Interactions/u }).locator('.soroe-badge-dot'),
     ).toHaveClass(/is-success/u);
   });
 

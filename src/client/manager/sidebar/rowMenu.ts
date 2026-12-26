@@ -1,12 +1,11 @@
+import { jsx, render } from '#preact';
+import { menuBody, menuItemForKey } from '#ui';
 /**
  * The ⋯ menu of sidebar rows (dev server only), with Storybook's entries: open the story file in the
  * editor, copy the story name, expand or collapse everything in a section, and run the tests of the
  * stories in the row. Ctrl/⌘+Shift+U opens it for the focused row, or for the selected story.
  */
-import { CopyIcon, ExpandIcon, FileIcon, FileTextIcon, PencilIcon } from '#icons';
-import { jsx, render } from '#preact';
-import { menuBody } from '#ui';
-import { menuItemForKey } from '#ui/keys';
+import { CopyIcon, ExpandIcon, FileIcon, FileTextIcon, PencilIcon } from '#ui/icons';
 
 import { t } from '../../i18n';
 import type { App } from '../app';

@@ -1,15 +1,14 @@
 /** The rulers of the measure addon (happy-dom; e2e/addonMeasure.spec.ts has the real layout). */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import type { Rulers } from '#ui/page/rulers';
+import type { Rulers } from '#ui/rulers';
 
 import { setupDom } from '../../dom';
 
 setupDom('<div id="a"></div><div id="b"></div><input id="field" />');
 
 test('the hover boxes: focus by Tab, a pause, and a canvas that is zoomed', async () => {
-  const { canvasScale } = await import('#ui/page/scale');
-  const { createHoverOverlay } = await import('#ui/page/overlay');
+  const { canvasScale, createHoverOverlay } = await import('#ui/overlay');
   const drawn: (string | undefined)[] = [];
   const overlay = createHoverOverlay({
     name: 'soroeTest',
@@ -90,7 +89,7 @@ describe('on the page', () => {
   };
 
   beforeAll(async () => {
-    const { createRulers } = await import('#ui/page/rulers');
+    const { createRulers } = await import('#ui/rulers');
     document.elementFromPoint = () => under;
     document.elementsFromPoint = () => (under === null ? [] : [under]);
     HTMLElement.prototype.setPointerCapture = () => undefined;
@@ -102,8 +101,10 @@ describe('on the page', () => {
     };
     place('#a', new DOMRect(100, 100, 50, 20));
     place('#b', new DOMRect(100, 160, 50, 20));
-    rulers = createRulers((next) => {
-      paused.push(next);
+    rulers = createRulers({
+      onPause: (next) => {
+        paused.push(next);
+      },
     });
   });
   afterEach(() => {
@@ -242,7 +243,7 @@ describe('on the page', () => {
     expect(guides()).toHaveLength(0);
   });
 
-  test('the scales mark the hovered element; the hint stays away once closed', async () => {
+  test('the scales mark the hovered element', () => {
     rulers.enable();
     rulers.shade(document.querySelector('#a'));
     expect(find('.top .shade').style.left).toBe('100px');
@@ -250,29 +251,5 @@ describe('on the page', () => {
     rulers.shade(null);
     expect(find('.top .shade').hidden).toBe(true);
     rulers.disable();
-
-    const { createHint } = await import('#ui/page/hint');
-    const { sayWith } = await import('#ui/page/say');
-    localStorage.clear();
-    const hint = createHint(sayWith());
-    hint.label();
-    expect(hint.el.textContent).toContain('Drag to measure. Hold Alt');
-    hint.el.querySelector('button')?.click();
-    hint.dismiss();
-    expect(createHint(sayWith()).el.hidden).toBe(true);
-
-    // With storage off it still shows, and closes
-    const { localStorage: storage } = globalThis;
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      get: () => {
-        throw new DOMException('off', 'SecurityError');
-      },
-    });
-    const again = createHint(sayWith());
-    expect(again.el.hidden).toBe(false);
-    again.dismiss();
-    expect(again.el.hidden).toBe(true);
-    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
   });
 });

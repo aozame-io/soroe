@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { cx } from '#ui';
 /** Contents of the Actions, Interactions and Code tabs. */
 import {
   ChevronLeftIcon,
@@ -10,19 +11,17 @@ import {
   SkipBackIcon,
   SkipForwardIcon,
   TrashIcon,
-} from '#icons';
-import { cx } from '#ui';
+} from '#ui/icons';
 import {
   Badge,
   Button,
   Dot,
   Empty,
   ErrorBox,
-  Icon,
   IconButton,
-  Log,
+  LogList,
   Muted,
-  PanelHead,
+  PanelHeader,
   Switch,
 } from '#ui/jsx';
 
@@ -31,6 +30,7 @@ import type { PlayStatus, PlayStep } from '../../channel';
 import { highlightInto } from '../../highlight';
 import { t, tNodes } from '../../i18n';
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { state } from '../state';
 import { isHeld, runInteractions, setAutoplay } from '../toolbar/autoplay';
 import { copy } from '../ui';
@@ -54,7 +54,7 @@ export function ActionsPanel({ app }: { app: App }) {
   const open = expandLevel();
   return (
     <div>
-      <PanelHead>
+      <PanelHeader>
         <Muted>{t(calls === 1 ? '{n} call' : '{n} calls', { n: calls })}</Muted>
         <Button
           onClick={() => {
@@ -65,9 +65,9 @@ export function ActionsPanel({ app }: { app: App }) {
           <Icon name={TrashIcon} />
           {t('Clear')}
         </Button>
-      </PanelHead>
+      </PanelHeader>
       {actions.length > 0 ? (
-        <Log>
+        <LogList>
           {actions.toReversed().map((a) => (
             <li key={a.id}>
               <div class={s['call']}>
@@ -81,7 +81,7 @@ export function ActionsPanel({ app }: { app: App }) {
               </div>
             </li>
           ))}
-        </Log>
+        </LogList>
       ) : (
         <Empty>
           {tNodes(

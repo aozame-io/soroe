@@ -1,4 +1,5 @@
-import { h } from '#ui/dom';
+import { h } from '#ui';
+import b from '#ui/styles/button';
 
 /**
  * An arg without a value, as in Storybook: a "Set boolean" button instead of a switch that looks
@@ -8,8 +9,6 @@ import { h } from '#ui/dom';
 import type { ArgType } from '../../types';
 import { t, uiLang } from '../i18n';
 import type { Input } from './pickers';
-
-import b from '#ui/button.module.css';
 
 const isArray = (type: ArgType['type']): boolean =>
   (typeof type === 'string' ? type : type?.name) === 'array';
@@ -36,7 +35,7 @@ export function unsetButton(
     'button',
     {
       type: 'button',
-      class: b['btn'],
+      class: b.btn,
       id: `set-${input.id}`,
       'aria-label': `${words}: ${input.name}`,
       ...uiLang(),

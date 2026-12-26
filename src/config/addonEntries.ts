@@ -6,10 +6,10 @@ import { ownPath } from '../ownPaths';
 import type { ResolvedConfig } from './config';
 
 const MANAGER_MAIN = ownPath('#internal/client/manager/main');
-/** The tokens, then what uses them. The sizes for fingers go last: they replace others. */
+/** The tokens, then what uses them. */
 const MANAGER_STYLES = [
   ownPath('#ui/tokens.css'),
-  ownPath('#ui/tokens/touch.css'),
+  ownPath('#ui/scheme.css'),
   ownPath('#internal/client/manager/styles.css'),
 ];
 

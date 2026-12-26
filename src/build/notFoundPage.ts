@@ -8,11 +8,7 @@ import { errorArtSvg } from '#ui/errorArt';
 import { ownPath } from '../ownPaths';
 import { FIRST_PAINT } from './managerHtml';
 
-const TOKENS = [
-  ownPath('#ui/tokens/base.css'),
-  ownPath('#ui/tokens/purpose.css'),
-  ownPath('#ui/tokens/scheme.css'),
-];
+const TOKENS = [ownPath('#ui/tokens.css'), ownPath('#ui/scheme.css')];
 const PAGE_CSS = ownPath('#internal/build/notFoundPage.css');
 
 type Words = { title: string; text: (path: string) => string; link: string };

@@ -47,7 +47,7 @@ describe('the boxes of an element', () => {
   };
 
   test('margin, border, padding and content are where the browser lays them out', async () => {
-    const { createHoverOverlay } = await import('#ui/page/overlay');
+    const { createHoverOverlay } = await import('#ui/overlay');
     const overlay = createHoverOverlay({ name: 'soroeTest', label: () => 'x' });
     const el = target(new DOMRect(100, 200, 300, 150));
     let under: Element | null = el;
@@ -98,7 +98,7 @@ describe('the boxes of an element', () => {
   });
 
   test('it is drawn again only for another element, and never after it is off', async () => {
-    const { createHoverOverlay } = await import('#ui/page/overlay');
+    const { createHoverOverlay } = await import('#ui/overlay');
     let drawn = 0;
     const overlay = createHoverOverlay({
       name: 'soroeTest',
@@ -119,17 +119,8 @@ describe('the boxes of an element', () => {
     expect(drawn).toBe(1);
   });
 
-  test('four equal sides are one number', async () => {
-    const { formatSides, px } = await import('#ui/page/overlay');
-    expect(formatSides({ top: 4, right: 4, bottom: 4, left: 4 })).toBe('4');
-    expect(formatSides({ top: 4, right: 4, bottom: 4, left: 5 })).toBe('4 4 4 5');
-    expect(formatSides({ top: 4, right: 4, bottom: 5, left: 4 })).toBe('4 4 5 4');
-    expect(formatSides({ top: 1, right: 4, bottom: 4, left: 4 })).toBe('1 4 4 4');
-    expect(px(1.006)).toBe('1.01');
-  });
-
   test('the element at a point: inside shadow roots, and not a ruler', async () => {
-    const { elementAt } = await import('#ui/page/overlay');
+    const { elementAt } = await import('#ui/overlay');
     const host = document.createElement('div');
     const shadow = host.attachShadow({ mode: 'open' });
     const inner = document.createElement('b');
@@ -195,7 +186,7 @@ test('Measure follows its global: boxes and rulers on stories, nothing on docs p
   show(true);
   // Turned off while the rulers are still loading: they do not come
   show(false);
-  await import('#ui/page/rulers');
+  await import('#ui/rulers');
   await Bun.sleep(5);
   expect([boxes(), rulers()]).toEqual([null, null]);
 

@@ -1,17 +1,18 @@
+import { drawing, keepFocus, type SelectItem, toggleSelectList, tool } from '#ui';
 /**
  * Export addon (manager): a toolbar button whose list saves what the canvas shows as a PNG, WebP or SVG
  * picture or as a PDF, and, in a built catalog, the catalog itself as a ZIP archive or into a folder.
  */
-import { download as downloadIcon } from '#icons/drawings';
-import { drawing, icon, keepFocus, type SelectItem, toggleSelectList, tool } from '#ui';
-import { download } from '#ui/picture/download';
+import { download as downloadIcon } from '#ui/drawings';
 
 import { t } from '../../client/i18n';
+import { icon } from '../../client/icons';
 import { config } from '../../client/manager/state';
 import { onDocsPage, onGrid } from '../../client/manager/storyOnly';
 import { SET_GLOBALS } from '../../coreEvents';
 import { addons, type API, types } from '../../manager';
 import { catalogFiles, writeCatalog, zipCatalog } from './catalog';
+import { download } from './download';
 import { type Progress, type ProgressNote, progressNote } from './progressNote';
 import {
   ADDON_ID,

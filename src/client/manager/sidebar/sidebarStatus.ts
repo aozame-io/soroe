@@ -13,7 +13,7 @@ import {
   RingIcon,
   WarningIcon,
   type Icon,
-} from '#icons';
+} from '#ui/icons';
 
 import {
   mostCriticalStatus,

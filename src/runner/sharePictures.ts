@@ -1,6 +1,6 @@
 /**
  * The pictures of the links to stories (`share.pictures`): each story as `soroe test --visual` sees it, on
- * the card of packages/ui. Taken from the finished build, so that a build without them does none of this.
+ * the card of Najimu. Taken from the finished build, so that a build without them does none of this.
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

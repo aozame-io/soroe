@@ -14,7 +14,7 @@ export const READY = `${ADDON_ID}/ready`;
 /** Preview → manager: Escape was pressed in the canvas. */
 export const CLOSE = `${ADDON_ID}/close`;
 
-/** They are drawn on a page of any color, so each has a line around it (packages/ui/draw/look.ts). */
+/** They are drawn on a page of any color, so each has a line around it. */
 export const COLORS = [
   ['Red', '#e5232e'],
   ['Yellow', '#ffc400'],

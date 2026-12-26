@@ -1,15 +1,16 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { LanguageIcon, PaletteIcon, SettingsIcon } from '#icons';
 /**
  * The menu next to the brand, as Storybook's: the settings pages, the layout toggles, moving
  * between stories, and addon shortcuts registered with `showInMenu`.
  */
 import { type ComponentProps, Fragment } from '#preact';
-import { Icon, MenuBody, MenuItem, MenuSeparator, Tool } from '#ui/jsx';
+import { LanguageIcon, PaletteIcon, SettingsIcon } from '#ui/icons';
+import { MenuBody, MenuItem, MenuSeparator, Tool } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { isNarrow } from '../narrow';
 import { toggleLargePanel } from '../panels/panelResizer';
 import { isPanelLarge } from '../panels/panelSize';

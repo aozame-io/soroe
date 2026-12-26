@@ -1,6 +1,5 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, WarningIcon } from '#icons';
 /**
  * The review page (`?path=/review/`): the review's title and summary, its groups of stories as
  * live previews, and banners for a newer review and for files changed since this one was made. In a
@@ -8,10 +7,12 @@ import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, WarningIcon } f
  */
 import { useEffect, useId, useState } from '#preact';
 import { cx } from '#ui';
-import { Button, Icon, Tool } from '#ui/jsx';
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, WarningIcon } from '#ui/icons';
+import { Button, Tool } from '#ui/jsx';
 
 import type { IndexEntry, StoryIndex } from '../../../types';
 import { t } from '../../i18n';
+import { Icon } from '../icon';
 import { InlineMarkdown } from '../inlineMarkdown';
 import { ago } from '../relativeTime';
 import { copy } from '../ui';

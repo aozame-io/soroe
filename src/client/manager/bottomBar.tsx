@@ -4,11 +4,12 @@
  * The bar at the bottom of a narrow window, as in Storybook: which story this is, which opens the
  * sidebar, and the button of the addon panel, both where the thumb is.
  */
-import { PanelBottomIcon, PanelLeftIcon, PanelRightIcon } from '#icons';
-import { Button, Icon, ToolButton } from '#ui/jsx';
+import { PanelBottomIcon, PanelLeftIcon, PanelRightIcon } from '#ui/icons';
+import { Button, ToolButton } from '#ui/jsx';
 
 import { t } from '../i18n';
 import type { App } from './app';
+import { Icon } from './icon';
 import { revealSidebar, shownParts, togglePanel } from './layout';
 import { hasBottomBar } from './narrow';
 import { onRight } from './panels/panelSize';

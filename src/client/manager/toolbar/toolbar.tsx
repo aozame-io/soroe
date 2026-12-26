@@ -1,5 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+/** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
+import type { ComponentChildren } from '#preact';
 import {
   CompareIcon,
   CopyIcon,
@@ -13,10 +15,8 @@ import {
   PencilIcon,
   PlayIcon,
   ReloadIcon,
-} from '#icons';
-/** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
-import type { ComponentChildren } from '#preact';
-import { Badge, Icon, Tool, ToolButton, ToolSeparator } from '#ui/jsx';
+} from '#ui/icons';
+import { Badge, Tool, ToolButton, ToolSeparator } from '#ui/jsx';
 
 import { THEME_GLOBAL } from '../../../addons/themes/shared';
 import { t } from '../../i18n';
@@ -24,6 +24,7 @@ import type { App } from '../app';
 import { restartGrid } from '../canvas/grid';
 import { Shown } from '../canvas/view';
 import { isLanguageGlobal } from '../componentSettings';
+import { Icon } from '../icon';
 import { toggleFullscreen, togglePanel, toggleSidebar } from '../layout';
 import { hasBottomBar } from '../narrow';
 import { openSelectedInEditor, selectedFile } from '../openInEditor';

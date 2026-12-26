@@ -10,7 +10,7 @@
 
 - どこに何を置き、何が何を import してよいかは docs/ARCHITECTURE.md。`mise run lint:arch` が import を辿って確かめる（check と pre-push に入っている）。
 - `src/` の直下にはファイルを足さない。話題のフォルダ（`src/visual/` など。表は docs/ARCHITECTURE.md）に置く。フォルダには層の並びがあり、下の層は上の層を import しない。
-- ブラウザーで動くコード（`src/client`・`src/renderers`・`src/addons`・`packages/ui`）から辿れるファイルで、`node:*`・`Bun.*` を使わない。
+- ブラウザーで動くコード（`src/client`・`src/renderers`・`src/addons`）から辿れるファイルで、`node:*`・`Bun.*` を使わない。
 - lint:arch で落ちたら、`dev-tools.config.ts` の `known` や `over` に足さずに、置き場所か読み方を直す。`known` は、前からある違反を減らしていくための一覧。
 - ファイルやフォルダを動かすときは `mise run move -- <今の場所> <新しい場所>`。import・`#internal/...`・package.json の exports・設定・ドキュメントのパスまで直す。
 
@@ -58,9 +58,9 @@
 - `mise run test:budget`（CI の check ジョブ）が、公開する tarball のファイルの数・大きさと、examples/react のビルドが読むモジュール・書き出すファイルの量を、上限と比べる。
 - 落ちたら、まず減らせないかを見る（使う側が読まないファイルを配っていないか、ビルドで要らないモジュールを読んでいないか）。要る増加なら `mise run test:budget -- --update` で上限を上げ、何が増えたかを PR に書く。
 
-## 画面の見た目（packages/ui）
+## 画面の見た目（Najimu の部品）
 
-- Soroe 自身の画面の色・文字・余白・部品は `packages/ui`（デザインシステム）にある。決まりは `docs/UI.md`。アプリで使う部品のライブラリは Najimu（<https://github.com/aozame-io/najimu>）にあり、ここには足さない。
+- Soroe 自身の画面の部品・アイコン・トークンは Najimu（<https://github.com/aozame-io/najimu>）のもの。使う分だけを `scripts/vendor/ui/` に並べ、`vendor/ui/` に束ねて `#ui`・`#ui/jsx` から読む。写しを持たず、足りないものや直したいものは Najimu に頼む。決まりは `docs/UI.md`。
 - スタイルは CSS Modules（`*.module.css`）で書き、値は `--soroe-*` のトークンで書く。Stylelint の `soroe/*` が止める。外すときは `stylelint-disable-next-line <ルール> -- <理由>`。
 
 ## PR に付けるレビューの手引き（pr-review-notes スキル）

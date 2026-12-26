@@ -1,23 +1,11 @@
 /** The preview half of the devtools addon, driven through its hooks (happy-dom). */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { rulesOf } from '#ui/page/styleSheets';
-
 import type { PreviewApi } from '../../../src/previewApi';
 import type { StoryContext } from '../../../src/types';
 import { flush, setupDom } from '../../dom';
 
 setupDom('<div id="storybook-root"></div>');
-
-test('style sheets of another origin have no readable rules', () => {
-  const sheet = new CSSStyleSheet();
-  Object.defineProperty(sheet, 'cssRules', {
-    get: () => {
-      throw new DOMException('no access', 'SecurityError');
-    },
-  });
-  expect(rulesOf(sheet)).toEqual([]);
-});
 
 describe('preview half', () => {
   type Hook = (context: StoryContext) => unknown;

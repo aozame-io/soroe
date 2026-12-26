@@ -1,5 +1,5 @@
 /** `code`, **bold** and links of a one-line description, as DOM nodes (never as HTML text). */
-import { h } from '#ui/dom';
+import { h } from '#ui';
 
 const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/gu;
 const LINK = /^\[(?<label>[^\]]+)\]\((?<href>[^)]+)\)$/u;

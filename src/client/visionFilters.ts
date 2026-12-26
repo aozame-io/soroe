@@ -1,5 +1,5 @@
 /** Names of the vision simulator's filters (Storybook a11y addon's `globals.vision`). Browser-safe, no DOM. */
-import { VISION } from '#ui/page/vision';
+import { VISION } from '#ui/vision';
 
 import type { MessageKey } from './locales/ja';
 

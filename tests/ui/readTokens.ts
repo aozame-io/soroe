@@ -1,42 +1,52 @@
-/** tokens/*.css を読む。値の元は CSS だけにして、カタログの表も試験もここから作る。 */
+/**
+ * vendor/ui/tokens.css（Najimu のトークン。名前だけ `--soroe-*` に替えたもの）を読む。
+ * 読みやすさ（文字の大きさや明るさの差）は Najimu の試験が守る。ここの試験は、Soroe が同じ値を書いている所と比べる。
+ */
+import { join } from 'node:path';
 
-/** 宣言のまとまり（セレクターと、その中の変数） */
-type Block = { selectors: string[]; vars: Map<string, string> };
-
-const COMMENT = /\/\*[\s\S]*?\*\//gu;
+const DECLARATION = /(?<name>--[\w-]+)\s*:\s*(?<value>[^;]+)(?:;|$)/gu;
 const BLOCK = /(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/gu;
-const DECLARATION = /(?<name>--[\w-]+)\s*:\s*(?<value>[^;]+);/gu;
+/** `@media` の中。指で触る画面の大きさなど */
+const MEDIA = /@media ?(?<query>[^{]+)\{(?<rules>(?:[^{}]+\{[^{}]*\})*)\}/gu;
 
-const variables = (body = ''): Map<string, string> =>
-  new Map(
-    Array.from(body.matchAll(DECLARATION), ({ groups }) => [
-      groups?.['name'] ?? '',
-      (groups?.['value'] ?? '').replaceAll(/\s+/gu, ' ').trim(),
-    ]),
-  );
-
-/** 入れ子と @ 規則は tokens/ に無いので扱わない */
-export function parseBlocks(css: string): Block[] {
-  return Array.from(css.replaceAll(COMMENT, '').matchAll(BLOCK), ({ groups }) => ({
-    selectors: (groups?.['selectors'] ?? '').split(',').map((x) => x.trim()),
-    vars: variables(groups?.['body']),
-  }));
-}
-
+export type Tokens = ReadonlyMap<string, string>;
 export type Theme = 'light' | 'dark';
 
-/** そのテーマで効く値。ダークは :root（ライト）に重ねる */
-export function tokensOf(css: string, theme: Theme): Map<string, string> {
-  const wanted = theme === 'dark' ? [':root', '[data-soroe-theme="dark"]'] : [':root'];
+const css = await Bun.file(join(import.meta.dir, '../../vendor/ui/tokens.css')).text();
+
+function read(rules: string, wanted: readonly string[]): Tokens {
+  const blocks = Array.from(rules.matchAll(BLOCK), ({ groups }) => ({
+    selectors: (groups?.['selectors'] ?? '').split(',').map((x) => x.trim()),
+    body: groups?.['body'] ?? '',
+  }));
   return new Map(
-    parseBlocks(css)
-      .filter(({ selectors }) => wanted.some((w) => selectors.includes(w)))
-      .flatMap(({ vars }) => vars.entries().toArray()),
+    blocks
+      .filter(({ selectors }) => wanted.some((one) => selectors.includes(one)))
+      .flatMap(({ body }) =>
+        Array.from(body.matchAll(DECLARATION), ({ groups }): [string, string] => [
+          groups?.['name'] ?? '',
+          (groups?.['value'] ?? '').trim(),
+        ]),
+      ),
   );
+}
+
+const outside = css.replaceAll(MEDIA, '');
+
+/** そのテーマで効く値。ダークは :root（ライト）に重ねる */
+export const tokensOf = (theme: Theme): Tokens =>
+  read(outside, theme === 'dark' ? [':root', '[data-soroe-theme=dark]'] : [':root']);
+
+/** 指で触る画面で、ふつうの値と替わるもの */
+export function touchTokens(): Tokens {
+  const rules = Array.from(css.matchAll(MEDIA), ({ groups }) => groups).find(
+    (groups) => groups?.['query'] === '(pointer:coarse)',
+  );
+  return read(rules?.['rules'] ?? '', [':root']);
 }
 
 /** var(--…) を値までたどる。無い名前はそのまま残る */
-export function resolveToken(tokens: ReadonlyMap<string, string>, name: string): string {
+export function resolveToken(tokens: Tokens, name: string): string {
   const seen = new Set<string>();
   const follow = (value: string): string =>
     value.replaceAll(/var\((?<n>--[\w-]+)\)/gu, (whole, n: string) => {

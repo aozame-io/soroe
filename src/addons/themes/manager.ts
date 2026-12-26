@@ -44,13 +44,12 @@ function ThemesTool(): HTMLElement | null {
   const modes = lightAndDark(items);
   if (modes !== undefined) {
     const dark = selected === modes.dark.value;
-    return toolButton(
-      dark ? 'sun' : 'moon',
-      modeLabel(dark, override !== undefined),
-      () => choose((dark ? modes.light : modes.dark).value),
-      undefined,
-      override !== undefined,
-    );
+    return toolButton({
+      icon: dark ? 'sun' : 'moon',
+      label: modeLabel(dark, override !== undefined),
+      onClick: () => choose((dark ? modes.light : modes.dark).value),
+      disabled: override !== undefined,
+    });
   }
   return toolSelect({
     label:

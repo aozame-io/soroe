@@ -55,12 +55,12 @@ import { ADDON_ID, EVENTS, GLOBAL_KEY, PANEL_ID, PARAM_KEY, TOOL_ID } from './co
 function Tool(): HTMLElement {
   const [globals, updateGlobals] = useGlobals();
   const active = globals[GLOBAL_KEY] === true;
-  return toolButton(
-    'outline',
-    'Outline elements',
-    () => updateGlobals({ [GLOBAL_KEY]: !active }),
-    active,
-  );
+  return toolButton({
+    icon: 'outline',
+    label: 'Outline elements',
+    onClick: () => updateGlobals({ [GLOBAL_KEY]: !active }),
+    pressed: active,
+  });
 }
 
 function Panel(): HTMLElement {

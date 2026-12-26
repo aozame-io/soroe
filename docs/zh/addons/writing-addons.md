@@ -52,12 +52,12 @@ import { ADDON_ID, EVENTS, GLOBAL_KEY, PANEL_ID, PARAM_KEY, TOOL_ID } from './co
 function Tool(): HTMLElement {
   const [globals, updateGlobals] = useGlobals();
   const active = globals[GLOBAL_KEY] === true;
-  return toolButton(
-    'outline',
-    'Outline elements',
-    () => updateGlobals({ [GLOBAL_KEY]: !active }),
-    active,
-  );
+  return toolButton({
+    icon: 'outline',
+    label: 'Outline elements',
+    onClick: () => updateGlobals({ [GLOBAL_KEY]: !active }),
+    pressed: active,
+  });
 }
 
 function Panel(): HTMLElement {
@@ -167,4 +167,4 @@ export const Default: StoryObj<typeof meta> = {};
 `@soroe/soroe/preview-api`）。在管理器一侧，注册、hook 和 API 也相同，只有渲染不同（Storybook 是 React 元素，这里是 DOM）。请把 id 和键放在共用的常量文件
 中，并分别编写两个 `render` 层。
 
-<!-- translated from: 6a2b53035cef -->
+<!-- translated from: d13c1af65fec -->

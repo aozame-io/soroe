@@ -3,7 +3,7 @@
  * host answers every `?path=` with the same `index.html`: so each story has a small page of its own,
  * which says what the story is and sends people on to the catalog. Loaded only with `share` in the config.
  */
-import { shareTagsHtml, type ShareInfo } from '#ui/shareTags';
+import { shareTagsHtml, type ShareInfo } from '#ui/share';
 
 import { SHARE_DIR, sharePage, sharePicture, shareTitle, type ShareConfig } from '../options/share';
 import { escapeHtml } from '../request/escapeHtml';

@@ -1,4 +1,4 @@
-import { toggleClass } from '#ui/dom';
+import { toggleClass } from '#ui';
 
 /** How a docs page puts a story on the page: `parameters.docs.story` (`inline`, `height`). */
 import { isRecord, stringOr } from '../../guards';

@@ -1,6 +1,6 @@
 /** Draw addon (preview): keeps the drawings and shows them over the page while drawing is on. */
-import type { Board } from '#ui/draw/board';
-import type { Act, Pen } from '#ui/draw/pen';
+import type { Board } from '#ui/draw';
+import type { Act, Pen } from '#ui/pen';
 
 import { t } from '../../client/i18n';
 import type { PreviewApi } from '../../previewApi';
@@ -14,7 +14,7 @@ export default definePreviewAddon({
     let board: Board | undefined;
 
     const start = async (): Promise<void> => {
-      const { drawOnPage } = await import('#ui/draw/page');
+      const { drawOnPage } = await import('#ui/draw');
       board ??= drawOnPage({
         label: () => t('Text'),
         can: (can) => api.emit(CAN, can),

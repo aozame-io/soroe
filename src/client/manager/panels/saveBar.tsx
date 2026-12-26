@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { CheckIcon, PlusIcon, ResetIcon } from '#icons';
 import { useState } from '#preact';
-import { Button, Icon } from '#ui/jsx';
+import { CheckIcon, PlusIcon, ResetIcon } from '#ui/icons';
+import { Button } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { openModal } from '../modal';
 import { CreateStoryDialog } from '../sidebar/createStoryDialog';
 import { updateStory } from './saveStory';

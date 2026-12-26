@@ -10,13 +10,14 @@ import type { Config } from 'stylelint';
 
 export default {
   ...shared,
-  // Soroe の画面のデザインシステムの決まり（下の overrides で効かせる）
+  // Soroe の画面の見た目の決まり（下の overrides で効かせる）。トークンは Najimu のもので、
+  // vendor/ui/ に名前を替えて入れてある（scripts/vendor/najimu.ts。`mise install` が作る）
   plugins: tokenRules({
     namespace: 'soroe',
     prefix: '--soroe-',
     source: '--soroe-base-',
-    tokens: join(import.meta.dir, 'packages/ui/src/tokens/purpose.css'),
-    decidedIn: 'packages/ui/src/tokens/',
+    tokens: join(import.meta.dir, 'vendor/ui/tokens.css'),
+    decidedIn: 'Najimu（@najimu/theme）',
     // 利用者が「ここは Docs の見た目を当てない」と書くクラス。Storybook と同じ名前で、ハッシュを付けられない
     globals: [':global(.sb-unstyled *)'],
     // 画面の部品の決まり
@@ -39,6 +40,7 @@ export default {
     '**/node_modules/**',
     '**/catalog-static/**',
     'coverage/**',
+    'vendor/**',
     'site/.vitepress/{cache,dist}/**',
     // mise run docs:check などの出力（git にも入れない）
     'docs/.snippets/**',
@@ -49,7 +51,7 @@ export default {
       // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは docs/UI.md）。
       // 例（examples/）と利用者のプロジェクトには効かせない
       files: [
-        'packages/{ui,addon-baseline,addon-compose,addon-flow,addon-slides}/**/*.css',
+        'packages/{addon-baseline,addon-compose,addon-flow,addon-slides}/**/*.css',
         'src/**/*.css',
       ],
       rules: {
@@ -60,28 +62,9 @@ export default {
       },
     },
     {
-      // 右から左に書く言葉（アラビア語など）でも使える、Najimu と同じ書き方にそろえておく
-      files: ['packages/ui/**/*.css'],
-      rules: { 'soroe/both-directions': true },
-    },
-    {
       // ページの土台だけの、ふつうの CSS。トークンの読み込み・リセットと、Storybook と同じ名前（sb-*・id）だけを書く
       files: ['src/client/manager/styles.css', 'src/client/preview/styles.css'],
       rules: { 'soroe/modules-only': null },
-    },
-    {
-      // トークンそのもの。値を書いてよいのはここだけ
-      files: ['packages/ui/src/tokens.css', 'packages/ui/src/tokens/*.css'],
-      rules: {
-        'soroe/token-values': null,
-        'soroe/known-tokens': null,
-        'soroe/modules-only': null,
-      },
-    },
-    {
-      // look: 部品 1 つの大きさと色。中で使うトークンを置き換えて効かせる
-      files: ['packages/ui/src/look.module.css'],
-      rules: { 'soroe/token-values': null, 'soroe/known-tokens': null },
     },
     {
       // Tailwind CSS v4 の入口。Tailwind の書き方（`@import 'tailwindcss'`・`@theme` など）を通す

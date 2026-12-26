@@ -31,7 +31,7 @@
   },
   "//dependencies": "一覧の並べ替えに npm の @najimu/ui/drag を使う",
   "dependencies": {
-    "@najimu/ui": "^0.1.1"
+    "@najimu/ui": "^0.1.2"
   },
   "//peerDependencies": "preview-api の loadStory と createElement があるのは 0.1.0-alpha.4 の次から（alpha.4 も入れているのは、リポジトリの版がまだそれなので）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {

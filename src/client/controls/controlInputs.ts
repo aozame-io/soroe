@@ -1,5 +1,5 @@
-import { checkedOf, cx, h, toggleClass, valueOf } from '#ui/dom';
-import { muted } from '#ui/feedback';
+import { checkedOf, cx, h, toggleClass, valueOf, muted } from '#ui';
+import f from '#ui/styles/field';
 
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
@@ -8,7 +8,6 @@ import { objectTree } from './objectTree';
 import { dateInput, fileInput, type Input, type Set } from './pickers';
 import { unsetButton } from './unset';
 
-import f from '#ui/field.module.css';
 import s from './controls.module.css';
 
 const HEX = /^#[0-9a-f]{6}$/iu;
@@ -27,7 +26,7 @@ function booleanInput({ id, name, value, set }: Input): HTMLElement {
   const words = h('span', null, value === true ? 'True' : 'False');
   return h(
     'label',
-    { class: f['switch'] },
+    { class: f.switch },
     h('input', {
       type: 'checkbox',
       id,
@@ -53,7 +52,7 @@ function numberInput({ id, name, value, config, set }: Input): HTMLElement {
     type: range ? 'range' : 'number',
     id,
     'aria-label': name,
-    class: f['input'],
+    class: f.input,
     value: range && value === undefined ? String(config.min ?? 0) : text(value),
     min: config.min,
     max: config.max,
@@ -72,7 +71,7 @@ function colorInput({ id, name, value, config, set }: Input): HTMLElement {
   const field = h('input', {
     id,
     'aria-label': name,
-    class: f['input'],
+    class: f.input,
     value: text(value),
     placeholder: '#rrggbb',
     onChange: (e) => set(valueOf(e)),
@@ -107,7 +106,7 @@ function selectInput({ id, name, value, config, options, set }: Input): HTMLElem
   return h(
     'select',
     {
-      class: f['input'],
+      class: f.input,
       id,
       'aria-label': name,
       multiple: multi,
@@ -145,14 +144,14 @@ function optionsInput({ id, name, value, config, options, set }: Input): HTMLEle
   return h(
     'div',
     {
-      class: cx(f['options'], config.type.startsWith('inline') && f['is-inline']),
+      class: cx(f.options, config.type.startsWith('inline') && f['is-inline']),
       role: isCheck ? 'group' : 'radiogroup',
       'aria-label': name,
     },
     ...options.map((o) =>
       h(
         'label',
-        { class: f['option'] },
+        { class: f.option },
         h('input', {
           type: isCheck ? 'checkbox' : 'radio',
           name: id,
@@ -167,7 +166,7 @@ function optionsInput({ id, name, value, config, options, set }: Input): HTMLEle
 
 function objectInput({ id, name, value, set }: Input): HTMLElement {
   const area = h('textarea', {
-    class: cx(f['input'], f['is-code']),
+    class: cx(f.input, f['is-code']),
     id,
     'aria-label': name,
     'aria-describedby': `${id}-error`,
@@ -196,8 +195,8 @@ function objectInput({ id, name, value, set }: Input): HTMLElement {
 function textInput({ id, name, value, set }: Input): HTMLElement {
   const input =
     typeof value === 'string' && value.includes('\n')
-      ? h('textarea', { class: f['input'], id, 'aria-label': name, rows: '3' })
-      : h('input', { class: f['input'], id, 'aria-label': name, type: 'text' });
+      ? h('textarea', { class: f.input, id, 'aria-label': name, rows: '3' })
+      : h('input', { class: f.input, id, 'aria-label': name, type: 'text' });
   input.value = text(value);
   input.placeholder = value === undefined ? t('Edit string…') : '';
   input.addEventListener('input', () => set(input.value));

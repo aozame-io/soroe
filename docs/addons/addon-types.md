@@ -23,8 +23,12 @@ import { addons, h, toolButton, types, useStorybookApi } from '@soroe/soroe/mana
 
 function CopyIdTool(): HTMLElement {
   const api = useStorybookApi();
-  return toolButton('copy', 'Copy the story id', () => {
-    void navigator.clipboard.writeText(api.getCurrentStoryData()?.id ?? '');
+  return toolButton({
+    icon: 'copy',
+    label: 'Copy the story id',
+    onClick: () => {
+      void navigator.clipboard.writeText(api.getCurrentStoryData()?.id ?? '');
+    },
   });
 }
 

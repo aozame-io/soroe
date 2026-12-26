@@ -1,11 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { EyeIcon, EyeOffIcon, MapPinIcon, ReloadIcon } from '#icons';
-/** Accessibility tab: what axe-core found, reported by the preview after each render. */
 import type { Tone } from '#ui';
-import { Badge, Button, Empty, Icon, Link, Muted, PanelHead, Tabs } from '#ui/jsx';
+import { EyeIcon, EyeOffIcon, MapPinIcon, ReloadIcon } from '#ui/icons';
+import { Badge, Button, Empty, Link, Muted, PanelHeader, Tabs } from '#ui/jsx';
 
 import type { A11yResults, A11yViolation } from '../../channel';
+/** Accessibility tab: what axe-core found, reported by the preview after each render. */
 import { t } from '../../i18n';
 import type { App } from '../app';
 import {
@@ -17,6 +17,7 @@ import {
   showList,
   toggleA11yHighlight,
 } from '../canvas/a11yHighlight';
+import { Icon } from '../icon';
 import { state } from '../state';
 
 import s from './panelA11y.module.css';
@@ -135,7 +136,7 @@ export function A11yPanel({ app }: { app: App }) {
       : `${found}${a11y.mode === 'error' ? ` ${t('(fails soroe test)')}` : ''}`;
   return (
     <div>
-      <PanelHead>
+      <PanelHeader>
         <Muted>{summary}</Muted>
         <Button onClick={() => app.post({ type: 'rerun' })}>
           <Icon name={ReloadIcon} />
@@ -152,7 +153,7 @@ export function A11yPanel({ app }: { app: App }) {
         >
           <Icon name={isHighlighted() ? EyeOffIcon : EyeIcon} />
         </Button>
-      </PanelHead>
+      </PanelHeader>
       <ListTabs app={app} results={a11y} />
       <ResultList results={a11y} />
     </div>

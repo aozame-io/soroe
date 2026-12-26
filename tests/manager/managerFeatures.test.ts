@@ -51,8 +51,8 @@ test('the shortcut of a tool that is off does nothing', async () => {
 });
 
 test('without tags there is nothing to filter, and without defaults nothing to reset', async () => {
-  const filter = $('.soroe-filter > .soroe-tool');
-  expect(filter.classList.contains('is-active')).toBe(false);
+  const filter = $('.soroe-filter > .soroe-toolbar-tool');
+  expect(filter.classList.contains('soroe-toolbar-is-active')).toBe(false);
   filter.click();
   await flush();
   expect($('.soroe-filter-panel').textContent).toBe(

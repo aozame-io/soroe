@@ -1,12 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { AspectRatioIcon, RotateDeviceIcon, UndoIcon } from '#icons';
 /** The size fields above the canvas and the handles around the preview (./viewportResize.ts). */
 import { useState } from '#preact';
-import { Icon, TextField, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx';
+import { AspectRatioIcon, RotateDeviceIcon, UndoIcon } from '#ui/icons';
+import { TextField, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx';
 
 import { MAX_SIDE, MIN_SIDE } from '../../addons';
 import { t } from '../../i18n';
+import { Icon } from '../icon';
 import { DeviceTools, type DeviceToolsProps } from '../toolbar/deviceTools';
 import { RATIOS, type Side, type Size } from './viewportSize';
 

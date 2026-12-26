@@ -99,10 +99,13 @@ export function place<T extends Element>(el: T, box: [number, number, number, nu
   return el;
 }
 
+/** The page itself has a size, as every page with something on it; an element that was not placed has none. */
+const unplaced = (el: Element | null): [number, number, number, number] =>
+  el === document.documentElement ? [0, 0, 800, 600] : [0, 0, 0, 0];
+
 const rectOf = (el: Element | null): DOMRect => {
-  const [x, y, w, h] = (el === null ? undefined : (boxes.get(el) ?? boxesById.get(el.id))) ?? [
-    0, 0, 0, 0,
-  ];
+  const placed = el === null ? undefined : (boxes.get(el) ?? boxesById.get(el.id));
+  const [x, y, w, h] = placed ?? unplaced(el);
   return { x, y, left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
 };
 

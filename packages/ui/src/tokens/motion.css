@@ -1,8 +1,0 @@
-/* Nothing moves, in all of Soroe's UI, for those who asked their system for that */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --soroe-motion-fast: 0s;
-    --soroe-motion-slow: 0s;
-    --soroe-motion-loop: 0s;
-  }
-}

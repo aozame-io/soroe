@@ -15,6 +15,7 @@ import {
   toTheme,
   toThemePair,
 } from '../../../src/theming';
+import { tokensOf, touchTokens } from '../readTokens';
 
 const tmp = join(tmpdir(), `soroe-theming-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
@@ -56,10 +57,8 @@ describe('sizes of a theme', () => {
     expect(themeSizeVars(create({ base: 'dark', appBg: '#000' }))).toEqual({});
   });
 
-  test('the defaults written out are the sizes of the stylesheet', async () => {
-    const css = await Bun.file('packages/ui/src/tokens/purpose.css').text();
-    const inCss = (name: string): string | undefined =>
-      new RegExp(`${name}: ([^;]+);`, 'u').exec(css)?.[1];
+  test('the defaults written out are the sizes of the stylesheet', () => {
+    const inCss = tokensOf('light');
     const vars = themeSizeVars(
       create({
         base: 'light',
@@ -72,7 +71,7 @@ describe('sizes of a theme', () => {
     );
     expect(Object.keys(vars)).toHaveLength(19);
     Object.entries(vars).forEach(([name, value]) => {
-      expect(`${name}: ${value}`).toBe(`${name}: ${inCss(name) ?? 'not in the stylesheet'}`);
+      expect(`${name}: ${value}`).toBe(`${name}: ${inCss.get(name) ?? 'not in the stylesheet'}`);
     });
   });
 
@@ -96,11 +95,11 @@ describe('sizes of a theme', () => {
     expect(vars['--soroe-space-xl']).toBe('20px');
   });
 
-  test('where the finger is the pointer, controls keep their extra height', async () => {
-    const touch = await Bun.file('packages/ui/src/tokens/touch.css').text();
+  test('where the finger is the pointer, controls keep their extra height', () => {
+    const touch = touchTokens();
     const vars = themeSizeVars(create({ base: 'light', controlHeight: 28 }), true);
     Object.entries(vars).forEach(([name, value]) => {
-      expect(touch).toContain(`${name}: ${value};`);
+      expect([name, touch.get(name)]).toEqual([name, value]);
     });
   });
 

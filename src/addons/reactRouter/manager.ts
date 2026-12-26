@@ -4,7 +4,7 @@
  * matches, and the calls and results of route actions and loaders. The tab title counts them,
  * Clear empties the log, and selecting another story starts a new one.
  */
-import { button, empty, log, logName, muted, panelHead } from '#ui';
+import { button, empty, logList, logName, muted, panelHeader } from '#ui';
 
 import { t, tNodes } from '../../client/i18n';
 import { STORY_CHANGED } from '../../coreEvents';
@@ -66,8 +66,9 @@ function RouterPanel(api: API): HTMLElement {
   };
   const list =
     events.length > 0
-      ? log(events.map((e) => eventItem(e)))
+      ? logList(...events.map((e) => eventItem(e)))
       : empty(
+          {},
           tNodes(
             'No router events yet. Wrap the story with {withRouter} to log its navigations, route matches, actions and loaders here.',
             { withRouter: h('code', null, 'withRouter') },
@@ -76,7 +77,7 @@ function RouterPanel(api: API): HTMLElement {
   return h(
     'div',
     null,
-    panelHead(
+    panelHeader(
       muted(t('{n} events', { n: events.length })),
       button({ onClick: clear }, icon('clear'), t('Clear')),
     ),

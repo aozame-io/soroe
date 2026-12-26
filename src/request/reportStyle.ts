@@ -6,7 +6,7 @@
  */
 import { themes, themeToCssVars, type ThemeVars } from '../theming';
 
-/** Names packages/ui/src/tokens/purpose.css gives a value that a theme does not set: [light, dark]. */
+/** Names vendor/ui/tokens.css (Najimu) gives a value that a theme does not set: [light, dark]. */
 export const REPORT_STATUS_COLORS: Record<string, [light: string, dark: string]> = {
   '--soroe-danger': ['#991e3b', '#ff93a9'],
   '--soroe-danger-soft': ['#fdecee', '#3d1f26'],

@@ -95,7 +95,7 @@ const postsOf = (type: string): Record<string, unknown>[] =>
 const fromPreview = (data: Record<string, unknown>): void => deliver(data, preview.win);
 const tool = (title: string): HTMLElement => $(`.soroe-toolbar [title^="${title}"]`);
 const tab = (label: string): HTMLElement => {
-  const found = $$('.soroe-tab').find((t) => t.textContent.startsWith(label));
+  const found = $$('.soroe-tabs-tab').find((t) => t.textContent.startsWith(label));
   if (found === undefined) throw new Error(`no tab ${label}`);
   return found;
 };
@@ -332,7 +332,7 @@ describe('manager', () => {
     );
     // As in Storybook, the count is the rows with a control: not the hidden one, the two actions
     // (onClick, onHover) and `plain`, which has none
-    expect($('.soroe-tab').textContent).toBe(
+    expect($('.soroe-tabs-tab').textContent).toBe(
       `Controls${String(Object.keys(ARG_TYPES).length - 4)}`,
     );
   });
@@ -427,7 +427,7 @@ describe('manager', () => {
     expect(updates()).toEqual({ data: { b: 2 } });
     data.value = '{oops';
     change(data);
-    expect(data.classList.contains('is-invalid')).toBe(true);
+    expect(data.classList.contains('soroe-field-is-invalid')).toBe(true);
     data.value = ' ';
     change(data);
     expect(updates()).toEqual({ data: undefined });
@@ -472,7 +472,7 @@ describe('manager', () => {
     });
     (row('label').querySelector('.soroe-col-reset button') as HTMLElement).click();
     expect(lastPost()).toMatchObject({ type: 'resetArgs', keys: ['label'] });
-    $('thead .soroe-icon-btn').click();
+    $('thead .soroe-button-icon-btn').click();
     expect(lastPost()).toEqual({ soroe: true, type: 'resetArgs' });
     // An `if` that is no longer met hides its row.
     fromPreview({
@@ -509,8 +509,8 @@ describe('manager', () => {
     });
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
     action([{ __event: 'click', target: 'button' }]);
-    expect($('.soroe-head').textContent).toContain('1 call');
-    expect($('.soroe-head').textContent).not.toContain('1 calls');
+    expect($('.soroe-panel-header').textContent).toContain('1 call');
+    expect($('.soroe-panel-header').textContent).not.toContain('1 calls');
     action([{ __event: 'click', target: 'button' }]);
     action([
       { __event: 'focus' },
@@ -520,18 +520,18 @@ describe('manager', () => {
       'x'.repeat(300),
     ]);
     action([1]);
-    const items = $$('.soroe-log > li');
+    const items = $$('.soroe-panel-list > li');
     expect(items).toHaveLength(3);
     expect(items[2]?.textContent).toContain('onClick: clickEvent {"target":"button"}');
     expect(items[2]?.textContent).toContain('×2');
     expect(items[1]?.textContent).toContain('focusEvent, <Icon />, undefined, {"__fn":"f"}, "xxx');
     expect(items[1]?.textContent).toContain('…');
-    expect($('.soroe-head').textContent).toContain('4 calls');
+    expect($('.soroe-panel-header').textContent).toContain('4 calls');
     range(0, 55).forEach((i) => {
       action([i]);
     });
-    expect($$('.soroe-log > li')).toHaveLength(50);
-    $('.soroe-head .soroe-btn').click();
+    expect($$('.soroe-panel-list > li')).toHaveLength(50);
+    $('.soroe-panel-header .soroe-button-btn').click();
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
   });
 
@@ -553,7 +553,7 @@ describe('manager', () => {
       'click 3 ms',
       'checkexpected 1',
     ]);
-    expect($$('.soroe-play > .soroe-error')).toHaveLength(0);
+    expect($$('.soroe-play > .soroe-feedback-error')).toHaveLength(0);
     fromPreview({
       type: 'playStatus',
       id: onScreen(),
@@ -561,9 +561,11 @@ describe('manager', () => {
       steps: [],
       error: 'outside a step',
     });
-    expect($('.soroe-play > .soroe-error').textContent).toBe('outside a step');
-    expect(tab('Interactions').querySelector('.soroe-dot.is-danger')).not.toBeNull();
-    $('.soroe-play-head > .soroe-btn:not(.soroe-play-controls .soroe-btn)').click();
+    expect($('.soroe-play > .soroe-feedback-error').textContent).toBe('outside a step');
+    expect(
+      tab('Interactions').querySelector('.soroe-badge-dot.soroe-badge-is-danger'),
+    ).not.toBeNull();
+    $('.soroe-play-head > .soroe-button-btn:not(.soroe-play-controls .soroe-button-btn)').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
     // The step debugger: paused in the middle, every control and every step can be used.
     fromPreview({
@@ -576,7 +578,7 @@ describe('manager', () => {
       ],
     });
     ['Go to start', 'Go back', 'Go forward', 'Go to end'].forEach((label) => {
-      const button = $(`.soroe-play-controls .soroe-icon-btn[title="${label}"]`, 'button');
+      const button = $(`.soroe-play-controls .soroe-button-icon-btn[title="${label}"]`, 'button');
       expect(button.disabled).toBe(false);
       button.click();
     });
@@ -632,8 +634,10 @@ describe('manager', () => {
       'minor',
       'unknown',
     ]);
-    expect($('.soroe-head .soroe-muted').textContent).toBe('3 violations (fails soroe test)');
-    $('.soroe-head .soroe-btn').click();
+    expect($('.soroe-panel-header .soroe-feedback-muted').textContent).toBe(
+      '3 violations (fails soroe test)',
+    );
+    $('.soroe-panel-header .soroe-button-btn').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
     fromPreview({
       type: 'a11yResults',
@@ -643,7 +647,7 @@ describe('manager', () => {
       passes: [],
       incomplete: [],
     });
-    expect($('.soroe-head .soroe-muted').textContent).toBe('1 violation');
+    expect($('.soroe-panel-header .soroe-feedback-muted').textContent).toBe('1 violation');
     fromPreview({
       type: 'a11yResults',
       id: 'components-button--secondary',
@@ -652,7 +656,7 @@ describe('manager', () => {
       passes: [],
       incomplete: [],
     });
-    expect($('.soroe-head .soroe-muted').textContent).toBe('No violations found.');
+    expect($('.soroe-panel-header .soroe-feedback-muted').textContent).toBe('No violations found.');
     fromPreview({
       type: 'a11yResults',
       id: 'components-button--secondary',
@@ -665,7 +669,7 @@ describe('manager', () => {
   });
 
   test('parameters.controls / actions .disable hide those tabs', () => {
-    const tabs = (): string[] => $$('.soroe-tab').map((t) => t.textContent);
+    const tabs = (): string[] => $$('.soroe-tabs-tab').map((t) => t.textContent);
     const prepared = (parameters: Record<string, unknown>): void => {
       fromPreview({
         type: 'storyPrepared',
@@ -694,7 +698,7 @@ describe('manager', () => {
         parameters: docs === undefined ? {} : { docs },
         storyGlobals: {},
       });
-      return $$('.soroe-tab').some((t) => t.textContent === 'Code');
+      return $$('.soroe-tabs-tab').some((t) => t.textContent === 'Code');
     };
     expect(shown({ codePanel: false })).toBe(false);
     expect(shown({ codePanel: true })).toBe(true);
@@ -710,7 +714,7 @@ describe('manager', () => {
     });
     tab('Code').click();
     expect($('.soroe-code code').textContent).toBe('<Button label="Hi" />');
-    $('.soroe-code .soroe-btn').click();
+    $('.soroe-code .soroe-button-btn').click();
     await flush();
     expect(copied).toEqual(['<Button label="Hi" />']);
     expect($('.soroe-toast').textContent).toBe('Copied');
@@ -763,7 +767,7 @@ describe('manager', () => {
     };
     fromPreview({ ...prepared, argTypes: {} });
     fromPreview({ type: 'storyError', id: 'components-button--secondary', message: 'kaboom' });
-    expect($('.soroe-panel-body .soroe-error').textContent).toBe('kaboom');
+    expect($('.soroe-panel-body .soroe-feedback-error').textContent).toBe('kaboom');
     // Globals fixed by the story are shown locked in the toolbar.
     fromPreview({
       ...prepared,

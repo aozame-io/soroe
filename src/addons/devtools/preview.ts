@@ -1,11 +1,10 @@
-import { createEmulator, type Emulator } from '#ui/page/emulate';
-import { createInspector } from '#ui/page/inspect';
-
 /**
  * DevTools addon (preview): the parts of the browser's DevTools that help when looking at a
  * component, inside the canvas. They follow globals, so a link or a story can carry them.
  */
-import { t } from '../../client/i18n';
+import { createInspector, emulatePage, type PageEmulator } from '#ui/inspect';
+
+import { pageWords } from '../../client/pageWords';
 import type { PreviewApi } from '../../previewApi';
 import { definePreviewAddon } from '../../story/addon';
 import type { StoryContext } from '../../types';
@@ -13,7 +12,7 @@ import { watchConsole } from './console';
 import { CONSOLE_EVENT, INSPECT_GLOBAL, RENDERING_GLOBAL, renderingOf } from './shared';
 
 /** Set up once the canvas starts; stays undefined when stories run without one (unit tests). */
-let emulator: Emulator | undefined;
+let emulator: PageEmulator | undefined;
 
 /** Only for a story on its own: on docs pages the stories share one page. */
 const emulate = (context: StoryContext): void => {
@@ -33,8 +32,11 @@ export default definePreviewAddon({
     },
   ],
   setup(api: PreviewApi) {
-    const inspector = createInspector(globalThis.matchMedia.bind(globalThis), t);
-    emulator = createEmulator();
+    const inspector = createInspector({
+      matchMedia: globalThis.matchMedia.bind(globalThis),
+      words: pageWords,
+    });
+    emulator = emulatePage();
     const messages = watchConsole((list) => {
       api.emit(CONSOLE_EVENT, list);
     });

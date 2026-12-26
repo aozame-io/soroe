@@ -80,7 +80,7 @@ describe('the review page', () => {
   });
 
   test('a group collapses', async () => {
-    const toggle = $('.soroe-review-collection .soroe-tool');
+    const toggle = $('.soroe-review-collection .soroe-toolbar-tool');
     toggle.click();
     await flush();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -115,7 +115,7 @@ describe('a story opened from the review', () => {
   test('"Exit review" keeps the story and drops the bar', async () => {
     cards()[0]?.click();
     await flush();
-    $('.soroe-review-bar .soroe-btn:last-child').click();
+    $('.soroe-review-bar .soroe-button-btn:last-child').click();
     expect(path()).toBe('/story/button--primary');
     expect(bar().hidden).toBe(true);
   });
@@ -151,7 +151,7 @@ describe('the dev server pushes changes', () => {
   });
 
   test('dismissing it leaves the page waiting for the next one', async () => {
-    $('.soroe-review-header .soroe-btn').click();
+    $('.soroe-review-header .soroe-button-btn').click();
     await flush();
     expect(posted.at(-1)).toBe('__soroe/review/dismiss');
     expect(path()).toBe('/story/button--primary');

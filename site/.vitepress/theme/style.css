@@ -1,6 +1,6 @@
 /* 書体はカタログの画面と同じ。:lang() は VitePress が言語ごとに決めている並びを上書きするため */
-@import url("../../../packages/ui/src/tokens/fonts.css");
-@import url("../../../packages/ui/src/tokens/purpose.css");
+@import url("../../../vendor/ui/fonts.css");
+@import url("../../../vendor/ui/tokens.css");
 
 :root,
 :lang(ja),

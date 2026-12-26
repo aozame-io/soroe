@@ -5,8 +5,7 @@
  */
 import { createElement, useState, type CSSProperties, type ReactNode } from 'react';
 
-import type { Tone } from '#ui';
-import { keepFocus, toggleSelectList } from '#ui/toolSelect';
+import { type Tone, keepFocus, toggleSelectList } from '#ui';
 
 import type { Styled, WithChildren } from './componentsBox';
 import {
@@ -24,7 +23,7 @@ export { ActionBar, Bar, Placeholder, ScrollArea, TabsView } from './componentsB
 export type { ActionItem, BarProps, TabProps, TabsViewProps } from './componentsBox';
 
 /** Storybook's names for what a badge says. */
-const BADGE_TONES: Partial<Record<string, Tone>> = {
+const BADGE_TONES: Partial<Record<string, Exclude<Tone, 'neutral'>>> = {
   positive: 'success',
   warning: 'warning',
   negative: 'danger',
@@ -61,7 +60,7 @@ export function Button(p: ButtonProps): ReactNode {
     {
       type: 'button',
       className: cls(
-        ghost ? toolbarClasses['tool'] : buttonClasses['btn'],
+        ghost ? toolbarClasses.tool : buttonClasses.btn,
         ghost && s['addon-tool'],
         ghost && p.active === true && toolbarClasses['is-active'],
         p.className,
@@ -106,7 +105,7 @@ export function Select(
     'button',
     {
       type: 'button',
-      className: selectClasses['select'],
+      className: selectClasses.select,
       title: p.ariaLabel,
       'aria-label': [name, chosen?.title].filter(Boolean).join(': '),
       'aria-haspopup': 'listbox',
@@ -143,17 +142,18 @@ export function Badge({
   children,
   status,
 }: WithChildren & { status?: string | undefined }): ReactNode {
+  const tone = BADGE_TONES[status ?? ''];
   return createElement(
     'span',
     {
-      className: cls(badgeClasses['badge'], badgeClasses[`is-${BADGE_TONES[status ?? ''] ?? ''}`]),
+      className: cls(badgeClasses.badge, tone && badgeClasses[`is-${tone}`]),
     },
     children,
   );
 }
 
 export function Separator(): ReactNode {
-  return createElement('span', { className: toolbarClasses['sep'] });
+  return createElement('span', { className: toolbarClasses.sep });
 }
 
 export function Spaced({
@@ -195,7 +195,7 @@ export type TooltipLink = {
 export function TooltipLinkList({ links }: { links: TooltipLink[] | TooltipLink[][] }): ReactNode {
   return createElement(
     'div',
-    { className: menuClasses['menu-body'], role: 'menu' },
+    { className: menuClasses.body, role: 'menu' },
     links.flat().map((l) =>
       createElement(
         l.href === undefined ? 'button' : 'a',
@@ -204,7 +204,7 @@ export function TooltipLinkList({ links }: { links: TooltipLink[] | TooltipLink[
           type: l.href === undefined ? 'button' : undefined,
           href: l.href,
           role: 'menuitem',
-          className: menuClasses['menu-item'],
+          className: menuClasses.item,
           'aria-current': l.active === true ? 'true' : undefined,
           onClick: l.onClick,
         },
@@ -234,7 +234,7 @@ export function WithTooltip(
   return createElement(
     'details',
     {
-      className: menuClasses['menu'],
+      className: menuClasses.menu,
       open,
       onToggle: (e: { currentTarget: { open: boolean } }) => {
         setOpen(e.currentTarget.open);
@@ -250,7 +250,7 @@ export function TabButton(p: ButtonProps): ReactNode {
     'button',
     {
       type: 'button',
-      className: cls(tabClasses['tab'], p.active === true && tabClasses['is-active']),
+      className: cls(tabClasses.tab, p.active === true && tabClasses['is-active']),
       onClick: p.onClick,
     },
     p.children,

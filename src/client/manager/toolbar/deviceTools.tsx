@@ -1,15 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-/** The device's tools in the size bar, and what is dragged to turn it (#ui/deviceTilt). */
-import { AngleIcon, DevicesIcon, Rotate3dIcon } from '#icons';
-import { type Angle, angleId, ANGLES, isFront } from '#ui/deviceTilt';
-import { Icon, ToolButton, ToolSelect, TurnPad } from '#ui/jsx';
+import { useLayoutEffect, useRef } from '#preact';
+import { type DeviceAngle, deviceAngleId, deviceAngles } from '#ui/devices';
+/** The device's tools in the size bar, and what is dragged to turn it. */
+import { AngleIcon, DevicesIcon, Rotate3dIcon } from '#ui/icons';
+import { ToolButton, ToolSelect, TurnPad } from '#ui/jsx';
 
 import { t } from '../../i18n';
+import { isFront } from '../canvas/deviceFrame';
+import { Icon } from '../icon';
 
 import s from '../canvas/viewportFrame.module.css';
 
-const angleText = ({ x, y }: Angle): string => t('Turned {y}°, tipped {x}°', { x, y });
+const angleText = ({ x, y }: DeviceAngle): string => t('Turned {y}°, tipped {x}°', { x, y });
 
 export type DeviceToolsProps = {
   /** The preview is shown in a drawn device. */
@@ -20,13 +23,13 @@ export type DeviceToolsProps = {
   /** A drag on the device turns it, instead of going to the story. */
   turning: boolean;
   onTurning: () => void;
-  angle: Angle;
-  onAngle: (angle: Angle) => void;
+  angle: DeviceAngle;
+  onAngle: (angle: DeviceAngle) => void;
 };
 
 export function DeviceTools(props: DeviceToolsProps) {
   const { framed, onFramed, canTurn, turning, onTurning, angle, onAngle } = props;
-  const id = angleId(angle);
+  const id = deviceAngleId(angle);
   const names = {
     front: t('From the front'),
     left: t('From the left'),
@@ -61,7 +64,7 @@ export function DeviceTools(props: DeviceToolsProps) {
             ]}
             value={id ?? 'own'}
             onChange={(value) => {
-              const picked = Object.entries(ANGLES).find(([key]) => key === value);
+              const picked = Object.entries(deviceAngles).find(([key]) => key === value);
               if (picked !== undefined) onAngle(picked[1]);
             }}
           />
@@ -76,14 +79,20 @@ type DeviceTurnPadProps = Pick<DeviceToolsProps, 'angle' | 'onAngle'>;
 
 /** Lies over the device while it is turned by hand. */
 export function DeviceTurnPad({ angle, onAngle }: DeviceTurnPadProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  // Najimu takes its words from a `UiProvider`, which would set the theme of the whole page as well
+  useLayoutEffect(() => {
+    const pad = ref.current?.firstElementChild;
+    pad?.setAttribute('aria-label', t('Turn the device'));
+    pad?.setAttribute('aria-valuetext', angleText(angle));
+    pad?.setAttribute(
+      'title',
+      t('Drag or use the arrow keys to turn, double-click or Home for the front'),
+    );
+  });
   return (
-    <TurnPad
-      className={s['turn-pad']}
-      angle={angle}
-      onAngle={onAngle}
-      label={t('Turn the device')}
-      angleText={angleText(angle)}
-      title={t('Drag or use the arrow keys to turn, double-click or Home for the front')}
-    />
+    <span ref={ref} class={s['turn']}>
+      <TurnPad className={s['turn-pad']} angle={angle} onAngle={onAngle} />
+    </span>
   );
 }

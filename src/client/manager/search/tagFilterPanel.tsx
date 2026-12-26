@@ -6,12 +6,13 @@
  * its checkbox or excluded with "Exclude"; "Select all" / "Clear filters", and "Reset filters"
  * back to the config's default selection.
  */
-import { FilterIcon, ResetIcon } from '#icons';
-import { Button, Choice, Icon, IconButton, MenuBody, Muted, Tool } from '#ui/jsx';
+import { FilterIcon, ResetIcon } from '#ui/icons';
+import { Button, Choice, IconButton, MenuBody, Muted, Tool } from '#ui/jsx';
 
 import type { IndexEntry } from '../../../types';
 import { t, tNodes } from '../../i18n';
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { toStatusSelection, type StatusSelection } from '../sidebar/statuses';
 import { state } from '../state';
 import { statusFilterItems } from '../statusApi';

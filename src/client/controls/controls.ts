@@ -1,6 +1,5 @@
-import { cx, h, toggleClass } from '#ui/dom';
-import { empty } from '#ui/feedback';
-import { icon } from '#ui/icons';
+import { cx, h, toggleClass, empty } from '#ui';
+import b from '#ui/styles/button';
 
 /** The controls table (the Controls panel, `<Controls>` on docs pages): one row per arg, grouped by `table.category`. */
 import {
@@ -15,10 +14,10 @@ import {
 import { isRecord } from '../../guards';
 import type { ArgType, Args, ControlConfig, Globals } from '../../types';
 import { t, tNodes, uiLang } from '../i18n';
+import { icon } from '../icons';
 import { inline } from '../inlineMarkdown';
 import { controlFor } from './controlInputs';
 
-import b from '#ui/button.module.css';
 import s from './controls.module.css';
 
 export type ControlsProps = {
@@ -166,6 +165,7 @@ export function renderControls(p: ControlsProps): HTMLElement {
   const rows = visibleRows(p);
   if (rows.length === 0) {
     return empty(
+      {},
       tNodes('This story has no args. Add {args} to get interactive controls.', {
         args: h('code', null, 'args'),
       }),

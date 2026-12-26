@@ -1,4 +1,4 @@
-import { createHoverOverlay, elementAt, px } from '#ui/page/overlay';
+import { createHoverOverlay, elementAt } from '#ui/overlay';
 
 /** Points at an element to pin a note to. Loaded when first used. */
 import { t } from '../../client/i18n';
@@ -9,6 +9,8 @@ function take(e: Event): void {
   e.preventDefault();
   e.stopImmediatePropagation();
 }
+
+const px = (n: number): string => String(Math.round(n * 100) / 100);
 
 const inStory = (el: Element | null): el is Element =>
   el !== null && el !== document.documentElement && el !== document.body;

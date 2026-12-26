@@ -1,11 +1,11 @@
+import { jsx, render } from '#preact';
+import { h } from '#ui';
 /**
  * The grid page (`?path=/grid/`, or `?path=/grid/<group>`): many components at once, live, under the
  * toolbar, whose theme, language, viewport and other globals change them all (./gridPage.tsx,
  * ./gridFrames.ts). It shows what the sidebar's filters leave.
  */
-import { AppsIcon } from '#icons';
-import { jsx, render } from '#preact';
-import { h } from '#ui';
+import { AppsIcon } from '#ui/icons';
 import { ToolButton } from '#ui/jsx';
 
 import { MEASURE_GLOBAL } from '../../../addons/measure/shared';

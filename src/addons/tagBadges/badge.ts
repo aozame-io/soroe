@@ -1,5 +1,5 @@
 /** The badge element of the sidebar, the toolbar and MDX pages, and what its `tooltip` opens. */
-import { h } from '#ui/dom';
+import { h } from '#ui';
 
 import {
   type Badge,

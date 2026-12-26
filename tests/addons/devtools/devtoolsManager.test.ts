@@ -81,7 +81,7 @@ test('Rendering: every choice goes into one global; the menu stays open, with it
     select.dispatchEvent(new Event('change'));
   };
   const first = menu();
-  expect(first.querySelector('summary')?.classList.contains('is-active')).toBe(false);
+  expect(first.querySelector('summary')?.classList.contains('soroe-toolbar-is-active')).toBe(false);
   first.open = true;
   pick(first, 0, '"dark"');
   const second = menu();
@@ -91,7 +91,7 @@ test('Rendering: every choice goes into one global; the menu stays open, with it
   const list = second.lastElementChild;
   if (!(list instanceof HTMLElement)) throw new Error('no list');
   expect(list.style.transition).toBe('none');
-  expect(second.querySelector('summary')?.classList.contains('is-active')).toBe(true);
+  expect(second.querySelector('summary')?.classList.contains('soroe-toolbar-is-active')).toBe(true);
   pick(second, 1, '0');
   const box = menu().querySelector('input');
   if (box === null) throw new Error('no checkbox');

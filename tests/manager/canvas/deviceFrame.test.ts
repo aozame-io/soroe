@@ -1,7 +1,7 @@
 /** Which device is drawn around a viewport, how much room it takes, and that it can be seen whole. */
 import { describe, expect, test } from 'bun:test';
 
-import type { DeviceShape } from '#ui/deviceShape';
+import type { DeviceShape } from '#ui/devices';
 
 import { viewportSize } from '../../../src/client/addons';
 import { fitScale, viewportDevice } from '../../../src/client/manager/canvas/deviceFrame';
@@ -66,8 +66,8 @@ describe('the device around a viewport', () => {
         const { insets, screen } = shape;
         const scale = fitScale(shape, room);
         expect(scale).toBeLessThan(1);
-        expect((insets.left + screen.w + insets.right) * scale).toBeLessThanOrEqual(700.01);
-        expect((insets.top + screen.h + insets.bottom) * scale).toBeLessThanOrEqual(500.01);
+        expect((insets.left + screen.width + insets.right) * scale).toBeLessThanOrEqual(700.01);
+        expect((insets.top + screen.height + insets.bottom) * scale).toBeLessThanOrEqual(500.01);
       });
     });
     expect(fitScale(shapeOf('iphone17'), { w: 5000, h: 5000 })).toBe(1);

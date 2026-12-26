@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { cx } from '#ui';
 import {
   ChevronUpIcon,
   CircleXIcon,
@@ -7,14 +8,14 @@ import {
   TrashIcon,
   WarningIcon,
   type Icon as Drawing,
-} from '#icons';
-/** The bar of the testing widget (./testWidget.ts): run all tests, unfold the rest, filter, clear. */
-import { cx } from '#ui';
-import { Button, Icon, ToggleButton, Tool } from '#ui/jsx';
+} from '#ui/icons';
+import { Button, ToggleButton, Tool } from '#ui/jsx';
 
 import type { StatusValue } from '../../../status/statusStore';
+/** The bar of the testing widget (./testWidget.ts): run all tests, unfold the rest, filter, clear. */
 import { t } from '../../i18n';
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { state } from '../state';
 import { command } from './testState';
 
