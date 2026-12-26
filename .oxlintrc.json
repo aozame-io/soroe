@@ -264,10 +264,17 @@
       }
     },
     {
-      // パスの解決を一手に引き受けるファイルなので、上の禁止を外す。
+      // パスの解決を一手に引き受けるファイルなので、上のパスの禁止を外す。
       "files": ["src/ownPaths.ts"],
       "rules": {
-        "no-restricted-syntax": "off"
+        "no-restricted-syntax": [
+          "error",
+          {
+            // 共通の決まりと同じ。ここに no-restricted-syntax を書くと共通のほうが置き換わるので、もう一度書く
+            "selector": ":is(ForStatement, ForOfStatement, ForInStatement, WhileStatement, DoWhileStatement)",
+            "message": "ループの文は使わず、map・filter・find などで書く。要るときは直前の行に `// oxlint-disable-next-line no-restricted-syntax -- 理由` と書く"
+          }
+        ]
       }
     },
     {

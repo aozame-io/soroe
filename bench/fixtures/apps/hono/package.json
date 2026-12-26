@@ -7,8 +7,7 @@
   },
   "devDependencies": {
     "msw": "2.15.0",
-    "msw-storybook-addon": "3.0.4",
-    "typescript": "7.1.2"
+    "msw-storybook-addon": "3.0.4"
   },
   "msw": {
     "workerDirectory": [

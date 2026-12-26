@@ -6,7 +6,6 @@
     "svelte": "*"
   },
   "devDependencies": {
-    "typescript": "*",
     "@soroe/soroe": "*",
     "@soroe/addon-a11y": "*"
   }

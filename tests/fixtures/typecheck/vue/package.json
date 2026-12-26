@@ -6,7 +6,6 @@
     "vue": "*"
   },
   "devDependencies": {
-    "typescript": "*",
     "@soroe/soroe": "*"
   }
 }

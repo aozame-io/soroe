@@ -6,7 +6,6 @@
     "hono": "*"
   },
   "devDependencies": {
-    "typescript": "*",
     "@soroe/soroe": "*"
   }
 }

@@ -24,7 +24,6 @@ import {
 import { fn } from '../../../testing/spy';
 import { isPathlessFileRouteId, normalizeFileRoutePath } from '../routing/pathUtils';
 
-// oxlint-disable-next-line import/export -- 下の名前つきの export が、同じ名前の再 export より優先される
 export * from '@tanstack/react-router';
 
 const named = <T extends (...args: never[]) => unknown>(name: string, real: T) =>

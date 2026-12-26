@@ -4,9 +4,9 @@
  * Storybook ships `storybook/test` inside its core package (no install-time dependencies).
  *
  * The libraries are CommonJS or ship CommonJS-style types, so the linter cannot see their names:
- * import/export and the type-only rules are off here.
+ * import/no-namespace and unicorn/prefer-export-from are off here.
  */
-/* oxlint-disable import/export, import/no-namespace, unicorn/prefer-export-from */
+/* oxlint-disable import/no-namespace, unicorn/prefer-export-from */
 // jest-dom の matcher をまとめて expect.extend に渡す（名前の一覧を持たない）。
 // `export * as` にすると bun build が CommonJS の jest-dom を落とすので、import してから出す
 import * as jestDomMatchers from '@testing-library/jest-dom/matchers';

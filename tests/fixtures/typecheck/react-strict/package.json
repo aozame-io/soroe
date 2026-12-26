@@ -7,7 +7,6 @@
     "react-dom": "*"
   },
   "devDependencies": {
-    "typescript": "*",
     "@types/bun": "*",
     "@types/react": "*",
     "@types/react-dom": "*",

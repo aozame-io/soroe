@@ -3,7 +3,6 @@
  * every type of the bundled libraries inlined (scripts/bundleTypes.ts), so users type-check
  * `@soroe/soroe/test` without installing them.
  */
-// oxlint-disable import/export -- CommonJS の型定義から名前を数えられないだけで、実際は名前つきで出している
 import type { MatchersObject } from '@vitest/expect';
 
 import type matchers from '../../node_modules/@testing-library/jest-dom/types/matchers';

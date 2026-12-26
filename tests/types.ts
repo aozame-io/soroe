@@ -12,7 +12,7 @@
  *      いまエラーが出ていなくても、使う側の設定しだいで出るため
  *
  * プロジェクトは tests/fixtures/typecheck/<名前>。package.json に書いた依存のうち、@soroe/* は公開するのと同じ形の
- * tarball を広げて置き、ほかはこのリポジトリの node_modules を指す。typescript はリポジトリの依存に無いので、
+ * tarball を広げて置き、ほかはこのリポジトリの node_modules を指す。`tsc` はどの package.json にも書かず、
  * 試験だけの置き場所に npm から入れる（tests/repo/compilers.ts。ネットワークを使うのは最初の 1 回）。
  * 書いていないパッケージは置かないので、Vue を入れていない React のプロジェクト、という形もそのまま試せる。
  * all-declarations は、どのプロジェクトも読まない入口の分まで、宣言の全部を見る（下の everything）。
@@ -69,11 +69,6 @@ console.log(
 );
 
 // --- プロジェクトを作る ---------------------------------------------------------------
-/** リポジトリにあるもの。typescript は無いので、入れた 6 を指す */
-const sourceOf = (name: string): string =>
-  (name === 'typescript' ? typescripts.find(({ label }) => label === 'tsc 6')?.dir : undefined) ??
-  join(root, 'node_modules', name);
-
 /** node_modules に 1 つ置く。@soroe/* は tarball を広げ（その依存も置く）、ほかはリポジトリのものを指す */
 async function install(project: string, name: string, placed: Set<string>): Promise<void> {
   if (placed.has(name)) return;
@@ -82,7 +77,7 @@ async function install(project: string, name: string, placed: Set<string>): Prom
   await mkdir(dirname(to), { recursive: true });
   const tarball = tarballs.get(name);
   if (tarball === undefined) {
-    const from = sourceOf(name);
+    const from = join(root, 'node_modules', name);
     if (!(await Bun.file(join(from, 'package.json')).exists()))
       throw new Error(`${name} がこのリポジトリの node_modules に無い`);
     await symlink(from, to);

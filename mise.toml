@@ -193,6 +193,11 @@ run = [
   "bunx --bun --no-install dev-tools css-modules",
 ]
 
+[tasks."lint:conventions"]
+description = "aozame-io のリポジトリで共通の決まりに合っているか確かめる（MIT、Bun だけ、Node・typescript・ほかの lint を依存に入れない、ループの禁止など。外す所は dev-tools.config.ts に理由と一緒に書く）"
+depends = ["setup"]
+run = "bunx --bun --no-install dev-tools conventions"
+
 [tasks."lint:md"]
 description = "Markdown と MDX の検査（markdownlint）。切れた相対リンク・見出しの段飛ばし・言語の無いコードブロックなど。整形は bun fmt"
 depends = ["setup"]
@@ -673,6 +678,7 @@ depends = [
   "lint:deps",
   "lint:unused",
   "lint:arch",
+  "lint:conventions",
   "lint:actions",
   "typecheck",
   "test:coverage",
