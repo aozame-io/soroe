@@ -46,7 +46,7 @@ type Box = { w: number; name: string };
 type StoryArgs = { label: string; count: number; on: boolean; items: string[]; box: Box };
 type Edit = { own: StoryArgs; edited: StoryArgs; declared: boolean };
 
-const SAFE = 'abcXYZ0123456789 _-'.split('');
+const SAFE = 'abcXYZ0123456789 _-éßж日本語カートー々、。「」！？（）한국어ไทย'.split('');
 const safeText = string({
   unit: constantFrom(...SAFE),
   maxLength: 6,
@@ -88,6 +88,8 @@ const EDGES: Edit[] = [
   edge({ label: '2026' }),
   edge({ label: '2026' }, false),
   edge({ label: '' }),
+  edge({ label: 'カートに入れる' }),
+  edge({ items: ['保存しますか？', '１２'] }, false),
   edge({ items: ['a'] }),
   edge({ items: [] }),
   edge({ items: ['a', '7'] }, false),
@@ -216,7 +218,8 @@ oracle({
   },
 });
 
-const UNSAFE = '<>"\'&;:/\\=%$`(){}[]|~^*?,@#.é日😀\n'.match(/./gsu) ?? [];
+const UNSAFE =
+  '<>"\'&;:/\\=%$`(){}[]|~^*?,@#.😀\n＜＞＂＇＆：；／＼｛℀\u202E\u200B\u2028'.match(/./gsu) ?? [];
 
 oracle({
   law: 'For every text with an unsafe character, a link with it leaves the story its own arg',

@@ -29,6 +29,7 @@ Added:
 - [`walkPlay`](./addons/addons-api.md#preview) tells an addon whether the play function passed, and if not, why
 - An addon can [give a story in an iframe other args](./addons/addons-api.md#args-of-a-story-frame), and change them later
 - Every function of an addon's preset gets [the project folder](./addons/writing-presets.md#the-project-folder) as `root`
+- [Args in the URL](./writing-stories/args.md#args-in-the-url) keep text in any language, such as `label:カートに入れる`, so links to a story do too
 
 Changed:
 

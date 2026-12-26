@@ -40,6 +40,22 @@ describe('URL args in Storybook format', () => {
     ).toBe('ok:!rgba(1,2,3,0.5);d:!date(2020-01-01T00:00:00.000Z)');
   });
 
+  test('text in any language is kept, but no name of an arg is', () => {
+    const label = 'カートに入れる（税込）';
+    expect(buildArgsParam({}, { label })).toBe(`label:${encodeURIComponent(label)}`);
+    // Typed by hand, as it is
+    expect(parseArgsParam(`label:${label};名前:1`)).toEqual({ label });
+  });
+
+  test('no character that folds to one with a meaning in HTML, CSS or a URL is kept', () => {
+    const folds = Array.from({ length: 0x11_00_00 - 0x80 }, (_, i) => i + 0x80)
+      .filter((code) => code < 0xd8_00 || code > 0xdf_ff)
+      .map((code) => String.fromCodePoint(code))
+      .filter((char) => /[<>"'&:;=/\\`{}[\]%$#@|^*+]/u.test(char.normalize('NFKC')));
+    expect(folds).toContain('＜');
+    expect(folds.filter((char) => 'a' in parseArgsParam(`a:x${char}`))).toEqual([]);
+  });
+
   test('globals', () => {
     expect(buildArgsParam({}, { backgrounds: { value: 'dark', grid: true } })).toBe(
       'backgrounds.value:dark;backgrounds.grid:!true',
