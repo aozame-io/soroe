@@ -26,6 +26,10 @@ npm view @soroe/soroe dist-tags
 - 插件调用 [`toolButton` 和 `toolMenu`](./addons/addons-api.md#building-ui) 时改为传入一个对象：`toolButton('copy', 'Copy', onClick)` 现在写作
   `toolButton({ icon: 'copy', label: 'Copy', onClick })`。原来传给 `toolMenu` 的 `footer` 的元素，现在作为对象之后的参数传入
 
+修复：
+
+- 工具较多的目录在某些窗口宽度下页面会失去响应
+
 ## 0.1.0-alpha.9 {#010-alpha9}
 
 自 0.1.0-alpha.8 以来，目录的新增内容：
@@ -383,4 +387,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: d00d6b7cca03 -->
+<!-- translated from: 2a08be86a057 -->

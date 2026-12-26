@@ -30,6 +30,10 @@ npm view @soroe/soroe dist-tags
 - アドオンから [`toolButton` と `toolMenu`](./addons/addons-api.md#building-ui) を呼ぶとき、引数をオブジェクト 1 つで渡します。`toolButton('copy', 'Copy', onClick)` は
   `toolButton({ icon: 'copy', label: 'Copy', onClick })` と書きます。`toolMenu` の `footer` に渡していた要素は、オブジェクトの次の引数に渡します
 
+次の不具合を直しました。
+
+- ツールの多いカタログが、ウィンドウの幅によっては固まって動かなくなっていた
+
 ## 0.1.0-alpha.9 {#010-alpha9}
 
 0.1.0-alpha.8 から、カタログに次のものが増えました。
@@ -483,4 +487,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: d00d6b7cca03 -->
+<!-- translated from: 2a08be86a057 -->

@@ -80,13 +80,18 @@ const ON = '[aria-pressed="true"], [data-on]';
 const px = (value: string): number => Number.parseFloat(value) || 0;
 
 /** The room a line between two kinds of tools takes, as it was last seen: before that, a guess. */
-let lineRoom = 9;
+let lineRoom = 15;
 
 /** The width of the tool in `el` alone: a line before it comes and goes with the tools around it. */
 function toolWidth(el: HTMLElement): number {
   const line = 'line' in el.dataset ? el.firstElementChild : null;
   if (line === null) return widthOf(el);
-  lineRoom = widthOf(line) + px(getComputedStyle(el).columnGap);
+  const { marginInlineStart, marginInlineEnd } = getComputedStyle(line);
+  lineRoom =
+    widthOf(line) +
+    px(marginInlineStart) +
+    px(marginInlineEnd) +
+    px(getComputedStyle(el).columnGap);
   return widthOf(el) - lineRoom;
 }
 

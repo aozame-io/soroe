@@ -128,3 +128,35 @@ test('the button says that something in the closed box is on', async () => {
   expect(isOpen()).toBe(false);
   expect(more().title).toBe('More tools (some are on)');
 });
+
+test('no width of the window makes a tool go in and out of the box for ever', async () => {
+  // As the browser lays them out: a line is 1 wide, with 6 on each side and 2 before the tool
+  let asked = 0;
+  const sizes = spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    function size(this: HTMLElement) {
+      asked += 1;
+      if (asked > 20_000) throw new Error('drawn again and again');
+      const isLine =
+        this.parentElement?.dataset['line'] === '' && this.previousElementSibling === null;
+      const tool = 'line' in this.dataset ? 115 : 100;
+      return new DOMRect(0, 0, isLine ? 1 : tool, 28);
+    },
+  );
+  const real = globalThis.getComputedStyle;
+  const styles = spyOn(globalThis, 'getComputedStyle').mockImplementation((el: Element) => {
+    if ('line' in (el as HTMLElement).dataset) return { columnGap: '2px' } as CSSStyleDeclaration;
+    if (el.parentElement?.dataset['line'] === '')
+      return { marginInlineStart: '6px', marginInlineEnd: '6px' } as CSSStyleDeclaration;
+    return real(el);
+  });
+  const widths = Array.from({ length: 150 }, (_, i) => 300 + i * 10);
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つの画面の幅を順番に変える
+  for (const width of widths) {
+    asked = 0;
+    // oxlint-disable-next-line no-await-in-loop -- 1 つの画面の幅を順番に変える
+    await resize(width);
+    expect(asked).toBeLessThan(2000);
+  }
+  styles.mockRestore();
+  sizes.mockRestore();
+});
