@@ -39,9 +39,7 @@ bench/*/results*/
 # yomiyasu（.claude/skills/yomiyasu）の検査の記録
 .yomiyasu/
 
-# 開発レポート（mise run report:dev）の控えと出力
-.dev-report-cache
+# 開発レポート（site.yml が Sodatsu で作る）の道具、控え、出力
 .sodatsu
 .sodatsu-cache
 site/.vitepress/dev-report
-dev-report-out
