@@ -8,7 +8,7 @@
  * 使い方: bun scripts/visualAgainstBase.ts <base の作業ツリー> [レポートの置き場]
  */
 /* oxlint-disable no-await-in-loop -- 例を 1 つずつ撮る（並べると Chrome を取り合い、ログも混ざる） */
-import { cp, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -40,15 +40,8 @@ async function shoot(snapshots: string): Promise<boolean> {
   if (await Bun.file(join(baseDir, 'scripts/vendor.ts')).exists())
     await Bun.$`bun scripts/vendor.ts`.cwd(baseDir);
 
-  // base は base 自身の CLI で撮る。いまの CLI で base の例を束ねると、レンダラー（いまの node_modules の React）と
-  // ストーリー（base の node_modules の React）で React が 2 つになり、フックが動かない。
-  // base の CLI に --visual がまだ無いとき（この機能が入る前の base）だけ、いまの src を base に重ねて使う。
-  const baseCli = await readFile(join(baseDir, 'src/cli.ts'), 'utf8');
-  if (!baseCli.includes('--visual')) {
-    await rm(join(baseDir, 'src'), { recursive: true, force: true });
-    await cp('src', join(baseDir, 'src'), { recursive: true });
-  }
-
+  // base は base 自身の CLI で撮る。いまの src を重ねると、同じ src どうしを比べることになって差が出ない。
+  // 例のストーリー（base の node_modules の React）とも合わず、React が 2 つになってフックが動かない
   let ok = true;
   // oxlint-disable-next-line no-restricted-syntax -- 例は 1 つずつ撮る。並べると CPU を取り合って見た目が揺れ、ログの折りたたみも混ざる
   for (const example of EXAMPLES) {
