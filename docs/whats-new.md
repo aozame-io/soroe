@@ -24,6 +24,12 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, not on npm yet.
 
+Added:
+
+- [`walkPlay`](./addons/addons-api.md#preview) tells an addon whether the play function passed, and if not, why
+- An addon can [give a story in an iframe other args](./addons/addons-api.md#args-of-a-story-frame), and change them later
+- Every function of an addon's preset gets [the project folder](./addons/writing-presets.md#the-project-folder) as `root`
+
 Changed:
 
 - Addons call [`toolButton` and `toolMenu`](./addons/addons-api.md#building-ui) with one object: `toolButton('copy', 'Copy', onClick)` is now

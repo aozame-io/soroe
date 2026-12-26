@@ -6,6 +6,11 @@
   color: var(--soroe-text-muted);
 }
 
+.problem {
+  color: var(--soroe-danger);
+  overflow-wrap: anywhere;
+}
+
 /* Plays out of sight, but laid out as if it were seen: checks such as toBeVisible() pass */
 .walk {
   position: fixed;

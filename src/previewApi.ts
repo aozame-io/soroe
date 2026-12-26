@@ -1,4 +1,10 @@
-import { lazyFrame, type PlayStop, walkFrame } from './client/preview/embedded/storyFrames';
+import { resetFrameArgs, updateFrameArgs } from './client/preview/embedded/frameArgs';
+import {
+  lazyFrame,
+  type PlayEnd,
+  type PlayStop,
+  walkFrame,
+} from './client/preview/embedded/storyFrames';
 import type { LoadedStory } from './client/preview/embedded/storyParts';
 /**
  * `@soroe/soroe/preview-api`: what addons (and stories) can use inside the canvas iframe.
@@ -21,7 +27,8 @@ import type {
 
 export type { LoadedStory } from './client/preview/embedded/storyParts';
 export { emit, off, on, onDocsRendered, type NavigateTarget } from './story/hub';
-export type { PlayStop } from './client/preview/embedded/storyFrames';
+export type { PlayEnd, PlayStop } from './client/preview/embedded/storyFrames';
+export { resetFrameArgs, updateFrameArgs } from './client/preview/embedded/frameArgs';
 export { experimental_getStatusStore } from './client/preview/statuses';
 export { makeDecorator, type MakeDecoratorOptions } from './story/makeDecorator';
 export { simulateDOMContentLoaded, simulatePageLoad } from './story/simulatePageLoad';
@@ -113,27 +120,29 @@ const urlOf = (storyId: string): string =>
 /**
  * An iframe that shows a story on its own, with the globals of the canvas. It loads when it comes near
  * the visible part of the page; stories with a play function load one after another. `until` stops the
- * play function for good after that many interactions (0: before the first).
+ * play function for good after that many interactions (0: before the first). `args` take the place of the
+ * story's own; `updateFrameArgs()` and `resetFrameArgs()` change them later.
  */
 export function storyFrame(
   storyId: string,
-  { until }: { until?: number | undefined } = {},
+  { until, args }: { until?: number | undefined; args?: Args | undefined } = {},
 ): HTMLIFrameElement {
   const entry = indexEntries().find((e) => e.id === storyId);
   const frame = lazyFrame(urlOf(storyId), entry?.tags.includes('play-fn') === true, until);
+  if (args !== undefined) updateFrameArgs(frame, args);
   frame.title = entry === undefined ? storyId : `${entry.title}: ${entry.name}`;
   return frame;
 }
 
 /**
  * Plays a story in `frame`, an empty iframe on the page, and calls `visit` before the first interaction
- * and after each. Resolves when the play function has ended.
+ * and after each. Resolves when the walk is over, with whether the play function passed, and if not, why.
  */
 export function walkPlay(
   frame: HTMLIFrameElement,
   storyId: string,
   visit: (stop: PlayStop) => void,
-): Promise<void> {
+): Promise<PlayEnd> {
   return walkFrame(frame, urlOf(storyId), visit);
 }
 
@@ -164,6 +173,8 @@ export type PreviewApi = {
   currentContext: typeof currentContext;
   indexEntries: typeof indexEntries;
   storyFrame: typeof storyFrame;
+  updateFrameArgs: typeof updateFrameArgs;
+  resetFrameArgs: typeof resetFrameArgs;
   walkPlay: typeof walkPlay;
   loadStory: typeof loadStory;
   createElement: typeof createElement;
@@ -181,6 +192,8 @@ export const previewApi: PreviewApi = {
   currentContext,
   indexEntries,
   storyFrame,
+  updateFrameArgs,
+  resetFrameArgs,
   walkPlay,
   loadStory,
   createElement,

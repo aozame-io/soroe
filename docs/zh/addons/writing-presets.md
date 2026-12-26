@@ -46,6 +46,24 @@ export default defineConfig({
 预设返回的路径相对于预设文件。Storybook 的其他预设函数（`viteFinal`、`webpackFinal`、`babel`、`managerHead` 等）不会被调用：打包由 Bun 完成，打包器插件
 写在 `bunfig.toml` 中。
 
+## 项目文件夹 {#the-project-folder}
+
+_0.1.0-alpha.9 之后新增（[更新内容](../whats-new.md)）。_
+
+预设的每个函数收到的选项中都有 `root`，即项目的绝对路径。请从这里读取项目的文件：使用 `soroe build --cwd <dir>` 时，`process.cwd()` 是另一个文件夹。
+如果项目自己写了名为 `root` 的选项，它不会传给插件。
+
+```ts file=addons/changelog/preset.ts
+type Options = { root: string };
+
+export const previewAnnotations = async (entries: string[], { root }: Options) => {
+  const text = await Bun.file(`${root}/CHANGELOG.md`).text();
+  const file = `${root}/node_modules/.cache/acme-changelog.js`;
+  await Bun.write(file, `export const parameters = { changelog: ${JSON.stringify(text)} };`);
+  return [...entries, file];
+};
+```
+
 ## 在开发服务器中运行 {#running-in-the-dev-server}
 
 与 Storybook 一样，`experimental_serverChannel(channel, options)` 在 `soroe dev` 启动时运行一次。`channel` 带有 `on`、`once`、`off` 和 `emit`：插件在目录界面中
@@ -141,4 +159,4 @@ export const experimental_manifests = async (
 预设还可以导出 `mdxCompiler(options)`，它返回一个函数（或其 Promise）：`(source, { file, jsxImportSource }) => Promise<string>`。该函数把 `.mdx` 页面转换为 JS
 模块，并把相对导入改为绝对路径。只有项目中有 `.mdx` 文件时，Soroe 才会调用它。`@soroe/addon-mdx` 就是这样的预设。
 
-<!-- translated from: 215baa1ed19e -->
+<!-- translated from: 6992453d1bd9 -->

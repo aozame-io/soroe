@@ -48,6 +48,25 @@ Paths returned by a preset are relative to the preset file. Other preset functio
 (`viteFinal`, `webpackFinal`, `babel`, `managerHead`...) are not called: Bun does the bundling, and
 bundler plugins go in `bunfig.toml`.
 
+## The project folder
+
+_Added after 0.1.0-alpha.9 ([what's new](../whats-new.md))._
+
+The options of every preset function also hold `root`, the absolute path of the project. Read the project's files from
+there: with `soroe build --cwd <dir>`, `process.cwd()` is another folder. An option that the project calls `root` itself
+does not reach the addon.
+
+```ts file=addons/changelog/preset.ts
+type Options = { root: string };
+
+export const previewAnnotations = async (entries: string[], { root }: Options) => {
+  const text = await Bun.file(`${root}/CHANGELOG.md`).text();
+  const file = `${root}/node_modules/.cache/acme-changelog.js`;
+  await Bun.write(file, `export const parameters = { changelog: ${JSON.stringify(text)} };`);
+  return [...entries, file];
+};
+```
+
 ## Running in the dev server
 
 `experimental_serverChannel(channel, options)` runs once when `soroe dev` starts, as in Storybook.

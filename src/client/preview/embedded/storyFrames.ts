@@ -9,6 +9,7 @@ import { listenToPreview, send, type ToManager, type ToPreview } from '../../cha
 const LONGEST_PLAY = 15_000;
 
 type PlayStatus = Extract<ToManager, { type: 'playStatus' }>;
+type StoryError = Extract<ToManager, { type: 'storyError' }>;
 
 /** What `walkPlay()` sees each time that the play function stops. */
 export type PlayStop = {
@@ -18,22 +19,29 @@ export type PlayStop = {
   document: Document;
 };
 
-type Stop = PlayStatus | 'error';
+/** How `walkPlay()` ended, and why it did not get to the end of the play function. */
+export type PlayEnd =
+  | { status: 'passed' }
+  /** `failed`: the story threw. `stopped`: it did not, but the walk ended before the play function did. */
+  | { status: 'failed' | 'stopped'; error: string };
 
-const stopOf = (msg: ToManager): Stop | undefined => {
-  if (msg.type === 'storyError') return 'error';
-  return msg.type === 'playStatus' && msg.status !== 'running' ? msg : undefined;
-};
+type Stop = PlayStatus | StoryError;
+
+const stopOf = (msg: ToManager): Stop | undefined =>
+  msg.type === 'storyError' || (msg.type === 'playStatus' && msg.status !== 'running')
+    ? msg
+    : undefined;
 const endOf = (msg: ToManager): Stop | undefined => {
   const stop = stopOf(msg);
-  return stop !== 'error' && stop?.status === 'paused' ? undefined : stop;
+  return stop?.type === 'playStatus' && stop.status === 'paused' ? undefined : stop;
 };
 /** An embedded story says that it waits before it is drawn; one that draws itself runs up to there. */
-const isDrawn = (msg: ToManager): true | undefined =>
+const drawnOf = (msg: ToManager): ToManager | undefined =>
   msg.type === 'storyRendered' ||
   msg.type === 'storyError' ||
-  (msg.type === 'playStatus' && msg.status === 'running') ||
-  undefined;
+  (msg.type === 'playStatus' && msg.status === 'running')
+    ? msg
+    : undefined;
 
 /** The first message of the story in the frame that `pick` takes; `undefined` when none comes. */
 function hear<T>(
@@ -59,11 +67,11 @@ function hear<T>(
 
 /** Loads the story, which waits before its first interaction (as every embedded one). */
 async function hold(frame: HTMLIFrameElement, src: string): Promise<Stop | undefined> {
-  const heard = Promise.all([hear(frame, stopOf), hear(frame, isDrawn)]);
+  const heard = Promise.all([hear(frame, stopOf), hear(frame, drawnOf)]);
   frame.src = `${src}&embed=true`;
-  const [at] = await heard;
+  const [at, drawn] = await heard;
   keepScrollInside(frame);
-  return at;
+  return drawn?.type === 'storyError' ? drawn : at;
 }
 
 /**
@@ -125,7 +133,8 @@ export function lazyFrame(src: string, plays: boolean, until?: number): HTMLIFra
     return frame;
   }
   const show = async (): Promise<void> => {
-    if (typeof (await hold(frame, src)) !== 'object' || until === 0) return;
+    const at = await hold(frame, src);
+    if (at?.type !== 'playStatus' || until === 0) return;
     await control(
       frame,
       until === undefined
@@ -145,23 +154,41 @@ export function lazyFrame(src: string, plays: boolean, until?: number): HTMLIFra
   return frame;
 }
 
+const stopped = (error: string): PlayEnd => ({ status: 'stopped', error });
+
+/** Where the walk is over: `at` is the last that the story said. */
+function endAt(frame: HTMLIFrameElement, at: Stop | undefined): PlayEnd {
+  if (at?.type === 'storyError') return { status: 'failed', error: at.message };
+  if (at?.status === 'passed') return { status: 'passed' };
+  if (at?.status === 'failed') return { status: 'failed', error: at.error ?? '' };
+  return stopped(
+    frame.isConnected
+      ? `The story did not answer within ${String(LONGEST_PLAY / 1000)} seconds.`
+      : 'The iframe was removed from the page.',
+  );
+}
+
 /** Plays the story in the frame, stopping before the first interaction and after each. */
-export function walkFrame(
+export async function walkFrame(
   frame: HTMLIFrameElement,
   src: string,
   visit: (stop: PlayStop) => void,
-): Promise<void> {
-  return inTurn(frame, async () => {
+): Promise<PlayEnd> {
+  let end = stopped('The iframe is not on the page.');
+  await inTurn(frame, async () => {
+    end = stopped('visit() threw an error.');
     let at = await hold(frame, src);
     // oxlint-disable-next-line no-restricted-syntax -- one interaction after the other
-    while (typeof at === 'object' && frame.contentDocument !== null) {
+    while (at?.type === 'playStatus' && frame.contentDocument !== null) {
       const ran = at.steps.filter((s) => s.status !== 'pending');
       visit({ done: ran.map((s) => s.label), document: frame.contentDocument });
-      if (at.status !== 'paused') return;
+      if (at.status !== 'paused') break;
       // oxlint-disable-next-line no-await-in-loop -- as above
       at = await control(frame, { type: 'playControl', action: 'next' });
     }
+    end = endAt(frame, at);
   });
+  return end;
 }
 
 /** The address of a story on a page of its own, with the globals that differ (`over`, as in the address bar). */

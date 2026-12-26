@@ -99,9 +99,17 @@ describe('preview API and links', () => {
     });
   });
 
+  test('args for a story in a frame that cannot be sent are refused at once', () => {
+    const frame = { contentWindow: null } as unknown as HTMLIFrameElement;
+    expect(() => {
+      previewApi.updateFrameArgs(frame, { onClick: () => undefined });
+    }).toThrow();
+  });
+
   test('walkPlay plays a story in an iframe that is on the page', async () => {
     const frame = { isConnected: false, src: '' } as HTMLIFrameElement;
-    await previewApi.walkPlay(frame, 'inputs-button--primary', () => undefined);
+    const end = await previewApi.walkPlay(frame, 'inputs-button--primary', () => undefined);
+    expect(end).toEqual({ status: 'stopped', error: 'The iframe is not on the page.' });
     expect(frame.src).toBe('');
   });
 

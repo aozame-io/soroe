@@ -22,6 +22,7 @@ import { createController } from './controller';
 import { followCatalogLinks } from './docsLinks';
 import { docsTheme } from './docsTheme';
 import { forwardShortcuts, mustFind, setFeatures } from './dom';
+import { withFrameArgs } from './embedded/frameArgs';
 import { frameUrl } from './embedded/storyFrames';
 import { storyParts } from './embedded/storyParts';
 import { installHighlights } from './highlights';
@@ -213,8 +214,8 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     const urlArgs = parseArgsParam(params.get('args'));
     const urlGlobals = urlGlobalsOver(globals, parseArgsParam(params.get('globals')));
     // As in Storybook, an embedded story does not play
-    const autoplay = params.get('embed') !== 'true';
-    const show = () => controller.select(id, viewMode, { urlArgs, autoplay }, urlGlobals);
+    const over = withFrameArgs({ urlArgs, autoplay: params.get('embed') !== 'true' });
+    const show = () => controller.select(id, viewMode, over, urlGlobals);
     const parameters = () => controller.current?.prepared.parameters ?? {};
     recorder.unhandled(id, await unhandledDuring(show, parameters));
     // As `test` below; a story meant to be empty has the `!test` tag, and can still be opened

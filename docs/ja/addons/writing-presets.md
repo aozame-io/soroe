@@ -48,6 +48,24 @@ export default defineConfig({
 `webpackFinal`、`babel`、`managerHead` など）は呼ばれません。バンドルするのは Bun で、バンドラーのプラグインは
 `bunfig.toml` に書きます。
 
+## プロジェクトのフォルダ {#the-project-folder}
+
+_0.1.0-alpha.9 より後に追加（[新着情報](../whats-new.md)）。_
+
+プリセットのどの関数でも、オプションの `root` にプロジェクトの絶対パスが入っています。プロジェクトのファイルは、ここを起点に読んでください。
+`soroe build --cwd <dir>` で動かすと、`process.cwd()` は別のフォルダになります。プロジェクトが `root` という名前のオプションを書いても、アドオンには届きません。
+
+```ts file=addons/changelog/preset.ts
+type Options = { root: string };
+
+export const previewAnnotations = async (entries: string[], { root }: Options) => {
+  const text = await Bun.file(`${root}/CHANGELOG.md`).text();
+  const file = `${root}/node_modules/.cache/acme-changelog.js`;
+  await Bun.write(file, `export const parameters = { changelog: ${JSON.stringify(text)} };`);
+  return [...entries, file];
+};
+```
+
 ## 開発サーバーで動かす {#running-in-the-dev-server}
 
 `experimental_serverChannel(channel, options)` は、Storybook と同じく、`soroe dev` の起動時に 1 回だけ実行されます。
@@ -148,4 +166,4 @@ export const experimental_manifests = async (
 してください。Soroe が `mdxCompiler` を呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` も、
 この仕組みを使ったプリセットです。
 
-<!-- translated from: 215baa1ed19e -->
+<!-- translated from: 6992453d1bd9 -->
