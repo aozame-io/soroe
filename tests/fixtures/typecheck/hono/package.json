@@ -8,7 +8,6 @@
     "@soroe/icons": "*"
   },
   "devDependencies": {
-    "typescript": "*",
     "@soroe/soroe": "*"
   }
 }

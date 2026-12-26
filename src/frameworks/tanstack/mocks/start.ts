@@ -17,7 +17,6 @@ import {
   withRequestState,
 } from './startState';
 
-// oxlint-disable-next-line import/export -- 下の名前つきの export が、同じ名前の再 export より優先される
 export * from '@tanstack/react-start';
 
 const named = <T extends (...args: never[]) => unknown>(name: string, implementation: T) =>

@@ -9,7 +9,6 @@
     "@soroe/icons": "*"
   },
   "devDependencies": {
-    "typescript": "*",
     "@types/react": "*",
     "@types/react-dom": "*",
     "eslint": "*",
