@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-compose",
-  "version": "0.1.0-alpha.9",
+  "version": "0.1.0-alpha.10",
   "//private": "npm に出すのはユーザーが決めてから（出すときは docs/RELEASE.md「パッケージを足すとき」）",
   "private": true,
   "description": "Screens put together from the stories of a Soroe catalog, by dragging or by keyboard, and saved as stories",

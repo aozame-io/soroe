@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-baseline",
-  "version": "0.1.0-alpha.9",
+  "version": "0.1.0-alpha.10",
   "//private": "まだ npm に出していない。名前を作って信頼を設定したら private を外す（docs/RELEASE.md の「パッケージを足すとき」）",
   "private": true,
   "description": "Baseline checks for Soroe: which HTML and CSS features each story uses, and how widely browsers support them",

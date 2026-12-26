@@ -2,12 +2,12 @@
 
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
-"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later, and
-"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9. These are pre-releases that you install as `@alpha`. A plain install gives you 0.0.5:
+"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later,
+"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10. These are pre-releases that you install as `@alpha`. A plain install gives you 0.0.5:
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.9
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.10
 ```
 
 To see which version you have, and which ones npm has:
@@ -20,11 +20,9 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-alpha.9
+## 0.1.0-alpha.10
 
-In the source, not on npm yet.
-
-Added:
+Added since 0.1.0-alpha.9:
 
 - [`walkPlay`](./addons/addons-api.md#preview) tells an addon whether the play function passed, and if not, why
 - An addon can [give a story in an iframe other args](./addons/addons-api.md#args-of-a-story-frame), and change them later
@@ -44,6 +42,12 @@ Fixed:
 - In a catalog with many tools, the page stopped responding at some widths of the window
 - PNG and WebP pictures of a scrolled page showed an open dialog, and what sticks to the window such as the list of
   headings on a docs page, as if the page was not scrolled. They are now where you see them
+- With TypeScript 7 alone, a Vue component whose props are a type from a package failed with an error that did not help.
+  It now says [what to install](./get-started/frameworks/vue.md)
+- [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) removes the saved frames when no story names one any more
+
+Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
+[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md).
 
 ## 0.1.0-alpha.9
 
@@ -78,14 +82,6 @@ Changed:
 - What is dragged in a `Board`, a `Dashboard` and a `SortableList` follows the pointer, and the others make room. Before, it stayed in
   its place and a line showed where it would go
 - `FileBrowser` scrolls when a file is dragged to its edge
-
-Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md).
-
-In [Najimu](https://aozame-io.github.io/najimu/):
-[charts](https://aozame-io.github.io/najimu/charts), [maps](https://aozame-io.github.io/najimu/maps), [street map](https://aozame-io.github.io/najimu/street-map), [Markdown](https://aozame-io.github.io/najimu/markdown) with its
-[editor](https://aozame-io.github.io/najimu/markdown-editor) and [rich text editor](https://aozame-io.github.io/najimu/rich-text-editor), [PDF viewer](https://aozame-io.github.io/najimu/pdf),
-[viewers for code and changes](https://aozame-io.github.io/najimu/code), [Excel and Word viewers](https://aozame-io.github.io/najimu/office) and [3D model viewer](https://aozame-io.github.io/najimu/model).
 
 ## 0.1.0-alpha.8
 

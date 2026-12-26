@@ -3,12 +3,12 @@
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
 「0.0.2 より後に追加」「0.0.3 より後に追加」「0.0.4 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
 「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
-「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 が必要です。
-どちらも `@alpha` で入れるプレリリースです。普通に入れると 0.0.5 になります。
+「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 以降が、
+「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 が必要です。どれも `@alpha` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.9
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.10
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -21,11 +21,9 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-alpha.9 より後 {#after-010-alpha9}
+## 0.1.0-alpha.10 {#010-alpha10}
 
-ソースには入っていますが、npm にはまだありません。
-
-次のものが増えました。
+0.1.0-alpha.9 から、次のものが増えました。
 
 - アドオンから [`walkPlay`](./addons/addons-api.md#preview) を呼ぶと、play 関数が最後まで動いたかと、動かなかったときの理由が分かります
 - アドオンから、[iframe の中のストーリーに別の args を渡せます](./addons/addons-api.md#args-of-a-story-frame)。後から変えることもできます
@@ -45,6 +43,13 @@ npm view @soroe/soroe dist-tags
 - ツールの多いカタログが、ウィンドウの幅によっては固まって動かなくなっていた
 - スクロールしたページを PNG や WebP で保存すると、開いているダイアログや、ドキュメントページの目次のように画面に留まる部分が、
   スクロールする前の位置に写っていた
+- TypeScript 7 だけを入れたプロジェクトで、パッケージの型を props に使う Vue のコンポーネントが、原因の分からないエラーで止まっていた。
+  [何を入れればよいか](./get-started/frameworks/vue.md)がエラーに出るようにした
+- フレームを使うストーリーが 1 つもなくなっても、[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) が前に保存したフレームを残していた
+
+次のものはソースにはありますが、まだ npm にはありません。アドオンの[スライド](./writing-docs/slides.md)、
+[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
+[画面を組み立てる](./writing-stories/compose-screens.md)です。
 
 ## 0.1.0-alpha.9 {#010-alpha9}
 
@@ -79,15 +84,6 @@ npm view @soroe/soroe dist-tags
 - `Board`・`Dashboard`・`SortableList` では、つかんだものがポインターに付いて動き、ほかのものが場所を空けます。前は元の場所に残り、
   入る所に線が出ていました
 - `FileBrowser` は、ファイルをドラッグしたまま端に近づけるとスクロールします
-
-次のものはソースにはありますが、まだ npm にはありません。アドオンの[スライド](./writing-docs/slides.md)、
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)です。
-
-次のものは [Najimu](https://aozame-io.github.io/najimu/ja/) にあります。[チャート](https://aozame-io.github.io/najimu/ja/charts)、[地図](https://aozame-io.github.io/najimu/ja/maps)、
-[道まで見られる地図](https://aozame-io.github.io/najimu/ja/street-map)、[Markdown](https://aozame-io.github.io/najimu/ja/markdown) とその[エディター](https://aozame-io.github.io/najimu/ja/markdown-editor)、
-[リッチテキストエディター](https://aozame-io.github.io/najimu/ja/rich-text-editor)、[PDF ビューアー](https://aozame-io.github.io/najimu/ja/pdf)、[コードと変更点のビューアー](https://aozame-io.github.io/najimu/ja/code)、
-[Excel と Word のビューアー](https://aozame-io.github.io/najimu/ja/office)、[3D モデルビューアー](https://aozame-io.github.io/najimu/ja/model)です。
 
 ## 0.1.0-alpha.8 {#010-alpha8}
 
@@ -499,4 +495,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: eb5836f32329 -->
+<!-- translated from: 3c3077a618bf -->

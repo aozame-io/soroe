@@ -10,7 +10,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 
 - [Soroe とは](./get-started/index.md)
 - [インストール](./get-started/install.md)
-- [新着情報](./whats-new.md): 0.1.0-alpha.9 で 0.1.0-alpha.8 から増えた機能と、その入れ方
+- [新着情報](./whats-new.md): 0.1.0-alpha.10 で 0.1.0-alpha.9 から増えた機能と、その入れ方
 - [ストーリーとは](./get-started/whats-a-story.md)
 - [ストーリーを見る](./get-started/browse-stories.md)
 - [実際に動く例](./examples.md)
@@ -166,4 +166,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 05a14ae07d65 -->
+<!-- translated from: 537a81a6e907 -->

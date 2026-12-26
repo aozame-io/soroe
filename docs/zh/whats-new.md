@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9。它们都是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10。它们都是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.5：
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.9
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.10
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -17,11 +17,9 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-alpha.9 之后 {#after-010-alpha9}
+## 0.1.0-alpha.10 {#010-alpha10}
 
-已在源代码中，尚未发布到 npm。
-
-新增：
+自 0.1.0-alpha.9 以来的新增内容：
 
 - 插件调用 [`walkPlay`](./addons/addons-api.md#preview) 时，可以知道 play 函数是否运行到了最后，以及没有运行到最后的原因
 - 插件可以[给 iframe 中的故事传入其他 args](./addons/addons-api.md#args-of-a-story-frame)，之后也可以更改
@@ -39,6 +37,10 @@ npm view @soroe/soroe dist-tags
 - args 中含有文件的字节数据时，文档页面会失去响应；代码很长的故事下方不显示“显示代码”。现在字节数据会缩短显示，代码只有前 10 万个字符会着色
 - 工具较多的目录在某些窗口宽度下页面会失去响应
 - 将滚动后的页面保存为 PNG 或 WebP 时，打开的对话框以及固定在窗口中的部分（例如文档页面的目录）会出现在滚动之前的位置
+- 在只安装了 TypeScript 7 的项目中，props 使用包中类型的 Vue 组件会因为看不出原因的错误而失败。现在错误信息会说明[需要安装什么](./get-started/frameworks/vue.md)
+- 不再有故事使用任何画框时，[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) 仍会留下以前保存的画框。现在会将其删除
+
+以下插件已在源代码中，但尚未发布到 npm：[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.1.0-alpha.9 {#010-alpha9}
 
@@ -65,10 +67,6 @@ npm view @soroe/soroe dist-tags
 
 - 在 `Board`、`Dashboard` 和 `SortableList` 中，被拖动的内容会跟随指针移动，其他内容会让出位置。此前它留在原处，只用一条线显示将要放置的位置
 - 将文件拖到 `FileBrowser` 的边缘时，列表会滚动
-
-以下插件已在源代码中，但尚未发布到 npm：[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
-
-以下内容在 [Najimu](https://aozame-io.github.io/najimu/zh/) 中：[图表](https://aozame-io.github.io/najimu/zh/charts)、[地图](https://aozame-io.github.io/najimu/zh/maps)、[街道地图](https://aozame-io.github.io/najimu/zh/street-map)、[Markdown](https://aozame-io.github.io/najimu/zh/markdown) 及其[编辑器](https://aozame-io.github.io/najimu/zh/markdown-editor)、[富文本编辑器](https://aozame-io.github.io/najimu/zh/rich-text-editor)、[PDF 查看器](https://aozame-io.github.io/najimu/zh/pdf)、[代码与更改查看器](https://aozame-io.github.io/najimu/zh/code)、[Excel 和 Word 查看器](https://aozame-io.github.io/najimu/zh/office)和[3D 模型查看器](https://aozame-io.github.io/najimu/zh/model)。
 
 ## 0.1.0-alpha.8 {#010-alpha8}
 
@@ -397,4 +395,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: eb5836f32329 -->
+<!-- translated from: 3c3077a618bf -->
