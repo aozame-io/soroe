@@ -14,8 +14,8 @@
  * `nodeLinker: node-modules` にして同じことを確かめる（bun は PnP の zip を読めない）。
  * 最後に、PATH に新しい bun があればそちらを優先すること、取ってこられないときに直し方を出すことを npm で確かめる。
  *
- * パッケージマネージャー本体は npx で版を指定して取ってくる（mise の [tools] には入れない。
- * ここでしか使わず、版ごとに試したいので）。
+ * Node と npx は、パソコン（CI ではランナー）に入っているものを使う（リポジトリの依存には Node を入れない）。
+ * パッケージマネージャー本体は npx で版を指定して取ってくる（ここでしか使わず、版ごとに試したいので）。
  */
 /* oxlint-disable no-await-in-loop -- パッケージマネージャーを 1 つずつ順に試す（取ってきた bun のキャッシュを次が使うかを見るので、順序に意味がある） */
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
@@ -23,12 +23,13 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 
 import { declarations } from '../scripts/declarations';
+import { NPM } from '../scripts/releasePackages';
 import { assertIncludes, bunlessPath, exists, fail, InstallCheckError } from './installHelpers';
 import { packed } from './packed';
 
 type ShellArgs = Parameters<typeof Bun.$> extends [TemplateStringsArray, ...infer R] ? R : never;
 
-const DEFAULT_MANAGERS = ['npm', 'pnpm@10.34.10', 'pnpm@12.30.1', 'yarn@1.22.22', 'yarn@4.19.0'];
+const DEFAULT_MANAGERS = [NPM, 'pnpm@10.34.10', 'pnpm@12.30.1', 'yarn@1.22.22', 'yarn@4.19.0'];
 const args = process.argv.slice(2);
 const managers = args.length > 0 ? args : DEFAULT_MANAGERS;
 
@@ -100,7 +101,8 @@ async function check(manager: string, firstFetch: boolean): Promise<string> {
     '{ "name": "install-check", "version": "0.0.0", "private": true }\n',
   );
   let env: Record<string, string> = {};
-  let pm = ['npx', '--yes', manager];
+  // 版の無い `npm` は、npx で取り直さず、パソコンに入っているもの
+  let pm = manager === 'npm' ? ['npm'] : ['npx', '--yes', manager];
   if (name === 'yarn' && !manager.startsWith('yarn@1.')) {
     // yarn 2 以降は npm では @yarnpkg/cli-dist という名前で配られている
     pm = ['npx', '--yes', '-p', `@yarnpkg/cli-dist@${manager.slice('yarn@'.length)}`, 'yarn'];
@@ -111,8 +113,7 @@ async function check(manager: string, firstFetch: boolean): Promise<string> {
 
   switch (name) {
     case 'npm': {
-      pm = ['npm'];
-      const out = await run$`npm install --no-audit --no-fund ${tarball} ${addon} 2>&1`.text();
+      const out = await run$`${pm} install --no-audit --no-fund ${tarball} ${addon} 2>&1`.text();
       process.stdout.write(out);
       // インストールスクリプトが無いこと（npm 11 は承認されていないものを警告する）
       if (out.includes('install-scripts')) fail('soroe にインストールスクリプトがあります');

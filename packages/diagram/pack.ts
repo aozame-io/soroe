@@ -3,52 +3,14 @@
  * the stylesheet are those of build.ts, with type declarations for each framework. The shape is that
  * of `@soroe/ui` (../ui/pack.ts says why each condition of `exports` is where it is).
  */
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { generateDtsBundle } from 'dts-bundle-generator';
-
-import { FRAMEWORKS, SOURCES, type Framework } from '../ui/build';
+import { FRAMEWORKS, type Framework } from '../ui/build';
+import { frameworkTypes } from '../ui/frameworkTypes';
 import { buildDiagram } from './build';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
-
-/** The declarations of a source file and all it uses in one file, with the types of the framework. */
-async function declarations(framework: Framework, temp: string, source: string): Promise<string> {
-  const config = join(temp, 'tsconfig.json');
-  const file = join(HERE, source);
-  await Bun.write(
-    config,
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ESNext',
-        lib: ['ESNext', 'DOM', 'DOM.Iterable'],
-        module: 'ESNext',
-        moduleResolution: 'bundler',
-        jsx: 'react-jsx',
-        strict: true,
-        exactOptionalPropertyTypes: true,
-        skipLibCheck: true,
-        customConditions: [framework],
-        types: [],
-      },
-      files: [file],
-    }),
-  );
-  const [dts] = generateDtsBundle(
-    [
-      {
-        filePath: file,
-        libraries: { importedLibraries: [...FRAMEWORKS], allowedTypesLibraries: [] },
-        output: { noBanner: true },
-      },
-    ],
-    { preferredConfigPath: config },
-  );
-  if (dts === undefined) throw new Error(`no declarations of ${source}`);
-  return dts.replaceAll('#jsx/', `${SOURCES[framework]}/`);
-}
 
 /** What an app needs beside the editor: from the major version the editor is tested with. */
 const since = (name: Framework): string => `>=${own.devDependencies[name].split('.')[0] ?? ''}`;
@@ -75,20 +37,18 @@ const TEXTS = ['README.md', 'LICENSE'];
 
 export async function packDiagram(outdir: string): Promise<void> {
   await buildDiagram(outdir);
-  // Not there until something is installed for this package alone
-  await mkdir(join(HERE, 'node_modules'), { recursive: true });
-  const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
-  try {
-    const write = async (file: string, framework: Framework, source: string): Promise<void> => {
-      await Bun.write(join(outdir, file), await declarations(framework, temp, source));
-    };
-    for (const framework of FRAMEWORKS)
-      // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
-      await write(`${framework}.d.ts`, framework, 'types.ts');
-    await write('math.d.ts', 'preact', 'src/math/mathjax.ts');
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
+  await Promise.all(
+    FRAMEWORKS.map(async (framework) =>
+      Bun.write(
+        join(outdir, `${framework}.d.ts`),
+        await frameworkTypes(join(HERE, 'types.ts'), framework),
+      ),
+    ),
+  );
+  await Bun.write(
+    join(outdir, 'math.d.ts'),
+    await frameworkTypes(join(HERE, 'src/math/mathjax.ts'), 'preact'),
+  );
   const { name, version, description, keywords, license, homepage, bugs, repository } = own;
   const manifest = {
     name,

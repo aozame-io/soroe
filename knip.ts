@@ -107,6 +107,8 @@ export default {
         // SvelteKit の例は svelte.config.js の kit.alias（$ui）から読む
         'examples/nuxt/app/{composables,utils,components}/**/*.{ts,vue}',
         'examples/sveltekit/src/lib/components/*.svelte',
+        // 試験の抜けを見る道具（CLAUDE.md）。計測の bench/ のうち、ここの依存を使うのはこれだけ
+        'bench/mutation/mutate.ts',
         // E2E の spec。設定（e2e/playwright.config.ts）は knip が見つけるが、testDir の中までは追わない
         'e2e/*.spec.ts',
         // 録画をまとめる reporter（設定に名前で書いてある。test:e2e:record）

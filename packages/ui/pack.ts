@@ -3,11 +3,9 @@
  * The scripts and the stylesheet are those of build.ts, with type declarations for each framework.
  * scripts/release.ts publishes the folder that package.json names in `publishConfig`.
  */
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { generateDtsBundle } from 'dts-bundle-generator';
-
+import { bundleTypes } from '../../scripts/bundleTypes';
 import {
   buildUi,
   FRAMEWORKS,
@@ -15,64 +13,24 @@ import {
   NO_STYLE,
   PROVIDER_STYLES,
   SINGLE,
-  SOURCES,
   styleName,
   type Framework,
 } from './build';
+import { frameworkTypes } from './frameworkTypes';
 import own from './package.json' with { type: 'json' };
 import { FRAME_ENTRY, PLAIN } from './plainEntries';
 
 const HERE = import.meta.dir;
 
 /** The declarations of all components in one file, with the types of the framework. */
-async function declarations(framework: Framework, temp: string): Promise<string> {
-  const config = join(temp, `${framework}.json`);
-  await Bun.write(
-    config,
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ESNext',
-        lib: ['ESNext', 'DOM', 'DOM.Iterable'],
-        module: 'ESNext',
-        moduleResolution: 'bundler',
-        jsx: 'react-jsx',
-        strict: true,
-        exactOptionalPropertyTypes: true,
-        skipLibCheck: true,
-        customConditions: [framework],
-        types: [],
-      },
-      files: [join(HERE, 'types.ts')],
-    }),
-  );
-  const [dts] = generateDtsBundle(
-    [
-      {
-        filePath: join(HERE, 'types.ts'),
-        libraries: { importedLibraries: [...FRAMEWORKS], allowedTypesLibraries: [] },
-        output: { noBanner: true },
-      },
-    ],
-    { preferredConfigPath: config },
-  );
-  if (dts === undefined) throw new Error(`no declarations for ${framework}`);
-  return (
-    dts
-      // Two source files import the same type of Preact from two places
-      .replace("import { Fragment, JSX } from 'preact/jsx-runtime';", '')
-      .replaceAll('#jsx/', `${SOURCES[framework]}/`)
-      .replaceAll(/^(?<name>\treadonly \w+: )"<.*";$/gmu, '$<name>string;')
-  ); // the drawing of an icon
+async function declarations(framework: Framework): Promise<string> {
+  const dts = await frameworkTypes(join(HERE, 'types.ts'), framework);
+  return dts;
 }
 
 /** The declarations of a script that has no framework in it: `@soroe/ui/frame`, `/drag`, `/draw`, `/page` and `/picture`. */
-function plainDeclarations(entryFile: string, config: string): string {
-  const [dts] = generateDtsBundle(
-    [{ filePath: join(HERE, 'jsx', entryFile), output: { noBanner: true } }],
-    { preferredConfigPath: config },
-  );
-  if (dts === undefined) throw new Error(`no declarations for ${entryFile}`);
-  return dts;
+function plainDeclarations(entryFile: string): Promise<string> {
+  return bundleTypes(join(HERE, 'jsx', entryFile));
 }
 
 /** The framework an app needs: from the major version the components are tested with. */
@@ -149,24 +107,14 @@ async function fonts(outdir: string): Promise<void> {
 export async function packUi(outdir: string): Promise<void> {
   await buildUi(outdir);
   await fonts(outdir);
-  // Not there until something is installed for this package alone
-  await mkdir(join(HERE, 'node_modules'), { recursive: true });
-  const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
-  try {
-    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
-    for (const framework of FRAMEWORKS)
-      // oxlint-disable-next-line no-await-in-loop -- 同上
-      await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
-    // Any of the configurations: nothing of a framework is in them
-    const config = join(temp, 'preact.json');
-    await Bun.write(join(outdir, 'frame.d.ts'), plainDeclarations(FRAME_ENTRY, config));
-    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
-    for (const [name, entryFile] of Object.entries(PLAIN))
-      // oxlint-disable-next-line no-await-in-loop -- 同上
-      await Bun.write(join(outdir, `${name}.d.ts`), plainDeclarations(entryFile, config));
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
+  await Promise.all([
+    ...FRAMEWORKS.map(async (framework) =>
+      Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework)),
+    ),
+    ...Object.entries({ ...PLAIN, frame: FRAME_ENTRY }).map(async ([name, entryFile]) =>
+      Bun.write(join(outdir, `${name}.d.ts`), await plainDeclarations(entryFile)),
+    ),
+  ]);
   const manifest = {
     name: own.name,
     version: own.version,

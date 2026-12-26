@@ -15,25 +15,18 @@
  * `.d.ts` は入口ごとに 1 つに束ねず、ソースと同じ並びのまま `dts/` に置く。入口は 80 以上あり、束ねると同じ型
  * （`Meta` など）が入口の数だけ別の型として写されるうえ、使う側が読まない入口の分まで読むことになる。
  *
- * 書き出したあと、相対パスに拡張子を書き、入口の型からたどれない宣言を消し（tsc は実装が使うだけのファイルの分も書き出す。
+ * 書き出したあと、入口の型からたどれない宣言を消し（Bun は実装が使うだけのファイルの分も書き出す。
  * 約 500 個のうち使う側が読むのは約 200 個）、宣言がソースを読んでいないかを確かめる（scripts/declarationImports.ts）。
  */
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
 
-import { prune, unclosed, withExtensions } from './declarationImports';
-import { entries, isRecord, TYPES_DIR, type Json } from './publishManifest';
+import { prune, unclosed } from './declarationImports';
+import { entries, TYPES_DIR } from './publishManifest';
 import { manifest, packages } from './releasePackages';
 
 // node_modules の下に置く。tsconfig の `types`（bun）を、ここから上にたどって見つけさせるため
 const WORK = 'node_modules/.cache/soroe-declarations';
-
-/** TypeScript 7。`typescript` のほうは、API を使う道具のための 6（.github/dependabot.yml） */
-const TSC = join(
-  dirname(fileURLToPath(import.meta.resolve('@typescript/native/package.json'))),
-  'bin/tsc',
-);
 
 /** 宣言を作るパッケージ。ソースを exports に持つもの（作ったフォルダを出す ui・icons と、JS の ESLint プラグインは違う） */
 export async function declared(): Promise<string[]> {
@@ -47,18 +40,7 @@ export async function declared(): Promise<string[]> {
   return found.filter((dir) => dir !== undefined);
 }
 
-/** 型の検査の決まり（コメントつきの JSON）。リポジトリの tsconfig.json が extends で読むもの */
-const RULES = 'node_modules/@aozame/dev-tools/tsconfig.json';
-
-/** 型の検査の決まりの compilerOptions */
-async function compilerOptions(): Promise<Json> {
-  const parsed: unknown = Bun.JSONC.parse(await readFile(RULES, 'utf8'));
-  const options = isRecord(parsed) ? parsed['compilerOptions'] : undefined;
-  if (!isRecord(options)) throw new Error(`${RULES}: compilerOptions が読めない`);
-  return options;
-}
-
-/** 全部のパッケージの入口から、宣言を 1 回の tsc で WORK/out に書く（リポジトリと同じ並び） */
+/** 全部のパッケージの入口から、宣言を 1 回の `bun build --dts` で WORK/out に書く（リポジトリと同じ並び） */
 async function emit(dirs: readonly string[]): Promise<string> {
   const out = resolve(WORK, 'out');
   await rm(WORK, { recursive: true, force: true });
@@ -67,70 +49,62 @@ async function emit(dirs: readonly string[]): Promise<string> {
   const files = dirs.flatMap((dir, i) =>
     entries(manifests[i]?.raw ?? {}).map((entry) => resolve(dir, entry)),
   );
-  const options = await compilerOptions();
-  const config = join(WORK, 'tsconfig.json');
-  await writeFile(
-    config,
-    JSON.stringify({
-      compilerOptions: {
-        ...options,
-        noEmit: false,
-        declaration: true,
-        emitDeclarationOnly: true,
-        outDir: out,
-        rootDir: resolve('.'),
+  const config = resolve(WORK, 'tsconfig.json');
+  // 入口を全部読むだけのファイル。入口をそのまま渡すと、実装が bin/ の JS にある宣言（`declare function gotoStory`）を、
+  // Bun が「束ねた JS に無い」と見て、型としてしか使えない形で書く
+  const all = resolve(WORK, 'all.ts');
+  await Promise.all([
+    writeFile(
+      config,
+      JSON.stringify({
+        extends: resolve('tsconfig.json'),
         // bin/ の JS は入口ではない
-        allowJs: false,
-        checkJs: false,
-        // 検査は typecheck がする。ここは書き出すだけ
-        noUnusedLocals: false,
-        noUnusedParameters: false,
-      },
-      files,
-      // `*.css`・`*.vue` などの import に型を付ける宣言
-      include: [resolve('types')],
-    }),
-  );
-  const tsc = Bun.spawn([process.execPath, TSC, '-p', config], {
-    stdout: 'pipe',
-    stderr: 'inherit',
+        compilerOptions: { allowJs: false, checkJs: false },
+        // `*.css`・`*.vue` などの import に型を付ける宣言
+        include: [resolve('types')],
+      }),
+    ),
+    writeFile(
+      all,
+      files
+        .map((file) => JSON.stringify(file.replace(/\.tsx?$/u, '')))
+        .map((file, i) => `export * as e${String(i)} from ${file};\n`)
+        .join(''),
+    ),
+  ]);
+  await Bun.build({
+    entrypoints: [all],
+    root: resolve('.'),
+    outdir: out,
+    target: 'bun',
+    packages: 'external',
+    dts: true,
+    // 使うのは .d.ts だけ。これがあると、実験中の .aot.ts を書かない
+    minify: { identifiers: true },
+    tsconfig: config,
   });
-  const [text, code] = await Promise.all([new Response(tsc.stdout).text(), tsc.exited]);
-  if (code !== 0) {
-    process.stderr.write(text);
-    throw new Error(
-      '型の宣言を書き出せない。上のエラーの所に型を書く（公開する値の型は、名前で書けるものにする）',
-    );
-  }
+  // 宣言だけを残す（入口の JS と、それが読む素材もここに書かれる。vendor/ は下の tidy）
+  const written = await Array.fromAsync(new Bun.Glob('**/*').scan({ cwd: out, dot: true }));
+  await Promise.all(
+    written
+      .filter((path) => !path.endsWith('.d.ts') || /^(?:node_modules|vendor)\//u.test(path))
+      .map((path) => rm(join(out, path))),
+  );
   return out;
 }
 
-// TypeScript ではないファイルの宣言（Story.svelte.d.ts の `.svelte.d.ts`）
-const ARBITRARY = /\.(?<ext>[a-z]+)\.d\.ts$/u;
-
 /**
- * 手で書いた宣言（`Story.svelte.d.ts` など）を、ソースの同じフォルダから写す。
- * tsc は、入力の `.d.ts` を出力に写さない。書き出した宣言はそれを相対パスで読む
+ * 書き出した宣言を整える。
+ * - 同梱するライブラリの宣言を、相対パス（`../vendor/testing.js`）ではなく別名（`#vendor/testing.js`）で読ませる。
+ *   Bun は別名を引いた先で書き、宣言も写す。そのままだと、同じ 220 KB の宣言を dts/ にもう 1 つ配ることになる
+ * - Bun が最後の行に足すことのある、書き出し元の知らせを消す（パスが WORK からのもので、使う側には意味が無い）
  */
-async function copyWritten(dir: string): Promise<void> {
-  const to = join(dir, TYPES_DIR);
-  const emitted = await Array.fromAsync(new Bun.Glob('**/*.d.ts').scan({ cwd: to }));
-  const folders = [...new Set(emitted.map((path) => dirname(path)))];
-  await Promise.all(
-    folders.map(async (folder) => {
-      const written = await Array.fromAsync(
-        new Bun.Glob('*.d.ts').scan({ cwd: join(dir, folder) }),
-      );
-      // `./Story.svelte` の宣言は、moduleResolution が node16・nodenext だと Story.d.svelte.ts という名前で探される
-      const twins = written.filter((name) => ARBITRARY.test(name));
-      await Promise.all([
-        ...written.map((name) => cp(join(dir, folder, name), join(to, folder, name))),
-        ...twins.map((name) =>
-          cp(join(dir, folder, name), join(to, folder, name.replace(ARBITRARY, '.d.$<ext>.ts'))),
-        ),
-      ]);
-    }),
-  );
+async function tidy(file: string): Promise<void> {
+  const text = await readFile(file, 'utf8');
+  const next = text
+    .replaceAll(/(?<=['"])(?:\.\.\/)+vendor\//gu, '#vendor/')
+    .replace(/^\/\/ Written by bun build for .*\n?/mu, '');
+  if (next !== text) await writeFile(file, next);
 }
 
 /** 書き出したものを、パッケージごとの `dts/` に分ける。本体は、ほかのパッケージの分を除いた全部 */
@@ -144,10 +118,8 @@ async function distribute(out: string, dirs: readonly string[]): Promise<void> {
         recursive: true,
         filter: (from) => dir !== '.' || !others.has(from),
       });
-      await copyWritten(dir);
-      // `.d.svelte.ts` も宣言
       const files = await Array.fromAsync(new Bun.Glob('**/*.ts').scan({ cwd: to }));
-      await Promise.all(files.map((path) => withExtensions(join(to, path))));
+      await Promise.all(files.map((path) => tidy(join(to, path))));
     }),
   );
 }

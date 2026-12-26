@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "packages/charts/pack.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "packages/charts/src/path.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -40,11 +35,6 @@
     }
   },
   "packages/diagram/build.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "packages/diagram/pack.ts": {
     "no-restricted-syntax": {
       "count": 1
     }

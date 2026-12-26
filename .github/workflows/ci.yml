@@ -62,7 +62,7 @@ jobs:
         # 迷うものは回す側に入れる。src は、どの E2E も触らない所だけを E2E から外す（main では回る）。
         # 外す所は tests/repo/ciPaths.test.ts が見張る: 無くなった場所、外から読まれている場所、E2E のカタログが使うレンダラーは外せない
         run: |
-          common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
+          common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor scripts/bundleTypes.ts)
           stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
           e2e=(src packages/ui packages/ui-catalog packages/icons packages/charts packages/maps packages/markdown packages/pdf packages/model packages/code packages/office packages/street-map packages/diagram packages/diagram-app packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla
             ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'

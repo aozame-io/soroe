@@ -138,37 +138,6 @@ describe('framework examples build', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
-
-  test('defineProps<T>() reads types imported from other files and packages, as @vitejs/plugin-vue does', async () => {
-    // Inside the repository, so that typescript resolves from its node_modules as in a project
-    const cache = join(import.meta.dir, '../../node_modules/.cache');
-    await mkdir(cache, { recursive: true });
-    const dir = await mkdtemp(join(cache, 'soroe-vue-types-'));
-    // A package type (`extends` across files) resolves with the project's typescript
-    await Bun.write(
-      join(dir, 'node_modules/@acme/types/package.json'),
-      JSON.stringify({ name: '@acme/types', types: './index.d.ts' }),
-    );
-    await Bun.write(
-      join(dir, 'node_modules/@acme/types/index.d.ts'),
-      'export interface TriggerProps { value: string; disabled?: boolean }\n',
-    );
-    await Bun.write(
-      join(dir, 'base.ts'),
-      "import type { TriggerProps } from '@acme/types';\nexport interface Polymorphic { asChild?: boolean }\nexport interface Base extends TriggerProps, Polymorphic {}\n",
-    );
-    const file = join(dir, 'Tab.vue');
-    await Bun.write(
-      file,
-      '<script setup lang="ts">\nimport type { Base } from \'./base.ts\';\ninterface Props extends Base { label: string }\ndefineProps<Props>();\n</script>\n<template><button>{{ label }}</button></template>\n',
-    );
-    const { compileSfc } = await import('../../src/plugins/vue');
-    const { code } = await compileSfc(file);
-    await rm(dir, { recursive: true, force: true });
-    ['label', 'value', 'disabled', 'asChild'].forEach((prop) => {
-      expect(code).toMatch(new RegExp(`\\b${prop}: \\{ type:`, 'u'));
-    });
-  });
 });
 
 describe('source snippets', () => {

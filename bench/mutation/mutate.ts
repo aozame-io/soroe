@@ -22,6 +22,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
+import { parseSync, type Node } from 'oxc-parser';
+
 import packageJson from '../../package.json';
 import addonA11y from '../../packages/addon-a11y/package.json';
 import addonBaseline from '../../packages/addon-baseline/package.json';
@@ -32,21 +34,6 @@ import addonSlides from '../../packages/addon-slides/package.json';
 
 const WORK = process.env['WORK'] ?? '/tmp/soroe-mutation';
 
-/** TypeScript (for its parser): the checkout's copy, else one installed once under $WORK. */
-async function loadTypeScript(): Promise<typeof import('typescript')> {
-  try {
-    return (await import('typescript')).default;
-  } catch {
-    mkdirSync(WORK, { recursive: true });
-    if (!existsSync(join(WORK, 'node_modules/typescript/package.json'))) {
-      writeFileSync(join(WORK, 'package.json'), '{"private":true}');
-      Bun.spawnSync(['bun', 'add', '--exact', 'typescript@5.9.3'], { cwd: WORK });
-    }
-    return (await import(join(WORK, 'node_modules/typescript/lib/typescript.js'))).default;
-  }
-}
-const ts = await loadTypeScript();
-
 const ROOT = resolve(import.meta.dir, '../..');
 const OUT = join(import.meta.dir, 'results');
 const MAX = Number(process.env['MAX'] ?? 25);
@@ -55,74 +42,111 @@ const SLOW = new Set(['tests/runner/runner.test.ts']);
 
 type Mutant = { start: number; end: number; text: string; desc: string; line: number };
 
+const SWAPS = new Map<string, string>([
+  ['===', '!=='],
+  ['!==', '==='],
+  ['<', '<='],
+  ['<=', '<'],
+  ['>', '>='],
+  ['>=', '>'],
+  ['&&', '||'],
+  ['||', '&&'],
+  ['-', '+'],
+  ['??', '&&'],
+]);
+/** Expressions with a type in them: the others whose name starts with `TS` are types alone. */
+const TYPED = new Set(['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression']);
+/** Where a string is a name, or what a test looks for in a call. */
+const NAMING = new Set([
+  'Property',
+  'MemberExpression',
+  'CallExpression',
+  'ImportExpression',
+  'SwitchCase',
+]);
+const COUNTING = new Set([
+  'BinaryExpression',
+  'LogicalExpression',
+  'AssignmentExpression',
+  'ReturnStatement',
+]);
+
+/** `a()` and `a?.()` */
+const isCall = (n: Node): boolean =>
+  n.type === 'CallExpression' || (n.type === 'ChainExpression' && isCall(n.expression));
+
+const isNode = (value: unknown): value is Node =>
+  typeof value === 'object' && value !== null && 'type' in value;
+
+/** Nothing to change below: types, and the paths of imports and of `export … from`. */
+const isUnchanged = (node: Node): boolean =>
+  (node.type.startsWith('TS') && !TYPED.has(node.type)) ||
+  node.type === 'ImportDeclaration' ||
+  node.type === 'ExportAllDeclaration' ||
+  (node.type === 'ExportNamedDeclaration' && node.declaration === null);
+
 function mutantsOf(file: string, code: string): Mutant[] {
-  const sf = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const { program, errors } = parseSync(file, code);
+  if (errors[0] !== undefined) throw new Error(`${file}: ${errors[0].message}`);
   const out: Mutant[] = [];
-  const add = (n: ts.Node, text: string, desc: string): void => {
-    const start = n.getStart(sf);
-    out.push({
-      start,
-      end: n.getEnd(),
-      text,
-      desc,
-      line: sf.getLineAndCharacterOfPosition(start).line + 1,
-    });
+  const add = (
+    { start, end }: { start: number; end: number },
+    text: string,
+    desc: string,
+  ): void => {
+    out.push({ start, end, text, desc, line: code.slice(0, start).split('\n').length });
   };
-  const swap = new Map<ts.SyntaxKind, string>([
-    [ts.SyntaxKind.EqualsEqualsEqualsToken, '!=='],
-    [ts.SyntaxKind.ExclamationEqualsEqualsToken, '==='],
-    [ts.SyntaxKind.LessThanToken, '<='],
-    [ts.SyntaxKind.LessThanEqualsToken, '<'],
-    [ts.SyntaxKind.GreaterThanToken, '>='],
-    [ts.SyntaxKind.GreaterThanEqualsToken, '>'],
-    [ts.SyntaxKind.AmpersandAmpersandToken, '||'],
-    [ts.SyntaxKind.BarBarToken, '&&'],
-    [ts.SyntaxKind.MinusToken, '+'],
-    [ts.SyntaxKind.QuestionQuestionToken, '&&'],
-  ]);
-  const inType = (n: ts.Node): boolean => {
-    for (let p = n.parent; p !== undefined; p = p.parent)
-      if (ts.isTypeNode(p) || ts.isImportDeclaration(p) || ts.isExportDeclaration(p)) return true;
-    return false;
+  const textOf = ({ start, end }: Node): string => code.slice(start, end);
+  const visit = (n: Node, parent: string): void => {
+    if (isUnchanged(n)) return;
+    switch (n.type) {
+      case 'BinaryExpression':
+      case 'LogicalExpression': {
+        const to = SWAPS.get(n.operator);
+        const start = code.indexOf(n.operator, n.left.end);
+        if (to !== undefined)
+          add({ start, end: start + n.operator.length }, to, `${n.operator} → ${to}`);
+        break;
+      }
+      case 'UnaryExpression':
+        if (n.operator === '!') add(n, textOf(n.argument), 'drop !');
+        break;
+      case 'IfStatement':
+        add(n.test, 'true', 'if (…) → if (true)');
+        add(n.test, 'false', 'if (…) → if (false)');
+        break;
+      case 'ConditionalExpression':
+        add(n.test, 'true', '… ? : → true ? :');
+        add(n.test, 'false', '… ? : → false ? :');
+        break;
+      case 'ExpressionStatement':
+        if (isCall(n.expression)) add(n, ';', 'drop call');
+        break;
+      case 'ReturnStatement':
+        if (n.argument !== null && n.argument.type !== 'Identifier')
+          add(n, 'return undefined as never;', 'return … → return undefined');
+        break;
+      case 'Literal':
+        if (typeof n.value === 'boolean')
+          add(n, String(!n.value), `${String(n.value)} → ${String(!n.value)}`);
+        if (typeof n.value === 'string' && n.value !== '' && !NAMING.has(parent))
+          add(n, "''", `${textOf(n).slice(0, 30)} → ''`);
+        if (typeof n.value === 'number' && COUNTING.has(parent))
+          add(n, String(n.value + 1), `${n.value} → ${n.value + 1}`);
+        break;
+      default:
+    }
+    // In `'a b'.split(' ')` the text before the dot is no name, in `words['a']` it is
+    const type = n.type === 'MemberExpression' && !n.computed ? '' : n.type;
+    // The fields stand in the order of the code
+    Object.values(n)
+      .flat()
+      .filter(isNode)
+      .forEach((child) => {
+        visit(child, type);
+      });
   };
-  const visit = (n: ts.Node): void => {
-    if (inType(n)) return;
-    if (ts.isBinaryExpression(n)) {
-      const to = swap.get(n.operatorToken.kind);
-      if (to !== undefined) add(n.operatorToken, to, `${n.operatorToken.getText(sf)} → ${to}`);
-    }
-    if (n.kind === ts.SyntaxKind.TrueKeyword) add(n, 'false', 'true → false');
-    if (n.kind === ts.SyntaxKind.FalseKeyword) add(n, 'true', 'false → true');
-    if (ts.isPrefixUnaryExpression(n) && n.operator === ts.SyntaxKind.ExclamationToken)
-      add(n, n.operand.getText(sf), 'drop !');
-    if (ts.isIfStatement(n)) {
-      add(n.expression, 'true', 'if (…) → if (true)');
-      add(n.expression, 'false', 'if (…) → if (false)');
-    }
-    if (ts.isConditionalExpression(n)) {
-      add(n.condition, 'true', '… ? : → true ? :');
-      add(n.condition, 'false', '… ? : → false ? :');
-    }
-    if (ts.isExpressionStatement(n) && ts.isCallExpression(n.expression)) add(n, ';', 'drop call');
-    if (ts.isReturnStatement(n) && n.expression !== undefined && !ts.isIdentifier(n.expression))
-      add(n, 'return undefined as never;', 'return … → return undefined');
-    const p = n.parent;
-    if (
-      ts.isStringLiteral(n) &&
-      n.text !== '' &&
-      !ts.isPropertyAssignment(p) &&
-      !ts.isElementAccessExpression(p) &&
-      !ts.isCallExpression(p) &&
-      !ts.isCaseClause(p)
-    )
-      add(n, "''", `${n.getText(sf).slice(0, 30)} → ''`);
-    if (ts.isNumericLiteral(n) && (ts.isBinaryExpression(p) || ts.isReturnStatement(p))) {
-      const to = String(Number(n.text) + 1);
-      add(n, to, `${n.text} → ${to}`);
-    }
-    ts.forEachChild(n, visit);
-  };
-  visit(sf);
+  visit(program, '');
   return out;
 }
 

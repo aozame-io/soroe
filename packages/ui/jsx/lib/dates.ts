@@ -25,8 +25,8 @@ export function addDays(day: string, count: number): string {
 }
 
 /** 0 is Sunday. */
-const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
-export type Weekday = (typeof WEEKDAYS)[number];
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
 export const weekdayOf = (day: string): Weekday => WEEKDAYS[dateOf(day).getUTCDay()] ?? 0;
 
