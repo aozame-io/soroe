@@ -109,6 +109,18 @@ test.describe('hmr', () => {
     await expect(open).toBeFocused();
   });
 
+  ['Update story', 'Reset'].forEach((name) => {
+    test(`should keep the focus in the panel after ${name}`, async ({ catalog }) => {
+      await catalog.open('hmr', 'path=/story/hmr-greeting--default');
+      await catalog.viewAddonPanel('Controls');
+      await catalog.controlRow('name').getByRole('textbox').fill('there');
+      const button = catalog.page.getByRole('button', { name, exact: true });
+      await button.press('Enter');
+      await expect(button).toHaveCount(0);
+      await expect(catalog.page.getByRole('tab', { name: /^Controls/u })).toBeFocused();
+    });
+  });
+
   test('should create a new story from changed controls', async ({ catalog }) => {
     await catalog.open('hmr', 'path=/story/hmr-greeting--default');
     await catalog.viewAddonPanel('Controls');
@@ -118,14 +130,17 @@ test.describe('hmr', () => {
     const dialog = catalog.page.getByRole('dialog', { name: 'Create new story' });
     const name = dialog.getByRole('textbox', { name: 'Story export name' });
     await name.fill('default');
-    await dialog.getByRole('button', { name: 'Create' }).click();
+    const create = dialog.getByRole('button', { name: 'Create' });
+    await create.press('Enter');
     await expect(dialog.getByRole('alert')).toHaveText('Story already exists.');
+    await expect(create).toBeFocused();
 
     await name.fill('my friend');
     await expect(name).toHaveValue('MyFriend');
     await name.press('Enter');
     await expect(dialog).toHaveCount(0);
     await expect(catalog.sidebarItem('hmr-greeting--my-friend')).toHaveClass(/is-selected/u);
+    await expect(catalog.page.getByRole('tab', { name: /^Controls/u })).toBeFocused();
     await expect(catalog.previewRoot()).toHaveText('Hello, friend!');
     await expect(catalog.page).not.toHaveURL(/args=/u);
     // 元のストーリーは変わらない
