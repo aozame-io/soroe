@@ -114,13 +114,36 @@
 }
 
 .pick {
+  position: relative;
+  display: grid;
   max-width: 50%;
+}
+
+.pick > select {
+  min-width: 0;
+  padding-block: 0;
+  padding-inline: var(--soroe-space-s) var(--soroe-space-2xl);
   font: inherit;
   font-size: var(--soroe-text-s);
   color: var(--soroe-text);
+  appearance: none;
   background: var(--soroe-button-bg);
   border: 1px solid var(--soroe-button-border);
   border-radius: var(--soroe-radius-s);
+}
+
+.pick > svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--soroe-space-s);
+  width: 1em;
+  height: 1em;
+  margin-block: auto;
+  color: var(--soroe-text-muted);
+  pointer-events: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
 }
 
 .body {

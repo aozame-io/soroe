@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 
 import type { Locator } from '@playwright/test';
 
-import { type CatalogPage, expect, test } from './fixtures';
+import { arrowGap, type CatalogPage, expect, test } from './fixtures';
 
 const HOME = 'path=/story/screens-home--screen';
 const dir = resolve(import.meta.dirname, '.compose/src/screens');
@@ -82,6 +82,13 @@ test.describe('addon-compose', () => {
     await undo.click();
     await expect(tags(catalog)).toHaveText(['New', 'Hot']);
     await expect(undo).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('should keep the arrow of a list of choices off its border', async ({ catalog }) => {
+    await open(catalog);
+    await layers(catalog).filter({ hasText: 'Tag: Hot' }).click();
+    const select = section(catalog, 'Props').getByLabel('tone');
+    expect(await arrowGap(select)).toBeGreaterThanOrEqual(6);
   });
 
   test('should work with the keyboard alone', async ({ catalog }) => {

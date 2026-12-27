@@ -1,5 +1,6 @@
 /** The part of the Design panel that lays an image over the story: a switch, and its settings. */
 import { h } from '#ui';
+import f from '#ui/styles/field';
 
 import { t } from '../../client/i18n';
 import { store } from '../../client/manager/store';
@@ -57,7 +58,7 @@ export function overlayControls(
   });
   const scale = h(
     'select',
-    null,
+    { class: f.input },
     SCALES.map((n) =>
       h('option', { value: String(n), selected: n === settings.scale }, `${String(n)}x`),
     ),

@@ -1,5 +1,5 @@
 /** The props of the selected part, as fields of the panel. */
-import { h } from '@soroe/soroe/manager';
+import { h, icon } from '@soroe/soroe/manager';
 
 import type { Field } from './layouts';
 import type { Actions } from './panel';
@@ -78,6 +78,10 @@ function control(field: Field, id: string, set: (value: unknown) => void): Row {
   };
 }
 
+/** Our own arrow over a `<select>`: some browsers draw theirs right at the border. */
+const withArrow = (select: HTMLElement): HTMLElement =>
+  h('span', { class: s['select'] }, select, icon('chevron'));
+
 /** `indexOf` wants the type of the options; a value of another type is just not among them. */
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 上のとおり、比べるだけ
 const unsafeChoice = (value: unknown): boolean | number | string => value as string;
@@ -121,7 +125,8 @@ export function propsView(state: State, key: string, actions: Actions): PropsVie
         reset.hidden = !changed;
       },
     });
-    return h('div', { class: s['field'] }, h('label', { for: id }, field.name), row.el, reset);
+    const el = field.kind === 'select' ? withArrow(row.el) : row.el;
+    return h('div', { class: s['field'] }, h('label', { for: id }, field.name), el, reset);
   });
   return { key, rows, nodes };
 }
