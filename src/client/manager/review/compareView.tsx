@@ -128,8 +128,8 @@ export function CompareBar({
       <SegmentedControl
         label={t('Compare before and after')}
         items={views}
-        selected={view}
-        onSelect={onView}
+        value={view}
+        onChange={onView}
       />
       {view === 'diff' ? (
         <span class={s['hint']}>

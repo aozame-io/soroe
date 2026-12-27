@@ -20,6 +20,15 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-alpha.10
+
+In the source, but not on npm yet.
+
+Fixed:
+
+- Saving a docs page with long code as [PNG or WebP](./addons/bundled/export.md) took minutes, and the page did not respond meanwhile.
+  It now takes seconds, up to about 15 for thousands of lines
+
 ## 0.1.0-alpha.10
 
 Added since 0.1.0-alpha.9:

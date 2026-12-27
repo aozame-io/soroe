@@ -91,6 +91,24 @@ test.describe('hmr', () => {
     );
   });
 
+  test('should give the focus back to the button when the dialog closes', async ({ catalog }) => {
+    await catalog.open('hmr', 'path=/story/hmr-greeting--default');
+    await catalog.viewAddonPanel('Controls');
+    await catalog.controlRow('name').getByRole('textbox').fill('friend');
+    const open = catalog.page.getByRole('button', { name: 'Create new story' });
+    const dialog = catalog.page.getByRole('dialog', { name: 'Create new story' });
+
+    await open.press('Enter');
+    await dialog.getByRole('textbox', { name: 'Story export name' }).press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+
+    await open.press('Enter');
+    await dialog.getByRole('button', { name: 'Cancel' }).press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
+
   test('should create a new story from changed controls', async ({ catalog }) => {
     await catalog.open('hmr', 'path=/story/hmr-greeting--default');
     await catalog.viewAddonPanel('Controls');
