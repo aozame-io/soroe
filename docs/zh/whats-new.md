@@ -17,6 +17,14 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0-alpha.10 之后 {#after-010-alpha10}
+
+已在源代码中，但尚未发布到 npm。
+
+修复：
+
+- 将含有很长代码的文档页面[保存为 PNG 或 WebP](./addons/bundled/export.md) 时，页面会失去响应数分钟。现在几秒到十几秒即可完成
+
 ## 0.1.0-alpha.10 {#010-alpha10}
 
 自 0.1.0-alpha.9 以来的新增内容：
@@ -395,4 +403,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 3c3077a618bf -->
+<!-- translated from: 2acadb862c2b -->

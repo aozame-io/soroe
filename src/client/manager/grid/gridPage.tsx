@@ -90,8 +90,8 @@ export function GridPage(p: GridPageProps) {
               { id: 'components', title: t('Components') },
               { id: 'stories', title: t('Stories') },
             ]}
-            selected={of}
-            onSelect={p.onOf}
+            value={of}
+            onChange={p.onOf}
           />
           <SegmentedControl
             label={t('Size')}
@@ -100,8 +100,8 @@ export function GridPage(p: GridPageProps) {
               { id: 'm', title: t('Medium') },
               { id: 'l', title: t('Large') },
             ]}
-            selected={size}
-            onSelect={p.onSize}
+            value={size}
+            onChange={p.onSize}
           />
         </span>
       </header>

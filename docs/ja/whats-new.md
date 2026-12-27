@@ -21,6 +21,15 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-alpha.10 より後 {#after-010-alpha10}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の不具合を直しました。
+
+- 長いコードのあるドキュメントページを [PNG や WebP で保存する](./addons/bundled/export.md)と、ページが数分のあいだ固まっていた。
+  数秒から十数秒で保存できるようにした
+
 ## 0.1.0-alpha.10 {#010-alpha10}
 
 0.1.0-alpha.9 から、次のものが増えました。
@@ -495,4 +504,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 3c3077a618bf -->
+<!-- translated from: 2acadb862c2b -->

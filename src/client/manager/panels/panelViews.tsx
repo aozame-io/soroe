@@ -178,10 +178,7 @@ export function InteractionsPanel({ app }: { app: App }) {
             {t('Rerun')}
           </Button>
         )}
-        <Switch
-          checked={state.autoplay}
-          onChange={(e) => setAutoplay(app, e.currentTarget.checked)}
-        >
+        <Switch checked={state.autoplay} onChange={(on) => setAutoplay(app, on)}>
           {t('Run when a story opens')}
         </Switch>
       </div>
