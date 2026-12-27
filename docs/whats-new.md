@@ -28,6 +28,8 @@ Fixed:
 
 - Saving a docs page with long code as [PNG or WebP](./addons/bundled/export.md) took minutes, and the page did not respond meanwhile.
   It now takes seconds, up to about 15 for thousands of lines
+- After "Update story", "Create new story" or "Reset" under the controls, the keyboard focus jumped to the top of the page.
+  It now goes to the Controls tab
 
 ## 0.1.0-alpha.10
 

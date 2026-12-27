@@ -29,6 +29,8 @@ npm view @soroe/soroe dist-tags
 
 - 長いコードのあるドキュメントページを [PNG や WebP で保存する](./addons/bundled/export.md)と、ページが数分のあいだ固まっていた。
   数秒から十数秒で保存できるようにした
+- コントロールの下の「ストーリーを更新」「新しいストーリーを作成」「リセット」を使うと、キーボードのフォーカスがページの先頭に移っていた。
+  「コントロール」のタブに移るようにした
 
 ## 0.1.0-alpha.10 {#010-alpha10}
 
@@ -504,4 +506,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2acadb862c2b -->
+<!-- translated from: 85c78651a4b0 -->

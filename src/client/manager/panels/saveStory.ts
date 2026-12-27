@@ -11,7 +11,7 @@ import type { App } from '../app';
 import { listen } from '../registry';
 import { refEntryOf } from '../sidebar/refs';
 import { config, state } from '../state';
-import { notify } from '../ui';
+import { notify, panelTabs } from '../ui';
 
 const ENDPOINT = '/__soroe/save-story';
 /** How long the messages stay, and how long the canvas may take to show the saved file (Storybook's values). */
@@ -130,6 +130,8 @@ async function selectWhenIndexed(app: App, id: string): Promise<void> {
 export async function createStory(app: App, name: string, onCreated: () => void): Promise<void> {
   const saved = await request(app, name);
   onCreated();
+  // The dialog gives the focus back to its button, which is gone if the canvas showed the saved file first
+  if (document.activeElement === document.body) focusPanelTab();
   notify(
     t('Story created — Added story {name} based on {source}.', {
       name: saved.newStoryName,
@@ -138,6 +140,11 @@ export async function createStory(app: App, name: string, onCreated: () => void)
     MESSAGE_MS,
   );
   await selectWhenIndexed(app, saved.newStoryId);
+}
+
+/** Puts the focus on the open tab of the panel: the place that stays when the save bar goes away. */
+export function focusPanelTab(): void {
+  panelTabs.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
 }
 
 /** What is typed, as an export name: `my story` → `MyStory` (same rule as Storybook). */

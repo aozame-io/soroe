@@ -73,6 +73,19 @@ describe('save from controls', () => {
     expect(bar()).toBeUndefined();
   });
 
+  test('the focus moves to the open tab when the bar goes away with it, and else stays', () => {
+    prepare({ ...INITIAL, label: 'Bye' });
+    $('.soroe-save-bar button').focus();
+    prepare(INITIAL);
+    expect(bar()).toBeUndefined();
+    expect(document.activeElement).toBe($('.soroe-tabs-tab[aria-selected="true"]'));
+
+    prepare({ ...INITIAL, label: 'Bye' });
+    $('#ctl-label').focus();
+    prepare(INITIAL);
+    expect(document.activeElement).toBe($('#ctl-label'));
+  });
+
   test('the tab counts the args it lists, without the hidden ones', () => {
     const count = () => $$('.soroe-tabs-tab .soroe-badge').map((el) => el.textContent);
     prepare(INITIAL);
@@ -171,7 +184,8 @@ describe('save from controls', () => {
     const waits = (name: string, within: string): boolean | undefined =>
       $$(`${within} button`)
         .find((b) => b.textContent === name)
-        ?.hasAttribute('disabled');
+        // `aria-disabled` while it waits: a button that turns `disabled` loses the focus
+        ?.matches('[disabled], [aria-disabled="true"]');
     const submit = (): Event => {
       const event = new Event('submit', { cancelable: true });
       $('.soroe-dialog form').dispatchEvent(event);
@@ -192,6 +206,9 @@ describe('save from controls', () => {
     click('Update story');
     await flush();
     expect(waits('Update story', '.soroe-save-bar')).toBe(true);
+    click('Update story');
+    click('Create', '.soroe-dialog');
+    await flush();
     expect(asked).toBe(2);
     waiting.resolve(Response.json({ success: false, error: 'no' }, { status: 422 }));
     await waitFor(() => $$('.soroe-dialog .soroe-feedback-error').length > 0);

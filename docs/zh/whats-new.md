@@ -24,6 +24,7 @@ npm view @soroe/soroe dist-tags
 修复：
 
 - 将含有很长代码的文档页面[保存为 PNG 或 WebP](./addons/bundled/export.md) 时，页面会失去响应数分钟。现在几秒到十几秒即可完成
+- 使用控件下方的“更新故事”“新建故事”或“重置”后，键盘焦点会跳到页面开头。现在焦点会移到“控件”标签
 
 ## 0.1.0-alpha.10 {#010-alpha10}
 
@@ -403,4 +404,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2acadb862c2b -->
+<!-- translated from: 85c78651a4b0 -->

@@ -52,7 +52,7 @@ export function CreateStoryDialog({ app, close }: { app: App; close: () => void 
         {problem === undefined ? null : <ErrorBox alert>{problem}</ErrorBox>}
         <DialogActions>
           <Button onClick={close}>{t('Cancel')}</Button>
-          <Button type="submit" disabled={name === '' || busy}>
+          <Button type="submit" disabled={name === ''} busy={busy}>
             {t('Create')}
           </Button>
         </DialogActions>
