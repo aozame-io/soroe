@@ -2,7 +2,7 @@
  * 画面遷移図のアドオン: *.flow.json がページになり、箱の中に本物のストーリーが出て、押すと開く。
  * play のある部品のドキュメントには、その操作の前後の画面が図になって付く。
  */
-import { expect, test } from './fixtures';
+import { arrowGap, expect, test } from './fixtures';
 
 const FLOW = 'path=/docs/html-order-flow--docs';
 
@@ -35,6 +35,12 @@ test.describe('addon-flow', () => {
       });
     expect(await opacity('Waiting list')).toBeLessThan(0.5);
     expect(await opacity('In stock?')).toBe(1);
+  });
+
+  test('should keep the arrow of the story list off its border', async ({ catalog }) => {
+    await catalog.open('vanilla', FLOW);
+    const select = catalog.preview().getByRole('combobox', { name: 'Story of How many' });
+    expect(await arrowGap(select)).toBeGreaterThanOrEqual(6);
   });
 
   test('should end the docs of a component with what its play function does', async ({

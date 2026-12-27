@@ -51,6 +51,10 @@
   align-items: center;
 }
 
+.settings select {
+  width: auto;
+}
+
 .settings input[type="number"] {
   width: 5em;
 }

@@ -200,6 +200,26 @@ textarea.input {
   resize: vertical;
 }
 
+.select {
+  position: relative;
+  display: grid;
+}
+
+.select > select {
+  padding-inline-end: var(--soroe-space-2xl);
+  appearance: none;
+}
+
+.select > svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--soroe-space-s);
+  margin-block: auto;
+  color: var(--soroe-text-muted);
+  pointer-events: none;
+  transform: rotate(90deg);
+}
+
 .as .input {
   width: 200px;
 }

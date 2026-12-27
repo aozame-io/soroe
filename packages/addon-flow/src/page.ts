@@ -37,6 +37,16 @@ function decisionBox(label: string): HTMLElement {
   return h('div', { class: cls('box', 'decision') }, back, h('p', {}, label));
 }
 
+/** Our own arrow over a `<select>`: some browsers draw theirs right at the border. */
+function withArrow(select: HTMLSelectElement): HTMLElement {
+  const arrow = svg(
+    'svg',
+    { viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+    svg('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }),
+  );
+  return h('span', { class: cls('pick') }, select, arrow);
+}
+
 function screenBox(screen: Screen, names: ReadonlyMap<string, string>): HTMLElement {
   if (screen.decision) return decisionBox(screen.label);
   const [first] = screen.stories;
@@ -71,7 +81,7 @@ function screenBox(screen: Screen, names: ReadonlyMap<string, string>): HTMLElem
     );
     pick = h(
       'select',
-      { class: cls('pick'), 'aria-label': t('Story of {screen}', { screen: screen.label }) },
+      { 'aria-label': t('Story of {screen}', { screen: screen.label }) },
       ...options,
     );
     pick.addEventListener('change', (e) => {
@@ -79,7 +89,12 @@ function screenBox(screen: Screen, names: ReadonlyMap<string, string>): HTMLElem
       show(screen.stories[e.currentTarget.selectedIndex] ?? first);
     });
   }
-  return h('div', { class: cls('box') }, h('div', { class: cls('head') }, link, pick), body);
+  return h(
+    'div',
+    { class: cls('box') },
+    h('div', { class: cls('head') }, link, pick && withArrow(pick)),
+    body,
+  );
 }
 
 /** Every arrow in words: for screen readers, and for a flow too large to follow with the eyes. */
