@@ -40,6 +40,11 @@ Removed:
 - The **Seen** marks in the [list of changed stories](./sharing/compare.md#the-stories-that-changed), and the count of the
   stories you opened. They stayed in one browser, so nobody else could tell what was reviewed
 
+Fixed:
+
+- In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
+  lines. It is now below them
+
 ## 0.1.0-beta.1
 
 Changed since 0.1.0-alpha.10:

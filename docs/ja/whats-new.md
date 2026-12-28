@@ -42,6 +42,11 @@ npm view @soroe/soroe dist-tags
 - [変わったストーリーの一覧](./sharing/compare.md#the-stories-that-changed)で、開いたストーリーに付いていた「確認済み」の印と、
   その件数。印は 1 つのブラウザーにしか残らず、どこまでレビューしたかをほかの人には伝えられませんでした
 
+次の不具合を直しました。
+
+- 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
+  下に出る
+
 ## 0.1.0-beta.1 {#010-beta1}
 
 0.1.0-alpha.10 から、次の動作が変わりました。
@@ -535,4 +540,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 59c47bde4e52 -->
+<!-- translated from: 2340332d0dc5 -->

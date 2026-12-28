@@ -35,6 +35,10 @@ npm view @soroe/soroe dist-tags
 - `soroe figma pull`，以及[设计面板](./addons/bundled/design.md)中将设计稿叠加到故事上的开关。面板仍会在故事旁边显示设计稿。`figspec` 设计稿需要 `accessToken`
 - [更改的故事](./sharing/compare.md#the-stories-that-changed)列表中，打开过的故事上的“已查看”标记及其数量。标记只保存在一个浏览器中，其他人无法得知审查到了哪里
 
+修复：
+
+- 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
+
 ## 0.1.0-beta.1 {#010-beta1}
 
 自 0.1.0-alpha.10 以来的变更：
@@ -429,4 +433,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 59c47bde4e52 -->
+<!-- translated from: 2340332d0dc5 -->
