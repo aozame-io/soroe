@@ -5,7 +5,6 @@
  *
  * Ctrl and ⌘ count as the same modifier ("meta"), as Storybook binds both.
  */
-import { isRecord, stringArray } from '../../../guards';
 import { t } from '../../i18n';
 import { store } from '../store';
 import {
@@ -84,16 +83,7 @@ export const FIXED_SHORTCUTS = new Set<string>(['goToPreviousLandmark', 'goToNex
 const STORE_KEY = 'shortcuts';
 
 /** The user's bindings by action (core) or `<addon>-<action>` (addon shortcuts). */
-function overrides(): Record<string, KeyCollection> {
-  const raw = store.get(STORE_KEY);
-  if (!isRecord(raw)) return {};
-  return Object.fromEntries(
-    Object.entries(raw).flatMap(([k, v]) => {
-      const keys = stringArray(v);
-      return keys === undefined || keys.length === 0 ? [] : [[k, keys]];
-    }),
-  );
-}
+const overrides = (): Record<string, KeyCollection> => store.get(STORE_KEY) ?? {};
 
 /** The current binding of a core action or an addon shortcut (`defaults` when unchanged). */
 export function keysOf(id: string, defaults?: KeyCollection): KeyCollection {

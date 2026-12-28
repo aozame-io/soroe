@@ -1,21 +1,57 @@
-/**
- * UI preferences in localStorage (`soroe:<key>`), read back as `unknown` and narrowed by the caller.
- * Needs no DOM, so any module can use it.
- */
+/** UI preferences that this browser keeps, each with its model. One that does not fit counts as unset. */
+import {
+  array,
+  boolean,
+  minLength,
+  nullable,
+  picklist,
+  pipe,
+  regex,
+  type InferInput,
+  type InferOutput,
+} from '#vendor/valibot.js';
+
+import { listOf, Table, tableOf } from '../../model/lists';
+import { StoryId, Word } from '../../model/names';
+import { amount, text } from '../../model/text';
+import { LOCALES } from '../i18n';
+import { readStored, writeStored } from '../stored';
+
+/** `260px`, as the styles take it. */
+const CssPixels = pipe(text('CssPixels', { min: 3, max: 30 }), regex(/^\d+(?:\.\d+)?px$/u));
+
+const PREFERENCES = {
+  autoplay: boolean(),
+  colorMode: nullable(picklist(['light', 'dark'])),
+  compareView: picklist(['slider', 'side', 'diff']),
+  /** Globals by name. Their values are the project's own: each is compared with its options. */
+  componentGlobals: Table,
+  deviceFrame: boolean(),
+  /** The open folders of the sidebar. */
+  expanded: listOf(text('TreeKey', { min: 1, max: 1000 })),
+  gridOf: picklist(['components', 'stories']),
+  gridSize: picklist(['s', 'm', 'l']),
+  locale: nullable(picklist(LOCALES)),
+  navSize: amount('NavSize', { min: 0, max: 100_000, whole: false }),
+  panelH: CssPixels,
+  panelOpen: boolean(),
+  panelPosition: picklist(['bottom', 'right']),
+  panelTab: Word,
+  panelW: CssPixels,
+  recentlyOpened: listOf(StoryId),
+  /** Keys by action, or by `<addon>-<action>`. Without one of its keys, a binding would be another one. */
+  shortcuts: tableOf(Word, pipe(array(text('Key', { min: 1, max: 100 })), minLength(1))),
+  /** Read by the page itself before any script (src/build/managerHtml.ts). */
+  shownMode: picklist(['light', 'dark']),
+  sidebarOpen: boolean(),
+  toolbarOpen: boolean(),
+};
+type Preferences = typeof PREFERENCES;
+
 export const store = {
-  get: (k: string): unknown => {
-    try {
-      const v = localStorage.getItem(`soroe:${k}`);
-      return v === null ? undefined : (JSON.parse(v) as unknown);
-    } catch {
-      return undefined;
-    }
-  },
-  set: (k: string, v: unknown): void => {
-    try {
-      localStorage.setItem(`soroe:${k}`, JSON.stringify(v));
-    } catch {
-      // Storage is full or disabled (private mode): preferences just won't persist.
-    }
+  get: <Key extends keyof Preferences>(key: Key): InferOutput<Preferences[Key]> | undefined =>
+    readStored(key, PREFERENCES[key]),
+  set: <Key extends keyof Preferences>(key: Key, value: InferInput<Preferences[Key]>): void => {
+    writeStored(key, value);
   },
 };

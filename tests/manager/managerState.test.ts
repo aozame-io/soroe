@@ -33,7 +33,7 @@ describe('manager state', () => {
       throw new Error('QuotaExceededError');
     });
     expect(() => {
-      store.set('panel', 'right');
+      store.set('panelPosition', 'right');
     }).not.toThrow();
     setItem.mockRestore();
   });

@@ -6,10 +6,10 @@ import { state, store } from './state';
 import { main as mainEl } from './ui';
 import type { LayoutParams } from './urlParams';
 
-const unset = (key: string): boolean => store.get(key) === undefined;
+const unset = (key: Parameters<typeof store.get>[0]): boolean => store.get(key) === undefined;
 
-function size(name: string, stored: unknown, fallback: number | undefined): void {
-  if (typeof stored === 'string' && stored !== '') mainEl.style.setProperty(name, stored);
+function size(name: string, stored: string | undefined, fallback: number | undefined): void {
+  if (stored !== undefined) mainEl.style.setProperty(name, stored);
   else if (fallback !== undefined) mainEl.style.setProperty(name, `${fallback}px`);
 }
 

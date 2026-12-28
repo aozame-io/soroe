@@ -49,6 +49,7 @@ Storybook から持ってきたカタログが、値 1 つのせいで開けな�
 | 項目を省略できる設定                     | `fieldsOf`          | その項目だけ捨てる                                        |
 | 人が Soroe の画面や道具に打ち込むもの    | `text`              | 受け取らず、どの欄が何文字までかを返す                    |
 | 数                                       | `amount`            | 受け取らない。省略できる値なら既定値（`fallback`）        |
+| 見せるだけの数・おおよそでよい数         | `nearest`           | 上限か下限に寄せる。数でなければ決めた値                  |
 | 一覧の中の 1 件                          | `listOf`・`tableOf` | その 1 件だけ捨てる                                       |
 
 ### 切った値・捨てた値は、必ず知らせる
@@ -85,5 +86,15 @@ soroe.config.ts: refs.design.url was ignored: expected an address with https:// 
 ## まだモデルになっていない所
 
 前からある読み方は `oxlint-suppressions.json` の `outside-data/read-with-model` に数がある。**減らすだけで、増やさない。**
-lint が見つけるのは JSON と TOML の読み取りだけなので、次の入口は人が見る: URL の引数、`postMessage`、`localStorage`。設定ファイル・CLI の引数・`.env` と環境変数は済んでいる（`src/options/configModels.ts`、
-`src/cli/cliValues.ts`、`src/frameworks/env.ts`）。
+lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザーの側の入口は、次の 4 つから読む … レビュー
+
+| 入口                                     | 読む所                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| アドレスの引数                           | `src/client/urlQuery.ts` の `managerQuery`・`previewQuery`           |
+| 画面とキャンバスのあいだの `postMessage` | `src/client/channel.ts` の `listenTo…`（モデルは `channelModel.ts`） |
+| 画面の設定（`localStorage`）             | `src/client/manager/store.ts` の `store`。項目ごとのモデルの表がある |
+| ほかの `localStorage`                    | `src/client/stored.ts` の `readStored`                               |
+
+メッセージは、捨てると相手が待ち続ける。id やイベントの名前が合わないものだけを捨て、おまけの項目は落として先へ進む。
+
+設定ファイル・CLI の引数・`.env` と環境変数は `src/options/configModels.ts`・`src/cli/cliValues.ts`・`src/frameworks/env.ts`。

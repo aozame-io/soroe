@@ -147,7 +147,6 @@ export function tagsParam(): string | undefined {
   return value === serializeTagsParam(defaultTagSelection()) ? undefined : value;
 }
 
-export function readTagsParam(search: string): void {
-  const raw = new URLSearchParams(search).get('tags');
-  state.tagFilters = raw === null ? defaultTagSelection() : parseTagsParam(raw);
+export function readTagsParam(raw: string | undefined): void {
+  state.tagFilters = raw === undefined ? defaultTagSelection() : parseTagsParam(raw);
 }

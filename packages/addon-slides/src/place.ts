@@ -6,8 +6,9 @@ const keyOf = (pageId: string): string => `soroe-slides:${pageId}`;
 export function remembered(pageId: string): number {
   const fromHash = /^#(?<n>\d+)$/u.exec(location.hash)?.groups?.['n'];
   try {
-    const stored = fromHash ?? sessionStorage.getItem(keyOf(pageId));
-    return stored === null ? 0 : Number(stored) - 1;
+    const stored = fromHash ?? sessionStorage.getItem(keyOf(pageId)) ?? '';
+    // Anyone can write an address: a number of a few digits, counted from 1, or the first slide
+    return /^[1-9]\d{0,5}$/u.test(stored) ? Number(stored) - 1 : 0;
   } catch {
     return 0; // storage is closed to this page
   }

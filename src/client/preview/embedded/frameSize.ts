@@ -3,6 +3,7 @@
  * the iframe: another origin cannot look inside. The message is public (docs/sharing/embed.md).
  */
 import { onStory } from '../../../story/hub';
+import { previewQuery } from '../../urlQuery';
 import { around, besideRoot, boxesIn, reachable } from '../boxes';
 import { mustFind } from '../dom';
 import { shareScroll } from '../scroll';
@@ -100,5 +101,5 @@ function tellSize(page: Window): void {
 /** What a story in an iframe does for the page around it. */
 export function servePage(page: Window): void {
   shareScroll(page);
-  if (new URLSearchParams(location.search).get('embed') === 'true') tellSize(page);
+  if (previewQuery(location.search).embed !== undefined) tellSize(page);
 }

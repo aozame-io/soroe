@@ -1218,10 +1218,11 @@ describe('manager', () => {
     const setItem = spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
     });
-    expect(() => store.set('x', 1)).not.toThrow();
+    expect(() => store.set('navSize', 300)).not.toThrow();
     setItem.mockRestore();
-    localStorage.setItem('soroe:bad', '{not json');
-    expect(store.get('bad')).toBeUndefined();
+    localStorage.setItem('soroe:navSize', '{not json');
+    expect(store.get('navSize')).toBeUndefined();
+    localStorage.removeItem('soroe:navSize');
   });
 
   test('dom helpers', async () => {

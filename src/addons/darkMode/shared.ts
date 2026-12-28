@@ -3,7 +3,9 @@
  * storage key, parameters (`parameters.darkMode`) and events as `storybook-dark-mode`, so the two
  * read each other's saved choice and its configuration works unchanged.
  */
+import { readJson } from '../../model/read';
 import type { ThemeVars } from '../../theming';
+import { DarkModeStoreModel } from './storeModel';
 
 export const DARK_MODE_EVENT_NAME = 'DARK_MODE';
 export const UPDATE_DARK_MODE_EVENT_NAME = 'UPDATE_DARK_MODE';
@@ -14,25 +16,25 @@ export type Mode = 'light' | 'dark';
 /** `parameters.darkMode`. */
 export type DarkModeParameters = {
   /** Mode at first visit (before the user picks one). Unset: the OS setting. */
-  current?: Mode;
+  current?: Mode | undefined;
   /** Catalog UI themes (merged over the built-in light / dark themes). */
-  dark?: Partial<ThemeVars>;
-  light?: Partial<ThemeVars>;
+  dark?: Partial<ThemeVars> | undefined;
+  light?: Partial<ThemeVars> | undefined;
   /** Classes put on `classTarget` (default `dark` / `light`). */
-  darkClass?: string | string[];
-  lightClass?: string | string[];
+  darkClass?: string | string[] | undefined;
+  lightClass?: string | string[] | undefined;
   /** Selector of the element that gets the classes, in the UI and in the canvas (default `body`). */
-  classTarget?: string;
+  classTarget?: string | undefined;
   /** Also put the classes in the canvas. */
-  stylePreview?: boolean;
+  stylePreview?: boolean | undefined;
 };
 
 export type DarkModeStore = Omit<DarkModeParameters, 'current'> & {
-  current?: Mode;
+  current?: Mode | undefined;
   /** The canvas's own mode, picked on the settings page. Unset: the UI's. */
-  canvas?: Mode;
+  canvas?: Mode | undefined;
   /** The user clicked the toggle: the OS setting and `current` no longer apply. */
-  userHasExplicitlySetTheTheme?: boolean;
+  userHasExplicitlySetTheTheme?: boolean | undefined;
 };
 
 export const DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -50,13 +52,7 @@ const storage = (): Storage | undefined => {
 
 export function readStore(): DarkModeStore {
   const raw = storage()?.getItem(STORAGE_KEY);
-  if (typeof raw !== 'string') return {};
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return typeof parsed === 'object' && parsed !== null ? parsed : {};
-  } catch {
-    return {};
-  }
+  return typeof raw === 'string' ? (readJson(DarkModeStoreModel, raw) ?? {}) : {};
 }
 
 export function writeStore(next: DarkModeStore): void {

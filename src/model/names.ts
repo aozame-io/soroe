@@ -29,3 +29,6 @@ export const Address = text('Address', { min: 1, max: 8192 });
 export const Word = text('Word', { min: 1, max: 1000 });
 
 export const Port = amount('Port', { min: 0, max: 65_535, whole: true });
+
+/** The name of an event between the halves of an addon, and of Storybook's own events. */
+export const ChannelEvent = text('ChannelEvent', { min: 1, max: 1000 });

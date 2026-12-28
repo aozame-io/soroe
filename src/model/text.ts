@@ -17,6 +17,7 @@ import {
   pipe,
   string,
   transform,
+  unknown,
 } from '#vendor/valibot.js';
 
 import { note } from './notes';
@@ -61,4 +62,20 @@ export const amount = <const Name extends string>(
     maxValue(max),
     check((value) => !whole || Number.isInteger(value), 'Invalid integer'),
     brand(name),
+  );
+
+/**
+ * A number that is only shown or counts as "about": the nearest one within the limits, and `or` for
+ * what is no number. It never keeps the rest of its data from being used.
+ */
+export const nearest = <const Name extends string>(
+  name: Name,
+  { min, max, or }: Limits & { or: number },
+) =>
+  pipe(
+    unknown(),
+    transform((value) =>
+      typeof value === 'number' && !Number.isNaN(value) ? Math.min(max, Math.max(min, value)) : or,
+    ),
+    amount(name, { min, max, whole: false }),
   );

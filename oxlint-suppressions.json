@@ -34,11 +34,6 @@
       "count": 1
     }
   },
-  "src/addons/darkMode/shared.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
   "src/addons/design/manager.ts": {
     "outside-data/read-with-model": {
       "count": 1
@@ -130,11 +125,6 @@
     }
   },
   "src/client/manager/state.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/store.ts": {
     "outside-data/read-with-model": {
       "count": 1
     }

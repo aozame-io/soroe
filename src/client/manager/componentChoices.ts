@@ -4,7 +4,6 @@
  * browser for the next visit. A link that names a global wins over it.
  */
 import { LOCALE_GLOBAL } from '../../addons/i18n/shared';
-import { isRecord } from '../../guards';
 import type { Globals } from '../../types';
 import { getConfig } from './registry';
 import { state } from './state';
@@ -15,10 +14,7 @@ const KEY = 'componentGlobals';
 export const sameValue = (a: unknown, b: unknown): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
 
-function saved(): Record<string, unknown> {
-  const value = store.get(KEY);
-  return isRecord(value) ? value : {};
-}
+const saved = (): Record<string, unknown> => store.get(KEY) ?? {};
 
 /** Without a choice, the components' language follows the browser (`setConfig({ componentLocale })`). */
 export const followsBrowser = (name: string): boolean =>
