@@ -85,29 +85,29 @@ const FONT_CODE =
 
 const light: ThemeVars = {
   base: 'light',
-  colorPrimary: '#5b5bd6',
-  colorSecondary: '#5b5bd6',
-  appBg: '#f6f7f9',
+  colorPrimary: '#5050c0',
+  colorSecondary: '#5050c0',
+  appBg: '#e2e7ee',
   appContentBg: '#ffffff',
-  appHoverBg: '#f0f2f5',
+  appHoverBg: '#d5dbe4',
   appPreviewBg: '#ffffff',
-  appBorderColor: '#e3e6ea',
+  appBorderColor: '#c5ccd7',
   appBorderRadius: 6,
   fontBase: FONT_BASE,
   fontCode: FONT_CODE,
   textColor: '#1d2330',
   textInverseColor: '#ffffff',
-  textMutedColor: '#4c525b',
-  barTextColor: '#4c525b',
+  textMutedColor: '#3c434e',
+  barTextColor: '#3c434e',
   barHoverColor: '#1d2330',
-  barSelectedColor: '#5b5bd6',
-  barBg: '#ffffff',
+  barSelectedColor: '#5050c0',
+  barBg: '#edf0f5',
   buttonBg: '#ffffff',
-  buttonBorder: '#e3e6ea',
-  booleanBg: '#7f8691',
-  booleanSelectedBg: '#5b5bd6',
+  buttonBorder: '#c5ccd7',
+  booleanBg: '#737a85',
+  booleanSelectedBg: '#5050c0',
   inputBg: '#ffffff',
-  inputBorder: '#7f8691',
+  inputBorder: '#737a85',
   inputTextColor: '#1d2330',
   inputBorderRadius: 4,
 };
@@ -239,6 +239,15 @@ export function isPlain(theme: ThemeVars): boolean {
   );
 }
 
+/**
+ * Behind the addon panel, the settings pages and the grid. `appContentBg`, as in Storybook; only where the
+ * light grounds are the base theme's own, the gray of the sidebar.
+ */
+const panelBg = (t: ThemeVars): string =>
+  t.base === 'light' && t.appBg === light.appBg && t.appContentBg === light.appContentBg
+    ? t.appBg
+    : t.appContentBg;
+
 const px = (n: number): string => `${n}px`;
 
 /** CSS custom properties of the manager UI for a theme. */
@@ -246,6 +255,7 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
   return {
     '--soroe-bg': t.appBg,
     '--soroe-surface': t.appContentBg,
+    '--soroe-panel-bg': panelBg(t),
     '--soroe-surface-hover': t.appHoverBg,
     '--soroe-border': t.appBorderColor,
     '--soroe-radius-m': px(t.appBorderRadius),

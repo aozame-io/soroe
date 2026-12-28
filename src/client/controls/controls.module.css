@@ -15,7 +15,9 @@
   text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: var(--soroe-surface);
+
+  /* `--docs-ground`: of a light docs page (../preview/styles.css) */
+  background: var(--docs-ground, var(--soroe-surface));
   border-bottom: 1px solid var(--soroe-border);
 }
 
