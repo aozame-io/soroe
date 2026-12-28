@@ -2,6 +2,6 @@
 # mise.toml の [tools] に置かないのは、Rust が無い間も全員の `mise install` と CI に数百 MB 足すことになるため。
 [toolchain]
 # 版は必ず明示で書く（`stable` を置かない）。新しい版は clippy の決まりが増えるので、上げるときは手で上げる
-channel = "1.100.1"
+channel = "1.101.0"
 profile = "minimal"
 components = ["clippy", "rustfmt"]

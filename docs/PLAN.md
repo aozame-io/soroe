@@ -80,7 +80,7 @@ soroe dev / build
 - **mdxjs-rs は使わない。** npm のパッケージが無く（OS 別のバイナリを自前で配ることになる）、2025-06 から更新が無い。今の serde と組むと、そのままではビルドできなかった
 - **アドオンにした（ユーザー決定）。** Storybook の docs アドオンと同じく、MDX を使う人だけが `@soroe/addon-mdx` を入れる。Soroe 本体の依存はゼロのまま（MDX を使わない CI は 1 バイトも増えない）。アドオンの依存は satteri（OS 別のバイナリ 3.2〜4.3 MB）。アドオンが無いと `.mdx` は警告を出して外す（Storybook も docs アドオンが無ければ MDX を読まない）。プラグインの指定（`mdxPluginOptions`）は Storybook と同じくアドオンの options に書く。@mdx-js/mdx を入れるより軽い（npm・キャッシュ無し: 104 パッケージ・9.9 MB・約 2.9 秒 → 3 パッケージ・5.0 MB・約 1.0 秒）
 - **入れる時間の参考（optionalDependencies で本体と一緒に入れる案を測ったとき）**: MDX が無いプロジェクトでも npm・pnpm・bun とも約 +0.27 秒・+5 MB かかった。アドオンにしたのはこれを MDX を使う人だけに寄せるため
-- **satteri の注意点（供給網）。** 0.x で、npm の管理者は 1 人。アドオンの dependencies で `^0.11.7`（0.11 系だけ）にし、上げるときは bench の比較をやり直す。壊れたら @mdx-js/mdx を入れれば戻れる。satteri は baseUrl を持たないので、相対 import はモジュールの頭（`function _createMdxContent` より前）だけ自前で絶対パスにする
+- **satteri の注意点（供給網）。** 0.x で、npm の管理者は 1 人。アドオンの dependencies で `^0.12.0`（0.12 系だけ）にし、上げるときは比較をやり直す（0.12.0 では、リポジトリの Markdown・MDX を GFM あり・なしで変換した 814 通りの出力が 0.11.7 と同じだった）。壊れたら @mdx-js/mdx を入れれば戻れる。satteri は baseUrl を持たないので、相対 import はモジュールの頭（`function _createMdxContent` より前）だけ自前で絶対パスにする
 - **Bun のプラグイン（`onLoad`）にしなかった理由**: `Bun.build` にはプラグインを渡せるが、dev サーバー（HTML ルートの束ね）はプラグインを bunfig.toml からしか読まない。利用者の bunfig を書き換えずに dev と build を同じ道にするため、先に JS へ変換してから束ねる形にした
 - **一時フォルダに置く理由**: Bun の dev サーバーは node_modules の中を変わらないものとして扱い、`node_modules/.cache` に置くと HMR が効かない
 

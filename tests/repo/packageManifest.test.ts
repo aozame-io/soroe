@@ -41,7 +41,7 @@ describe('published package', () => {
     const addon: unknown = JSON.parse(
       readFileSync(join(root, 'packages/addon-mdx/package.json'), 'utf8'),
     );
-    expect(addon).toHaveProperty('dependencies', { satteri: '^0.11.7' });
+    expect(addon).toHaveProperty('dependencies', { satteri: '^0.12.0' });
     // axe-core (~700 KB in every catalog build) too: only the a11y addon installs it
     const a11y: unknown = JSON.parse(
       readFileSync(join(root, 'packages/addon-a11y/package.json'), 'utf8'),

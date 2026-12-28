@@ -143,7 +143,7 @@ body {
 }
 ```
 
-文件会原样复制，因此几乎不增加构建时间。目录会增大，增量为包的大小（Noto Sans JP 约 5 MB）。中文字体的做法相同，例如 `@fontsource-variable/noto-sans-sc`。文档页请在下文的 `parameters.docs.theme` 中设置相同的 `fontBase` 和 `fontCode`。
+文件会原样复制，因此几乎不增加构建时间。目录会增大，增量为包的大小（Noto Sans JP 约 7 MB）。中文字体的做法相同，例如 `@fontsource-variable/noto-sans-sc`。文档页请在下文的 `parameters.docs.theme` 中设置相同的 `fontBase` 和 `fontCode`。
 
 ## 文档页 {#docs-pages}
 
@@ -189,4 +189,4 @@ addons.setConfig({
 [十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: f962e8b8720a -->
+<!-- translated from: df9de0eb66fe -->

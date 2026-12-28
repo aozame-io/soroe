@@ -156,7 +156,7 @@ body {
 ```
 
 The files are copied as they are, so this adds almost nothing to the build time. The catalog grows by
-the size of the package (about 5 MB for Noto Sans JP). Chinese works the same way, for example with
+the size of the package (about 7 MB for Noto Sans JP). Chinese works the same way, for example with
 `@fontsource-variable/noto-sans-sc`. For docs pages, set the same `fontBase` and `fontCode` in
 `parameters.docs.theme`, below.
 

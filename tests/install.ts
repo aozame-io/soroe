@@ -29,7 +29,7 @@ import { packed } from './packed';
 
 type ShellArgs = Parameters<typeof Bun.$> extends [TemplateStringsArray, ...infer R] ? R : never;
 
-const DEFAULT_MANAGERS = [NPM, 'pnpm@10.34.10', 'pnpm@12.30.1', 'yarn@1.22.22', 'yarn@4.19.0'];
+const DEFAULT_MANAGERS = [NPM, 'pnpm@10.34.10', 'pnpm@12.31.0', 'yarn@1.22.22', 'yarn@4.19.0'];
 const args = process.argv.slice(2);
 const managers = args.length > 0 ? args : DEFAULT_MANAGERS;
 

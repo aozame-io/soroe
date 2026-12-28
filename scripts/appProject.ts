@@ -47,7 +47,7 @@ const PROJECTS: Record<string, { fixture: string; packages: string[]; stories: n
       'svelte@5.63.0',
       '@sveltejs/vite-plugin-svelte@7.4.0',
       '@sveltejs/adapter-auto@10.0.0',
-      'vite@8.4.5',
+      'vite@8.4.6',
       'sass@2.3.0',
       'tailwindcss@4.3.5',
       '@tailwindcss/vite@4.3.5',

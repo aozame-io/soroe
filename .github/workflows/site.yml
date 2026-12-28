@@ -59,10 +59,10 @@ jobs:
         with:
           persist-credentials: false
       - name: mise（ツールと依存関係）
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
-          version: 2026.12.13
+          version: 2026.12.19
           # 公開するものを作るので、ほかの実行が書いたキャッシュは使わない（zizmor の cache-poisoning）
           cache: false
         env:
@@ -99,10 +99,10 @@ jobs:
           path: .sodatsu
           persist-credentials: false
       - name: mise（ツールと依存関係）
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
-          version: 2026.12.13
+          version: 2026.12.19
           # 公開するものを作るので、ほかの実行が書いたキャッシュは使わない（zizmor の cache-poisoning）
           cache: false
         env:
@@ -150,10 +150,10 @@ jobs:
           # ページの「最終更新」を git の履歴から出し、版のチャンネルをタグから作るので全部取る
           fetch-depth: 0
       - name: mise（ツールと依存関係）
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
-          version: 2026.12.13
+          version: 2026.12.19
           # 公開するものを作るので、ほかの実行が書いたキャッシュは使わない（zizmor の cache-poisoning）
           cache: false
         env:

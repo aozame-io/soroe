@@ -39,7 +39,7 @@ const CASES: Case[] = [
     name: 'vite 8, react, vitest',
     fixture: 'react',
     packages: [
-      'vite@8.4.5',
+      'vite@8.4.6',
       '@vitejs/plugin-react@6.4.0',
       'vite-plugin-svgr@5.2.0',
       ...REACT,
@@ -50,7 +50,7 @@ const CASES: Case[] = [
   {
     name: 'vite 8, vue, vitest',
     fixture: 'vue',
-    packages: ['vite@8.4.5', ...VUE, ...VITEST],
+    packages: ['vite@8.4.6', ...VUE, ...VITEST],
     vitest: true,
   },
   {

@@ -154,7 +154,7 @@ body {
 ```
 
 ファイルはそのままコピーするので、ビルド時間はほとんど延びません。カタログはパッケージの分だけ大きくなります
-（Noto Sans JP で約 5 MB）。中国語も `@fontsource-variable/noto-sans-sc` などで同じようにできます。
+（Noto Sans JP で約 7 MB）。中国語も `@fontsource-variable/noto-sans-sc` などで同じようにできます。
 ドキュメントページには下の `parameters.docs.theme` で同じ `fontBase` と `fontCode` を渡します。
 
 ## ドキュメントページ {#docs-pages}
@@ -205,4 +205,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: f962e8b8720a -->
+<!-- translated from: df9de0eb66fe -->
