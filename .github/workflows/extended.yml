@@ -3,8 +3,7 @@
 # **PR の CI は増やさない。** ここは 1 日 1 回と、手で起こしたときに走る。必須チェックにもしない。
 # 落ちたら、次の日までに直す。PR で走るのは、このワークフローか、ここだけが動かす試験を変えたときだけ。
 #
-#   - Firefox での画面の E2E（Chromium では PR の CI が全部見ている）
-#   - Safari のエンジンでの画面の E2E の全部（PR の CI が見るのは、差が出やすい試験だけ）
+#   - Firefox での画面の E2E（Chromium と Safari のエンジンは、CI が見ている）
 #   - 実物の OSS のカタログのビルド（ビルドできるか、ストーリーが揃うか、時間の上限に収まるか）
 #   - dev サーバーを開いたまま置いたあと（メモリ、保存が届くか、起こし直し）
 #   - 公開するパッケージを全部いっしょに npm で入れて動かす
@@ -23,7 +22,8 @@ on:
       - 'bench/oss/budget.*'
       - 'bench/oss/setup.ts'
       - 'e2e/playwright.config.ts'
-      - 'e2e/webkitPicks.ts'
+      - '.github/actions/e2e-browser/**'
+      - 'scripts/e2eLibraries.ts'
 
 permissions:
   contents: read
@@ -56,11 +56,11 @@ jobs:
           # 検査のツール（gitleaks など）は要らない。bun だけ入れる。依存関係は mise.toml の postinstall が入れる
           install_args: bun
           cache: true
-      - name: Playwright の Firefox（と OS のライブラリ）
-        run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:firefox:install -- --with-deps
+      - uses: $/.github/actions/e2e-browser
+        with:
+          browser: firefox
       - run: mise run test:e2e:firefox
-      - &e2e-report
-        name: 落ちたときは Playwright のレポートとトレースを残す
+      - name: 落ちたときは Playwright のレポートとトレースを残す
         if: failure()
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -70,18 +70,6 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
-
-  e2e-webkit:
-    name: 画面の E2E の全部（Safari のエンジン）
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - *checkout
-      - *mise
-      - name: Playwright の WebKit（と OS のライブラリ）
-        run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:webkit:install -- --with-deps
-      - run: mise run test:e2e:webkit
-      - *e2e-report
 
   dev-idle:
     name: dev サーバーを置いたあと

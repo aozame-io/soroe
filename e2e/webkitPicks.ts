@@ -1,8 +1,8 @@
 /**
- * Safari のエンジン（WebKit）でも、PR ごとに回す試験の一覧（`mise run test:e2e:webkit:picked`）。
+ * Safari のエンジン（WebKit）でも、ふだんの PR でも回す試験の一覧（`mise run test:e2e:webkit:picked`）。
  *
  * 画面の試験は Chromium で全部回す。ここに書くのは、**エンジンで結果が変わりやすいもの**だけ。
- * 書いていない試験も、毎日の実行（.github/workflows/extended.yml）が WebKit で全部回す。
+ * 書いていない試験は、版を上げる PR でだけ、CI が WebKit で全部回す（.github/workflows/ci.yml の e2e-webkit）。
  * そこで WebKit でだけ落ちた試験があれば、直すときにここへ足す。
  *
  * 値は、試験の題か、題の変わらない部分。`'all'` はそのファイルの全部。題を変えたのに直し忘れると、

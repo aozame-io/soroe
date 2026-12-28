@@ -11,6 +11,7 @@
 # changes が落ちたときは、スキップせずに回す（!= 'false'）。
 # main への push では変更によらず全部回す。Release は main の CI が通った commit だけを出すので、公開するものは必ず全部入りを通っている。
 # 版を上げる PR も package.json が変わるので全部回る。
+# Safari のエンジンの E2E だけは、ふだんは差が出やすい試験に絞り、版を上げる PR と、それが main に入ったときに全部回す（あおきの決定）。
 #
 # **速さのために、mise のツール（mise-action の cache）と bun のパッケージ（~/.bun/install/cache）を
 # キャッシュする。** bun.lock が変わらない限り、ダウンロードはほぼ起きない。
@@ -52,6 +53,7 @@ jobs:
     outputs:
       stories: ${{ steps.changed.outputs.stories }}
       e2e: ${{ steps.changed.outputs.e2e }}
+      version: ${{ steps.changed.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +64,7 @@ jobs:
         # 迷うものは回す側に入れる。src は、どの E2E も触らない所だけを E2E から外す（main では回る）。
         # 外す所は tests/repo/ciPaths.test.ts が見張る: 無くなった場所、外から読まれている場所、E2E のカタログが使うレンダラーは外せない
         run: |
-          common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor scripts/bundleTypes.ts)
+          common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml .github/actions scripts/e2eLibraries.ts scripts/vendor.ts scripts/vendor scripts/bundleTypes.ts)
           stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
           e2e=(src packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla
             ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
@@ -76,6 +78,11 @@ jobs:
           }
           decide stories "${stories[@]}"
           decide e2e "${e2e[@]}"
+          # 版を上げる変更か（Safari のエンジンの E2E を全部回すかを決める）。読めなければ same と書かず、全部回す
+          base=$(git show HEAD^1:package.json)
+          before=$(jq -er .version <<<"$base")
+          after=$(jq -er .version package.json)
+          echo "version=$([[ $before == "$after" ]] && echo same || echo changed)" | tee -a "$GITHUB_OUTPUT"
 
   check:
     name: 検査とビルド（lint・型・鍵・導入・配る大きさ）
@@ -281,42 +288,9 @@ jobs:
           persist-credentials: false
       - *bun-cache
       - *mise
-      # Playwright の Chromium は @playwright/test の版で決まるので、bun.lock をキーにする
-      - name: Playwright の Chromium をキャッシュ
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: $/.github/actions/e2e-browser
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-      # OS のライブラリは Ubuntu のサーバーから取ってくる（WebKit は 220MB）。向こうが遅いと時間切れで落ちるので
-      # （1 週間で 13 回）、取ってきたものを取っておき、変わったものだけを取りに行く
-      - &apt-cache
-        name: OS のライブラリをキャッシュ
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/apt-archives
-          key: apt-${{ github.job }}-${{ hashFiles('bun.lock') }}
-          restore-keys: apt-${{ github.job }}-
-      - &apt-config
-        name: apt の置き場所をキャッシュに向ける
-        # 止まった接続は 20 秒で切ってつなぎ直す。やり直すとき、前の apt がまだ動いていたら終わるのを待つ
-        run: |
-          mkdir -p ~/.cache/apt-archives/partial
-          sudo tee /etc/apt/apt.conf.d/99ci >/dev/null <<EOF
-          Dir::Cache::archives "$HOME/.cache/apt-archives";
-          Acquire::Retries "3";
-          Acquire::http::Timeout "20";
-          DPkg::Lock::Timeout "60";
-          EOF
-      - name: Playwright の Chromium（と OS のライブラリ）
-        run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:install -- --with-deps
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-      - name: OS のライブラリだけ（Chromium はキャッシュから）
-        run: bunx --bun --no-install dev-tools retry 180 3 bunx --bun playwright install-deps chromium
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-      - &apt-readable
-        name: 取ってきた OS のライブラリを、キャッシュに入れられる持ち主にする
-        run: sudo chown -R "$USER" ~/.cache/apt-archives
+          browser: chromium
       - run: mise run "test:e2e:$MODE"
         env:
           MODE: ${{ matrix.mode }}
@@ -333,8 +307,8 @@ jobs:
             test-results/
           retention-days: 7
 
-  # Safari のエンジンでは、差が出やすい試験（e2e/webkitPicks.ts の一覧）だけ。全部は Chromium で回し（上の e2e）、
-  # Safari のエンジンでの全部は毎日の実行（extended.yml）が回す
+  # Safari のエンジンでは、差が出やすい試験（e2e/webkitPicks.ts の一覧）だけ。全部は Chromium で回す（上の e2e）。
+  # 版を上げるときは、Safari のエンジンでも全部回す。同じジョブなので、落ちればマージできない
   e2e-webkit:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.e2e != 'false' }}
@@ -347,21 +321,10 @@ jobs:
           persist-credentials: false
       - *bun-cache
       - *mise
-      - name: Playwright の WebKit をキャッシュ
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: $/.github/actions/e2e-browser
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-webkit-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-      - *apt-cache
-      - *apt-config
-      - name: Playwright の WebKit（と OS のライブラリ）
-        # 外から取ってくる手順は、止まったら 4 分で切ってやり直す（1 度、ジョブの 15 分を使い切った）
-        run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:webkit:install -- --with-deps
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-      - name: OS のライブラリだけ（WebKit はキャッシュから）
-        run: bunx --bun --no-install dev-tools retry 180 3 bunx --bun playwright install-deps webkit
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-      - *apt-readable
-      - run: mise run test:e2e:webkit:picked
+          browser: webkit
+      - run: mise run "$TASK"
+        env:
+          TASK: ${{ needs.changes.outputs.version == 'same' && 'test:e2e:webkit:picked' || 'test:e2e:webkit' }}
       - *e2e-report
