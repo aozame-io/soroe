@@ -3,7 +3,20 @@
  * and keeps no session. Used by the dev server's `/mcp` (./mcp.ts) and by the server of a published
  * catalog (./published.ts), so it must run without Bun (in a Worker) and import nothing of the build.
  */
-import { isRecord } from '../guards';
+import {
+  array,
+  fallback,
+  nullable,
+  object,
+  optional,
+  pipe,
+  union,
+  type InferOutput,
+} from '#vendor/valibot.js';
+
+import { Table } from '../model/lists';
+import { read, readBody, readJson } from '../model/read';
+import { amount, cutText, shownText } from '../model/text';
 import { landingPage, wantsPage } from '../request/mcpHttp';
 import {
   argProblems,
@@ -74,7 +87,40 @@ async function toolsFor(o: McpOptions, sources: McpSources): Promise<Named[]> {
   return tools.map(({ set, tool, mcpName }) => ({ set, mcpName, tool: withComposedArgs(tool) }));
 }
 
-type Rpc = { id?: unknown; method?: unknown; params?: unknown };
+/** The id goes back as it came. One that is no text or number cannot: the answer has `null` then. */
+const RpcId = fallback(
+  nullable(
+    union([
+      cutText('RpcId', { max: 1000 }),
+      amount('RpcNumber', {
+        min: Number.MIN_SAFE_INTEGER,
+        max: Number.MAX_SAFE_INTEGER,
+        whole: false,
+      }),
+    ]),
+  ),
+  null,
+);
+const Rpc = pipe(
+  fallback(Table, {}),
+  object({
+    id: optional(RpcId),
+    /** Empty: there is none. */
+    method: shownText('RpcMethod', { max: 200 }),
+    params: fallback(Table, {}),
+  }),
+);
+type Rpc = InferOutput<typeof Rpc>;
+/** Several messages may come at once. What is no message counts as one without an id. */
+const Body = union([array(Rpc), Rpc]);
+type Body = InferOutput<typeof Body>;
+
+const Initialize = object({ protocolVersion: shownText('ProtocolVersion', { max: 100 }) });
+const ToolCall = object({
+  name: shownText('ToolName', { max: 200 }),
+  arguments: fallback(Table, {}),
+});
+
 type Reply = { result: unknown } | { error: { code: number; message: string } };
 
 /** A tool's result: its Markdown, flagged when the tool failed. */
@@ -88,14 +134,9 @@ const text = (t: string, isError: boolean, image?: { data: string; mimeType: str
   },
 });
 
-async function call(
-  o: McpOptions,
-  method: string,
-  params: Record<string, unknown>,
-  sources: Served,
-): Promise<Reply> {
+async function call(o: McpOptions, { method, params }: Rpc, sources: Served): Promise<Reply> {
   if (method === 'initialize') {
-    const asked = typeof params['protocolVersion'] === 'string' ? params['protocolVersion'] : '';
+    const asked: string = read(Initialize, params)?.protocolVersion ?? '';
     return {
       result: {
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
@@ -121,11 +162,12 @@ async function call(
   }
   if (method !== 'tools/call')
     return { error: { code: -32_601, message: `Method not found: ${method}` } };
+  const asked = read(ToolCall, params);
   const own = await toolsFor(o, sources);
-  const found = own.find((t) => t.mcpName === params['name']);
-  if (found === undefined)
-    return { error: { code: -32_602, message: `Unknown tool: ${String(params['name'])}` } };
-  const input = isRecord(params['arguments']) ? params['arguments'] : {};
+  const found = own.find((t) => t.mcpName === asked?.name);
+  if (asked === undefined || found === undefined)
+    return { error: { code: -32_602, message: `Unknown tool: ${asked?.name ?? ''}` } };
+  const input = asked.arguments;
   const problems = argProblems(found.tool, input);
   if (problems.length > 0)
     return text(`Invalid arguments for ${found.mcpName}:\n\n${problems.join('\n')}`, true);
@@ -145,13 +187,12 @@ async function call(
   }
 }
 
-async function answer(o: McpOptions, message: unknown, sources: Served): Promise<unknown> {
-  const msg: Rpc = isRecord(message) ? message : {};
+async function answer(o: McpOptions, msg: Rpc, sources: Served): Promise<unknown> {
   // a notification (no id), such as notifications/initialized, gets no answer
   if (msg.id === undefined) return undefined;
-  if (typeof msg.method !== 'string')
+  if (msg.method === '')
     return { jsonrpc: '2.0', id: msg.id, error: { code: -32_600, message: 'Invalid request' } };
-  const reply = await call(o, msg.method, isRecord(msg.params) ? msg.params : {}, sources);
+  const reply = await call(o, msg, sources);
   return { jsonrpc: '2.0', id: msg.id, ...reply };
 }
 
@@ -159,7 +200,7 @@ const json = (body: unknown, status = 200): Response =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
 /** Answers one JSON-RPC message or a batch of them; nothing for notifications alone. */
-async function answerBody(o: McpOptions, body: unknown, sources: Served): Promise<unknown> {
+async function answerBody(o: McpOptions, body: Body, sources: Served): Promise<unknown> {
   if (!Array.isArray(body)) return answer(o, body, sources);
   const all = await Promise.all(body.map((m) => answer(o, m, sources)));
   const replies = all.filter((r) => r !== undefined);
@@ -191,23 +232,14 @@ export function mcpHandler(o: McpOptions): McpHandler {
       // no server-sent events: the client then sends everything as POST
       if (req.method !== 'POST')
         return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
-      let body: unknown;
-      try {
-        body = await req.json();
-      } catch {
-        return json(PARSE_ERROR, 400);
-      }
+      const body = await readBody(Body, req);
+      if (body === undefined) return json(PARSE_ERROR, 400);
       const reply = await answerBody(o, body, sources);
       return reply === undefined ? new Response(null, { status: 202 }) : json(reply);
     },
     message(line, sources) {
-      let body: unknown;
-      try {
-        body = JSON.parse(line);
-      } catch {
-        return Promise.resolve(PARSE_ERROR);
-      }
-      return answerBody(o, body, sources);
+      const body = readJson(Body, line);
+      return body === undefined ? Promise.resolve(PARSE_ERROR) : answerBody(o, body, sources);
     },
   };
 }

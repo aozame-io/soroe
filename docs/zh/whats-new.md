@@ -29,6 +29,7 @@ npm view @soroe/soroe dist-tags
   ID 和链接保持不变
 - `env`、`define` 或配置列表中有一个值不符合要求时，其他值仍然有效
 - `--port` 只接受 0 到 65535 的整数；需要值的选项不再接受空值
+- [面向 AI 代理的工具](./ai/tools.md)会检查每个参数，并指出哪一处不符合要求以及原因。以前，`stories` 中无法确定故事的条目会被直接跳过
 
 移除：
 
@@ -38,6 +39,7 @@ npm view @soroe/soroe dist-tags
 修复：
 
 - 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
+- `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -433,4 +435,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2340332d0dc5 -->
+<!-- translated from: 5b28eb947913 -->

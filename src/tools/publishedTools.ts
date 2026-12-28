@@ -1,12 +1,18 @@
-import { buildArgsParam } from '../csf/urlArgs';
 /**
  * The tools that only the server of a published catalog has (./published.ts): a search in the
  * catalog's texts, and links to its stories. soroe's own; Storybook has neither.
  */
-import { isRecord } from '../guards';
-import { compose, fold, SEARCH_FILE, toParts, type SearchPart } from '../search/parts';
+import { literal, object } from '#vendor/valibot.js';
+
+import { buildArgsParam } from '../csf/urlArgs';
+import { tableOf } from '../model/lists';
+import { StoryId } from '../model/names';
+import { readJson } from '../model/read';
+import { nearest, text as limited } from '../model/text';
+import { compose, fold, SEARCH_FILE, SearchModel, type SearchPart } from '../search/parts';
+import { PublishedInputs } from './args';
 import type { ManifestReader } from './load';
-import type { Tool, ToolContext } from './toolset';
+import { defineTool, type Tool, type ToolContext } from './toolset';
 
 export type PublishedFiles = { read: ManifestReader; url?: string | undefined };
 
@@ -64,117 +70,117 @@ function line(
   return `- ${label}: ${read}${about}`;
 }
 
-export const searchTool = ({ read }: PublishedFiles): Tool => ({
-  name: 'search',
-  title: 'Search Documentation',
-  description: (ref) =>
-    `Search the catalog's texts: the names and descriptions of components, their props and stories, and the text of docs pages. Use it to find a component by what it does ("pick a date") or the page that explains a topic, when ${ref('docs', 'list')} does not name it. Every word must occur; case does not matter. Then read a result with ${ref('docs', 'show')}.`,
-  args: {
-    query: {
-      type: 'string',
-      required: true,
-      description: 'Words to look for (e.g. "date range").',
+export const searchTool = ({ read }: PublishedFiles): Tool =>
+  defineTool({
+    name: 'search',
+    title: 'Search Documentation',
+    description: (ref) =>
+      `Search the catalog's texts: the names and descriptions of components, their props and stories, and the text of docs pages. Use it to find a component by what it does ("pick a date") or the page that explains a topic, when ${ref('docs', 'list')} does not name it. Every word must occur; case does not matter. Then read a result with ${ref('docs', 'show')}.`,
+    args: {
+      query: {
+        type: 'string',
+        required: true,
+        model: limited('SearchQuery', { min: 0, max: 1000 }),
+        description: 'Words to look for (e.g. "date range").',
+      },
+      limit: {
+        type: 'integer',
+        model: nearest('SearchLimit', { min: 1, max: MAX_LIMIT, or: DEFAULT_LIMIT }),
+        description: `How many results to return at most (default ${String(DEFAULT_LIMIT)}, at most ${String(MAX_LIMIT)}).`,
+      },
     },
-    limit: {
-      type: 'integer',
-      description: `How many results to return at most (default ${String(DEFAULT_LIMIT)}, at most ${String(MAX_LIMIT)}).`,
-    },
-  },
-  run: async ({ query, limit }, ctx) => {
-    const asked = String(query).trim();
-    const words = normal(asked).split(/\s+/u).filter(Boolean);
-    const fail = (markdown: string) => ({ ok: false, markdown, data: { query: asked } });
-    if (words.length === 0) return fail('`query` is empty: pass one or more words.');
-    const source = await read(SEARCH_FILE);
-    if (source === undefined)
-      return fail(
-        `This catalog publishes no search texts (${SEARCH_FILE}). Use the ${ctx.ref('docs', 'list')} tool instead.`,
-      );
-    const data: unknown = JSON.parse(source);
-    // the search file also has what is kept out of the manifests (`!manifest`): the docs tools cannot show it
-    const { components, docs } = await ctx.catalog({ stories: false });
-    const shows = new Set(docs.map((d) => d.id));
-    components.forEach((c) => {
-      shows.add(c.id);
-      Object.keys(c.docs ?? {}).forEach((page) => {
-        shows.add(page);
+    run: async ({ query, limit = DEFAULT_LIMIT }, ctx) => {
+      const asked = query.trim();
+      const words = normal(asked).split(/\s+/u).filter(Boolean);
+      const fail = (markdown: string) => ({ ok: false, markdown, data: { query: asked } });
+      if (words.length === 0) return fail('`query` is empty: pass one or more words.');
+      const source = await read(SEARCH_FILE);
+      if (source === undefined)
+        return fail(
+          `This catalog publishes no search texts (${SEARCH_FILE}). Use the ${ctx.ref('docs', 'list')} tool instead.`,
+        );
+      // the search file also has what is kept out of the manifests (`!manifest`): the docs tools cannot show it
+      const { components, docs } = await ctx.catalog({ stories: false });
+      const shows = new Set(docs.map((d) => d.id));
+      components.forEach((c) => {
+        shows.add(c.id);
+        Object.keys(c.docs ?? {}).forEach((page) => {
+          shows.add(page);
+        });
       });
-    });
-    const known = toParts(data).filter((p) =>
-      p.kind === 'page' ? shows.has(p.id) : shows.has(componentOf(p.id)),
-    );
-    const hits = search(known, words);
-    const max = Math.min(typeof limit === 'number' && limit > 0 ? limit : DEFAULT_LIMIT, MAX_LIMIT);
-    const shown = hits.slice(0, max).map((h) => h.part);
-    if (shown.length === 0)
+      const known = (readJson(SearchModel, source)?.parts ?? []).filter((p) =>
+        p.kind === 'page' ? shows.has(p.id) : shows.has(componentOf(p.id)),
+      );
+      const hits = search(known, words);
+      const shown = hits.slice(0, limit).map((h) => h.part);
+      if (shown.length === 0)
+        return {
+          ok: true,
+          markdown: `No results for "${asked}". Try fewer or other words, or the ${ctx.ref('docs', 'list')} tool.`,
+          data: { query: asked, results: [] },
+        };
+      const more =
+        hits.length > shown.length
+          ? `\n\n${String(hits.length - shown.length)} more: narrow the query.`
+          : '';
       return {
         ok: true,
-        markdown: `No results for "${asked}". Try fewer or other words, or the ${ctx.ref('docs', 'list')} tool.`,
-        data: { query: asked, results: [] },
+        markdown: `# Results for "${asked}"\n\n${shown.map((p) => line(p, words, ctx.call)).join('\n')}${more}`,
+        data: { query: asked, results: shown },
       };
-    const more =
-      hits.length > shown.length
-        ? `\n\n${String(hits.length - shown.length)} more: narrow the query.`
-        : '';
-    return {
-      ok: true,
-      markdown: `# Results for "${asked}"\n\n${shown.map((p) => line(p, words, ctx.call)).join('\n')}${more}`,
-      data: { query: asked, results: shown },
-    };
-  },
-});
-
-const plain = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {});
-
-/** The ids of the stories (not docs pages) in a story index, in its order. */
-function storyIds(index: unknown): string[] {
-  const entries = isRecord(index) && isRecord(index['entries']) ? index['entries'] : {};
-  return Object.values(entries).flatMap((e) =>
-    isRecord(e) && e['type'] === 'story' && typeof e['id'] === 'string' ? [e['id']] : [],
-  );
-}
-
-export const publishedPreviewTool = ({ read, url = '' }: PublishedFiles): Tool => ({
-  name: 'preview',
-  title: 'Get story preview URLs',
-  description: () =>
-    'Get links to stories in the published catalog, to show the user a component in a given state. The catalog is the published one: it does not show changes on your machine.',
-  args: {
-    stories: {
-      type: 'array',
-      required: true,
-      description:
-        'Stories to link: `{ "storyId": "…" }` with ids from the docs tools. Each can add `props` (args to show the story with) and `globals` (such as `{ "theme": "dark" }`).',
     },
-  },
-  run: async ({ stories }) => {
-    const source = await read('index.json');
-    const ids = storyIds(source === undefined ? undefined : JSON.parse(source));
-    const base = url.endsWith('/') ? url : `${url}/`;
-    const results = (Array.isArray(stories) ? stories : []).map((input: unknown) => {
-      const id = plain(input)['storyId'];
-      if (typeof id !== 'string')
-        return {
-          input,
-          error: 'Pass `storyId`: a published catalog has no story files to look in.',
-        };
-      if (!ids.includes(id)) {
-        const close = ids
-          .filter((i) => componentOf(i) === componentOf(id))
-          .slice(0, MAX_SUGGESTIONS);
-        const hint =
-          close.length === 0 ? '' : `. Did you mean ${close.map((i) => `"${i}"`).join(', ')}?`;
-        return { input, error: `No story found for story ID "${id}"${hint}` };
-      }
-      let previewUrl = `${base}?path=/story/${id}`;
-      const args = buildArgsParam({}, plain(plain(input)['props']));
-      if (args !== '') previewUrl += `&args=${args}`;
-      const globals = buildArgsParam({}, plain(plain(input)['globals']));
-      if (globals !== '') previewUrl += `&globals=${globals}`;
-      return { storyId: id, previewUrl };
-    });
-    const markdown = results.map((r) => ('error' in r ? r.error : r.previewUrl)).join('\n\n');
-    // as in the dev server's tool, a story that is not found does not fail the call
-    return { ok: true, markdown, data: { stories: results } };
-  },
+  });
+
+/** The stories (not the docs pages) of `index.json`; the rest of an entry is not needed here. */
+const Index = object({
+  entries: tableOf(StoryId, object({ type: literal('story'), id: StoryId })),
 });
+
+export const publishedPreviewTool = ({ read, url = '' }: PublishedFiles): Tool =>
+  defineTool({
+    name: 'preview',
+    title: 'Get story preview URLs',
+    description: () =>
+      'Get links to stories in the published catalog, to show the user a component in a given state. The catalog is the published one: it does not show changes on your machine.',
+    args: {
+      stories: {
+        type: 'array',
+        required: true,
+        model: PublishedInputs,
+        description:
+          'Stories to link: `{ "storyId": "…" }` with ids from the docs tools. Each can add `props` (args to show the story with) and `globals` (such as `{ "theme": "dark" }`).',
+      },
+    },
+    run: async ({ stories }) => {
+      const source = await read('index.json');
+      const ids = Object.values(
+        (source === undefined ? undefined : readJson(Index, source))?.entries ?? {},
+      ).map(({ id }) => id);
+      const base = url.endsWith('/') ? url : `${url}/`;
+      const results = stories.map((input) => {
+        const { storyId: id, props = {}, globals: asked = {} } = input;
+        if (id === undefined)
+          return {
+            input,
+            error: 'Pass `storyId`: a published catalog has no story files to look in.',
+          };
+        if (!ids.some((i) => i === id)) {
+          const close = ids
+            .filter((i) => componentOf(i) === componentOf(id))
+            .slice(0, MAX_SUGGESTIONS);
+          const hint =
+            close.length === 0 ? '' : `. Did you mean ${close.map((i) => `"${i}"`).join(', ')}?`;
+          return { input, error: `No story found for story ID "${id}"${hint}` };
+        }
+        let previewUrl = `${base}?path=/story/${id}`;
+        const args = buildArgsParam({}, props);
+        if (args !== '') previewUrl += `&args=${args}`;
+        const globals = buildArgsParam({}, asked);
+        if (globals !== '') previewUrl += `&globals=${globals}`;
+        return { storyId: id, previewUrl };
+      });
+      const markdown = results.map((r) => ('error' in r ? r.error : r.previewUrl)).join('\n\n');
+      // as in the dev server's tool, a story that is not found does not fail the call
+      return { ok: true, markdown, data: { stories: results } };
+    },
+  });

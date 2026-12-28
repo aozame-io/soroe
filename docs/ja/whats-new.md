@@ -34,6 +34,8 @@ npm view @soroe/soroe dist-tags
   `soroe dev` と `soroe build` がファイルとエクスポートの名前を警告に出します。ID とリンクは変わりません
 - `env`、`define`、設定の一覧に合わない値が 1 つあっても、ほかの値は有効なままです
 - `--port` は 0 から 65535 までの整数だけを受け付けます。値の要るオプションに空の値を渡すとエラーになります
+- [AI エージェント向けのツール](./ai/tools.md)はすべての引数を検査し、合わない箇所とその理由を返します。これまでは `stories` に
+  ストーリーを特定できない項目があると、その項目を無視していました
 
 次の機能を外しました。
 
@@ -46,6 +48,7 @@ npm view @soroe/soroe dist-tags
 
 - 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
   下に出る
+- `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -540,4 +543,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2340332d0dc5 -->
+<!-- translated from: 5b28eb947913 -->

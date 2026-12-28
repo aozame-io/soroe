@@ -4,7 +4,9 @@
  */
 import { expect, test } from 'bun:test';
 
-import { findStoryIds, isStoryInput } from '../../src/tools/storyIds';
+import { read } from '../../src/model/read';
+import { StoryInput, StoryInputs } from '../../src/tools/args';
+import { findStoryIds } from '../../src/tools/storyIds';
 import type { IndexEntry } from '../../src/types';
 
 const story = (id: string, title: string, name: string, exportName: string): IndexEntry => ({
@@ -34,8 +36,10 @@ const entries: IndexEntry[] = [
   },
 ];
 const file = '/repo/src/components/Button.stories.tsx';
-const messages = (inputs: Parameters<typeof findStoryIds>[2]): string[] =>
-  findStoryIds('/repo', entries, inputs).map((f) => ('entry' in f ? f.entry.id : f.errorMessage));
+const messages = (inputs: object[]): string[] =>
+  findStoryIds('/repo', entries, read(StoryInputs, inputs) ?? []).map((f) =>
+    'entry' in f ? f.entry.id : f.errorMessage,
+  );
 
 test('by id: the entry, or the closest ids', () => {
   expect(
@@ -73,8 +77,8 @@ test('by file and export: the export, its name, or the closest stories of the fi
 
 test('inputs that are neither shape are not story inputs', () => {
   expect(
-    [{ storyId: 'a' }, { absoluteStoryPath: 'a', exportName: 'B' }, { a: 1 }, 'x'].map((v) =>
-      isStoryInput(v),
+    [{ storyId: 'a' }, { absoluteStoryPath: 'a', exportName: 'B' }, { a: 1 }, 'x'].map(
+      (v) => read(StoryInput, v) !== undefined,
     ),
   ).toEqual([true, true, false, false]);
 });

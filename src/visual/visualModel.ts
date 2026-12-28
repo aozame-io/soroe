@@ -37,7 +37,7 @@ function toSides(value: unknown): unknown {
   return sides === null ? value : { width: Number(sides[1]), height: Number(sides[2]) };
 }
 
-const ViewportModel = pipe(
+export const ViewportModel = pipe(
   unknown(),
   transform(toSides),
   fieldsOf({ width: Width, height: Height }),

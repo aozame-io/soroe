@@ -32,6 +32,8 @@ Changed:
   `soroe build` name the file and the export. Ids and links stay the same
 - One wrong value in `env`, `define`, or a list of the config no longer turns off the others
 - `--port` refuses anything but a whole number from 0 to 65535, and options that need a value refuse an empty one
+- The [tools for AI agents](./ai/tools.md) check every argument, and say which part does not fit and why. An entry of `stories` that
+  names no story was skipped before
 
 Removed:
 
@@ -44,6 +46,7 @@ Fixed:
 
 - In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
   lines. It is now below them
+- `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
 
 ## 0.1.0-beta.1
 

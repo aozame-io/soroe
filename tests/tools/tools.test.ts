@@ -3,6 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { array } from '#vendor/valibot.js';
+
+import { Table } from '../../src/model/lists';
+import { Word } from '../../src/model/names';
+import { nearest } from '../../src/model/text';
 import { runTools } from '../../src/tools/cli';
 import { formatComponent, formatList, formatStory } from '../../src/tools/format';
 import { type Component, loadCatalog } from '../../src/tools/load';
@@ -215,6 +220,8 @@ test('show-story errors name the missing component or story', async () => {
 test('bad --input, flag values of the wrong type and broken manifests fail', async () => {
   const input = await tools('docs', 'list', '--input', '[1]');
   expect(input.out).toBe('`--input` must be a JSON object.');
+  const port = await tools('docs', 'list', '--port', '6006x');
+  expect(port.out).toBe('`--port` takes a whole number from 0 to 65535 (got "6006x").');
   const flag = await tools('docs', 'list', '--withStoryIds', 'yes');
   expect(flag.out).toContain('- `withStoryIds`: expected boolean, got "yes"');
   const broken = loadCatalog(() => Promise.resolve('{'));
@@ -227,12 +234,49 @@ test('argProblems checks each argument type', () => {
     title: 'T',
     description: () => '',
     args: {
-      n: { type: 'integer', description: '' },
-      list: { type: 'array', description: '' },
-      obj: { type: 'object', description: '' },
+      n: { type: 'integer', model: nearest('N', { min: 0, max: 9, or: 0 }), description: '' },
+      list: { type: 'array', model: array(Word), description: '' },
+      obj: { type: 'object', model: Table, description: '' },
     },
     run: () => Promise.resolve({ ok: true, markdown: '', data: undefined }),
   };
   expect(argProblems(tool, { n: 2, list: [], obj: {} })).toEqual([]);
   expect(argProblems(tool, { n: 1.5, list: {}, obj: [] })).toHaveLength(3);
+  expect(argProblems(tool, { list: ['a', 'x'.repeat(1001)] })).toEqual([
+    '- `list[1]`: it has 1001 characters, at most 1000 are allowed',
+  ]);
+});
+
+test('loadCatalog leaves out what does not fit, and keeps the rest', async () => {
+  const button = {
+    id: 'button',
+    name: 5,
+    description: ['no text'],
+    odd: { kept: true },
+    jsDocTags: { since: '1.0' },
+    error: { message: 'no props' },
+    subcomponents: { Icon: { name: 'Icon', error: { name: 'Lost' } } },
+    stories: [{ id: 'button--a' }, { id: 'button--b', name: 'B', snippet: 1 }],
+    docs: { page: { id: 'button--docs', content: 'Text' } },
+  };
+  const files = new Map([
+    [
+      'manifests/components.json',
+      JSON.stringify({ components: { button, nameless: { name: 'X' } } }),
+    ],
+  ]);
+  const { components } = await loadCatalog((path) => Promise.resolve(files.get(path)));
+  expect(components).toEqual([
+    {
+      id: 'button',
+      name: 'button',
+      odd: { kept: true },
+      jsDocTags: { since: ['1.0'] },
+      error: { name: 'Error', message: 'no props' },
+      subcomponentNames: ['Icon'],
+      subcomponents: { Icon: { name: 'Icon' } },
+      stories: [{ id: 'button--b', name: 'B' }],
+      docs: { 'button--docs': { id: 'button--docs', name: 'button--docs', content: 'Text' } },
+    },
+  ]);
 });

@@ -28,7 +28,8 @@ export type SearchPart = {
 
 export type SearchFile = { v: 1; parts: SearchPart[] };
 
-const File = object({
+/** The model of the file. */
+export const SearchModel = object({
   v: literal(1),
   parts: listOf(
     object({
@@ -41,7 +42,7 @@ const File = object({
 });
 
 /** The parts in a downloaded file. Any other shape (another catalog's file) has none. */
-export const toParts = (data: unknown): SearchPart[] => read(File, data)?.parts ?? [];
+export const toParts = (data: unknown): SearchPart[] => read(SearchModel, data)?.parts ?? [];
 
 /**
  * Text as the search compares it: upper and lower case, and full-width and normal letters, are the

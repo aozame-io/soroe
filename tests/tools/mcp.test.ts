@@ -78,6 +78,18 @@ describe('the /mcp endpoint', () => {
     expect(text(missing)).toContain('docs-show {"id":"card"}');
     const bad = await rpc('tools/call', { name: 'docs-show', arguments: { id: 3 } });
     expect(text(bad)).toContain('- `id`: expected string, got 3');
+    const long = await rpc('tools/call', {
+      name: 'docs-show',
+      arguments: { id: 'x'.repeat(1001) },
+    });
+    expect(text(long)).toBe(
+      'Invalid arguments for docs-show:\n\n- `id`: it has 1001 characters, at most 1000 are allowed',
+    );
+    const wrong = await rpc('tools/call', {
+      name: 'stories-preview',
+      arguments: { stories: [{ storyId: 'card--basic' }, { storyId: 'card--basic', props: 'x' }] },
+    });
+    expect(text(wrong)).toContain('- `stories[1]');
     const broken = await rpc(
       'tools/call',
       { name: 'docs-list' },
@@ -92,6 +104,10 @@ describe('the /mcp endpoint', () => {
     expect(pick(await rpc('resources/list'), 'error', 'code')).toBe(-32_601);
     const invalid = await mcpResponse(post({ jsonrpc: '2.0', id: 2 }), read);
     expect(pick(await invalid.json(), 'error', 'code')).toBe(-32_600);
+    const odd = await mcpResponse(post({ jsonrpc: '2.0', id: {}, method: 'ping' }), read);
+    expect(await odd.json()).toEqual({ jsonrpc: '2.0', id: null, result: {} });
+    const none = await mcpResponse(post('hello'), read);
+    expect(none.status).toBe(202);
     const parse = await mcpResponse(post(undefined, '{'), read);
     expect(parse.status).toBe(400);
     const note = await mcpResponse(

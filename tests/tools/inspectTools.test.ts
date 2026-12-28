@@ -9,8 +9,9 @@ import { join } from 'node:path';
 
 import { loadConfig } from '../../src/config/config';
 import { buildIndex } from '../../src/indexer/indexer';
+import { read } from '../../src/model/read';
 import { runTools } from '../../src/tools/cli';
-import { formatAxTree } from '../../src/tools/inspectPage';
+import { AxTree, formatAxTree } from '../../src/tools/inspectPage';
 import { mcpResponse } from '../../src/tools/mcp';
 import { toolSources } from '../../src/tools/sources';
 import { pick } from '../helpers';
@@ -173,6 +174,18 @@ describe('inspect (headless Chrome)', () => {
     expect(text).not.toContain('Saved to');
   }, 60_000);
 
+  test('a width alone is a viewport; what is no size is refused', async () => {
+    const at = ['inspect', 'screenshot', '--storyId', 'form--empty', '--json', '--viewport'];
+    const narrow = await tools(...at, '320');
+    expect(narrow.code).toBe(0);
+    const width = Number(pick(JSON.parse(narrow.out), 'width'));
+    expect(width).toBeGreaterThan(0);
+    expect(width).toBeLessThanOrEqual(320);
+    const wrong = await tools(...at, 'wide');
+    expect(wrong.code).toBe(1);
+    expect(wrong.out).toContain('- `viewport`: expected a size such as `375x667`');
+  }, 60_000);
+
   test('screenshot over MCP: `path` stays inside the project', async () => {
     const config = await loadConfig(root, { renderer: 'vanilla' });
     const { index } = await buildIndex(config);
@@ -245,7 +258,7 @@ test('formatAxTree: values, states and nameless groups', () => {
     { nodeId: '6', role: { value: 'StaticText' }, name: { value: 'Agree' } },
     { nodeId: '7', role: { value: 'StaticText' }, name: { value: '  spaced   out ' } },
   ];
-  expect(formatAxTree(nodes)).toBe(
+  expect(formatAxTree(read(AxTree, { nodes })?.nodes ?? [])).toBe(
     [
       '- slider "Volume" [required]: "30"',
       '- checkbox "Agree" [checked=mixed]',

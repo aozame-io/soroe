@@ -97,6 +97,8 @@ describe('visual settings', () => {
   test('viewports: width, object or WxH; mode names become file names', () => {
     expect(toViewport(320)).toEqual({ width: 320, height: 768 });
     expect(toViewport('375x667')).toEqual({ width: 375, height: 667 });
+    // it may be the name of one of the project's own sizes
+    expect(toViewport('375')).toBeUndefined();
     expect(toViewport(' 375 x 667')).toBeUndefined();
     expect(toViewport('mobile1')).toBeUndefined();
     expect(toViewport({ width: 10.6, height: 0.2 })).toEqual({ width: 11, height: 1 });

@@ -5,9 +5,14 @@
  */
 import { resolve } from 'node:path';
 
+import { unknown } from '#vendor/valibot.js';
+
 import { loadConfig, type ResolvedConfig } from '../config/config';
 import { buildIndex } from '../indexer/indexer';
 import { setLogLevel } from '../log';
+import { Table } from '../model/lists';
+import { Port } from '../model/names';
+import { read, readJson } from '../model/read';
 import type { StoryIndex } from '../types';
 import { docsToolset } from './docs';
 import { inspectToolset } from './inspect';
@@ -57,13 +62,7 @@ type Parsed = {
 };
 
 /** A flag's value: JSON when it parses (`true`, `3`, `["a"]`), else the text itself. */
-function flagValue(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return text;
-  }
-}
+const flagValue = (text: string): unknown => readJson(unknown(), text) ?? text;
 
 function parse(tokens: string[]): Parsed {
   const out: Parsed = {
@@ -211,9 +210,11 @@ async function dispatch(p: Parsed): Promise<Outcome> {
       code: 1,
       text: `Unexpected argument \`${rest[0] ?? ''}\`. \`${path}\` takes no bare arguments: pass tool arguments as \`--key value\` flags (or via \`--input '<object>'\`).`,
     };
-  const base = p.input === undefined ? {} : flagValue(p.input);
-  if (typeof base !== 'object' || base === null || Array.isArray(base))
-    return { code: 1, text: '`--input` must be a JSON object.' };
+  const port = p.port === undefined ? undefined : read(Port, flagValue(p.port));
+  if (p.port !== undefined && port === undefined)
+    return { code: 1, text: `\`--port\` takes a whole number from 0 to 65535 (got "${p.port}").` };
+  const base = p.input === undefined ? {} : readJson(Table, p.input);
+  if (base === undefined) return { code: 1, text: '`--input` must be a JSON object.' };
   // A string argument keeps the text as typed (`--id 123` is the id "123"); others are JSON.
   const typed = Object.fromEntries(
     Object.entries(p.args).map(([k, v]) => {
@@ -245,7 +246,7 @@ async function dispatch(p: Parsed): Promise<Outcome> {
         .map(([k, v]) => ` --${k} ${typeof v === 'string' ? v : JSON.stringify(v)}`)
         .join('')}`,
     transport: 'cli',
-    origin: p.port === undefined ? undefined : `http://localhost:${p.port}`,
+    origin: port === undefined ? undefined : `http://localhost:${String(port)}`,
   });
   return {
     code: result.ok ? 0 : 1,
