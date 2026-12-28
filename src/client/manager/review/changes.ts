@@ -5,8 +5,11 @@
  */
 import { jsx, render } from '#preact';
 import { h } from '#ui';
+import { picklist, type InferOutput } from '#vendor/valibot.js';
 
-import { isRecord } from '../../../guards';
+import { tableOf } from '../../../model/lists';
+import { StoryId } from '../../../model/names';
+import { read, readBody } from '../../../model/read';
 import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../../status/statusStore';
 import type { App } from '../app';
 import { filterableEntries, matchesTags } from '../search/tagFilter';
@@ -20,10 +23,11 @@ import { ChangesButton } from './changesButton';
 import s from './changes.module.css';
 
 const ENDPOINT = '__soroe/changes';
-const NEW: StatusValue = 'status-value:new';
-const MOD: StatusValue = 'status-value:modified';
-const VALUES: StatusValue[] = [NEW, MOD, 'status-value:affected'];
-const asValue = (v: unknown): StatusValue | undefined => VALUES.find((x) => x === v);
+const NEW = 'status-value:new';
+const MOD = 'status-value:modified';
+/** Story id → value. Other values are left out. */
+const Changes = tableOf(StoryId, picklist([NEW, MOD, 'status-value:affected']));
+export type ChangeValues = Readonly<Record<string, InferOutput<typeof Changes>[string]>>;
 
 const store = experimental_getStatusStore(CHANGE_DETECTION_STATUS_TYPE_ID);
 
@@ -31,14 +35,16 @@ const key = (list: string[][]): string =>
   JSON.stringify(list.map((pair) => pair.join(' ')).toSorted((a, b) => a.localeCompare(b)));
 
 /** Replaces the change statuses with the server's (story id → value); unchanged ones stay. */
-export function applyChanges(changes: unknown): void {
-  if (!isRecord(changes)) return;
-  const next = Object.entries(changes).flatMap(([storyId, raw]) => {
-    const value = asValue(raw);
-    if (value === undefined) return [];
-    const status = { storyId, typeId: CHANGE_DETECTION_STATUS_TYPE_ID, value, title: '' };
-    return [{ ...status, description: '', sidebarContextMenu: false }];
-  });
+export function applyChanges(changes: ChangeValues | undefined): void {
+  if (changes === undefined) return;
+  const next = Object.entries(changes).map(([storyId, value]) => ({
+    storyId,
+    typeId: CHANGE_DETECTION_STATUS_TYPE_ID,
+    value,
+    title: '',
+    description: '',
+    sidebarContextMenu: false,
+  }));
   const now = Object.values(store.getAll()).flatMap((byType) =>
     Object.values(byType).map(({ storyId, value }) => [storyId, value]),
   );
@@ -49,14 +55,14 @@ export function applyChanges(changes: unknown): void {
 
 /** A `changes` message of the dev server. */
 export function onChangesMessage(msg: Record<string, unknown>): void {
-  applyChanges(msg['changes']);
+  applyChanges(read(Changes, msg['changes']));
 }
 
 /** The changes as the dev server has them now (dev only). */
 export async function loadChanges(): Promise<void> {
   try {
     const res = await fetch(ENDPOINT);
-    if (res.ok) applyChanges(await res.json());
+    if (res.ok) applyChanges(await readBody(Changes, res));
   } catch {
     // an older server without change detection: nothing to show
   }

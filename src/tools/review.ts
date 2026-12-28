@@ -2,9 +2,13 @@
  * `review create`: publish a curated review to the running dev server, where the manager shows it
  * on its review page (`?path=/review/`). Same arguments and output as Storybook 11's.
  */
-import { isRecord } from '../guards';
+import { object } from '#vendor/valibot.js';
+
+import { listOf } from '../model/lists';
+import { StoryId } from '../model/names';
+import { readBody } from '../model/read';
+import { readReview, type NewReview } from '../options/reviews';
 import { REVIEW_ENDPOINT } from '../review/routes';
-import { reviewProblems } from '../review/store';
 import type { Tool, ToolContext, Toolset } from './toolset';
 
 const REVIEW_PAGE_PATH = '/review/';
@@ -53,7 +57,10 @@ function unknownIdsMessage(ids: string[], ctx: ToolContext): string {
 type Result = Awaited<ReturnType<Tool['run']>>;
 const failed = (markdown: string): Result => ({ ok: false, markdown, data: { error: markdown } });
 
-async function publish(origin: string, review: unknown): Promise<Response | undefined> {
+/** The dev server's answer when it does not know some of the stories. */
+const Refused = object({ unknownIds: listOf(StoryId) });
+
+async function publish(origin: string, review: NewReview): Promise<Response | undefined> {
   try {
     return await fetch(`${origin}${REVIEW_ENDPOINT}`, {
       method: 'POST',
@@ -98,30 +105,27 @@ const create: Tool = {
     },
   },
   run: async (input, ctx) => {
-    const problems = reviewProblems(input);
-    if (problems.length > 0)
+    const sent = readReview(input);
+    if (sent.kind === 'problems')
       return failed(
-        `Invalid arguments for \`${ctx.ref('review', 'create')}\`:\n\n${problems.join('\n')}`,
+        `Invalid arguments for \`${ctx.ref('review', 'create')}\`:\n\n${sent.problems.join('\n')}`,
       );
+    const { review } = sent;
     const project = await ctx.project();
     const origin = (ctx.origin ?? `http://localhost:${String(project.port)}`).replace(/\/$/u, '');
-    const res = await publish(origin, input);
+    const res = await publish(origin, review);
     if (res === undefined)
       return failed(
         `\`${ctx.ref('review', 'create')}\` requires a running soroe dev server, and none was found for this project. Start it first with \`bunx soroe dev\`, then re-run this command.`,
       );
-    const body: unknown = await res.json().catch(() => undefined);
-    const unknownIds =
-      isRecord(body) && Array.isArray(body['unknownIds']) ? body['unknownIds'].map(String) : [];
+    const refused = await readBody(Refused, res);
+    const unknownIds = refused?.unknownIds ?? [];
     if (unknownIds.length > 0) return failed(unknownIdsMessage(unknownIds, ctx));
     if (!res.ok)
       return failed(`The dev server did not take the review (HTTP ${String(res.status)}).`);
-    const collections = Array.isArray(input['collections']) ? input['collections'] : [];
-    const storyCount = collections.reduce<number>(
-      (n, c) => n + (isRecord(c) && Array.isArray(c['storyIds']) ? c['storyIds'].length : 0),
-      0,
-    );
-    const browse = Array.isArray(input['changedFiles']) && input['changedFiles'].length === 0;
+    const { collections, changedFiles } = review;
+    const storyCount = collections.reduce((n, c) => n + c.storyIds.length, 0);
+    const browse = changedFiles.length === 0;
     const reviewUrl = `${origin}/?path=${REVIEW_PAGE_PATH}`;
     const data = {
       reviewUrl,

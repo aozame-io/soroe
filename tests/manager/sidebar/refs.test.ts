@@ -8,10 +8,10 @@ import { managerHtml } from '../../../src/build/managerHtml';
 import { serveDir, serverUrl } from '../../../src/build/serveStatic';
 import { autoRefs } from '../../../src/config/autoRefs';
 import { loadConfig } from '../../../src/config/config';
+import { read } from '../../../src/model/read';
+import { CatalogAnswer, composeRefIndex } from '../../../src/options/catalogIndex';
 import {
-  composeRefIndex,
   indexUrls,
-  loginUrlOf,
   mergeIndexes,
   refHeaders,
   refIframeUrl,
@@ -26,6 +26,12 @@ const design: Ref = {
   url: 'https://ds.example',
   expanded: true,
 };
+
+/** Another catalog's index as `design` shows it. */
+function compose(index: unknown): ReturnType<typeof composeRefIndex> {
+  const answer = read(CatalogAnswer, index);
+  return composeRefIndex(design, answer?.kind === 'index' ? answer.entries : []);
+}
 
 describe('toRefs', () => {
   test('validates entries, trims the url and drops disabled refs', () => {
@@ -64,16 +70,15 @@ describe('private catalogs', () => {
 
   test('an answer with a loginUrl instead of an index', () => {
     const loginUrl = 'https://ds.example/login';
-    expect(loginUrlOf({ loginUrl })).toBe(loginUrl);
-    expect(loginUrlOf({ loginUrl: 'ftp://ds.example' })).toBeUndefined();
-    expect(loginUrlOf({ loginUrl, entries: {} })).toBeUndefined();
-    expect(loginUrlOf('no')).toBeUndefined();
+    expect(read(CatalogAnswer, { loginUrl })).toMatchObject({ kind: 'login', loginUrl });
+    expect(read(CatalogAnswer, { loginUrl: 'ftp://ds.example' })).toBeUndefined();
+    expect(read(CatalogAnswer, { loginUrl, entries: {} })).toMatchObject({ kind: 'index' });
   });
 });
 
 describe('composeRefIndex', () => {
   test('reads a soroe / Storybook 7+ index', () => {
-    const { entries, refEntries } = composeRefIndex(design, {
+    const { entries, refEntries } = compose({
       v: 5,
       entries: {
         'button--primary': {
@@ -116,7 +121,7 @@ describe('composeRefIndex', () => {
   });
 
   test('reads a Storybook 6 stories.json (kind / story, no type)', () => {
-    const { entries } = composeRefIndex(design, {
+    const { entries } = compose({
       v: 3,
       stories: { 'a--b': { id: 'a--b', kind: 'A', story: 'B', parameters: {} } },
     });
@@ -125,9 +130,9 @@ describe('composeRefIndex', () => {
     ]);
   });
 
-  test('gives nothing for an unknown shape', () => {
-    expect(composeRefIndex(design, 'nope').entries).toEqual([]);
-    expect(composeRefIndex(design, { entries: [] }).entries).toEqual([]);
+  test('an unknown shape is no index', () => {
+    expect(read(CatalogAnswer, 'nope')).toBeUndefined();
+    expect(read(CatalogAnswer, { entries: [] })).toBeUndefined();
   });
 });
 
@@ -156,7 +161,7 @@ test('mergeIndexes keeps local entries first and wins on collisions', () => {
       },
     },
   };
-  const { entries } = composeRefIndex(design, {
+  const { entries } = compose({
     entries: { x: { id: 'x', title: 'X', name: 'Y' } },
   });
   const collide = { ...local.entries['a--b'], title: 'Other' } as (typeof entries)[number];
