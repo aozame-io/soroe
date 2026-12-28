@@ -189,8 +189,8 @@ export const ja = {
   'Failed to accept pending review': '新しいレビューに切り替えられませんでした',
   'Failed to dismiss review': 'レビューを閉じられませんでした',
   'Failed to open in editor — {error}': 'エディターで開けませんでした: {error}',
-  'figspec needs a Figma URL with ?node-id=, and the frame saved by `soroe figma pull` or an accessToken.':
-    'figspec には ?node-id= の付いた Figma の URL と、`soroe figma pull` で保存したフレームか accessToken が必要です。',
+  'figspec needs a Figma URL with ?node-id= and an accessToken.':
+    'figspec には ?node-id= の付いた Figma の URL と accessToken が必要です。',
   'Filter main navigation to show {n} tests with errors':
     'エラーのあるテスト {n} 件だけをナビゲーションに表示',
   'Filter main navigation to show {n} tests with warnings':
@@ -337,7 +337,6 @@ export const ja = {
   'Running tests…': 'テストを実行中…',
   'Running…': '実行中…',
   'Same as the catalog UI': 'カタログの画面と同じ',
-  'Saved from Figma on {date}': '{date} に Figma から保存',
   'Search stories': 'ストーリーを検索',
   'Select all': 'すべて選択',
   'Set array': '配列を設定',
@@ -613,9 +612,6 @@ export const ja = {
   'Open the story': 'ストーリーを開く',
   'Point at an element in the story and write what should change.':
     'ストーリーの要素を指して、直したいことを書けます。',
-  'Lay over the story': 'ストーリーに重ねる',
-  Opacity: '不透明度',
-  'Exported at': '書き出した倍率',
   // export addon
   'Save as a file': 'ファイルに保存',
   'PNG picture': 'PNG 画像',
