@@ -136,15 +136,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         '/iframe.html': preview.respond,
         '/': manager.respond,
         '/index.html': manager.respond,
-        ...actionRoutes({
-          config: () => state.config,
-          hosts,
-          // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
-          current: async () => {
-            await state.pending?.promise;
-            return { root: state.config.root, index: state.index };
-          },
-        }),
+        ...actionRoutes({ config: () => state.config, hosts }),
         // Readable by pages of this machine so that another catalog can compose this one (`refs`).
         '/index.json': async (req) => {
           await state.pending?.promise;

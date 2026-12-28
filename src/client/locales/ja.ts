@@ -63,8 +63,6 @@ export const ja = {
   'Blurred vision': 'かすみ目',
   'built-in': '組み込み',
   Cancel: 'キャンセル',
-  'Cannot save arg "{name}": its value cannot be written as code.':
-    'arg「{name}」の値はコードとして書き出せないため、保存できません。',
   'Can’t clear statuses while tests are running': 'テストの実行中はステータスをクリアできません',
   'Change the color behind the story': 'ストーリーの後ろの色を変更',
   'Light gray': '明るい灰色',
@@ -155,9 +153,6 @@ export const ja = {
   'Coverage is only measured when all tests run':
     'カバレッジはすべてのテストを実行したときだけ計測します',
   Crashed: '異常終了しました',
-  Create: '作成',
-  'Create new story': '新しいストーリーを作成',
-  'Create new story with these settings': 'この設定で新しいストーリーを作成',
   Dark: 'ダーク',
   Debugger: 'デバッガー',
   Default: 'デフォルト',
@@ -190,7 +185,6 @@ export const ja = {
   'Failed to accept pending review': '新しいレビューに切り替えられませんでした',
   'Failed to dismiss review': 'レビューを閉じられませんでした',
   'Failed to open in editor — {error}': 'エディターで開けませんでした: {error}',
-  'Failed to save story — {error}': 'ストーリーを保存できませんでした: {error}',
   'figspec needs a Figma URL with ?node-id=, and the frame saved by `soroe figma pull` or an accessToken.':
     'figspec には ?node-id= の付いた Figma の URL と、`soroe figma pull` で保存したフレームか accessToken が必要です。',
   'Filter main navigation to show {n} tests with errors':
@@ -315,10 +309,8 @@ export const ja = {
   Rendering: '表示環境',
   Required: '必須',
   Rerun: '再実行',
-  Reset: 'リセット',
   'Reset all controls': 'すべてのコントロールをリセット',
   'Reset background': '背景をリセット',
-  'Reset changes': '変更をリセット',
   'Reset color filter': '視覚フィルターをリセット',
   'Reset filters': 'フィルターをリセット',
   'Reset to default selection': 'デフォルトの選択に戻す',
@@ -341,8 +333,6 @@ export const ja = {
   'Running tests…': 'テストを実行中…',
   'Running…': '実行中…',
   'Same as the catalog UI': 'カタログの画面と同じ',
-  'Save changes': '変更を保存',
-  'Save changes to story': '変更をストーリーに保存',
   'Saved from Figma on {date}': '{date} に Figma から保存',
   'Search stories': 'ストーリーを検索',
   'Select all': 'すべて選択',
@@ -392,14 +382,10 @@ export const ja = {
   'Stories with pending status': '結果待ちのストーリー',
   'Stories with unknown status': 'ステータスが不明なストーリー',
   'Stories with warnings': '警告のあるストーリー',
-  'Story created — Added story {name} based on {source}.':
-    'ストーリーを作成しました。{source} をもとに {name} を追加しました。',
-  'Story export name': 'ストーリーの export 名',
   'Story index failed': 'ストーリーのインデックスを作れませんでした',
   'Story name copied': 'ストーリー名をコピーしました',
   'Story preview': 'ストーリーのプレビュー',
   'Story rendered': 'ストーリーを描画',
-  'Story saved — Updated story {name}.': 'ストーリーを保存しました。{name} を更新しました。',
   'Summary:': '概要:',
   Swatches: '色見本',
   'Switch direction to left-to-right': '左から右の表示に切り替え',
@@ -441,8 +427,6 @@ export const ja = {
   'This story has no args. Add {args} to get interactive controls.':
     'このストーリーには args がありません。{args} を追加すると、コントロールで操作できます。',
   'This story has no {play} function.': 'このストーリーには {play} 関数がありません。',
-  'This will add a new story to your existing stories file.':
-    'いまのストーリーファイルに新しいストーリーを追加します。',
   'Toggle addons': 'アドオンパネルの表示を切り替え',
   'Toggle addons orientation': 'アドオンパネルの位置を切り替え',
   'Toggle addons panel': 'アドオンパネルの表示を切り替え',
@@ -455,7 +439,6 @@ export const ja = {
   'Tritanopia (inaccurate)': '3 型 2 色覚（不正確）',
   'Type keys': 'キーを入力',
   Update: '更新',
-  'Update story': 'ストーリーを更新',
   'View full error': 'エラーの全文を見る',
   Viewport: 'ビューポート',
   Violations: '違反',
@@ -471,8 +454,6 @@ export const ja = {
   'What the story writes to the console is shown here.':
     'ストーリーがコンソールに書いた内容が、ここに表示されます。',
   'You are on soroe {version}.': 'soroe {version} を使っています。',
-  'You modified this story. Do you want to save your changes?':
-    'ストーリーを変更しました。変更を保存しますか？',
   'Your components are not affected.': 'コンポーネントは変わりません。',
   'Your components have a setting of their own.': 'コンポーネントのテーマは別に設定できます。',
   'Zoom in': '拡大',

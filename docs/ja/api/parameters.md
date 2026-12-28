@@ -16,7 +16,7 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `backgrounds.disable`                                    | `true` でツールを消す                                                                        | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type, group } }`                                 | [ビューポート](../essentials/viewport.md)                                                                 |
 | `viewport.disable`                                       | `true` でツールを消す                                                                        | [ビューポート](../essentials/viewport.md)                                                                 |
-| `controls`                                               | `{ expanded, sort, include, exclude, matchers, disableSaveFromUI, … }`                       | [コントロール](../essentials/controls.md#configuring-the-panel)                                           |
+| `controls`                                               | `{ expanded, sort, include, exclude, matchers, … }`                                          | [コントロール](../essentials/controls.md#configuring-the-panel)                                           |
 | `highlight.disable`                                      | `true` でハイライトを無効にする                                                              | [Highlight](../essentials/highlight.md)                                                                   |
 | `a11y.test`                                              | `'todo'`（既定）、`'error'`、`'off'`                                                         | [アクセシビリティテスト](../writing-tests/accessibility-testing.md)                                       |
 | `a11y.rules`                                             | `{ [ruleId]: { enabled } }`                                                                  | [アクセシビリティテスト](../writing-tests/accessibility-testing.md)                                       |
@@ -78,4 +78,4 @@ export const German: StoryObj<typeof meta> = {
 };
 ```
 
-<!-- translated from: f16c615e599a -->
+<!-- translated from: c61aa910d061 -->

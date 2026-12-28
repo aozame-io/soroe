@@ -30,6 +30,13 @@ npm view @soroe/soroe dist-tags
 - `soroe test` は OS のダークモードに従わなくなりました。[`prefersColorScheme`](./writing-tests/visual-testing.md) を設定しないかぎり、
   `prefers-color-scheme: light` でストーリーを検査し、撮影します
 
+次の機能を外しました。
+
+- コントロールの下に出ていた、値をストーリーのファイルに書き込むバー（「ストーリーを更新」「新しいストーリーを作成」）。
+  カタログの画面からストーリーのファイルが書き換わることはなくなりました。値を残すときは、ストーリーの `args` に書きます。
+  「すべてのコントロールをリセット」は、これまでどおり表の上にあります。`parameters.controls.disableSaveFromUI` は
+  効果がなくなったので、消してかまいません
+
 次の不具合を直しました。
 
 - 0.0.5 向けに書いたアドオン（`soroe init addon` で作ったものなど）のボタンが、ツールバーに出なかった。`toolMenu` の `footer` も出なかった
@@ -39,8 +46,6 @@ npm view @soroe/soroe dist-tags
   エラーの場所も、プロジェクトからの相対パスではなく長いパスで表示されていた
 - 長いコードのあるドキュメントページを [PNG や WebP で保存する](./addons/bundled/export.md)と、ページが数分のあいだ固まっていた。
   数秒から十数秒で保存できるようにした
-- コントロールの下の「ストーリーを更新」「新しいストーリーを作成」「リセット」を使うと、キーボードのフォーカスがページの先頭に移っていた。
-  「コントロール」のタブに移るようにした
 
 ## 0.1.0-alpha.10 {#010-alpha10}
 
@@ -471,8 +476,8 @@ npm view @soroe/soroe dist-tags
 
 ### カタログ {#in-the-catalog}
 
-- [コントロールパネルの値を保存する](./essentials/controls.md#saving-changes-to-the-story-file): ストーリーファイルに書き込むか、
-  新しいストーリーを作る
+- コントロールパネルの値を保存する: ストーリーファイルに書き込むか、新しいストーリーを作る
+  （[0.1.0-alpha.10 より後](#after-010-alpha10)に外しました）
 - git の差分から[変更したストーリーに付く印](./get-started/browse-stories.md#sidebar)と、
   [サイドバーの行のメニュー](./get-started/browse-stories.md#the-row-menu)
 - パネルを右側へ移す・隠す、[アドオンパネルのボタン](./get-started/browse-stories.md#addon-panel)
@@ -512,4 +517,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 78785eb48579 -->
+<!-- translated from: a51ce332f584 -->

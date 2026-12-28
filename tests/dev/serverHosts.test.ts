@@ -60,14 +60,6 @@ test('a website that points its own name at this machine gets nothing (DNS rebin
   const json = { host, origin: `http://${host}`, 'content-type': 'application/json' };
   const post = (path: string, body: unknown): Promise<Response> =>
     fetch(`${srv.url}${path}`, { method: 'POST', headers: json, body: JSON.stringify(body) });
-  const before = await Bun.file(join(dir, 'src/Hello.stories.ts')).text();
-  const saved = await post('__soroe/save-story', {
-    csfId: 'hello--world',
-    name: 'Pwned',
-    args: {},
-  });
-  expect(saved.status).toBe(403);
-  expect(await Bun.file(join(dir, 'src/Hello.stories.ts')).text()).toBe(before);
   expect(await statusOf(post('__soroe/open-in-editor', { file: 'src/Hello.stories.ts' }))).toBe(
     403,
   );
@@ -98,14 +90,12 @@ test('other websites cannot read the catalog, write to it or listen to its socke
     expect(local.headers.get('access-control-allow-origin')).toBe('http://localhost:7007');
     expect(local.headers.get('vary')).toBe('Origin');
   }
-  const before = await Bun.file(join(dir, 'src/Hello.stories.ts')).text();
-  const saved = await fetch(`${srv.url}__soroe/save-story`, {
+  const opened = await fetch(`${srv.url}__soroe/open-in-editor`, {
     method: 'POST',
     headers: { ...evil, 'content-type': 'application/json' },
-    body: JSON.stringify({ csfId: 'hello--world', name: 'Pwned', args: {} }),
+    body: JSON.stringify({ file: 'src/Hello.stories.ts' }),
   });
-  expect(saved.status).toBe(403);
-  expect(await Bun.file(join(dir, 'src/Hello.stories.ts')).text()).toBe(before);
+  expect(opened.status).toBe(403);
 
   // the handshake by hand: a browser's WebSocket cannot choose its Origin
   const opens = (origin: string | undefined): Promise<boolean> => {
@@ -168,15 +158,15 @@ test('core.allowedHosts names the hosts of a proxy; true stops the check', async
     expect(await status(listed, 'a.corp.example:8443')).toBe(200);
     expect(await status(listed, 'evil.example')).toBe(403);
     expect(await status(open, 'evil.example')).toBe(200);
-    // the page behind the proxy may save a story, another site may not
-    const save = (origin: string): Promise<Response> =>
-      fetch(`${listed.url}__soroe/save-story`, {
+    // the page behind the proxy may open a file in the editor, another site may not
+    const openFile = (origin: string): Promise<Response> =>
+      fetch(`${listed.url}__soroe/open-in-editor`, {
         method: 'POST',
         headers: { origin, 'content-type': 'application/json' },
-        body: JSON.stringify({ csfId: 'nope', args: {} }),
+        body: JSON.stringify({ file: 'nope.ts' }),
       });
-    expect(await statusOf(save('https://catalog.example.com'))).toBe(422);
-    expect(await statusOf(save('https://evil.example'))).toBe(403);
+    expect(await statusOf(openFile('https://catalog.example.com'))).toBe(404);
+    expect(await statusOf(openFile('https://evil.example'))).toBe(403);
   } finally {
     await listed.close();
     await open.close();

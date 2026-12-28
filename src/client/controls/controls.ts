@@ -34,7 +34,7 @@ export type ControlsProps = {
 };
 
 /** Same comparison the panel uses to mark a row as changed. */
-export function isChanged(value: unknown, initial: unknown): boolean {
+function isChanged(value: unknown, initial: unknown): boolean {
   return !Object.is(value, initial) && JSON.stringify(value) !== JSON.stringify(initial);
 }
 

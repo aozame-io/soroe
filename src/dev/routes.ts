@@ -10,8 +10,6 @@ import { RENDER_ENDPOINT } from '../frameworks/astro/key';
 import { astroHandler } from '../frameworks/astro/server';
 import { log } from '../log';
 import { hostRefusal, isLoopback, type HostRules } from '../request/hosts';
-import { SAVE_STORY_ENDPOINT, saveStoryHandler } from '../saveStory/endpoint';
-import type { StoryIndex } from '../types';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 import type { SocketData } from './serverParts';
 
@@ -51,8 +49,6 @@ export function fallbackRefusal(
 export function actionRoutes(o: {
   config: () => ResolvedConfig;
   hosts: () => HostRules;
-  /** The index once a rebuild in progress is done. */
-  current: () => Promise<{ root: string; index: StoryIndex }>;
 }): Record<string, Handler> {
   const root = (): string => o.config().root;
   return {
@@ -60,8 +56,6 @@ export function actionRoutes(o: {
     [RENDER_ENDPOINT]: astroHandler(o.config, o.hosts),
     // "Open in editor" of the manager (Storybook's tool / Alt+Shift+E)
     [OPEN_IN_EDITOR_ENDPOINT]: openInEditorHandler(root, undefined, undefined, o.hosts),
-    // "Update story" / "Create new story" of the Controls panel
-    [SAVE_STORY_ENDPOINT]: saveStoryHandler(o.current, o.hosts),
     // Docgen of package components, read when a story needs it (src/docgen/packageEndpoint.ts)
     [PACKAGE_DOCGEN_ENDPOINT]: packageDocgenHandler(root),
   };
@@ -71,6 +65,6 @@ export function actionRoutes(o: {
 export function warnIfOpen(hostname: string): void {
   if (isLoopback(URL.parse(`http://${hostname}`)?.hostname ?? hostname)) return;
   log.warn(
-    `--host ${hostname}: anyone who can reach this address can read the sources, run tests and write story files. Use it on a trusted network only.`,
+    `--host ${hostname}: anyone who can reach this address can read the sources and run tests. Use it on a trusted network only.`,
   );
 }

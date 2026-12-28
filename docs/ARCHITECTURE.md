@@ -61,7 +61,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 
 ```text
  6  入口            cli  skills  dev  tools
- 5  サーバー側の機能   testWidget  runner  saveStory  build  figma  review  config  visual  manifest  coverage
+ 5  サーバー側の機能   testWidget  runner  build  figma  review  config  visual  manifest  coverage
  4  コンパイル        vite  frameworks  plugins  styles
  3  画面            compat  addons  client/manager  client/preview  client/mdx
  2  ストーリーを動かす  indexer  project  search  renderers  angular  svelteCsf  story  docgen
@@ -78,21 +78,21 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 
 いま、逆向きの import は 0 件（`LAYERS.known` は空）。
 
-| フォルダ                                        | 中身                                                                                                  |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `csf`                                           | CSF の読み方（実行せずに文字として読む）、args と URL、並び順                                         |
-| `status`・`request`・`testing`・`mocking`       | 状態の入れ物、リクエストの検査、play の道具（spy・expect）、モジュールのモック                        |
-| `bundler`                                       | Bun のバンドラーまわりの部品（コンパイルのキャッシュ、dev 用の bunfig、プラグインの土台）             |
-| `options`                                       | 設定のうち、ブラウザーでも使う形（`defineConfig`、refs、タグ）                                        |
-| `story`                                         | ストーリーを組み立てて動かす（compose、context、フック、portable stories、a11y の実行）               |
-| `docgen`・`svelteCsf`・`angular`・`renderers`   | props の読み取り、`*.stories.svelte`、Angular の部品、フレームワークごとの描画                        |
-| `indexer`・`project`・`search`                  | 索引（index.json）、プロジェクトの git と import の関係、検索の言葉                                   |
-| `client/*`・`addons`・`compat`                  | 画面（マネージャー・プレビュー・Controls の表・MDX の JSX）、同梱のアドオン、Storybook のアドオン互換 |
-| `styles`・`plugins`・`frameworks`・`vite`       | Sass などと `.vue`・`.svelte` のコンパイル、メタフレームワーク、Vite の設定                           |
-| `config`                                        | `soroe.config.*` を読んで、全部の機能の設定を 1 つにまとめる                                          |
-| `build`・`runner`・`visual`・`coverage`         | 静的ビルド、`soroe test`、見た目の試験、カバレッジ                                                    |
-| `manifest`・`review`・`saveStory`・`testWidget` | AI 向けのマニフェスト、変更の比較、ストーリーの保存、サイドバーからの試験                             |
-| `dev`・`tools`・`skills`・`cli`                 | dev サーバー、AI 向けの道具（MCP）、スキル、CLI のコマンド                                            |
+| フォルダ                                      | 中身                                                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `csf`                                         | CSF の読み方（実行せずに文字として読む）、args と URL、並び順                                         |
+| `status`・`request`・`testing`・`mocking`     | 状態の入れ物、リクエストの検査、play の道具（spy・expect）、モジュールのモック                        |
+| `bundler`                                     | Bun のバンドラーまわりの部品（コンパイルのキャッシュ、dev 用の bunfig、プラグインの土台）             |
+| `options`                                     | 設定のうち、ブラウザーでも使う形（`defineConfig`、refs、タグ）                                        |
+| `story`                                       | ストーリーを組み立てて動かす（compose、context、フック、portable stories、a11y の実行）               |
+| `docgen`・`svelteCsf`・`angular`・`renderers` | props の読み取り、`*.stories.svelte`、Angular の部品、フレームワークごとの描画                        |
+| `indexer`・`project`・`search`                | 索引（index.json）、プロジェクトの git と import の関係、検索の言葉                                   |
+| `client/*`・`addons`・`compat`                | 画面（マネージャー・プレビュー・Controls の表・MDX の JSX）、同梱のアドオン、Storybook のアドオン互換 |
+| `styles`・`plugins`・`frameworks`・`vite`     | Sass などと `.vue`・`.svelte` のコンパイル、メタフレームワーク、Vite の設定                           |
+| `config`                                      | `soroe.config.*` を読んで、全部の機能の設定を 1 つにまとめる                                          |
+| `build`・`runner`・`visual`・`coverage`       | 静的ビルド、`soroe test`、見た目の試験、カバレッジ                                                    |
+| `manifest`・`review`・`testWidget`            | AI 向けのマニフェスト、変更の比較、サイドバーからの試験                                               |
+| `dev`・`tools`・`skills`・`cli`               | dev サーバー、AI 向けの道具（MCP）、スキル、CLI のコマンド                                            |
 
 ### マネージャーの中（`src/client/manager`）
 

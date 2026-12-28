@@ -101,34 +101,16 @@ export default meta;
 export const Default: StoryObj<typeof meta> = {};
 ```
 
-| 键                  | 效果                                                                           |
-| ------------------- | ------------------------------------------------------------------------------ |
-| `expanded`          | `true` 显示每个 arg 的说明和默认值                                             |
-| `sort`              | `'none'`（默认，按 `argTypes` 和 `args` 的顺序）、`'alpha'`、`'requiredFirst'` |
-| `include`           | 只有这些 args 显示为行：名称数组或正则表达式                                   |
-| `exclude`           | 这些 args 不显示：名称数组或正则表达式                                         |
-| `matchers`          | 与 arg 名称匹配的正则表达式 `{ color, date }`                                  |
-| `presetColors`      | 供没有自行设置的颜色控件使用的色板                                             |
-| `disableSaveFromUI` | `true` 隐藏[将更改保存到文件](#saving-changes-to-the-story-file)的按钮         |
-| `disable`           | `true` 对该故事关闭面板                                                        |
+| 键             | 效果                                                                           |
+| -------------- | ------------------------------------------------------------------------------ |
+| `expanded`     | `true` 显示每个 arg 的说明和默认值                                             |
+| `sort`         | `'none'`（默认，按 `argTypes` 和 `args` 的顺序）、`'alpha'`、`'requiredFirst'` |
+| `include`      | 只有这些 args 显示为行：名称数组或正则表达式                                   |
+| `exclude`      | 这些 args 不显示：名称数组或正则表达式                                         |
+| `matchers`     | 与 arg 名称匹配的正则表达式 `{ color, date }`                                  |
+| `presetColors` | 供没有自行设置的颜色控件使用的色板                                             |
+| `disable`      | `true` 对该故事关闭面板                                                        |
 
 要隐藏单个控件，请使用 `argTypes.<name>.control: false` 或 `table: { disable: true }`。
 
-## 将更改保存到故事文件 {#saving-changes-to-the-story-file}
-
-![在控件面板中更改值后，底部的栏提供“更新故事”“新建故事”和“重置”](../../images/zh/save-story.webp)
-
-在 `soroe dev` 中，只要有值与故事的 args 不同，面板底部就会出现一个栏：
-
-- **更新故事**把更改的值写入文件中该故事的 `args`。
-- **新建故事**会询问导出名，并在同一文件的末尾添加该故事的副本，使用当前显示的值。之后目录会打开它。
-- **重置**恢复为文件中的值。
-
-只会改写 args：故事中的注释、JSX 和 `fn()` 间谍函数都保持原样。如果项目中有 [Prettier](https://prettier.io) 及其配置，会用它格式化文件。
-
-有些故事不会被改写，并会显示消息说明原因。例如，`args` 必须是直接写在故事中的对象（不能是 `args: Primary.args`），并且只能根据故事对象新建故事，不能根据 CSF 2 的
-函数新建。函数和元素无法在控件中输入，因此不会写入。
-
-要隐藏该栏，请对故事、组件，或在预览文件中对整个目录，将 `parameters.controls.disableSaveFromUI` 设为 `true`。构建后的目录中不会显示该栏。
-
-<!-- translated from: 87aab25d927b -->
+<!-- translated from: 6c2417c27765 -->

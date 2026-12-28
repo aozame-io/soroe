@@ -15,7 +15,7 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `backgrounds.disable`                                    | `true` 移除该工具                                                                 | [Backgrounds](../essentials/backgrounds.md)                                             |
 | `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type, group } }`                      | [视口](../essentials/viewport.md)                                                       |
 | `viewport.disable`                                       | `true` 移除该工具                                                                 | [视口](../essentials/viewport.md)                                                       |
-| `controls`                                               | `{ expanded, sort, include, exclude, matchers, disableSaveFromUI, … }`            | [控件](../essentials/controls.md#configuring-the-panel)                                 |
+| `controls`                                               | `{ expanded, sort, include, exclude, matchers, … }`                               | [控件](../essentials/controls.md#configuring-the-panel)                                 |
 | `highlight.disable`                                      | `true` 关闭高亮                                                                   | [Highlight](../essentials/highlight.md)                                                 |
 | `a11y.test`                                              | `'todo'`（默认）、`'error'`、`'off'`                                              | [无障碍测试](../writing-tests/accessibility-testing.md)                                 |
 | `a11y.rules`                                             | `{ [ruleId]: { enabled } }`                                                       | [无障碍测试](../writing-tests/accessibility-testing.md)                                 |
@@ -75,4 +75,4 @@ export const German: StoryObj<typeof meta> = {
 };
 ```
 
-<!-- translated from: f16c615e599a -->
+<!-- translated from: c61aa910d061 -->
