@@ -25,6 +25,8 @@ export function askBun(root, options) {
   const at = result.stdout.lastIndexOf(MARK);
   if (result.status !== 0 || at === -1)
     throw new Error(`soroe: cannot read the catalog's config\n${result.stderr}`);
+  // What the config is warned about: Vitest on Bun prints it too
+  process.stderr.write(result.stderr);
   /** @type {import('../src/vitest.ts').VitestSettings} */
   // oxlint-disable-next-line typescript/no-unsafe-assignment -- src/vitest.ts が書いた JSON
   const settings = JSON.parse(result.stdout.slice(at + MARK.length));

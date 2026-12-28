@@ -8,6 +8,8 @@
 import { useCallback } from 'react';
 
 import { isRecord } from '../../../guards';
+import { Table } from '../../../model/lists';
+import { readJson } from '../../../model/read';
 import { fn } from '../../../testing/spy';
 import {
   type CookieOptions,
@@ -212,13 +214,8 @@ export const sealSession = named('sealSession', async (_config?: unknown) =>
 );
 export const unsealSession = named(
   'unsealSession',
-  async (_config: unknown, sealed: string): Promise<unknown> => {
-    try {
-      return JSON.parse(sealed) as unknown;
-    } catch {
-      return {};
-    }
-  },
+  async (_config: unknown, sealed: string): Promise<Record<string, unknown>> =>
+    readJson(Table, sealed) ?? {},
 );
 export const clearSession = named('clearSession', async (_config?: unknown) => {
   getState().sessionData = {};

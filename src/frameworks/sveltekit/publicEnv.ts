@@ -7,7 +7,12 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { readJson } from '../../model/read';
+import { text } from '../../model/text';
 import { ownPath } from '../../ownPaths';
+
+/** Empty when no variable is public. */
+const Code = text('ModuleCode', { min: 0, max: 10_000_000 });
 
 /** The module's source: one `export const` per public variable (empty without `src/env.ts`). */
 export function explicitEnvModule(root: string, src: string): string {
@@ -24,6 +29,7 @@ export function explicitEnvModule(root: string, src: string): string {
   if (!result.success)
     throw new Error(`sveltekit: cannot read ${file}: ${result.stderr.toString().trim()}`);
   // The file may print on its own: the last line is ours
-  const code: unknown = JSON.parse(result.stdout.toString().trimEnd().split('\n').at(-1) ?? '""');
-  return String(code);
+  const code = readJson(Code, result.stdout.toString().trimEnd().split('\n').at(-1) ?? '');
+  if (code === undefined) throw new Error(`sveltekit: cannot read ${file}: it gave no module`);
+  return code;
 }

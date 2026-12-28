@@ -4,7 +4,7 @@
  * file as with Storybook, from Compodoc's `documentation.json`, read the way
  * `@storybook/angular` reads it (its `extractArgTypes`).
  */
-import { argTypesFromDocgen } from '../docgen/argTypes';
+import { argTypesFromDocgen, readLiteral } from '../docgen/argTypes';
 import { isRecord, stringOr } from '../guards';
 import type { ArgType, ArgTypes } from '../types';
 
@@ -66,11 +66,8 @@ function enumValues(type: unknown, json: Json): unknown[] | undefined {
   if (Array.isArray(childs) && childs.every((c) => isRecord(c) && Boolean(c['value'])))
     return childs.map((c: unknown) => (isRecord(c) ? c['value'] : undefined));
   if (typeof type !== 'string' || !type.includes('|')) return undefined;
-  try {
-    return type.split('|').map((v): unknown => JSON.parse(v.trim()));
-  } catch {
-    return undefined;
-  }
+  const values = type.split('|').map((v) => readLiteral(v.trim()));
+  return values.includes(undefined) ? undefined : values;
 }
 
 function resolveAlias(type: string, json: Json, seen = new Set<string>()): string {

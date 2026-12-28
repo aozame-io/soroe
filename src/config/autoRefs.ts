@@ -6,9 +6,9 @@
  */
 import { dirname, join } from 'node:path';
 
+import { dependencyNames, readPackageJson } from '../bundler/packageJson';
 import { noting } from '../model/notes';
 import { isRefUrl, type RefConfig } from '../options/refs';
-import { dependencyNames, readPackageJson } from '../project/packageJson';
 
 async function readText(file: string): Promise<string | undefined> {
   try {

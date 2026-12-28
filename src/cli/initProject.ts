@@ -2,7 +2,9 @@
 
 import { join } from 'node:path';
 
-import { isRecord } from '../guards';
+import { dependencyNames, packageDependencies } from '../bundler/packageJson';
+import { Table } from '../model/lists';
+import { read, readJson } from '../model/read';
 
 type Bunfig = { name: string; file: string };
 
@@ -96,17 +98,6 @@ async function componentPlugin(
   return bunfig(plugin.name);
 }
 
-async function dependencies(root: string): Promise<Record<string, unknown>> {
-  const file = Bun.file(join(root, 'package.json'));
-  if (!(await file.exists())) return {};
-  const pkg: unknown = await file.json();
-  if (!isRecord(pkg)) return {};
-  return {
-    ...(isRecord(pkg['dependencies']) ? pkg['dependencies'] : {}),
-    ...(isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {}),
-  };
-}
-
 /**
  * What to write for the project in `root`: the preset of its framework (Next.js, Nuxt, SvelteKit,
  * Astro) when its `package.json` has one, and otherwise the renderer alone.
@@ -116,8 +107,8 @@ export async function projectSetup(
   renderer: string,
   viteConfig: string | undefined,
 ): Promise<Setup> {
-  const deps = await dependencies(root);
-  const framework = FRAMEWORKS.find(([dep]) => dep in deps);
+  const deps = dependencyNames(packageDependencies(root));
+  const framework = FRAMEWORKS.find(([dep]) => deps.includes(dep));
   if (framework !== undefined) return framework[1](renderer);
   const extensions = renderer === 'svelte' ? 'ts,tsx,js,jsx,svelte' : 'ts,tsx,js,jsx';
   return {
@@ -145,19 +136,20 @@ export async function addPackages(
   const file = Bun.file(join(root, 'package.json'));
   if (!(await file.exists())) return [];
   const text = await file.text();
-  const pkg: unknown = JSON.parse(text);
-  if (!isRecord(pkg)) return [];
-  const named = await dependencies(root);
+  // All of it, as it is written back
+  const pkg = readJson(Table, text);
+  if (pkg === undefined) return [];
+  const named = dependencyNames(packageDependencies(root));
   const there = await Promise.all(
     Object.keys(packages).map((name) =>
       Bun.file(join(root, 'node_modules', name, 'package.json')).exists(),
     ),
   );
   const missing = Object.entries(packages).filter(
-    ([name], i) => !(name in named) && there[i] !== true,
+    ([name], i) => !named.includes(name) && there[i] !== true,
   );
   if (missing.length === 0) return [];
-  const dev = isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {};
+  const dev = read(Table, pkg['devDependencies']) ?? {};
   const sorted = Object.entries({ ...dev, ...Object.fromEntries(missing) }).toSorted(([a], [b]) =>
     a < b ? -1 : 1,
   );

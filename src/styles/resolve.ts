@@ -1,8 +1,9 @@
 /** How stylesheets find the files they name: `@import`, `@use` and `url()`. */
 // oxlint-disable node/no-sync -- postcss-import と Sass の解決は同期で 1 つずつ答える
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 
+import { packageEntries } from '../bundler/packageJson';
 import { packageDir, resolveExports } from '../bundler/singleCopy';
 import { isRecord, stringOr } from '../guards';
 
@@ -11,10 +12,8 @@ export const isFile = (path: string): boolean =>
 
 const PACKAGE = /^(?<name>(?:@[^/]+\/)?[^/@][^/]*)(?<sub>\/.*)?$/u;
 
-function manifestOf(dir: string): Record<string, unknown> {
-  const manifest: unknown = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-  return isRecord(manifest) ? manifest : {};
-}
+/** The conditions of `exports` for stylesheets, which are also fields of a package.json. */
+type Condition = 'default' | 'less' | 'sass' | 'style';
 
 // On globalThis: Bun may load the plugins apart from the config file's copy of this module
 const ALIASES = Symbol.for('soroe.styles.aliases');
@@ -65,7 +64,7 @@ function find(
   name: string,
   dir: string,
   variants: (path: string) => string[],
-  conditions: readonly string[],
+  conditions: readonly Condition[],
 ): string | undefined {
   const id = withoutAlias(name, dir);
   const pick = (path: string): string | undefined => variants(path).find(isFile);
@@ -74,12 +73,12 @@ function find(
   const { name: owner = '', sub = '' } = PACKAGE.exec(id)?.groups ?? {};
   const pkg = owner === '' ? undefined : packageDir(owner, dir);
   if (pkg !== undefined) {
-    const manifest = manifestOf(pkg);
+    const manifest = packageEntries(pkg);
     const exported = variants(`.${sub}`)
-      .map((v) => resolveExports(manifest['exports'], v === '' ? '.' : v, conditions))
+      .map((v) => resolveExports(manifest.exports, v === '' ? '.' : v, conditions))
       .find((v) => v !== undefined && isFile(join(pkg, v)));
     if (exported !== undefined) return join(pkg, exported);
-    const main = conditions.map((c) => stringOr(manifest[c])).find((v) => v !== undefined);
+    const main = conditions.map((c) => manifest[c]).find((v) => v !== undefined);
     const inside = sub === '' && main !== undefined ? pick(join(pkg, main)) : undefined;
     const found = inside ?? pick(join(pkg, sub));
     if (found !== undefined) return found;

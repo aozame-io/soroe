@@ -5,10 +5,14 @@
  * the form of Next.js, which Storybook's Next.js framework accepts too.
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの setup は同期なので、設定があるかはそこで同期に見る
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 
+import { unknown, type InferOutput } from '#vendor/valibot.js';
+
+import { packageFile } from '../bundler/packageJson';
 import { isRecord, stringOr } from '../guards';
+import { fieldsOf, Table } from '../model/lists';
 import { isFile } from './resolve';
 import { styleSettings } from './settings';
 
@@ -38,19 +42,17 @@ export type PostcssConfig = {
   options: Record<string, unknown>;
 };
 
-function packageJson(dir: string): Record<string, unknown> {
-  const file = join(dir, 'package.json');
-  if (!existsSync(file)) return {};
-  const json: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  return isRecord(json) ? json : {};
-}
+/** Of the workspaces, only whether there are any counts. */
+const PackageTools = fieldsOf({ workspaces: unknown(), postcss: Table });
+const packageTools = (dir: string): InferOutput<typeof PackageTools> =>
+  packageFile(PackageTools, dir) ?? {};
 
 /** The folder where the search ends: the workspace root, or the project itself outside a workspace. */
 function workspaceRoot(root: string): string {
   // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder, and stops at the root of the workspace
   for (let dir = root; ; dir = dirname(dir)) {
     if (['pnpm-workspace.yaml', 'lerna.json'].some((f) => existsSync(join(dir, f)))) return dir;
-    if (packageJson(dir)['workspaces'] !== undefined) return dir;
+    if (packageTools(dir).workspaces !== undefined) return dir;
     if (dirname(dir) === dir) return root;
   }
 }
@@ -69,9 +71,7 @@ function projectConfig(root: string): string | undefined {
   // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder, and stops at the first config
   for (let dir = root; ; dir = dirname(dir)) {
     const name = PLACES.find((place) =>
-      place === 'package.json'
-        ? packageJson(dir)['postcss'] !== undefined
-        : isFile(join(dir, place)),
+      place === 'package.json' ? packageTools(dir).postcss !== undefined : isFile(join(dir, place)),
     );
     if (name !== undefined) return join(dir, name);
     if (dir === stop || dirname(dir) === dir) return undefined;
@@ -85,7 +85,7 @@ async function load(name: string, from: string): Promise<unknown> {
 }
 
 async function readConfig(file: string): Promise<unknown> {
-  if (file.endsWith('package.json')) return packageJson(dirname(file))['postcss'];
+  if (file.endsWith('package.json')) return packageTools(dirname(file)).postcss;
   // YAML covers JSON, which is what a `.postcssrc` without an extension holds
   if (/rc(?:\.json|\.ya?ml)?$/u.test(file)) return Bun.YAML.parse(await Bun.file(file).text());
   // The query makes `soroe dev` read an edited config again

@@ -3,19 +3,34 @@
  * docgen/registry.ts registered for them at build time): each prop becomes an arg type with its type, whether it is required, its
  * description and default, the way Storybook's React docs turn docgen into argTypes.
  */
+import { array, boolean, null_, union, unknown } from '#vendor/valibot.js';
+
 import { isRecord } from '../guards';
+import { Table } from '../model/lists';
+import { readJson } from '../model/read';
+import { amount, text as limited } from '../model/text';
 import type { ArgType, ArgTypes } from '../types';
 import { docgenOf } from './registry';
 import { isArrayType, isArrow } from './source';
 import type { DocgenInfo, DocgenProp, DocgenType } from './types';
 
+/** A value written in a type: `"primary"`, `3`, `true`, `null`, `[1, 2]`. */
+const Literal = union([
+  limited('LiteralText', { min: 0, max: 20_000 }),
+  amount('LiteralNumber', { min: -Number.MAX_VALUE, max: Number.MAX_VALUE, whole: false }),
+  boolean(),
+  null_(),
+  array(unknown()),
+  Table,
+]);
+
+/** `undefined` for what is no literal of JSON (`Date`, `\'single quotes\'`). */
+export const readLiteral = (written: string): unknown => readJson(Literal, written);
+
 /** `"primary"` → `primary`, `3` → 3 (enum values as the control's options). */
 function literal(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return text.replaceAll(/^'|'$/gu, '');
-  }
+  const value = readLiteral(text);
+  return value === undefined ? text.replaceAll(/^'|'$/gu, '') : value;
 }
 
 /** Storybook's SBType for a docgen type. */

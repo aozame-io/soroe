@@ -55,7 +55,7 @@ describe('next.config', () => {
         'console.log("noise");\nawait Bun.sleep(1);\nexport default async () => { await Bun.sleep(1); return { basePath: "/later" }; };',
     };
     const read = async (name: string, text: string): Promise<unknown> =>
-      nextConfig(await project({ [name]: text }))['basePath'];
+      nextConfig(await project({ [name]: text })).basePath;
     const values = await Promise.all(Object.entries(forms).map(([n, t]) => read(n, t)));
     expect(values).toEqual(['/a', '/phase-test', '/now', '/later']);
     const slow =
@@ -70,10 +70,10 @@ describe('next.config', () => {
     const root = await project({ 'next.config.js': 'module.exports = (p) => ({ basePath: p });' });
     const env = process.env.NODE_ENV ?? 'test';
     process.env.NODE_ENV = 'production';
-    const config = nextConfig(root);
+    const config: unknown = nextConfig(root);
     process.env.NODE_ENV = env;
     expect(config).toEqual({ basePath: 'phase-production-build' });
-    expect(nextConfig(root)).toBe(config);
+    expect(config).toBe(nextConfig(root));
     expect(callConfig({ default: undefined }, 'x')).toBeUndefined();
   });
 
@@ -95,6 +95,20 @@ describe('next.config', () => {
     expect(() => nextjs({ root, nextConfigPath: 'nope.js' })).toThrow('nextConfigPath');
     warn.mockRestore();
     error.mockRestore();
+  });
+
+  test('a value of the wrong kind is left out, and named without what it says', async () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
+    const root = await project({
+      'next.config.js':
+        'module.exports = { basePath: ["sk-1"], trailingSlash: true, images: { disableStaticImages: "yes" } };',
+    });
+    expect(nextConfig(root)).toEqual({ trailingSlash: true, images: {} });
+    const said = warn.mock.calls.join('\n');
+    expect(said).toContain('next.config.js: basePath was ignored: expected a string');
+    expect(said).toContain('images.disableStaticImages was ignored');
+    expect(said).not.toContain('sk-1');
+    warn.mockRestore();
   });
 
   test('`env` is inlined by `soroe build`', async () => {

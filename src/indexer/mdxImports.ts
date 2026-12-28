@@ -1,6 +1,8 @@
 /** The imports of a compiled MDX page: packages, and other pages. */
 import { isAbsolute } from 'node:path';
 
+import { Path } from '../model/names';
+import { readJson } from '../model/read';
 import { ownPath } from '../ownPaths';
 
 /** Bare specifiers of `import` / `export … from` statements (not "from" in the page's text). */
@@ -41,8 +43,8 @@ export function importedPages(
 ): { code: string; pages: string[] } {
   const pages = new Set<string>();
   const code = js.replaceAll(PAGE_IMPORT, (whole, head: string, literal: string) => {
-    const page = String(JSON.parse(literal));
-    if (!isAbsolute(page)) return whole;
+    const page = readJson(Path, literal);
+    if (page === undefined || !isAbsolute(page)) return whole;
     pages.add(page);
     return `${head}${JSON.stringify(target(page))}`;
   });

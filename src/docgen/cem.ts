@@ -5,7 +5,7 @@
  * manifest, with what its class inherits, and splitting a declaration into attributes,
  * properties, events, slots and CSS hooks.
  */
-import { isRecord } from '../guards';
+import { declarationOf, type Manifest } from './cemModel';
 
 export type CemItem = {
   name: string;
@@ -16,7 +16,6 @@ export type CemItem = {
   /** The type with the project's aliases looked up (`'info' | 'warning'` for `Tone`). */
   parsedType?: { text: string } | undefined;
   default?: string | undefined;
-  inheritedFrom?: unknown;
 };
 
 export type CemParameter = {
@@ -28,7 +27,7 @@ export type CemParameter = {
 };
 
 export type CemMember = CemItem & {
-  kind: 'field' | 'method';
+  kind?: 'field' | 'method' | undefined;
   privacy?: string | undefined;
   static?: boolean | undefined;
   readonly?: boolean | undefined;
@@ -110,66 +109,35 @@ export function withInherited(own: CemDeclaration, parents: CemDeclaration[]): C
   return { ...own, ...Object.fromEntries(lists) };
 }
 
-const records = (v: unknown): Record<string, unknown>[] =>
-  Array.isArray(v) ? v.filter(isRecord) : [];
-
-/** The items of a manifest's list that have a name. */
-function named<T extends CemItem>(v: unknown): T[] {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- マニフェスト（JSON）の項目。形は Custom Elements Manifest の仕様どおりとみなす
-  return records(v).filter((item) => typeof item['name'] === 'string') as T[];
-}
-
-function declarationOf(raw: Record<string, unknown>): CemDeclaration {
-  const text = (key: string): string | undefined => {
-    const v = raw[key];
-    return typeof v === 'string' ? v : undefined;
-  };
-  return {
-    name: text('name') ?? '',
-    tagName: text('tagName'),
-    description: text('description'),
-    summary: text('summary'),
-    deprecated: raw['deprecated'] === true ? true : text('deprecated'),
-    members: named(raw['members']),
-    attributes: named(raw['attributes']),
-    events: named(raw['events']),
-    slots: named(raw['slots']),
-    cssProperties: named(raw['cssProperties']),
-    cssParts: named(raw['cssParts']),
-    cssStates: named(raw['cssStates']),
-  };
-}
-
-const pathKey = (path: unknown): string =>
-  typeof path === 'string' ? path.replace(/^\.?\//u, '') : '';
+const pathKey = (path = ''): string => path.replace(/^\.?\//u, '');
 
 /** The declaration of `tag` in a Custom Elements Manifest, with what it inherits inside it. */
-export function manifestDeclaration(manifest: unknown, tag: string): CemDeclaration | undefined {
-  const modules = isRecord(manifest) ? records(manifest['modules']) : [];
-  const all = modules.flatMap((m) =>
-    records(m['declarations']).map((raw) => ({ raw, path: pathKey(m['path']) })),
+export function manifestDeclaration(
+  { modules }: Manifest,
+  tag: string,
+): CemDeclaration | undefined {
+  const all = modules.flatMap(({ path, declarations }) =>
+    declarations.map((found) => ({ ...found, path: pathKey(path) })),
   );
   type Entry = (typeof all)[number];
-  const byName = (name: unknown, path: string): Entry | undefined =>
-    all.find((e) => e.raw['name'] === name && e.path === path);
+  const byName = (name: string, path: string): Entry | undefined =>
+    all.find((e) => e.head.name === name && e.path === path);
   const definition = modules
-    .flatMap((m) => records(m['exports']).map((e) => ({ e, path: m['path'] })))
-    .find(({ e }) => e['kind'] === 'custom-element-definition' && e['name'] === tag);
-  const target = definition === undefined ? undefined : definition.e['declaration'];
+    .flatMap(({ path, exports }) => exports.map((e) => ({ ...e, path })))
+    .find((e) => e.kind === 'custom-element-definition' && e.name === tag);
+  const target = definition?.declaration;
   const entry =
-    all.find((e) => e.raw['tagName'] === tag) ??
-    (isRecord(target)
-      ? byName(target['name'], pathKey(target['module'] ?? definition?.path))
-      : undefined);
+    all.find((e) => e.head.tagName === tag) ??
+    (target === undefined
+      ? undefined
+      : byName(target.name, pathKey(target.module ?? definition?.path)));
   if (entry === undefined) return undefined;
   const flatten = (e: Entry, seen: readonly Entry[]): CemDeclaration => {
-    const parents = [...records(e.raw['mixins']), ...records([e.raw['superclass']])].flatMap(
+    const { mixins, superclass } = e.head;
+    const parents = [...mixins, ...(superclass === undefined ? [] : [superclass])].flatMap(
       (ref): CemDeclaration[] => {
-        if (ref['package'] !== undefined && ref['module'] === undefined) return [];
-        const parent = byName(
-          ref['name'],
-          ref['module'] === undefined ? e.path : pathKey(ref['module']),
-        );
+        if (ref.package !== undefined && ref.module === undefined) return [];
+        const parent = byName(ref.name, ref.module === undefined ? e.path : pathKey(ref.module));
         return parent === undefined || seen.includes(parent)
           ? []
           : [flatten(parent, [...seen, parent])];

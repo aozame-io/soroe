@@ -5,13 +5,17 @@
  * then in the source files the story file imports (and what those import), then in the ones the
  * preview file does.
  */
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
+import { packageFile } from '../bundler/packageJson';
 import { objectMembers, topLevelProps } from '../csf/csfObject';
 import { extractMetaSource } from '../csf/csfSource';
-import { isRecord } from '../guards';
+import { fieldsOf } from '../model/lists';
+import { Path } from '../model/names';
+import { readBody } from '../model/read';
 import { manifestDeclaration, type CemDeclaration } from './cem';
 import { cemArgTypes } from './cemArgTypes';
+import { Manifest } from './cemModel';
 import { elementDeclaration, registeredTags } from './customElement';
 import { escapeRe, readFile, readModule, type FileCtx } from './declarations';
 import type { ComponentDocInfo } from './types';
@@ -23,21 +27,14 @@ type SourceFile = { ctx: FileCtx; tags: Map<string, string>; imports: string[] }
 
 export type ElementFinder = (tag: string, story: string) => CemDeclaration | undefined;
 
-async function readJson(path: string): Promise<unknown> {
-  try {
-    const value: unknown = await Bun.file(path).json();
-    return value;
-  } catch {
-    return undefined;
-  }
-}
+const Package = fieldsOf({ customElements: Path });
 
 /** The manifest at `own` (the framework's `customElementsManifest`), else the one package.json names in `customElements`. */
-async function projectManifest(root: string, own?: string): Promise<unknown> {
-  if (own !== undefined) return readJson(resolve(root, own));
-  const pkg = await readJson(join(root, 'package.json'));
-  const path = isRecord(pkg) ? pkg['customElements'] : undefined;
-  return typeof path === 'string' ? readJson(join(root, path)) : undefined;
+async function projectManifest(root: string, own?: string): Promise<Manifest | undefined> {
+  const path = own ?? packageFile(Package, root)?.customElements;
+  if (path === undefined) return undefined;
+  const manifest = await readBody(Manifest, Bun.file(resolve(root, path)));
+  return manifest;
 }
 
 /** Looks elements up for one build: every source file is read once. */
@@ -83,7 +80,7 @@ export async function elementFinder(
   };
 
   return (tag, story) => {
-    const own = manifestDeclaration(manifest, tag);
+    const own = manifest === undefined ? undefined : manifestDeclaration(manifest, tag);
     if (own !== undefined) return own;
     const file =
       registering(tag, story) ?? (preview === undefined ? undefined : registering(tag, preview));

@@ -34,6 +34,7 @@ Changed:
 - `--port` refuses anything but a whole number from 0 to 65535, and options that need a value refuse an empty one
 - The [tools for AI agents](./ai/tools.md) check every argument, and say which part does not fit and why. An entry of `stories` that
   names no story was skipped before
+- `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
 
 Removed:
 

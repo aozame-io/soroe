@@ -12,24 +12,23 @@ import { mkdir, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import { compileCacheFile } from '../bundler/compileCache';
-import { isRecord } from '../guards';
-import { ownDir, PACKAGE_JSON } from '../ownPaths';
+import { ownVersion } from '../bundler/ownVersion';
+import { read, readBody } from '../model/read';
+import { ownDir } from '../ownPaths';
 import { fileNow } from './declarations';
 import { observing, seenKey, textAnswer, type FileRead, type Seen } from './observed';
 import { packageComponentDoc, packageEntryDoc } from './packages';
 import { aliasedNow, typesEntry, typesEntryNow } from './packageTypes';
 import type { ComponentDoc } from './react';
+import { Entry, Stored, type Node } from './storedDocs';
 
-/** A run of observed.ts: places in `asked` of what it saw itself, and the runs whose results it used. */
-type Node = [own: number[], parts: number[]];
-type Entry = { doc: ComponentDoc | null; node: number };
-type Stored = {
+/** The file as it is written (`Stored` is what is read of it). */
+type Written = {
   version: string;
-  /** Everything that was looked at, once each, with what it answered then. */
   asked: string[];
   answers: (string | null)[];
   nodes: Node[];
-  entries: Record<string, Entry>;
+  entries: Record<string, { doc: ComponentDoc | null; node: number }>;
 };
 
 export type PackageDocs = {
@@ -48,17 +47,6 @@ function answerNow(asked: string): string | null {
   return null;
 }
 
-function isStored(value: unknown, version: string): value is Stored {
-  return (
-    isRecord(value) &&
-    value['version'] === version &&
-    Array.isArray(value['asked']) &&
-    Array.isArray(value['answers']) &&
-    Array.isArray(value['nodes']) &&
-    isRecord(value['entries'])
-  );
-}
-
 const plain: PackageDocs = {
   doc: (spec, name, fromDir, member) => packageComponentDoc(spec, name, fromDir, member),
   save: () => Promise.resolve(),
@@ -71,9 +59,8 @@ const DOCGEN_DIR = ownDir('#internal/docgen/packageCache');
  * Soroe's version and the text of the docgen code itself: an entry made by other code is not used,
  * also in a checkout of Soroe, where the code changes and the version stays.
  */
-async function ownVersion(): Promise<string> {
-  const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
-  const version = isRecord(pkg) && typeof pkg['version'] === 'string' ? pkg['version'] : '';
+async function codeVersion(): Promise<string> {
+  const version = await ownVersion();
   const files = await Array.fromAsync(new Bun.Glob('*.ts').scan({ cwd: DOCGEN_DIR }));
   const texts = await Promise.all(
     files.toSorted().map((name) => Bun.file(join(DOCGEN_DIR, name)).text()),
@@ -95,40 +82,32 @@ function writes(): boolean {
 export async function openPackageDocs(root: string): Promise<PackageDocs> {
   const file = compileCacheFile(root, 'docgen-packages');
   if (file === undefined) return plain;
-  const read: unknown = await Bun.file(file)
-    .json()
-    .catch(() => undefined);
+  const found = await readBody(Stored, Bun.file(file));
   const writing = writes();
-  if (read === undefined && !writing) return plain;
+  if (found === undefined && !writing) return plain;
   // without a file there is nothing to compare the version with until one is written
-  const version = read === undefined ? undefined : await ownVersion();
-  const stored = version !== undefined && isStored(read, version) ? read : undefined;
+  const version = found === undefined ? undefined : await codeVersion();
+  const stored = found?.version === version ? found : undefined;
   /** Whether each thing a stored entry looked at still answers the same (asked once per run). */
   const same = new Map<number, boolean>();
   const isSame = (i: number): boolean => {
     let ok = same.get(i);
     if (ok === undefined) {
       const asked = stored?.asked[i];
-      ok = typeof asked === 'string' && answerNow(asked) === (stored?.answers[i] ?? null);
+      ok = asked !== undefined && answerNow(asked) === (stored?.answers[i] ?? null);
       same.set(i, ok);
     }
     return ok;
   };
   /** Whether everything a stored run saw, and the runs it used saw, is the same now. */
   const holds = new Map<number, boolean>();
-  const stillHolds = (n: unknown): boolean => {
-    if (typeof n !== 'number') return false;
+  const stillHolds = (n: number): boolean => {
     let ok = holds.get(n);
     if (ok === undefined) {
       // a file that was damaged into a loop is not followed around it
       holds.set(n, false);
-      const node: unknown = stored?.nodes[n];
-      ok =
-        Array.isArray(node) &&
-        Array.isArray(node[0]) &&
-        Array.isArray(node[1]) &&
-        node[0].every((i) => typeof i === 'number' && isSame(i)) &&
-        node[1].every(stillHolds);
+      const node = stored?.nodes[n];
+      ok = node !== undefined && node[0].every(isSame) && node[1].every(stillHolds);
       holds.set(n, ok);
     }
     return ok;
@@ -143,10 +122,9 @@ export async function openPackageDocs(root: string): Promise<PackageDocs> {
       const key = [entry, spec, name, member ?? ''].join('\0');
       const before = used.get(key);
       if (before !== undefined) return before.doc ?? undefined;
-      const kept: unknown = stored?.entries[key];
-      if (isRecord(kept) && isRecord(kept['doc'] ?? {}) && stillHolds(kept['node'])) {
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 自分で書いたファイルで、版も読んだものも同じ
-        const { doc, node } = kept as Entry;
+      const kept = read(Entry, stored?.entries[key]);
+      if (kept !== undefined && stillHolds(kept.node)) {
+        const { doc, node } = kept;
         used.set(key, { doc, seen: node });
         return doc ?? undefined;
       }
@@ -160,8 +138,8 @@ export async function openPackageDocs(root: string): Promise<PackageDocs> {
     async save() {
       if (!writing) return;
       if (!isNew && Object.keys(stored?.entries ?? {}).length === used.size) return;
-      const next: Stored = {
-        version: version ?? (await ownVersion()),
+      const next: Written = {
+        version: version ?? (await codeVersion()),
         asked: [],
         answers: [],
         nodes: [],

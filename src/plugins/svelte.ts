@@ -16,13 +16,12 @@
  * injected by the component at runtime (`css: 'injected'`). As with `vite-plugin-svelte`, packages
  * resolve through their `svelte` export condition first (component libraries that ship only it).
  */
-// oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
-import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
 import { cached } from '../bundler/compileCache';
+import { packageEntries, type Exports } from '../bundler/packageJson';
 import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
 import { packageDir, resolveExports, setupSingleCopy } from '../bundler/singleCopy';
 import { recordingReads } from '../docgen/declarations';
@@ -43,18 +42,15 @@ const transpiler = new Bun.Transpiler({ loader: 'ts' });
 const BARE = /^(?<name>(?:@[\w-][\w.-]*\/)?[\w-][\w.-]*)(?<sub>\/.*)?$/u;
 /** The conditions `vite-plugin-svelte` resolves with in the browser. */
 const SVELTE_CONDITIONS = ['svelte', 'browser', 'import', 'module', 'default'];
-const exportsCache = new Map<string, unknown>();
+const exportsCache = new Map<string, Exports | undefined>();
 
-function exportsOf(dir: string): unknown {
-  if (!exportsCache.has(dir)) {
-    const manifest: unknown = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-    exportsCache.set(dir, isRecord(manifest) ? manifest['exports'] : undefined);
-  }
+function exportsOf(dir: string): Exports | undefined {
+  if (!exportsCache.has(dir)) exportsCache.set(dir, packageEntries(dir).exports);
   return exportsCache.get(dir);
 }
 
 /** True if `target` (an `exports` entry) offers the `svelte` condition anywhere. */
-function hasSvelteCondition(target: unknown): boolean {
+function hasSvelteCondition(target: Exports | undefined): boolean {
   if (Array.isArray(target)) return target.some(hasSvelteCondition);
   return isRecord(target) && ('svelte' in target || Object.values(target).some(hasSvelteCondition));
 }

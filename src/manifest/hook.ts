@@ -6,6 +6,8 @@
 import type { ResolvedConfig } from '../config/config';
 import { isRecord } from '../guards';
 import { log } from '../log';
+import { Table } from '../model/lists';
+import { readJson } from '../model/read';
 import type { IndexEntry, StoryIndex } from '../types';
 import type { ManifestFiles } from './files';
 
@@ -54,7 +56,8 @@ export async function addAddonManifests(
   let manifests: Record<string, unknown> = {};
   files.forEach((text, path) => {
     const name = PATH.exec(path)?.groups?.['name'];
-    if (name !== undefined) manifests[name] = JSON.parse(text);
+    const manifest = name === undefined ? undefined : readJson(Table, text);
+    if (name !== undefined && manifest !== undefined) manifests[name] = manifest;
   });
   const options: ManifestOptions = {
     manifestEntries: Object.values(index.entries).filter((e) => e.tags.includes('manifest')),
