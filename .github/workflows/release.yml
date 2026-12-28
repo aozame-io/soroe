@@ -92,7 +92,7 @@ jobs:
           # mise.toml の postinstall（bun install など）を飛ばす。scripts/release.ts は依存を使わない
           SKIP_DEPS: '1'
         with:
-          version: 2026.12.19
+          version: 2026.12.20
           install_args: bun
           # 公開の流れではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
           cache: false
@@ -125,7 +125,7 @@ jobs:
       - name: mise（bun と依存関係）
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
-          version: 2026.12.19
+          version: 2026.12.20
           # mise の postinstall が依存を入れ、同梱物（package.json の files にある生成物）を書き出す。
           # Node はランナーのもの、npm は scripts/releasePackages.ts の版を npx で使う
           install_args: bun

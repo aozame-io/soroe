@@ -233,7 +233,7 @@ export async function distTags(name: string): Promise<Record<string, string>> {
 
 /**
  * 公開に使う npm。Trusted Publishing には 11.5.1 以上、dist-tag を寄せるには 11.21.0 以上が要り、ランナーの npm は 10 なので、
- * npx で版を決めて使う（動かす Node はランナーのもの）。Dependabot はここを読まないので、版は手で上げる
+ * npx で版を決めて使う（動かす Node はランナーのもの。npm 12 には 22.22.2 以上が要る）。Dependabot はここを読まないので、版は手で上げる
  */
 export const NPM = 'npm@12.2.3';
 

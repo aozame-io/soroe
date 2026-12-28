@@ -62,7 +62,7 @@ jobs:
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
-          version: 2026.12.19
+          version: 2026.12.20
           # 公開するものを作るので、ほかの実行が書いたキャッシュは使わない（zizmor の cache-poisoning）
           cache: false
         env:
@@ -102,7 +102,7 @@ jobs:
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
-          version: 2026.12.19
+          version: 2026.12.20
           # 公開するものを作るので、ほかの実行が書いたキャッシュは使わない（zizmor の cache-poisoning）
           cache: false
         env:
@@ -153,7 +153,7 @@ jobs:
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
-          version: 2026.12.19
+          version: 2026.12.20
           # 公開するものを作るので、ほかの実行が書いたキャッシュは使わない（zizmor の cache-poisoning）
           cache: false
         env:

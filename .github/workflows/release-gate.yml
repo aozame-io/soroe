@@ -56,7 +56,7 @@ jobs:
           # mise.toml の postinstall（bun install など）を飛ばす。scripts/release.ts は依存を使わない
           SKIP_DEPS: '1'
         with:
-          version: 2026.12.19
+          version: 2026.12.20
           install_args: bun
           cache: true
       - id: check

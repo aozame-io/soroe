@@ -6,7 +6,7 @@
 
 # mise 本体の版の下限。古い mise だと [hooks] やタスクの書き方が通らないので、
 # 手元の mise が古ければここで止める。CI は mise-action の version で同じ版に固定している（上げるときは両方）。
-min_version = "2026.12.19"
+min_version = "2026.12.20"
 
 [settings]
 # [hooks] が experimental 扱いなので、このリポジトリ限定で有効にする。
@@ -22,7 +22,7 @@ gitleaks = "8.30.1"
 # 依存の既知の脆弱性を調べる（audit タスク）
 osv-scanner = "2.8.1"
 # TOML の整形と検査（mise.toml・bunfig.toml など。Bun の fmt/lint は TOML を読まない）
-tombi = "1.12.8"
+tombi = "1.12.9"
 # シェルの検査と整形。スクリプトは Bun の TypeScript で書くので（CLAUDE.md）、残るのは bun より先に動く
 # .claude/hooks/session-start.sh だけ。字下げなどは .editorconfig に従う
 shellcheck = "0.12.0"
