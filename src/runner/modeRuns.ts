@@ -7,10 +7,10 @@ import type { StoryResult } from '../client/preview/recorder';
 import { isRecord } from '../guards';
 import type { IndexEntry } from '../types';
 import { hasMedia, planShots, setMedia, setViewport, type Shot } from '../visual/visualCapture';
+import { toVisualSettings } from '../visual/visualModel';
 import {
   DEFAULT_VIEWPORT,
   mergeVisualSettings,
-  toVisualSettings,
   type VisualSettings,
 } from '../visual/visualSettings';
 import { isHeld, runStory, type RunFlags } from './runnerPage';

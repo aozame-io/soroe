@@ -2,6 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { read } from '../model/read';
+import { EnvTable } from '../options/configModels';
+
 const FILES = ['.env', '.env.development', '.env.local', '.env.development.local'];
 
 /** Parses `KEY=value` lines (quotes, `export ` and comments); later files win. */
@@ -17,7 +20,7 @@ export function parseEnv(text: string): Record<string, string> {
   return out;
 }
 
-function read(path: string): string {
+function readFile(path: string): string {
   try {
     // oxlint-disable-next-line node/no-sync -- プリセットは設定ファイルの中で `...nextjs()` と同期で展開するため
     return readFileSync(path, 'utf8');
@@ -30,7 +33,7 @@ function read(path: string): string {
 export function fileEnv(root: string): Record<string, string> {
   const fromFiles: Record<string, string> = {};
   FILES.forEach((f) => {
-    Object.assign(fromFiles, parseEnv(read(join(root, f))));
+    Object.assign(fromFiles, parseEnv(readFile(join(root, f))));
   });
   return fromFiles;
 }
@@ -41,20 +44,23 @@ export const projectEnv = (root: string): Record<string, string | undefined> => 
   ...process.env,
 });
 
-/**
- * `define` entries for every variable starting with `prefix` (from .env files, then the
- * process environment), keyed by `name(key)` and JSON-encoded like a bundler expects.
- */
-export function publicEnv(
+/** The variables whose name starts with `prefix`, from .env files, then the process environment. */
+export const publicVars = (root: string, prefix: string): Record<string, string> =>
+  read(
+    EnvTable,
+    Object.fromEntries(
+      Object.entries(projectEnv(root)).filter(
+        ([name, value]) => name.startsWith(prefix) && value !== undefined,
+      ),
+    ),
+  ) ?? {};
+
+/** `define` entries for `publicVars`, keyed by `name(key)` and JSON-encoded like a bundler expects. */
+export const publicEnv = (
   root: string,
   prefix: string,
   name: (key: string) => string,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(projectEnv(root))
-      .filter(
-        (entry): entry is [string, string] => entry[0].startsWith(prefix) && entry[1] !== undefined,
-      )
-      .map(([k, v]) => [name(k), JSON.stringify(v)]),
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(publicVars(root, prefix)).map(([k, v]) => [name(k), JSON.stringify(v)]),
   );
-}

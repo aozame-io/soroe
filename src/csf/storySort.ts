@@ -18,10 +18,10 @@ import type { IndexEntry } from '../types';
 
 export type StorySortOrder = (string | StorySortOrder)[];
 type StorySortConfig = {
-  order?: StorySortOrder;
-  method?: 'alphabetical' | 'configure';
-  includeNames?: boolean;
-  locales?: string;
+  order?: StorySortOrder | undefined;
+  method?: 'alphabetical' | 'configure' | undefined;
+  includeNames?: boolean | undefined;
+  locales?: string | undefined;
 };
 export type StorySort =
   | StorySortConfig

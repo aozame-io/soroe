@@ -19,27 +19,36 @@ import {
   transform,
 } from '#vendor/valibot.js';
 
+import { note } from './notes';
+
 type Limits = { min: number; max: number };
 
 /** Text that is refused outside its limits: ids, paths, and what someone types into Soroe. */
 export const text = <const Name extends string>(name: Name, { min, max }: Limits) =>
   pipe(string(), minLength(min), maxLength(max), brand(name));
 
-const cut = (value: string, max: number): string =>
+function cut(value: string, max: number): string {
+  if (value.length <= max) return value;
+  note(`has ${String(value.length)} characters and was cut to ${String(max)}`);
   // The cut may fall in the middle of an emoji: its first half goes too
-  value.length <= max ? value : `${value.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/u, '')}…`;
+  return `${value.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/u, '')}…`;
+}
 
-/**
- * Text that is only shown, from a catalog, a config or an addon. One that is too long is cut to `max`
- * and ends with `…`, and one that is missing is empty: neither may keep the rest from being shown.
- */
-export const shownText = <const Name extends string>(name: Name, { max }: Pick<Limits, 'max'>) =>
+/** Text that is only shown: one that is too long is cut to `max`, with a note, and ends with `…`. */
+export const cutText = <const Name extends string>(name: Name, { max }: Pick<Limits, 'max'>) =>
   pipe(
-    fallback(string(), ''),
+    string(),
     transform((value) => cut(value, max)),
     maxLength(max),
     brand(name),
   );
+
+/**
+ * `cutText` for a catalog's or an addon's data, where one that is missing is empty: neither may keep
+ * the rest from being shown.
+ */
+export const shownText = <const Name extends string>(name: Name, limits: Pick<Limits, 'max'>) =>
+  pipe(fallback(string(), ''), cutText(name, limits));
 
 /** A number within limits, both included. NaN and the infinities are always refused. */
 export const amount = <const Name extends string>(

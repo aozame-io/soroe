@@ -61,6 +61,10 @@ export default defineConfig({
 フレームワークのプリセット（`nextjs()`、`nuxt()`、`sveltekit()`、`astro()`）は、プロジェクトの設定にスプレッドして使う部分的な
 設定を返します。
 
+形や範囲の合わない値は使われず、設定の残りはそのまま有効です。`soroe dev` と `soroe build` は、使わなかった値ごとに、ファイル・
+項目・理由を警告に出します（例: `soroe.config.ts: port was ignored: 70000 is more than 65535`）。タイトルは 500 文字までです。
+それより長いタイトルは切り詰め、これも警告に出します（例: `soroe.config.ts: title has 612 characters and was cut to 500`）。
+
 ## セキュリティ {#security}
 
 Storybook と同じく、開発サーバーをフレームに表示できるのは、自分のページと `localhost` のページだけです。ユーザーが開いた Web サイトが、
@@ -166,4 +170,4 @@ export default labelsPlugin;
 **未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 75f3784facc9 -->
+<!-- translated from: 642522033c4e -->

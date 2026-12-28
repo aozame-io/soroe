@@ -18,8 +18,10 @@ import {
   tlsOptions,
   isUsageError,
 } from './cli/cliOptions';
+import { checkValues, parsePort } from './cli/cliValues';
 import { refusedOption, unknownCommand, unknownOption } from './cli/usageHints';
 import { type ConfigOverrides, loadConfig } from './config/config';
+import { tellNotes } from './config/configFile';
 import { openBrowser, pageUrl } from './dev/cliUrls';
 import { buildIndex } from './indexer/indexer';
 import { log } from './log';
@@ -134,6 +136,7 @@ async function servePreview(o: Options): Promise<void> {
 
 async function printIndex(o: Options): Promise<void> {
   const config = await loadConfig(o.cwd, o.overrides);
+  tellNotes(config);
   const { index, errors } = await buildIndex(config);
   errors.forEach((e) => {
     log.warn(e);
@@ -215,6 +218,7 @@ async function main(args: string[]): Promise<void> {
     console.log(VERSION);
     return;
   }
+  checkValues(values);
   const command = positionals[0] ?? 'dev';
   const run = COMMANDS[command];
   if (run === undefined) {
@@ -244,7 +248,7 @@ async function main(args: string[]): Promise<void> {
     statsJson: values['stats-json'] === '' ? true : values['stats-json'],
     tls: values.https ? tlsOptions(values) : undefined,
     overrides: {
-      port: values.port === undefined ? undefined : Number(values.port),
+      port: values.port === undefined ? undefined : parsePort(values.port),
       renderer: values.renderer,
       outDir: values.out ?? values['output-dir'],
       docsMode: values.docs ? true : undefined,

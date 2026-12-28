@@ -21,6 +21,13 @@ npm view @soroe/soroe dist-tags
 
 已在源代码中，但尚未发布到 npm。
 
+变更：
+
+- `soroe dev` 和 `soroe build` 会对[配置中无法使用的值](./api/main-config.md)发出警告，并说明文件、选项和原因。以前这些值会被直接忽略，
+  没有任何提示。超过 500 个字符的标题会被截断
+- `env`、`define` 或配置列表中有一个值不符合要求时，其他值仍然有效
+- `--port` 只接受 0 到 65535 的整数；需要值的选项不再接受空值
+
 移除：
 
 - `soroe figma pull`，以及[设计面板](./addons/bundled/design.md)中将设计稿叠加到故事上的开关。面板仍会在故事旁边显示设计稿。`figspec` 设计稿需要 `accessToken`
@@ -419,4 +426,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 3cbbc20c0b11 -->
+<!-- translated from: df5aae80c87f -->
