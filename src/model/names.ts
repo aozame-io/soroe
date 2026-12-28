@@ -12,3 +12,6 @@ export const ShownTitle = shownText('Title', { max: 500 });
 
 /** A description or message that is shown: long enough for an error with its stack. */
 export const ShownDescription = shownText('Description', { max: 20_000 });
+
+/** `./src/Button.stories.tsx`. The limit is the longest path Linux takes. */
+export const FilePath = text('FilePath', { min: 1, max: 4096 });

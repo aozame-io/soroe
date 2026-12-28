@@ -5,16 +5,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { startDevServer, type DevServer } from '../../../src/dev/server';
-import { createReviewStore, reviewProblems, type Review } from '../../../src/review/store';
+import { readReview, type NewReview } from '../../../src/options/reviews';
+import { createReviewStore } from '../../../src/review/store';
 import { runTools } from '../../../src/tools/cli';
 import { pick } from '../../helpers';
 
-const review = (title: string, storyIds: string[], changedFiles = ['src/Button.ts']): Review => ({
-  title,
-  description: 'The **primary** `Button`.',
-  collections: [{ title: 'Buttons', rationale: 'The changed component.', storyIds }],
-  changedFiles,
-});
+function review(title: string, storyIds: string[], changedFiles = ['src/Button.ts']): NewReview {
+  const collections = [{ title: 'Buttons', rationale: 'The changed component.', storyIds }];
+  const description = 'The **primary** `Button`.';
+  const sent = readReview({ title, description, collections, changedFiles });
+  if (sent.kind === 'problems') throw new Error(sent.problems.join('\n'));
+  return sent.review;
+}
 
 describe('the review store', () => {
   test('the first review shows at once, a newer one waits until it is taken', () => {
@@ -24,13 +26,13 @@ describe('the review store', () => {
     store.publish(review('One', ['a--b']));
     now = 200;
     store.publish(review('Two', ['a--c']));
-    expect(store.state().current?.title).toBe('One');
+    expect(store.state().current).toMatchObject({ title: 'One' });
     expect(store.state().pending).toMatchObject({ title: 'Two', createdAt: 200 });
     store.accept();
     expect(store.state()).toMatchObject({ current: { title: 'Two' }, pending: null });
     // nothing waiting: taking it again changes nothing
     store.accept();
-    expect(store.state().current?.title).toBe('Two');
+    expect(store.state().current).toMatchObject({ title: 'Two' });
   });
 
   test('files changed after a review mark it stale, once', () => {
@@ -47,18 +49,28 @@ describe('the review store', () => {
   test('the state is a copy', () => {
     const store = createReviewStore();
     store.publish(review('One', ['a--b']));
-    store.state().current?.collections[0]?.storyIds.push('x--y');
-    expect(store.state().current?.collections[0]?.storyIds).toEqual(['a--b']);
+    store.state().current?.collections[0]?.storyIds.pop();
+    expect(store.state().current).toMatchObject({ collections: [{ storyIds: ['a--b'] }] });
   });
 
   test('what is wrong with a review, one line each', () => {
-    expect(reviewProblems('x')).toEqual(['- the review must be an object']);
-    expect(reviewProblems({ title: 1, collections: [{ title: 'a' }] })).toEqual([
-      '- `title`: expected string',
-      '- `description`: expected string',
-      '- `collections`: expected an array of `{ title, rationale, storyIds }`',
-      '- `changedFiles`: expected an array of strings',
-    ]);
+    expect(readReview('x')).toEqual({
+      kind: 'problems',
+      problems: ['- the review must be an object'],
+    });
+    expect(readReview({ title: 1, collections: [{ title: 'a' }] })).toEqual({
+      kind: 'problems',
+      problems: [
+        '- `title`: expected string of 1 to 500 characters',
+        '- `description`: expected string of up to 20000 characters',
+        '- `collections`: expected an array of `{ title, rationale, storyIds }` (title: 1 to 500 characters, rationale: up to 5000 characters)',
+        '- `changedFiles`: expected an array of strings of 1 to 4096 characters',
+      ],
+    });
+    const long = { ...review('One', ['a--b']), title: 'x'.repeat(501) };
+    expect(readReview(long)).toMatchObject({
+      problems: ['- `title`: expected string of 1 to 500 characters'],
+    });
   });
 });
 

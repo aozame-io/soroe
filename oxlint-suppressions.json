@@ -124,26 +124,6 @@
       "count": 1
     }
   },
-  "src/client/manager/review/changedStories.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/review/changes.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/review/compareSource.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/review/review.ts": {
-    "outside-data/read-with-model": {
-      "count": 2
-    }
-  },
   "src/client/manager/search/textSearch.ts": {
     "outside-data/read-with-model": {
       "count": 1
@@ -151,7 +131,7 @@
   },
   "src/client/manager/sidebar/refs.ts": {
     "outside-data/read-with-model": {
-      "count": 2
+      "count": 1
     }
   },
   "src/client/manager/state.ts": {
@@ -165,11 +145,6 @@
     }
   },
   "src/client/manager/toolbar/globalPicker.tsx": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/preview/loader.ts": {
     "outside-data/read-with-model": {
       "count": 1
     }
@@ -299,11 +274,6 @@
       "count": 1
     }
   },
-  "src/review/routes.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
   "src/styles/postcssConfig.ts": {
     "outside-data/read-with-model": {
       "count": 1
@@ -332,11 +302,6 @@
   "src/tools/publishedTools.ts": {
     "outside-data/read-with-model": {
       "count": 2
-    }
-  },
-  "src/tools/review.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
     }
   },
   "src/vite/project.ts": {

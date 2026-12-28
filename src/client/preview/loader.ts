@@ -1,35 +1,19 @@
+import { unknown } from '#vendor/valibot.js';
+
 import { isRecord } from '../../guards';
+import { readBody } from '../../model/read';
+import { readOwnIndex } from '../../options/catalogIndex';
 import { docsStories } from '../../options/docsStories';
 /** Fetches the story index and lazily imports CSF modules through the generated importers. */
 import type { CsfModule } from '../../story/compose';
 import type { IndexEntry, StoryIndex } from '../../types';
 
-function isIndexEntry(v: unknown): v is IndexEntry {
-  return (
-    isRecord(v) &&
-    typeof v['id'] === 'string' &&
-    typeof v['title'] === 'string' &&
-    typeof v['name'] === 'string' &&
-    typeof v['importPath'] === 'string' &&
-    (v['type'] === 'story' || v['type'] === 'docs')
-  );
-}
-
-function isStoryIndex(v: unknown): v is StoryIndex {
-  return (
-    isRecord(v) &&
-    v['v'] === 5 &&
-    isRecord(v['entries']) &&
-    Object.values(v['entries']).every((e) => isIndexEntry(e))
-  );
-}
-
 export async function fetchIndex(url = './index.json'): Promise<StoryIndex> {
   const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error(`${url} answered ${String(res.status)}`);
-  const data: unknown = await res.json();
-  if (!isStoryIndex(data)) throw new Error(`${url} is not a valid story index`);
-  return data;
+  const index = readOwnIndex(await readBody(unknown(), res));
+  if (index === undefined) throw new Error(`${url} is not a valid story index`);
+  return index;
 }
 
 /** Where the manager of a static build leaves the index it is loading, for the previews in its page. */

@@ -10,7 +10,8 @@
 import { jsx, render } from '#preact';
 import { h, toggleClass } from '#ui';
 
-import { isRecord } from '../../../guards';
+import { read, readBody } from '../../../model/read';
+import { ReviewState, type ChangedStories } from '../../../options/reviews';
 import { t } from '../../i18n';
 import { icon } from '../../icons';
 import type { App } from '../app';
@@ -19,13 +20,14 @@ import { config, state } from '../state';
 import { canvas, notify, sidebarHead } from '../ui';
 import { syncUrl } from '../url';
 import {
-  type ChangedStories,
   changesOf,
   loadChangedStories,
   markSeen,
   NO_LIST,
   reviewOf,
   seenStories,
+  type ChosenList,
+  type Review,
 } from './changedStories';
 import { applyChanges } from './changes';
 import { startCompare } from './compare';
@@ -38,17 +40,6 @@ import s from './review.module.css';
 const REVIEW_PATH = '/review/';
 const ENDPOINT = '__soroe/review';
 
-type Collection = { title: string; rationale: string; storyIds: string[] };
-type Review = {
-  title: string;
-  description: string;
-  collections: Collection[];
-  changedFiles: string[];
-  createdAt?: number;
-  stale?: boolean;
-};
-type ReviewState = { current: Review | null; pending: Review | null };
-
 let review: ReviewState = { current: null, pending: null };
 /** The lists of a catalog built with `--review`, by their file. `null`: on its way, or missing. */
 const lists = new Map<string, ChangedStories | null>();
@@ -56,10 +47,6 @@ const lists = new Map<string, ChangedStories | null>();
 let marked: string | null | undefined;
 /** The place in the review of the story opened from it. */
 let slot: number | undefined;
-
-function isReviewState(v: unknown): v is ReviewState {
-  return isRecord(v) && 'current' in v && 'pending' in v;
-}
 
 /**
  * The list of the catalog that is chosen to compare with: `review.json` for the first one, and `null`
@@ -72,7 +59,7 @@ function listFile(): string | null | undefined {
   return config.reviews[chosen.id] ?? null;
 }
 
-function changedNow(): ChangedStories | undefined {
+function changedNow(): ChosenList | undefined {
   const file = listFile();
   if (file === null) return NO_LIST;
   return file === undefined ? undefined : (lists.get(file) ?? undefined);
@@ -111,8 +98,7 @@ canvas.after(bar);
 async function post(path: string, failure: string): Promise<void> {
   try {
     const res = await fetch(`${ENDPOINT}/${path}`, { method: 'POST' });
-    const body: unknown = await res.json();
-    if (isReviewState(body)) review = body;
+    review = (await readBody(ReviewState, res)) ?? review;
   } catch {
     notify(failure);
   }
@@ -243,8 +229,7 @@ export function registerReview(app: App): void {
 async function loadReview(): Promise<void> {
   try {
     const res = await fetch(ENDPOINT);
-    const body: unknown = await res.json();
-    if (isReviewState(body)) review = body;
+    review = (await readBody(ReviewState, res)) ?? review;
     renderReview();
   } catch {
     // no review endpoint (an older server): nothing to show
@@ -272,8 +257,8 @@ async function showChanged(): Promise<void> {
 
 /** A `review` message of the dev server: the review changed. */
 export function onReviewMessage(msg: Record<string, unknown>): void {
-  const { review: next } = msg;
-  if (!isReviewState(next)) return;
+  const next = read(ReviewState, msg['review']);
+  if (next === undefined) return;
   const before = review.current?.createdAt;
   review = next;
   // a different review: the story opened from the old one is no longer part of it

@@ -2,15 +2,13 @@
  * The dev server's review endpoints: the manager reads the review and takes or dismisses it, and
  * `soroe tools review create` publishes one. Every change is pushed to the open managers.
  */
+import { unknown } from '#vendor/valibot.js';
+
+import { readBody } from '../model/read';
+import { readReview, type ReviewState } from '../options/reviews';
 import { isOwnJsonRequest, isOwnOrigin, LOCAL_ONLY, type HostRules } from '../request/hosts';
 import type { StoryIndex } from '../types';
-import {
-  createReviewStore,
-  isReview,
-  reviewProblems,
-  unknownStoryIds,
-  type ReviewState,
-} from './store';
+import { createReviewStore, unknownStoryIds } from './store';
 
 export const REVIEW_ENDPOINT = '/__soroe/review';
 
@@ -38,11 +36,11 @@ export function reviewRoutes(
         if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
         // a review is shown to the user as the agent's: no website may write one
         if (!isOwnJsonRequest(req, hosts?.())) return new Response('Forbidden', { status: 403 });
-        const body: unknown = await req.json().catch(() => undefined);
-        if (!isReview(body)) return json({ problems: reviewProblems(body) }, 400);
-        const unknownIds = unknownStoryIds(body, await index());
+        const sent = readReview(await readBody(unknown(), req));
+        if (sent.kind === 'problems') return json({ problems: sent.problems }, 400);
+        const unknownIds = unknownStoryIds(sent.review, await index());
         if (unknownIds.length > 0) return json({ unknownIds }, 422);
-        store.publish(body);
+        store.publish(sent.review);
         return changed();
       }
       if (req.method !== 'POST') return undefined;

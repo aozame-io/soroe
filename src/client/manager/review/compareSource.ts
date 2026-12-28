@@ -2,25 +2,23 @@
  * The catalogs this one is compared with (`compare` in the config), the one that is chosen, and what
  * is known about each.
  */
+import { object, optional, unknown } from '#vendor/valibot.js';
+
 import { argsLostInUrl } from '../../../csf/urlArgs';
-import { isRecord } from '../../../guards';
-import { makerOf, type Maker } from '../../../options/catalogFormat';
-import { composeRefIndex, toCompareRefs, type Ref } from '../../../options/refs';
+import { readJson } from '../../../model/read';
+import type { Maker } from '../../../options/catalogIndex';
+import { toCompareRefs, type Ref } from '../../../options/refs';
 import { t } from '../../i18n';
 import { fetchRefIndex, refEntryOf } from '../sidebar/refs';
 import { type CompareView, diffArgs, state } from '../state';
 
-function readSources(): Ref[] {
-  try {
-    const parsed: unknown = JSON.parse(document.querySelector('#soroe-config')?.textContent ?? '');
-    return isRecord(parsed) ? toCompareRefs(parsed['compare']) : [];
-  } catch {
-    return [];
-  }
-}
+/** What the server wrote into the page, of which `toCompareRefs` checks the rest. */
+const PageConfig = object({ compare: optional(unknown()) });
 
 /** In the order of the config: the first is the one a comparison opens with. */
-export const sources = readSources();
+export const sources: readonly Ref[] = toCompareRefs(
+  readJson(PageConfig, document.querySelector('#soroe-config')?.textContent ?? '')?.compare,
+);
 
 /** The catalog the comparison shows: the one the address names (`compareWith=`), else the first. */
 export const source = (): Ref | undefined =>
@@ -42,7 +40,7 @@ export const onThisOrigin = (ref: Ref): boolean =>
   new URL(ref.url, location.href).origin === location.origin;
 
 /** What each catalog's index says, once loaded. */
-type Known = { stories: Set<string>; maker: Maker };
+type Known = { stories: ReadonlySet<string>; maker: Maker };
 const catalogs = new Map<Ref, Known | 'loading' | 'failed'>();
 
 function known(): Known | undefined {
@@ -75,13 +73,8 @@ export async function loadSource(): Promise<boolean> {
   const answer = await fetchRefIndex(from);
   catalogs.set(
     from,
-    answer !== undefined && 'data' in answer
-      ? {
-          stories: new Set(
-            [...composeRefIndex(from, answer.data).refEntries.values()].map((e) => e.id),
-          ),
-          maker: makerOf(answer.data),
-        }
+    answer?.kind === 'index'
+      ? { stories: new Set(answer.entries.map((e) => e.id)), maker: answer.maker }
       : 'failed',
   );
   return true;
