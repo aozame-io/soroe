@@ -15,12 +15,12 @@ export const BASICS: Chapter[] = [
         zh: '左侧列出了应用的所有组件和页面。',
       });
       await say({
-        en: 'Open the projects page, for example, and only that screen is drawn.',
-        ja: 'たとえば、プロジェクトのページを|選んで開くと|、その画面だけが描かれます。',
-        zh: '比如打开项目页面，就只会绘制这一个画面。',
+        en: 'Open the page of one task, for example, and only that screen is drawn.',
+        ja: 'たとえば、タスクのページを|選んで開くと|、その画面だけが描かれます。',
+        zh: '比如打开任务页面，就只会绘制这一个画面。',
       });
-      await click(branch(page, 'Projects'));
-      await click(page.locator('aside [data-id="pages-projects--default"]'));
+      await click(branch(page, 'Task'));
+      await click(page.locator('aside [data-id="pages-task--details"]'));
       await preview.locator('#storybook-root:not(:empty)').waitFor();
       await say({
         en: 'Search looks inside the documentation too.',
@@ -86,9 +86,9 @@ export const BASICS: Chapter[] = [
     panel: 'interactions',
     async act({ button, say, click, pause }) {
       await say({
-        en: 'This story fills in the form for a new project by itself. That is a test.',
-        ja: 'このストーリーは、プロジェクトの作成を自動で|行います。これがテストです。',
-        zh: '这个故事会自动填写新项目的表单，这就是一个测试。',
+        en: 'This story fills in the form by itself. That is a test.',
+        ja: 'このストーリーは、フォームの入力を自動で|行います。これがテストです。',
+        zh: '这个故事会自动填写表单，这就是一个测试。',
       });
       await click(button('Rerun'));
       await pause(1800);

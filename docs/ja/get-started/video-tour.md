@@ -11,7 +11,7 @@ Soroe でできることを短い動画で紹介します。[ショーケース]
 
 <video src="../../images/ja/demo/about.mp4" controls playsinline preload="metadata" aria-label="「Soroe のご紹介」の動画"></video>
 
-大きさは空の React プロジェクトに入れたときに `node_modules` に増える分です。Soroe は 0.1.0-beta.1、Storybook は 11.1.0 で、
+大きさは、React だけを入れたフォルダに足したときに `node_modules` に増える分です。Soroe は 0.1.0-beta.1、Storybook は 11.1.0 で、
 `@storybook/react-vite`・Vite・TypeScript を含みます。Bun と Node.js は含みません。時間は
 [README](../../../README.md#speed) にある計測値です。
 
@@ -77,7 +77,7 @@ Soroe でできることを短い動画で紹介します。[ショーケース]
 
 ### 直してほしい所を伝える {#pass-on-what-to-fix}
 
-要素にピンでメモを付け、コピーしてプルリクエストに貼ります。詳しくは[ピン留めメモ](../addons/bundled/pin-notes.md)をご覧ください。
+要素にピンでメモを付け、まとめてコピーして伝えます。詳しくは[ピン留めメモ](../addons/bundled/pin-notes.md)をご覧ください。
 
 <video src="../../images/ja/demo/notes.mp4" controls playsinline preload="metadata" aria-label="「直してほしい所を伝える」の動画"></video>
 
@@ -89,4 +89,4 @@ Soroe でできることを短い動画で紹介します。[ショーケース]
 
 <video src="../../images/ja/demo/failing.mp4" controls playsinline preload="metadata" aria-label="「テストが落ちた理由を探す」の動画"></video>
 
-<!-- translated from: a16c37a8f915 -->
+<!-- translated from: 3dab24abe9ff -->

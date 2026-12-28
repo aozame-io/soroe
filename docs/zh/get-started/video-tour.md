@@ -10,7 +10,7 @@
 
 <video src="../../images/zh/demo/about.mp4" controls playsinline preload="metadata" aria-label="视频：介绍 Soroe"></video>
 
-大小是在空的 React 项目中安装后 `node_modules` 增加的部分：Soroe 为 0.1.0-beta.1，Storybook 为 11.1.0（含 `@storybook/react-vite`、Vite 和 TypeScript）。不含 Bun 和 Node.js。时间取自
+大小是在只装有 React 的文件夹中安装后 `node_modules` 增加的部分：Soroe 为 0.1.0-beta.1，Storybook 为 11.1.0（含 `@storybook/react-vite`、Vite 和 TypeScript）。不含 Bun 和 Node.js。时间取自
 [README](../../../README.md#speed) 的测量结果。
 
 ## 基本用法 {#the-basics}
@@ -75,7 +75,7 @@
 
 ### 说明需要修改的地方 {#pass-on-what-to-fix}
 
-用图钉在元素上添加备注，并复制到拉取请求中。详见[图钉备注](../addons/bundled/pin-notes.md)。
+用图钉在元素上添加备注，并一次复制全部备注发给别人。详见[图钉备注](../addons/bundled/pin-notes.md)。
 
 <video src="../../images/zh/demo/notes.mp4" controls playsinline preload="metadata" aria-label="视频：说明需要修改的地方"></video>
 
@@ -87,4 +87,4 @@
 
 <video src="../../images/zh/demo/failing.mp4" controls playsinline preload="metadata" aria-label="视频：查找测试失败的原因"></video>
 
-<!-- translated from: a16c37a8f915 -->
+<!-- translated from: 3dab24abe9ff -->

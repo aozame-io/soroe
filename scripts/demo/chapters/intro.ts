@@ -42,7 +42,7 @@ const SPEED: Card = {
 };
 
 /**
- * 空の React プロジェクトに、npm に出ている版を入れて、node_modules の増えた分（ファイルの大きさの合計）を測ったもの。どちらも
+ * React だけを入れたフォルダに、npm に出ている版を入れて、node_modules の増えた分（ファイルの大きさの合計）を測ったもの。どちらも
  * `bun install --linker hoisted --ignore-scripts`。Storybook には、React で動かすのに要るものだけを入れた。
  */
 const WEIGHT: Card = {
@@ -56,9 +56,9 @@ const WEIGHT: Card = {
     },
   ],
   note: {
-    en: 'Added to an empty React project on an Apple silicon Mac. Soroe 0.1.0-beta.1; Storybook 11.1.0 with @storybook/react-vite, including Vite and TypeScript. Bun and Node.js not counted',
-    ja: '空の React プロジェクトに入れて増えた分（Apple シリコンの Mac）。Soroe 0.1.0-beta.1、Storybook 11.1.0（@storybook/react-vite。一緒に入る Vite と TypeScript を含む）。Bun と Node.js は含まない',
-    zh: '在空的 React 项目中安装后增加的部分（Apple 芯片 Mac）。Soroe 0.1.0-beta.1；Storybook 11.1.0（@storybook/react-vite，含一同安装的 Vite 和 TypeScript）。不含 Bun 和 Node.js',
+    en: 'What is added to a folder with only React in it, on an Apple silicon Mac. Soroe 0.1.0-beta.1; Storybook 11.1.0 with @storybook/react-vite, including Vite and TypeScript. Bun and Node.js not counted',
+    ja: 'React だけを入れたフォルダに足して、増えた分（Apple シリコンの Mac）。Soroe 0.1.0-beta.1、Storybook 11.1.0（@storybook/react-vite。一緒に入る Vite と TypeScript を含む）。Bun と Node.js は含まない',
+    zh: '在只装有 React 的文件夹中安装后增加的部分（Apple 芯片 Mac）。Soroe 0.1.0-beta.1；Storybook 11.1.0（@storybook/react-vite，含一同安装的 Vite 和 TypeScript）。不含 Bun 和 Node.js',
   },
 };
 

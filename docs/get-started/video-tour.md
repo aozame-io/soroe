@@ -11,7 +11,7 @@ What the catalog is for, and its size and speed next to Storybook.
 
 <video src="../images/demo/about.mp4" controls playsinline preload="metadata" aria-label="Video: Introducing Soroe"></video>
 
-The size is what each tool adds to `node_modules` in an empty React project: Soroe 0.1.0-beta.1, and Storybook 11.1.0 with
+The size is what each tool adds to `node_modules` in a folder with only React in it: Soroe 0.1.0-beta.1, and Storybook 11.1.0 with
 `@storybook/react-vite`, Vite and TypeScript. Bun and Node.js are not counted. The times are those of the
 [README](../../README.md#speed).
 
@@ -77,7 +77,7 @@ Compare with a slider, side by side, or by difference. More: [Compare before and
 
 ### Pass on what to fix
 
-Pin notes on elements and copy them for a pull request. More: [Pin notes](../addons/bundled/pin-notes.md).
+Pin notes on elements, and copy them all to share. More: [Pin notes](../addons/bundled/pin-notes.md).
 
 <video src="../images/demo/notes.mp4" controls playsinline preload="metadata" aria-label="Video: Pass on what to fix"></video>
 

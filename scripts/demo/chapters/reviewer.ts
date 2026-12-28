@@ -49,7 +49,7 @@ export const REVIEWER: Chapter[] = [
       await say({
         en: 'Back in the list, the ones you opened are marked as seen.',
         ja: '一覧に戻ると|、見たものに「確認済み」の印が付いています。',
-        zh: '回到列表，看过的项目会带有“已查看”标记。',
+        zh: '回到列表，看过的内容会带有“已查看”标记。',
       });
       await click(button('Back to review'));
       await pause(1500);
@@ -123,9 +123,9 @@ export const REVIEWER: Chapter[] = [
       await click(panelBody.getByRole('button', { name: t('Add note'), exact: true }));
       await preview.locator('[data-soroe-pin]').waitFor();
       await say({
-        en: 'Copy the notes, and paste them into a pull request.',
-        ja: 'まとめてコピーして|、プルリクエストに貼れます。',
-        zh: '复制备注后，可以粘贴到拉取请求中。',
+        en: 'Copy all the notes at once, and share them.',
+        ja: '書いたメモは、まとめて|コピーして伝えられます。',
+        zh: '可以一次复制全部备注，发给别人。',
       });
       await click(panelBody.getByRole('button', { name: t('Copy as Markdown') }));
       await pause(1500);
