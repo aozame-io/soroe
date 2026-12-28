@@ -2,7 +2,6 @@ import { jsx, render } from '#preact';
 
 import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. */
-import { stringArray } from '../../guards';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { currentLocale, setLocale } from '../i18n';
@@ -27,12 +26,13 @@ import { renderPanel } from './panels/panel';
 import { listenToResizer } from './panels/panelResizer';
 import { keepTabsInRow } from './panels/panelTabsOverflow';
 import { dispatchEvent, getConfig, onConfig } from './registry';
-import { loadChanges, onChangesMessage, renderChangesButton } from './review/changes';
+import { applyChanges, loadChanges, renderChangesButton } from './review/changes';
 import { renderCompare } from './review/compare';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review/review';
 import { noteOpened } from './search/recent';
 import { listenToSearch } from './search/search';
 import { refreshTexts } from './search/textResults';
+import type { OwnMessage } from './serverMessages';
 import { handleShortcut, installKeyboard } from './settings/keyboard';
 import { uiLocale } from './settings/locale';
 import { renderPage } from './settings/pages';
@@ -191,38 +191,38 @@ async function onSignedIn(load = loadRefs()): Promise<void> {
   if (awaited !== undefined && awaited.shown === state.selectedId) app.select(awaited.id);
 }
 
-async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
-  if (msg['type'] === 'review') {
-    onReviewMessage(msg);
+async function onDevMessage(msg: OwnMessage): Promise<void> {
+  if (msg.type === 'review') {
+    onReviewMessage(msg.review);
     return;
   }
-  if (msg['type'] === 'changes') {
-    onChangesMessage(msg);
+  if (msg.type === 'changes') {
+    applyChanges(msg.changes);
     return;
   }
-  if (msg['type'] === 'tests') {
-    onTestsMessage(msg);
+  if (msg.type === 'tests') {
+    onTestsMessage(msg.state);
     return;
   }
-  if (msg['type'] === 'reload') {
+  if (msg.type === 'reload') {
     location.reload();
     return;
   }
-  if (msg['type'] === 'error') {
+  if (msg.type === 'error') {
     banner.hidden = false;
-    render(jsx(IndexErrors, { errors: stringArray(msg['errors']) ?? [] }), banner);
+    render(jsx(IndexErrors, { errors: msg.errors }), banner);
     return;
   }
   banner.hidden = true;
   // A compiled MDX page is a lazily imported module the preview has already cached: reload the canvas.
-  if ((stringArray(msg['files']) ?? []).some((f) => f.endsWith('.mdx'))) {
+  if (msg.files.some((f) => f.endsWith('.mdx'))) {
     state.previewReady = false;
     waitForCanvas(app);
     iframe.contentWindow?.location.reload();
   }
   void refreshTexts(app);
   // The canvas itself is hot-reloaded by Bun's dev server; only the sidebar needs refreshing here.
-  if (msg['indexChanged'] !== true) return;
+  if (!msg.indexChanged) return;
   await loadIndex(fetchIndex());
   // The canvas reads the index when Bun gives it the new code, which can be before the server made the new one
   app.post({ type: 'indexChanged' });

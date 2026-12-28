@@ -34,27 +34,7 @@
       "count": 1
     }
   },
-  "src/addons/design/manager.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/addons/devtools/manager.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/addons/export/catalog.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
   "src/addons/reactRouter/utils/getHumanReadableBody.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/addons/tagBadges/manager.ts": {
     "outside-data/read-with-model": {
       "count": 1
     }
@@ -94,56 +74,6 @@
       "count": 2
     }
   },
-  "src/client/controls/controlInputs.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/controls/objectPaths.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/devServer.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/openInEditor.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/search/textSearch.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/sidebar/refs.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/state.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/client/manager/toolbar/globalPicker.tsx": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/dev/changeBaseline.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/dev/openInEditor.ts": {
-    "outside-data/read-with-model": {
-      "count": 2
-    }
-  },
   "src/docgen/argTypes.ts": {
     "outside-data/read-with-model": {
       "count": 1
@@ -160,21 +90,6 @@
     }
   },
   "src/docgen/packageTypes.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/frameworks/astro/element.ts": {
-    "outside-data/read-with-model": {
-      "count": 3
-    }
-  },
-  "src/frameworks/astro/key.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/frameworks/astro/server.ts": {
     "outside-data/read-with-model": {
       "count": 1
     }

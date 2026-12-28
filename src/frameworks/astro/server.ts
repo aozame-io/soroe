@@ -13,6 +13,7 @@ import type { ResolvedConfig } from '../../config/config';
 import { isRecord } from '../../guards';
 import { isVirtual } from '../../indexer/customIndexer';
 import { log } from '../../log';
+import { readBody } from '../../model/read';
 import { ownPath } from '../../ownPaths';
 import { isOwnJsonRequest, type HostRules } from '../../request/hosts';
 import { css, mtimes, register } from './compile';
@@ -25,6 +26,7 @@ import {
   type AstroRequest,
   type AstroResult,
 } from './key';
+import { AstroRequestModel } from './messages';
 import { astroId } from './plugin';
 
 const PLUGIN = ownPath('#internal/frameworks/astro/plugin');
@@ -156,10 +158,6 @@ async function renderAstro(root: string, req: AstroRequest): Promise<AstroResult
   return { html, css: [...css.values()].flat() };
 }
 
-function isRequest(v: unknown): v is AstroRequest {
-  return isRecord(v) && typeof v['id'] === 'string' && isRecord(v['props']) && isRecord(v['slots']);
-}
-
 /** `POST /__soroe/astro` of the dev server (404 unless the project uses the Astro plugin). */
 export function astroHandler(
   config: () => ResolvedConfig,
@@ -171,8 +169,8 @@ export function astroHandler(
     if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     // rendering runs the project's components on this machine: only for the catalog's own page
     if (!isOwnJsonRequest(req, hosts?.())) return new Response('Forbidden', { status: 403 });
-    const body: unknown = await req.json().catch(() => undefined);
-    if (!isRequest(body)) return new Response('Bad request', { status: 400 });
+    const body = await readBody(AstroRequestModel, req);
+    if (body === undefined) return new Response('Bad request', { status: 400 });
     try {
       return Response.json(await renderAstro(root, body));
     } catch (error) {

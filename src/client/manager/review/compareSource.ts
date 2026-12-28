@@ -2,23 +2,16 @@
  * The catalogs this one is compared with (`compare` in the config), the one that is chosen, and what
  * is known about each.
  */
-import { object, optional, unknown } from '#vendor/valibot.js';
-
 import { argsLostInUrl } from '../../../csf/urlArgs';
-import { readJson } from '../../../model/read';
 import type { Maker } from '../../../options/catalogIndex';
 import { toCompareRefs, type Ref } from '../../../options/refs';
 import { t } from '../../i18n';
+import { pageConfig } from '../pageConfig';
 import { fetchRefIndex, refEntryOf } from '../sidebar/refs';
 import { type CompareView, diffArgs, state } from '../state';
 
-/** What the server wrote into the page, of which `toCompareRefs` checks the rest. */
-const PageConfig = object({ compare: optional(unknown()) });
-
 /** In the order of the config: the first is the one a comparison opens with. */
-export const sources: readonly Ref[] = toCompareRefs(
-  readJson(PageConfig, document.querySelector('#soroe-config')?.textContent ?? '')?.compare,
-);
+export const sources: readonly Ref[] = toCompareRefs(pageConfig.compare);
 
 /** The catalog the comparison shows: the one the address names (`compareWith=`), else the first. */
 export const source = (): Ref | undefined =>

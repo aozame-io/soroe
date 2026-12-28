@@ -3,7 +3,12 @@
  * names and descriptions of components, props and stories. Written by the build and the dev server
  * (./build.ts), read by the manager when someone searches. Runs in both: no DOM, no Bun.
  */
-import { isRecord } from '../guards';
+import { literal, object, picklist } from '#vendor/valibot.js';
+
+import { listOf } from '../model/lists';
+import { StoryId } from '../model/names';
+import { read } from '../model/read';
+import { cutText } from '../model/text';
 
 /** Next to `index.json`. Not a plain `search.json`: a project may have a file of that name in `staticDirs`. */
 export const SEARCH_FILE = 'soroe-search.json';
@@ -23,18 +28,20 @@ export type SearchPart = {
 
 export type SearchFile = { v: 1; parts: SearchPart[] };
 
-const isPart = (v: unknown): v is SearchPart =>
-  isRecord(v) &&
-  KINDS.some((k) => k === v['kind']) &&
-  typeof v['id'] === 'string' &&
-  typeof v['name'] === 'string' &&
-  typeof v['text'] === 'string';
+const File = object({
+  v: literal(1),
+  parts: listOf(
+    object({
+      kind: picklist(KINDS),
+      id: StoryId,
+      name: cutText('PartName', { max: 1000 }),
+      text: cutText('PartText', { max: 1_000_000 }),
+    }),
+  ),
+});
 
 /** The parts in a downloaded file. Any other shape (another catalog's file) has none. */
-export function toParts(data: unknown): SearchPart[] {
-  if (!isRecord(data) || data['v'] !== 1 || !Array.isArray(data['parts'])) return [];
-  return data['parts'].filter((p) => isPart(p));
-}
+export const toParts = (data: unknown): SearchPart[] => read(File, data)?.parts ?? [];
 
 /**
  * Text as the search compares it: upper and lower case, and full-width and normal letters, are the
