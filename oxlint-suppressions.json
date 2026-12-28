@@ -49,11 +49,6 @@
       "count": 1
     }
   },
-  "src/build/builder.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
   "src/bundler/compileCache.ts": {
     "outside-data/read-with-model": {
       "count": 2

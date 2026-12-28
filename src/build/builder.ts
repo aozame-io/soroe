@@ -7,14 +7,13 @@ import { lightModeGuard, storybookCompat } from '../compat/plugin';
 import { addonManagers, addonPreviews, writeManagerEntry } from '../config/addonEntries';
 import type { ResolvedConfig } from '../config/config';
 import { DOCGEN_IMPORT, docgenImporter } from '../docgen/sidecar';
-import { isRecord, stringOr } from '../guards';
 import { isVirtual } from '../indexer/customIndexer';
 import { compileMdx, isMdx } from '../indexer/mdx';
 import { mdxImportPlugin } from '../indexer/mdxImportPlugin';
 import { importPathOf } from '../indexer/storiesSpec';
 import { storyHotPlugin } from '../indexer/storyHot';
 import { mockPlugin } from '../mocking/modules';
-import { ownDir, ownPath, PACKAGE_JSON } from '../ownPaths';
+import { ownDir, ownPath } from '../ownPaths';
 import { loadPlugins } from '../plugins/load';
 import uncompiledPlugin from '../plugins/uncompiled';
 import stylesPlugin from '../styles/plugin';
@@ -35,8 +34,6 @@ import { linksFrom } from './pageLinks';
 const RUNTIME = ownPath('#internal/client/preview/runtime');
 const REFRESH = ownPath('#internal/story/refresh');
 const HOT = ownPath('#internal/client/preview/hot');
-const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
-export const VERSION: string = isRecord(pkg) ? stringOr(pkg['version'], '0.0.0') : '0.0.0';
 export type Mode = 'development' | 'production';
 
 /** Production names: content-hashed `assets/` (cacheable forever), but the pages and index.json. */

@@ -4,8 +4,7 @@ import { parseArgs } from 'node:util';
 
 import type { TLSOptions } from 'bun';
 
-import { VERSION } from './build/builder';
-import { serveDir, serverUrl } from './build/serveStatic';
+import { VERSION } from './build/version';
 import { BuildError, UsageError } from './bundler/buildError';
 import { CONFIG_ENV, encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './bundler/devBunfig';
 import {
@@ -23,7 +22,6 @@ import { refusedOption, unknownCommand, unknownOption } from './cli/usageHints';
 import { type ConfigOverrides, loadConfig } from './config/config';
 import { tellNotes } from './config/configFile';
 import { openBrowser, pageUrl } from './dev/cliUrls';
-import { buildIndex } from './indexer/indexer';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV } from './mocking/modules';
 import { parseCompareFlag } from './options/refs';
@@ -112,6 +110,7 @@ async function dev(o: Options): Promise<void> {
 }
 
 async function servePreview(o: Options): Promise<void> {
+  const { serveDir, serverUrl } = await import('./build/serveStatic');
   const config = await loadConfig(o.cwd, o.overrides);
   const root = config.outDir;
   const has = (page: string) => Bun.file(resolve(root, page)).exists();
@@ -135,6 +134,7 @@ async function servePreview(o: Options): Promise<void> {
 }
 
 async function printIndex(o: Options): Promise<void> {
+  const { buildIndex } = await import('./indexer/indexer');
   const config = await loadConfig(o.cwd, o.overrides);
   tellNotes(config);
   const { index, errors, notes } = await buildIndex(config);

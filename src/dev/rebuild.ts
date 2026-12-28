@@ -5,7 +5,8 @@
  */
 import { relative } from 'node:path';
 
-import { invalidateManager, VERSION, writePreviewEntry } from '../build/builder';
+import { invalidateManager, writePreviewEntry } from '../build/builder';
+import { VERSION } from '../build/version';
 import { addonManagers } from '../config/addonEntries';
 import type { ResolvedConfig } from '../config/config';
 import { tellNotes } from '../config/configFile';
