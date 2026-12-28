@@ -37,7 +37,7 @@ npm view @soroe/soroe dist-tags
 
 - 为 0.0.5 编写的插件（例如用 `soroe init addon` 创建的插件）会重新显示其工具栏按钮，`toolMenu` 的 `footer` 也会显示
 - `soroe dev` 会拒绝其他网站到 [`server.proxy`](./configure/vite.md) 目标的 WebSocket 连接。它会把客户端的 `Origin`、Cookie 和子协议传给目标，并遵循规则中的 `headers`、`changeOrigin` 和 `secure`
-- 通过符号链接访问项目时，`soroe test --coverage` 不再遗漏文件
+- 通过符号链接访问项目时，`soroe test --coverage` 不再遗漏文件，失败故事的出错位置也会显示为相对于项目的路径
 - 将含有很长代码的文档页面[保存为 PNG 或 WebP](./addons/bundled/export.md) 时，页面会失去响应数分钟。现在几秒到十几秒即可完成
 - 使用控件下方的“更新故事”“新建故事”或“重置”后，键盘焦点会跳到页面开头。现在焦点会移到“控件”标签
 - [将设计稿叠加到故事上](./addons/bundled/design.md#laying-the-design-over-the-story)时，“导出倍率”下拉框的箭头不再紧贴边框
@@ -387,4 +387,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b817fdf9188b -->
+<!-- translated from: b29567ca8b33 -->

@@ -45,7 +45,8 @@ npm view @soroe/soroe dist-tags
 - 0.0.5 向けに書いたアドオン（`soroe init addon` で作ったものなど）のボタンが、ツールバーに出なかった。`toolMenu` の `footer` も出なかった
 - `soroe dev` が、ほかの Web サイトから [`server.proxy`](./configure/vite.md) の転送先への WebSocket 接続を受け付けていた。クライアントの `Origin`・Cookie・
   サブプロトコルは転送先に渡らず、設定の `headers`・`changeOrigin`・`secure` も WebSocket では使われていなかった
-- プロジェクトをシンボリックリンク経由で開くと、`soroe test --coverage` の結果から抜けるファイルがあった
+- プロジェクトをシンボリックリンク経由で開くと、`soroe test --coverage` の結果から抜けるファイルがあった。失敗したストーリーの
+  エラーの場所も、プロジェクトからの相対パスではなく長いパスで表示されていた
 - 長いコードのあるドキュメントページを [PNG や WebP で保存する](./addons/bundled/export.md)と、ページが数分のあいだ固まっていた。
   数秒から十数秒で保存できるようにした
 - コントロールの下の「ストーリーを更新」「新しいストーリーを作成」「リセット」を使うと、キーボードのフォーカスがページの先頭に移っていた。
@@ -477,4 +478,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b817fdf9188b -->
+<!-- translated from: b29567ca8b33 -->

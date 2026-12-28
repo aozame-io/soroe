@@ -46,7 +46,8 @@ Fixed since 0.1.0-alpha.10:
   `toolMenu` is drawn
 - `soroe dev` refuses WebSocket connections from other websites to the targets of [`server.proxy`](./configure/vite.md). It passes the
   client's `Origin`, cookies and subprotocols on to the target, and follows the rule's `headers`, `changeOrigin` and `secure`
-- `soroe test --coverage` left files out when the project was reached through a symlink
+- When the project was reached through a symlink, `soroe test --coverage` left files out, and the lines of a failing story had
+  a long path instead of the one in the project
 - Saving a docs page with long code as [PNG or WebP](./addons/bundled/export.md) took minutes, and the page did not respond meanwhile.
   It now takes seconds, up to about 15 for thousands of lines
 - After "Update story", "Create new story" or "Reset" under the controls, the keyboard focus jumped to the top of the page.
