@@ -17,6 +17,7 @@
  * return) instead of React elements.
  */
 export { h, toolSelect, toolSeparator, type SelectItem } from '#ui';
+// oxlint-disable-next-line typescript/no-deprecated -- 非推奨なのは toolButton の古い呼び方だけ。書き出しは使っているうちに入らない
 export { icon, toolButton, toolMenu, type IconName, type MenuItem } from './client/icons';
 export {
   addons,
