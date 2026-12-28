@@ -34,6 +34,19 @@ test('should show the story first, and open the panel and the sidebar from the b
   await expect(bar.getByRole('button', { name: /^Button \/ Danger/u })).toBeVisible();
 });
 
+test('should put the note of the difference view below the views, not in a thin column', async ({
+  catalog,
+}) => {
+  const { page } = catalog;
+  await page.goto(`${urlOf('react', catalog.mode)}/${STORY}&compare=diff`);
+  const views = page.getByRole('radiogroup', { name: 'Compare before and after' });
+  const note = page.getByText('Black: no change.');
+  await expect(note).toBeVisible();
+  const [above, below] = [await views.boundingBox(), await note.boundingBox()];
+  if (above === null || below === null) throw new Error('the comparison is not shown');
+  expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
+});
+
 test('should drag the panel by a finger next to its thin edge', async ({
   catalog,
   browserName,
