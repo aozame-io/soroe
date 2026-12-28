@@ -43,7 +43,7 @@ Next.js、Nuxt、SvelteKit、Astro のプロジェクト（依存パッケージ
 
 ### プレリリース {#pre-releases}
 
-正式版になる前のバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。0.1.0-alpha.10 も
+正式版になる前のバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。0.1.0-beta.1 も
 その 1 つで、「0.0.5 より後に追加」「0.1.0-alpha.8 より後に追加」「0.1.0-alpha.9 より後に追加」と書かれた機能が入っています。プレリリースはいつもあるとは限りません。
 `npm view @soroe/soroe dist-tags` で今あるタグを確認できます。次の変更を早めに試すには、次のどれかを入れます。
 
@@ -53,7 +53,7 @@ bun add -d @soroe/soroe@beta    # feature complete, still being tested
 bun add -d @soroe/soroe@alpha   # work in progress: APIs may still change
 ```
 
-アドオンと lint プラグインも同じタグにしてください（`@soroe/soroe@alpha` なら `@soroe/addon-mdx@alpha`）。
+アドオンと lint プラグインも同じタグにしてください（`@soroe/soroe@beta` なら `@soroe/addon-mdx@beta`）。
 
 ## カタログを起動する {#start-the-catalog}
 
@@ -101,4 +101,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: 1d511eff2a0b -->
+<!-- translated from: cdcf59ce6be5 -->

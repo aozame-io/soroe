@@ -3,11 +3,11 @@
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
 "Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later,
-"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10. These are pre-releases that you install as `@alpha`. A plain install gives you 0.0.5:
+"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-beta.1 has all of it. It is a pre-release that you install as `@beta`. A plain install gives you 0.0.5:
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.10
+bun add -d @soroe/soroe        # 0.0.5
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.1
 ```
 
 To see which version you have, and which ones npm has:
@@ -20,11 +20,9 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-alpha.10
+## 0.1.0-beta.1
 
-In the source, but not on npm yet.
-
-Changed:
+Changed since 0.1.0-alpha.10:
 
 - `soroe test` no longer follows the dark appearance of your OS: stories are tested and captured with
   `prefers-color-scheme: light`, unless you set [`prefersColorScheme`](./writing-tests/visual-testing.md)
@@ -495,7 +493,7 @@ Added since 0.0.2:
 ### In the catalog
 
 - Save a value from the Controls panel to the story file, or make a new story from it (removed
-  [after 0.1.0-alpha.10](#after-010-alpha10))
+  in [0.1.0-beta.1](#010-beta1))
 - [Marks on the stories you changed](./get-started/browse-stories.md#sidebar), from the git diff, and a
   [menu on each sidebar row](./get-started/browse-stories.md#the-row-menu)
 - Stories in an iframe of their own on docs pages, with

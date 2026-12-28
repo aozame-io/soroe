@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10。它们都是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-beta.1 包含以上全部功能，它是用 `@beta` 安装的预发布版本。普通安装得到的是 0.0.5：
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.10
+bun add -d @soroe/soroe        # 0.0.5
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.1
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -17,11 +17,9 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-alpha.10 之后 {#after-010-alpha10}
+## 0.1.0-beta.1 {#010-beta1}
 
-已在源代码中，但尚未发布到 npm。
-
-变更：
+自 0.1.0-alpha.10 以来的变更：
 
 - `soroe test` 不再跟随操作系统的深色外观：除非设置了 [`prefersColorScheme`](./writing-tests/visual-testing.md)，否则故事都以 `prefers-color-scheme: light` 进行测试和截图
 
@@ -373,7 +371,7 @@ npm view @soroe/soroe dist-tags
 
 ### 目录 {#in-the-catalog}
 
-- 保存“控件”面板中的值：写入故事文件，或据此新建故事（已在 [0.1.0-alpha.10 之后](#after-010-alpha10)移除）
+- 保存“控件”面板中的值：写入故事文件，或据此新建故事（已在 [0.1.0-beta.1](#010-beta1) 中移除）
 - 根据 git diff 在[你改动过的故事上显示标记](./get-started/browse-stories.md#sidebar)，以及
   [侧边栏每一行的菜单](./get-started/browse-stories.md#the-row-menu)
 - 用 [`docs.story`](./writing-docs/autodocs.md#customizing-the-page) 在文档页中以独立的 iframe 显示故事，用
@@ -413,4 +411,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a51ce332f584 -->
+<!-- translated from: 83e98daef664 -->
