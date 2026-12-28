@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { stories } from '../../../packages/addon-flow/src/preset';
 import { loadConfig } from '../../../src/config/config';
 import { buildIndex } from '../../../src/indexer/indexer';
 
@@ -53,4 +54,5 @@ test('flowGlob, and a file that is wrong is reported by its name', async () => {
   );
   expect(index.entries).toEqual({});
   expect(errors).toEqual(['flows/b.flow.json: The file needs "epic", a text']);
+  expect(() => stories([], { flowGlob: '' })).toThrow('The option "flowGlob"');
 });

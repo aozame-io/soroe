@@ -42,7 +42,12 @@
     {
       // **外から来たデータは Valibot のモデルで確かめる**（docs/DATA.md）。前からある違反は oxlint-suppressions.json にあり、減らすだけ
       "files": ["src/**", "packages/*/src/**"],
-      "excludeFiles": ["src/model/**", "**/*.stories.*", "packages/eslint-plugin/**"],
+      "excludeFiles": [
+        "src/model/**",
+        "packages/*/src/model/**",
+        "**/*.stories.*",
+        "packages/eslint-plugin/**"
+      ],
       "rules": {
         "outside-data/read-with-model": "error",
         "outside-data/named-values": "error"

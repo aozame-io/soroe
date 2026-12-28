@@ -1,4 +1,5 @@
 /** What the build, the canvas and the catalog UI of the addon share. */
+import { readParameters } from './model/settings';
 
 export const ADDON_ID = 'soroe/baseline';
 export const PANEL_ID = `${ADDON_ID}/panel`;
@@ -65,19 +66,11 @@ export type Report = {
   covered: FeatureResult[];
 };
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-
 export type Settings = Required<BaselineParameters>;
 
 export function settingsOf(parameters: Record<string, unknown>): Settings {
-  const given = parameters[PARAM_KEY];
-  const { target, test, ignore, disable } = isRecord(given) ? given : {};
-  return {
-    target: target === 'newly' || typeof target === 'number' ? target : 'widely',
-    test: disable === true || test === 'off' ? 'off' : test === 'error' ? 'error' : 'todo',
-    ignore: Array.isArray(ignore) ? ignore.filter((id) => typeof id === 'string') : [],
-  };
+  const { target, test, ignore, disable } = readParameters(parameters[PARAM_KEY]);
+  return { target, test: disable ? 'off' : test, ignore };
 }
 
 export function meets([status, , since]: Entry, target: Target): boolean {

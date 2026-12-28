@@ -83,9 +83,9 @@ soroe.config.ts: refs.design.url was ignored: expected an address with https:// 
 モデルの出力をそこへ渡す。モデルは、公開の型があるファイルとは別のファイルに書く（`src/status/statusStore.ts` と `statusModel.ts`）。
 混ざると `mise run test:types` が落ちる。ブランド付きの文字列は `string` としてそのまま渡せる。
 
-## まだモデルになっていない所
+## どこで読んでいるか
 
-`src/` には残っていない。`packages/` の分は `oxlint-suppressions.json` の `outside-data/read-with-model` に数がある。**減らすだけで、増やさない。**
+JSON と TOML の読み取りには、`src/` にも `packages/` にも残っていない。**`oxlint-suppressions.json` に足さない。**
 lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザーの側の入口は、次の所から読む … レビュー
 
 | 入口                                     | 読む所                                                               |
@@ -103,3 +103,7 @@ lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザー
 `package.json` は `src/bundler/packageJson.ts`（読む項目だけのモデルを `packageFile` に渡す）。Soroe が自分で書いて読み直すもの（コンパイルのキャッシュ、
 別のプロセスへ渡す環境変数と引数）も、同じようにモデルで読む。キャッシュは、合わなければ作り直す。
 AI 向けの道具（`soroe tools`・`/mcp`）の引数は、`defineTool`（`src/tools/toolset.ts`）に渡す引数の `model`。
+
+`packages/` のアドオンは Soroe の `src/` を読めないので、npm の `valibot` を自分の `dependencies` に入れ、モデルを `src/model/` に置く
+（`addon-baseline`・`addon-compose`・`addon-flow`）。`text`・`amount` も、そこの `values.ts` に要る分だけ書く。`*.screen.json` と `*.flow.json` は
+人が書くファイルなので、モデルに文を書いて、どこがどう違うかをエラーに出す。

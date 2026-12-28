@@ -4,7 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { experimental_serverChannel, save } from '../../../packages/addon-compose/src/preset';
+import {
+  experimental_serverChannel,
+  save,
+  stories,
+} from '../../../packages/addon-compose/src/preset';
 import { loadConfig } from '../../../src/config/config';
 import type { ServerChannel } from '../../../src/coreServer';
 import { buildIndex } from '../../../src/indexer/indexer';
@@ -69,6 +73,11 @@ test('screenGlob, and a file that is wrong is reported by its name', async () =>
   ]);
 });
 
+test('an option that is no pattern is told, as it would find no file', () => {
+  expect(stories(['a.stories.ts'], {})).toEqual(['a.stories.ts', 'src/**/*.screen.json']);
+  expect(() => stories([], { screenGlob: '' })).toThrow('The option "screenGlob"');
+});
+
 test('saving writes the file of the catalog that the key stands for, checked and printed anew', async () => {
   const { root, files } = await project({ 'src/home.screen.json': SCREEN });
   const key = keyOf(await Bun.file(files.find((f) => f.includes('soroe-compose')) ?? '').text());
@@ -126,11 +135,14 @@ test('the dev server answers the panel, and tells why a save failed', async () =
   listeners['soroe/compose/save']?.({ key, screen: SCREEN });
   listeners['soroe/compose/save']?.({ key, screen: '{' });
   listeners['soroe/compose/save']?.({ key, screen: 1 });
+  listeners['soroe/compose/save']?.({ key, screen: SCREEN, as: 'a'.repeat(501) });
   listeners['soroe/compose/save']?.('save');
   await flush(50);
-  // The one that fails answers first: it writes nothing
+  // The ones that fail answer first: they write nothing. Without a key there is no one to answer
   expect(sent).toEqual([
     ['soroe/compose/ready'],
+    ['soroe/compose/saved', { key, error: expect.stringContaining('string') as unknown }],
+    ['soroe/compose/saved', { key, error: '"title" has 501 characters, and may have 500' }],
     ['soroe/compose/saved', { key, error: expect.stringContaining('JSON') as unknown }],
     ['soroe/compose/saved', { key }],
   ]);

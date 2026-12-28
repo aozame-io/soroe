@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import type { Indexer } from '@soroe/soroe';
 
-import { readFlow } from './flow';
+import { readFlowText } from './flow';
+import { globOf } from './model/values';
 
 /** `flowGlob`: where the files are, from the project's root. */
 type AddonOptions = { flowGlob?: string };
@@ -53,8 +54,7 @@ export const Flow = {};
 const flowIndexer: Indexer = {
   test: /\.flow\.json$/u,
   async createIndex(file) {
-    const content: unknown = await Bun.file(file).json();
-    const { title } = readFlow(content);
+    const { title } = readFlowText(await Bun.file(file).text());
     return [
       {
         type: 'story',
@@ -69,10 +69,10 @@ const flowIndexer: Indexer = {
   },
 };
 
-export const stories = <T>(
-  entries: T[] = [],
-  { flowGlob = 'src/**/*.flow.json' }: AddonOptions = {},
-): (T | string)[] => [...entries, flowGlob];
+export const stories = <T>(entries: T[] = [], { flowGlob }: AddonOptions = {}): (T | string)[] => [
+  ...entries,
+  globOf('flowGlob', flowGlob) ?? 'src/**/*.flow.json',
+];
 
 export const experimental_indexers = (existing: Indexer[] = []): Indexer[] => [
   flowIndexer,

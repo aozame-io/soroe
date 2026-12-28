@@ -60,6 +60,7 @@ describe('the file', () => {
   test.each([
     [[], 'A screen file must hold an object'],
     [{ title: 1 }, '"title" must be a text'],
+    [{ title: 'a'.repeat(501) }, '"title" has 501 characters, and may have 500'],
     [{ root: 'a--one' }, 'root: a part must be an object'],
     [
       { root: { layout: 'stack' } },
