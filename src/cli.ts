@@ -137,7 +137,8 @@ async function servePreview(o: Options): Promise<void> {
 async function printIndex(o: Options): Promise<void> {
   const config = await loadConfig(o.cwd, o.overrides);
   tellNotes(config);
-  const { index, errors } = await buildIndex(config);
+  const { index, errors, notes } = await buildIndex(config);
+  tellNotes({ notes });
   errors.forEach((e) => {
     log.warn(e);
   });

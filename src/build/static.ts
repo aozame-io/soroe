@@ -127,7 +127,8 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   // before any work: the answer does not depend on the build
   if (check !== true)
     assertRemovable(config.outDir, [config.root, process.cwd()], '`outDir` or `-o`');
-  const { index, files, errors } = await buildIndex(config);
+  const { index, files, errors, notes } = await buildIndex(config);
+  tellNotes({ notes });
   if (errors.length > 0) throw new BuildError(errors);
   if (check !== true) refuseSourceFolder(config, files);
 

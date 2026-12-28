@@ -63,6 +63,8 @@ soroe.config.ts: refs.design.url was ignored: expected an address with https:// 
 
 - 設定ファイルは `loadConfig` が `notes` に集め、コマンドが 1 回だけ `tellNotes` で出す。設定は 1 つのコマンドで何度も読まれるので、
   `loadConfig` の中では出さない
+- ストーリーのファイルの題・名前・説明は、`buildIndex` が切って `notes` で返す（`src/indexer/shownTexts.ts`）。`index.json` を読む
+  ブラウザーの側でも同じ上限で切るが、そこで切ると直す人に届かない。id は切る前の題から作り、リンクを変えない
 - 値そのものは書かない。`env` などの秘密がログに残る。決まった言葉から選ぶ値（`logLevel` など）だけは、書いてよい
 - 一覧の中の `false`・`null`・`undefined` は `[条件 && 'x']` の書き方なので、何も言わずに飛ばす
 
@@ -83,6 +85,5 @@ soroe.config.ts: refs.design.url was ignored: expected an address with https:// 
 ## まだモデルになっていない所
 
 前からある読み方は `oxlint-suppressions.json` の `outside-data/read-with-model` に数がある。**減らすだけで、増やさない。**
-lint が見つけるのは JSON と TOML の読み取りだけなので、次の入口は人が見る: URL の引数、`postMessage`、`localStorage`、
-ストーリーのファイルから読む題と説明。設定ファイル・CLI の引数・`.env` と環境変数は済んでいる（`src/options/configModels.ts`、
+lint が見つけるのは JSON と TOML の読み取りだけなので、次の入口は人が見る: URL の引数、`postMessage`、`localStorage`。設定ファイル・CLI の引数・`.env` と環境変数は済んでいる（`src/options/configModels.ts`、
 `src/cli/cliValues.ts`、`src/frameworks/env.ts`）。

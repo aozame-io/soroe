@@ -29,6 +29,7 @@ export type DevState = {
   /** The story files of the preview entry. */
   files: Built['files'];
   indexErrors: Built['errors'];
+  indexNotes: Built['notes'];
   /** The proxy rules of the project's Vite config. */
   rules: ReturnType<typeof proxyRules>;
   /** Set while files changed and the index is not rebuilt yet. */
@@ -79,6 +80,9 @@ export function rebuilder(state: DevState, parts: Parts) {
     state.indexJson = nextJson;
     state.index = res.index;
     state.indexErrors = res.errors;
+    // Only what is new: the rest was told when it was written
+    tellNotes({ notes: res.notes.filter((text) => !state.indexNotes.includes(text)) });
+    state.indexNotes = res.notes;
     if (res.files.join('\n') !== state.files.join('\n') || batch.some((f) => f.endsWith('.mdx'))) {
       state.files = res.files;
       // Bun's dev server watches the entry too, so new/removed story files hot-reload the preview.
