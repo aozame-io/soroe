@@ -44,11 +44,6 @@
       "count": 1
     }
   },
-  "src/addons/design/saved.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
   "src/addons/devtools/manager.ts": {
     "outside-data/read-with-model": {
       "count": 1
@@ -195,16 +190,6 @@
     }
   },
   "src/docgen/packageTypes.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/figma/frames.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/figma/pull.ts": {
     "outside-data/read-with-model": {
       "count": 1
     }
