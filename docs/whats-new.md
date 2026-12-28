@@ -20,6 +20,15 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-beta.1
+
+In the source, but not on npm yet.
+
+Removed:
+
+- The **Seen** marks in the [list of changed stories](./sharing/compare.md#the-stories-that-changed), and the count of the
+  stories you opened. They stayed in one browser, so nobody else could tell what was reviewed
+
 ## 0.1.0-beta.1
 
 Changed since 0.1.0-alpha.10:

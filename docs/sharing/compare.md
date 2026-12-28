@@ -187,8 +187,6 @@ that the branch changed since it forked from that git ref. Link to the page from
   components that use a changed one.
 - A click opens the story in the comparison above, if there is a catalog to compare with. The bar over the
   story steps through the others.
-- The stories you opened are marked as **Seen**, in your browser only. The marks start anew when the branch
-  gets another commit.
 - The sidebar marks the same stories, and can show the new and modified ones only.
 
 The list comes from the files that git says changed and from what the story files import, style sheets

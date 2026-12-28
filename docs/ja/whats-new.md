@@ -22,6 +22,15 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-beta.1 より後 {#after-010-beta1}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の機能を外しました。
+
+- [変わったストーリーの一覧](./sharing/compare.md#the-stories-that-changed)で、開いたストーリーに付いていた「確認済み」の印と、
+  その件数。印は 1 つのブラウザーにしか残らず、どこまでレビューしたかをほかの人には伝えられませんでした
+
 ## 0.1.0-beta.1 {#010-beta1}
 
 0.1.0-alpha.10 から、次の動作が変わりました。
@@ -516,4 +525,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 83e98daef664 -->
+<!-- translated from: 0dab814ae224 -->

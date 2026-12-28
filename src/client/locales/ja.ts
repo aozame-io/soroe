@@ -551,13 +551,11 @@ export const ja = {
   'No story uses these changed files:':
     '変更された次のファイルは、どのストーリーでも使われていません:',
   'Related stories': '関係するストーリー',
-  Seen: '確認済み',
   'Their component, its styles or the story file changed.':
     'コンポーネントかそのスタイル、またはストーリーのファイルが変わりました。',
   'Their story files were added.': 'ストーリーのファイルが追加されました。',
   'They use something that changed.': '変わったものを使っています。',
   'What changed since `{ref}`.': '`{ref}` からの変更です。',
-  '{i} of {n} seen': '{n} 件中 {i} 件を確認済み',
   'All components': 'すべてのコンポーネント',
   'All stories': 'すべてのストーリー',
   Group: 'グループ',
