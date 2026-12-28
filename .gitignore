@@ -44,3 +44,6 @@ bench/*/results*/
 .sodatsu
 .sodatsu-cache
 site/.vitepress/dev-report
+
+# 試験が例の中に一時的に作るプロジェクト。並んで走る knip・lint が拾わないように
+examples/*/.tmp-*/
