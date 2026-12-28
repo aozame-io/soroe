@@ -38,7 +38,6 @@ const preview = definePreview({
     a11y: { test: 'error' },
     // Panels that only some stories need
     reactRouter: { disable: true },
-    baseline: { disable: true },
     controls: { presetColors: ['#5b5bd6', '#1f7a4d', '#b8420f', '#23262f'] },
     docs: { toc: { headingSelector: 'h2, h3', title: 'On this page' } },
     backgrounds: {

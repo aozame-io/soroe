@@ -68,10 +68,6 @@ npm view @soroe/soroe dist-tags
   [何を入れればよいか](./get-started/frameworks/vue.md)がエラーに出るようにした
 - フレームを使うストーリーが 1 つもなくなっても、[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) が前に保存したフレームを残していた
 
-次のものはソースにはありますが、まだ npm にはありません。アドオンの[スライド](./writing-docs/slides.md)、
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)です。
-
 ## 0.1.0-alpha.9 {#010-alpha9}
 
 0.1.0-alpha.8 から、カタログに次のものが増えました。
@@ -516,4 +512,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 5cf6fa93fbef -->
+<!-- translated from: 78785eb48579 -->

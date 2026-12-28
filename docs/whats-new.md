@@ -68,9 +68,6 @@ Fixed:
   It now says [what to install](./get-started/frameworks/vue.md)
 - [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) removes the saved frames when no story names one any more
 
-Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md).
-
 ## 0.1.0-alpha.9
 
 Added to the catalog since 0.1.0-alpha.8:

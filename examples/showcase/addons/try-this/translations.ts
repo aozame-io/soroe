@@ -131,8 +131,6 @@ export const translations: Record<string, Record<string, string>> = {
       '背景のメニュー: Paper・Mint・Night の上に置いたり、グリッドを重ねたりできます。',
     'Turn off "Run when a story opens" in the panel: stories then wait until you press Run.':
       'パネルの「ストーリーを開いたら実行」をオフにすると、「実行」を押すまでストーリーが待ちます。',
-    'Docs, above the stories: every screen the tests pass through, drawn as a flow.':
-      'ストーリーの上にあるドキュメントには、テストが通る画面が流れ図で並びます。',
     'Viewport menu: look at it on a phone, or choose Custom size and drag the edges.':
       'ビューポートのメニュー: スマートフォンの大きさで見たり、「自由なサイズ」を選んで端をドラッグしたりできます。',
     'In a device, from any side': '端末の枠に入れて、好きな角度から',
@@ -160,15 +158,6 @@ export const translations: Record<string, Record<string, string>> = {
       '印刷用のスタイルにすると、紙に出さないボタンが消えます。',
     'Press the button, then open Console: the messages of the story, without the browser tools.':
       'ボタンを押してコンソールを開くと、ブラウザーの開発者ツールを使わずに、ストーリーの出力を読めます。',
-    'Baseline checks': 'Baseline の確認',
-    'New CSS: open Baseline. It lists what some browsers do not support yet.':
-      'New CSS: Baseline を開くと、まだ対応していないブラウザーがある機能が並びます。',
-    'Show on the canvas outlines the elements that use a feature.':
-      '「キャンバスに表示」を押すと、その機能を使っている要素が枠で囲まれます。',
-    'corner-shape is under "covered", because it stands inside @supports.':
-      'corner-shape は @supports の中にあるので、「対策済み」に入ります。',
-    'Widely Available: nothing to report. With `test: "error"`, `soroe test` keeps it that way.':
-      'Widely Available: 指摘はありません。`test: "error"` を付けると、指摘が出たときに `soroe test` が失敗します。',
     'When a test fails': 'テストが失敗したとき',
     'Open Interactions: the failed check shows the expected and the received value.':
       'インタラクションを開くと、失敗した確認に、期待した値と実際の値が出ます。',
@@ -314,8 +303,6 @@ export const translations: Record<string, Record<string, string>> = {
       '背景菜单：在 Paper、Mint 或 Night 背景上查看，也可以显示网格。',
     'Turn off "Run when a story opens" in the panel: stories then wait until you press Run.':
       '在面板中关闭“打开故事时运行”：故事会等到您按下“运行”才开始。',
-    'Docs, above the stories: every screen the tests pass through, drawn as a flow.':
-      '故事上方的文档：以流程图展示测试经过的每个界面。',
     'Viewport menu: look at it on a phone, or choose Custom size and drag the edges.':
       '视口菜单：以手机尺寸查看，或选择“自定义尺寸”并拖动边缘。',
     'In a device, from any side': '放进设备，从任意角度查看',
@@ -342,15 +329,6 @@ export const translations: Record<string, Record<string, string>> = {
     'Print styles: the button is not on paper.': '打印样式：按钮不会出现在纸上。',
     'Press the button, then open Console: the messages of the story, without the browser tools.':
       '点击按钮，然后打开“控制台”：无需浏览器开发者工具即可查看故事的输出。',
-    'Baseline checks': 'Baseline 检查',
-    'New CSS: open Baseline. It lists what some browsers do not support yet.':
-      'New CSS：打开 Baseline，列出部分浏览器尚不支持的特性。',
-    'Show on the canvas outlines the elements that use a feature.':
-      '“在画布中显示”会标出使用该特性的元素。',
-    'corner-shape is under "covered", because it stands inside @supports.':
-      'corner-shape 位于 @supports 之内，因此列在“已有应对”中。',
-    'Widely Available: nothing to report. With `test: "error"`, `soroe test` keeps it that way.':
-      'Widely Available：没有问题。设置 `test: "error"` 后，一旦出现问题 `soroe test` 就会失败。',
     'When a test fails': '测试失败时',
     'Open Interactions: the failed check shows the expected and the received value.':
       '打开“交互”：失败的检查会显示期望值和实际值。',

@@ -155,7 +155,7 @@ if (end.status !== 'passed') console.warn(end.error);
 resolves to the story's `component`, `args`, `argTypes` and `parameters`, with `prepare(context)`, which runs its
 loaders and `beforeEach`, and `render(changes, context, loaded)`, which draws it with its decorators and `changes`
 over its args. `createElement(type, props)` makes an element with the catalog's own JSX renderer (React, Preact or
-hono/jsx; it throws with any other). The [compose addon](../writing-stories/compose-screens.md) is built on the two.
+hono/jsx; it throws with any other).
 
 ### Args of a story frame
 

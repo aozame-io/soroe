@@ -9,7 +9,6 @@
 | [インタラクションテスト](./interaction-testing.md)   | ストーリーの play 関数と `.test()` による動作              |
 | [アクセシビリティテスト](./accessibility-testing.md) | 描画したストーリーに対する axe-core のルール               |
 | [ビジュアルテスト](./visual-testing.md)              | 承認済みの基準画像とピクセル単位で比べたスクリーンショット |
-| [Baseline の確認](./baseline.md)                     | まだ多くのブラウザーでは使えない HTML と CSS の機能        |
 
 [テストカバレッジ](./test-coverage.md)は、ストーリーが自分のコードのどこを実行したかを示します。
 
@@ -57,4 +56,4 @@ React などのライブラリは開発サーバーと同じ開発用コード�
 ビルドの失敗や Chrome が無いなどの理由でテストを実行できなかったときは、そのことがウィジェットに出ます。理由は
 **エラーの全文を見る**で確かめられます。Chrome が見つからないときは `BUN_CHROME_PATH` を設定してください（[CI でのテスト](./in-ci.md)）。
 
-<!-- translated from: d6aabccb6b61 -->
+<!-- translated from: 9b73f7998e4a -->

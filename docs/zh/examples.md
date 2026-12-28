@@ -14,7 +14,7 @@
 - [伪类状态](./addons/bundled/pseudo-states.md)、[设计稿](./addons/bundled/design.md)、[标签徽章](./addons/bundled/tag-badges.md)和[链接](./addons/bundled/links.md)
 - [类似 DevTools 的工具](./addons/bundled/devtools.md)：指针所指元素的样式、减弱动态效果、控制台
 - [MDX 页面](./writing-docs/mdx.md)，以及显示在[同一侧边栏中](./sharing/composition.md)的 Vue 和 Svelte 目录
-- [Baseline 检查](./writing-tests/baseline.md)、[界面流程图](./writing-docs/screen-flows.md)、标尺和[取色器](./essentials/color-picker.md)、设备边框，以及一个失败的测试
+- 标尺和[取色器](./essentials/color-picker.md)、设备边框，以及一个失败的测试
 - [变更涉及的故事列表，以及每个故事变更前后的对比](./sharing/compare.md)：展示目录按拉取请求预览的方式构建
 
 其中的 **Guide / Everything to try** 页面列出了所有功能以及可以试用它的故事，还说明了哪些功能只能在开发服务器上使用。
@@ -64,4 +64,4 @@
 | [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 温暖的深棕色，橙色强调色，带徽标图片                         |
 | [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | 像素网络字体，藏青加黄色，更大的文字，没有圆角               |
 
-<!-- translated from: 06dcc3055cd4 -->
+<!-- translated from: 0dbaabb78c62 -->

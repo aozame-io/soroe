@@ -152,7 +152,7 @@ if (end.status !== 'passed') console.warn(end.error);
 
 `loadStory(id)` も Soroe 独自で、あるストーリーを別のストーリーが自分の一部として描けるように読み込みます。結果には、そのストーリーの `component`、`args`、`argTypes`、`parameters` と、2 つの関数が入っています。
 `prepare(context)` はそのストーリーのローダーと `beforeEach` を実行します。`render(changes, context, loaded)` は、args に `changes` を重ね、デコレーターを付けて描きます。
-`createElement(type, props)` は、カタログ自身の JSX レンダラー（React、Preact、hono/jsx）で要素を作ります。ほかのレンダラーではエラーを投げます。[compose アドオン](../writing-stories/compose-screens.md)は、この 2 つを使って作られています。
+`createElement(type, props)` は、カタログ自身の JSX レンダラー（React、Preact、hono/jsx）で要素を作ります。ほかのレンダラーではエラーを投げます。
 
 ### ストーリーの iframe の args {#args-of-a-story-frame}
 
@@ -194,4 +194,4 @@ resetFrameArgs(frame, ['disabled']);
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: e2891424f0ab -->
+<!-- translated from: dfa8c50abb4a -->

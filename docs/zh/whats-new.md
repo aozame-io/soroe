@@ -56,8 +56,6 @@ npm view @soroe/soroe dist-tags
 - 在只安装了 TypeScript 7 的项目中，props 使用包中类型的 Vue 组件会因为看不出原因的错误而失败。现在错误信息会说明[需要安装什么](./get-started/frameworks/vue.md)
 - 不再有故事使用任何画框时，[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) 仍会留下以前保存的画框。现在会将其删除
 
-以下插件已在源代码中，但尚未发布到 npm：[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
-
 ## 0.1.0-alpha.9 {#010-alpha9}
 
 自 0.1.0-alpha.8 以来，目录的新增内容：
@@ -411,4 +409,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 5cf6fa93fbef -->
+<!-- translated from: 78785eb48579 -->

@@ -21,8 +21,7 @@ coffee shop with the React [addons](./addons/index.md) turned on. A **Try this**
 - [DevTools-like tools](./addons/bundled/devtools.md): styles under the pointer, reduced motion, the console
 - [MDX pages](./writing-docs/mdx.md), and the Vue and Svelte catalogs
   [in the same sidebar](./sharing/composition.md)
-- [Baseline checks](./writing-tests/baseline.md), [screen flows](./writing-docs/screen-flows.md), rulers and the
-  [color picker](./essentials/color-picker.md), device frames, and a test that fails
+- Rulers and the [color picker](./essentials/color-picker.md), device frames, and a test that fails
 - [the stories a change touched, and each of them before and after](./sharing/compare.md): the showcase is built
   like the preview of a pull request
 
