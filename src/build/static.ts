@@ -5,6 +5,7 @@ import { BuildError } from '../bundler/buildError';
 import { pruneCompileCache } from '../bundler/compileCache';
 import { writeManagerEntry } from '../config/addonEntries';
 import { loadConfig, type ConfigOverrides, type ResolvedConfig } from '../config/config';
+import { tellNotes } from '../config/configFile';
 import { copyStaticDirs } from '../config/staticDirs';
 import type { CoverageFilter } from '../coverage/report';
 import { buildIndex } from '../indexer/indexer';
@@ -122,6 +123,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     throw new Error('--check writes no output: give --stats-json a folder');
   const t0 = performance.now();
   const config = await withVite(await loadConfig(cwd, overrides), 'production');
+  tellNotes(config);
   // before any work: the answer does not depend on the build
   if (check !== true)
     assertRemovable(config.outDir, [config.root, process.cwd()], '`outDir` or `-o`');

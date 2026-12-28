@@ -8,6 +8,7 @@ import { relative } from 'node:path';
 import { invalidateManager, VERSION, writePreviewEntry } from '../build/builder';
 import { addonManagers } from '../config/addonEntries';
 import type { ResolvedConfig } from '../config/config';
+import { tellNotes } from '../config/configFile';
 import { buildIndex } from '../indexer/indexer';
 import { log } from '../log';
 import { publishedIndex } from '../options/catalogFormat';
@@ -59,6 +60,7 @@ export function rebuilder(state: DevState, parts: Parts) {
   const reloadConfig = async (): Promise<void> => {
     const before = JSON.stringify(state.config.mocks);
     state.config = await parts.loadConfig();
+    tellNotes(state.config);
     state.rules = proxyRules(state.config.vite);
     if (JSON.stringify(state.config.mocks) !== before)
       log.warn('mocks changed: restart the dev server');

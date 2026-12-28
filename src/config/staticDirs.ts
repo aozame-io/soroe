@@ -6,7 +6,8 @@
 import { cp, mkdir, stat } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 
-import { isRecord } from '../guards';
+import { read } from '../model/read';
+import { StaticDirs } from '../options/configModels';
 
 export type StaticDirEntry = string | { from: string; to: string };
 /** Absolute `from`; `to` always starts and ends with `/`. */
@@ -18,15 +19,8 @@ function mountPoint(to: string): string {
 }
 
 /** Keeps the entries that have the right shape (config files are user input). */
-export function toStaticDirEntries(value: unknown): StaticDirEntry[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.flatMap((v): StaticDirEntry[] => {
-    if (typeof v === 'string') return [v];
-    if (isRecord(v) && typeof v['from'] === 'string' && typeof v['to'] === 'string')
-      return [{ from: v['from'], to: v['to'] }];
-    return [];
-  });
-}
+export const toStaticDirEntries = (value: unknown): StaticDirEntry[] | undefined =>
+  read(StaticDirs, value);
 
 export type StaticDirsHook = (
   entries: StaticDirEntry[],

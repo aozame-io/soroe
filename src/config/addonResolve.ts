@@ -19,7 +19,7 @@ import { MDX_ADDON } from '../indexer/mdxAddon';
 import { type StoriesHook, toStoriesHook } from '../indexer/storiesSpec';
 import { log } from '../log';
 import { type ManifestsHook, manifestsHook } from '../manifest/hook';
-import type { AddonEntry, Features } from '../options/define';
+import type { AddonEntry } from '../options/define';
 import { ownPath, PACKAGE_ROOT } from '../ownPaths';
 import type { ServerChannel } from '../status/serverChannel';
 import { type StaticDirsHook, toStaticDirsHook } from './staticDirs';
@@ -281,20 +281,4 @@ export async function resolveAddons(
   });
   const builtin = new Set(BUILTIN_ADDONS.map((a) => a.id));
   return [...byId.values()].filter((a) => !builtin.has(a.id) || features[a.id] !== false);
-}
-
-/** `features` from a config file: only boolean values are kept. */
-export function toFeatures(value: unknown): Features | undefined {
-  if (!isRecord(value)) return undefined;
-  return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
-}
-
-/** `addons` from a config file: names, or `{ name, options }`. */
-export function toAddons(value: unknown): AddonEntry[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.flatMap((v: unknown): AddonEntry[] => {
-    if (typeof v === 'string') return [v];
-    if (!isRecord(v) || typeof v['name'] !== 'string') return [];
-    return [{ name: v['name'], options: isRecord(v['options']) ? v['options'] : undefined }];
-  });
 }

@@ -24,6 +24,13 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
+Changed:
+
+- `soroe dev` and `soroe build` [warn about config values they cannot use](./api/main-config.md), with the file, the option and the
+  reason. They were left out without a word before. A title of more than 500 characters is cut
+- One wrong value in `env`, `define`, or a list of the config no longer turns off the others
+- `--port` refuses anything but a whole number from 0 to 65535, and options that need a value refuse an empty one
+
 Removed:
 
 - `soroe figma pull`, and the switch in the [Design panel](./addons/bundled/design.md) that laid a design over the story. The

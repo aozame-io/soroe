@@ -7,8 +7,14 @@
  * and their title is put under the ref's title, so the sidebar, search and keyboard
  * navigation treat them like local entries.
  */
+import { boolean, check, guard, pipe } from '#vendor/valibot.js';
+
 import { sanitize } from '../csf/csf';
 import { isRecord, stringOr } from '../guards';
+import { fieldsOf, kept, Table } from '../model/lists';
+import { Address, Title } from '../model/names';
+import { read } from '../model/read';
+import { text } from '../model/text';
 import type { IndexEntry, StoryIndex } from '../types';
 
 /** A ref as written in `soroe.config.ts`. */
@@ -54,13 +60,13 @@ function toTitle(key: string): string {
 const CREDENTIALS = /^(?<scheme>https?:\/\/)(?<credentials>[^/@]+)@/u;
 
 function base64(credentials: string): string {
-  let text = credentials;
+  let plain = credentials;
   try {
-    text = decodeURIComponent(credentials);
+    plain = decodeURIComponent(credentials);
   } catch {
     // Not percent-encoded after all: send it as written
   }
-  return btoa(String.fromCodePoint(...new TextEncoder().encode(text)));
+  return btoa(String.fromCodePoint(...new TextEncoder().encode(plain)));
 }
 
 /** Takes the user and password out of a url: browsers refuse to fetch or embed urls that have them. */
@@ -91,27 +97,45 @@ export function isRefUrl(url: string): boolean {
   return /^https?:\/\//iu.test(url) || !/^[a-z][a-z\d+.-]*:/iu.test(url);
 }
 
-/** Validates `refs`: invalid or disabled (`false`, `disable: true`) refs are dropped. */
-export function toRefs(value: unknown): Ref[] {
-  if (!isRecord(value)) return [];
-  return Object.entries(value).flatMap(([key, raw]) => {
-    if (!isRecord(raw) || raw['disable'] === true) return [];
-    const url = stringOr(raw['url']);
-    const id = sanitize(key);
-    if (url === undefined || url === '' || id === '' || !isRefUrl(url)) return [];
+/** A ref that says nothing but that it is off: no mistake to tell of. */
+const isOff = (raw: unknown): boolean =>
+  raw === false || (isRecord(raw) && raw['disable'] === true);
+
+const RefModel = pipe(
+  fieldsOf({
+    title: Title,
+    url: pipe(
+      Address,
+      check((url) => isRefUrl(url), 'expected an address with https:// or a path, without spaces'),
+    ),
+    expanded: boolean(),
     // The manager reads back what the server wrote: there the header is already split off
-    const authorization = stringOr(raw['authorization']);
-    return [
-      {
-        id,
-        title: stringOr(raw['title'], toTitle(key)),
-        ...splitCredentials(url.replace(/\/+$/u, '')),
-        expanded: raw['expanded'] !== false,
-        ...(authorization === undefined ? {} : { authorization }),
-      },
-    ];
-  });
+    authorization: text('Authorization', { min: 1, max: 8192 }),
+  }),
+  guard((v): v is typeof v & { url: string } => v.url !== undefined, 'it has no `url` to use'),
+);
+
+/** The ref at `key`: none when it is off, has no name that can stand in an address, or does not fit. */
+function toRef(key: string, raw: unknown): Ref[] {
+  const id = sanitize(key);
+  if (id === '' || isOff(raw)) return [];
+  const [ref] = kept(RefModel, key, raw);
+  if (ref === undefined) return [];
+  const { title, url, expanded, authorization } = ref;
+  return [
+    {
+      id,
+      title: title ?? toTitle(key),
+      ...splitCredentials(url.replace(/\/+$/u, '')),
+      expanded: expanded !== false,
+      ...(authorization === undefined ? {} : { authorization }),
+    },
+  ];
 }
+
+/** Validates `refs`: invalid or disabled (`false`, `disable: true`) refs are dropped. */
+export const toRefs = (value: unknown): Ref[] =>
+  Object.entries(read(Table, value) ?? {}).flatMap(([key, raw]) => toRef(key, raw));
 
 /** `compare` in `soroe.config.ts`: the catalog to compare this one with. */
 export type CompareConfig = {
@@ -169,12 +193,10 @@ export function parseCompareFlag(flag: string): CompareConfig {
 
 /** `refs` as the config file has them, by id. A dropped ref stays as `false`: it also turns off the
  * dependency's catalog of that name. */
-export function toRefConfigs(value: unknown): Record<string, Ref | false> | undefined {
-  if (!isRecord(value)) return undefined;
-  return Object.fromEntries(
-    Object.entries(value).map(([key, raw]) => [sanitize(key), toRefs({ [key]: raw })[0] ?? false]),
+export const toRefConfigs = (value: Record<string, unknown>): Record<string, Ref | false> =>
+  Object.fromEntries(
+    Object.entries(value).map(([key, raw]) => [sanitize(key), toRef(key, raw)[0] ?? false]),
   );
-}
 
 /** Index files to try, newest format first (`stories.json` is Storybook 6). */
 export function indexUrls(ref: Ref): string[] {

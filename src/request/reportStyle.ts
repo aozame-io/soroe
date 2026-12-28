@@ -8,11 +8,11 @@ import { themes, themeToCssVars, type ThemeVars } from '../theming';
 
 /** Names vendor/ui/tokens.css (Najimu) gives a value that a theme does not set: [light, dark]. */
 export const REPORT_STATUS_COLORS: Record<string, [light: string, dark: string]> = {
-  '--soroe-danger': ['#991e3b', '#ff93a9'],
+  '--soroe-danger': ['#821932', '#ff93a9'],
   '--soroe-danger-soft': ['#fdecee', '#3d1f26'],
-  '--soroe-success': ['#075d36', '#7fd4a0'],
+  '--soroe-success': ['#064e2d', '#7fd4a0'],
   '--soroe-success-soft': ['#e6f6ec', '#17382a'],
-  '--soroe-warning': ['#724a00', '#f2b26b'],
+  '--soroe-warning': ['#5d3d00', '#f2b26b'],
   '--soroe-warning-soft': ['#fff3d6', '#3a2e14'],
 };
 

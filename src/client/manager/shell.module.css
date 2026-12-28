@@ -408,11 +408,16 @@
   }
 }
 
-/* panel */
+/* panel: gray as the sidebar in the light colors of Soroe. Its heads are on `surface` (Najimu's `PanelHead`, the controls table), the
+   fields keep `input-bg` */
 .panel {
+  /* stylelint-disable-next-line soroe/known-tokens -- one background for all heads in the panel, those of Najimu's `PanelHead` too */
+  --soroe-surface: var(--soroe-panel-bg);
+
   display: flex;
   flex-direction: column;
   min-height: 0;
+  background: var(--soroe-surface);
   border-top: 1px solid var(--soroe-border);
 }
 
@@ -608,7 +613,7 @@
   grid-column: 2;
   min-width: 0;
   overflow: auto;
-  background: var(--soroe-surface);
+  background: var(--soroe-panel-bg);
 }
 
 .app.is-narrow .page {
@@ -625,7 +630,7 @@
   inset: 0;
   display: none;
   overflow: auto;
-  background: var(--soroe-surface);
+  background: var(--soroe-panel-bg);
 }
 
 .app.is-over-canvas .over-canvas {

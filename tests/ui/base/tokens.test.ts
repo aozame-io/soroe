@@ -1,7 +1,7 @@
 /** The base themes of `@soroe/soroe/theming` are public, so they hold the colors of the screens once more. */
 import { expect, test } from 'bun:test';
 
-import { create, themes } from '../../../src/theming';
+import { create, themes, themeToCssVars } from '../../../src/theming';
 import { resolveToken, tokensOf } from '../readTokens';
 
 /** `color-mix(in srgb,<hex>N%,<hex>)` as the color it gives. */
@@ -25,6 +25,7 @@ test.each(['light', 'dark'] as const)(
     const pairs: Record<string, string> = {
       '--soroe-bg': vars.appBg,
       '--soroe-surface': vars.appContentBg,
+      '--soroe-panel-bg': themeToCssVars(vars)['--soroe-panel-bg'] ?? '',
       '--soroe-surface-hover': vars.appHoverBg,
       '--soroe-border': vars.appBorderColor,
       '--soroe-text': vars.textColor,

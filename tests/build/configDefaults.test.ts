@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { loadConfig } from '../../src/config/config';
+import { toUserConfig } from '../../src/config/userConfig';
 import { toStoriesEntries } from '../../src/indexer/storiesSpec';
-import { toTagsOptions } from '../../src/options/tagsOptions';
 
 const made: string[] = [];
 afterAll(async () => {
@@ -95,7 +95,9 @@ describe('manager file', () => {
   );
 });
 
-describe('toTagsOptions (config `tags`)', () => {
+describe('config `tags`', () => {
+  const toTagsOptions = (tags: unknown) => toUserConfig({ tags }).tags;
+
   test('keeps the known options of each tag', () => {
     expect(
       toTagsOptions({

@@ -3,12 +3,8 @@ import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { loadConfig } from '../../src/config/config';
-import {
-  mergeVisualSettings,
-  modeSlug,
-  toViewport,
-  toVisualSettings,
-} from '../../src/visual/visualSettings';
+import { toViewport, toVisualSettings } from '../../src/visual/visualModel';
+import { mergeVisualSettings, modeSlug } from '../../src/visual/visualSettings';
 
 describe('visual settings', () => {
   test('keeps valid values and drops the rest', () => {
@@ -35,7 +31,7 @@ describe('visual settings', () => {
       maxDiffPixelRatio: 0.01,
       mask: ['.clock'],
     });
-    expect(toVisualSettings({ delay: -1, viewports: [], mask: [1] })).toEqual({});
+    expect(toVisualSettings({ delay: -1, viewports: [], mask: [1] })).toEqual({ mask: [] });
     expect(toVisualSettings(false)).toEqual({ disable: true });
     expect(toVisualSettings('nope')).toEqual({});
   });
