@@ -69,7 +69,7 @@ jobs:
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml .github/actions scripts/e2eLibraries.ts scripts/vendor.ts scripts/vendor scripts/bundleTypes.ts)
           stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
-          e2e=(src packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla
+          e2e=(src packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla tests/releases.ts tests/fixtures/released
             ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
             ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts')
           decide() {
@@ -297,6 +297,10 @@ jobs:
       - run: mise run "test:e2e:$MODE"
         env:
           MODE: ${{ matrix.mode }}
+      # npm に出した版のカタログと比べられるか。画面が読む形を変えて昔のカタログが開けなくなったら、変えた PR で気づくため。
+      # ビルドしたものどうしなので、ビルドの側で 1 度だけ
+      - if: matrix.mode == 'build'
+        run: mise run test:releases
       - &e2e-report
         name: 落ちたときは Playwright のレポートとトレースを残す
         if: failure()

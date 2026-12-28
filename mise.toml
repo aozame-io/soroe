@@ -602,6 +602,12 @@ depends = ["setup", "e2e:chromium"]
 # 段を選ぶなら `mise run test:idle -- saves restart`
 run = "bun tests/devIdle.ts"
 
+[tasks."test:releases"]
+description = "npm に出した版で作ったカタログを、いまの Soroe の比較（compare）で開いて確かめる（tests/releases.ts）。昔のカタログが読めるか、args・globals・スクロールが揃うか、逆向きも読めるか"
+depends = ["setup", "e2e:chromium"]
+# 版は npm の一覧から選ぶ。決めた版だけなら `mise run test:releases -- 0.0.3 0.0.4`
+run = "bun tests/releases.ts"
+
 [tasks."test:oss"]
 description = "実物の OSS のカタログ（Ark UI・Radix・Spectrum Web Components）が、Soroe でビルドでき、ストーリーが揃い、時間の上限（bench/oss/budget.json）に収まるか。先に bench/oss の setup.ts が要る。毎日の実行が回す"
 depends = ["setup"]

@@ -12,13 +12,14 @@ import { log } from '../log';
 import { collectManifest } from '../manifest/build';
 import { buildManifests } from '../manifest/files';
 import { buildSearch } from '../manifest/searchBuild';
+import { publishedIndex } from '../options/catalogFormat';
 import type { ShareConfig } from '../options/share';
 import { changedReviews, reviewPoints } from '../review/changed';
 import { SEARCH_FILE } from '../search/parts';
 import type { StoryIndex } from '../types';
 import type { VisualSettings } from '../visual/visualSettings';
 import { withVite } from '../vite';
-import { buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { buildManager, bundlePreview, VERSION, writePreviewHtml } from './builder';
 import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './edge';
 import { managerHtml } from './managerHtml';
 import { assertRemovable } from './removable';
@@ -179,7 +180,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
           ] as [string, string],
         ]),
     ['iframe.html', preview.html],
-    ['index.json', JSON.stringify(index)],
+    ['index.json', publishedIndex(index, VERSION)],
     ...(manager?.files ?? []),
     ...preview.files,
     ...astro,

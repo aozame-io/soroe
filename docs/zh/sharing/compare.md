@@ -83,6 +83,32 @@ export default defineConfig({
 第二个是自 `v2.0` 以来更改的故事。审查页面上有与比较相同的时间点列表，侧边栏标记所选时间点的故事，从页面打开的故事
 会与该时间点比较。对于没有 ref 的目录，页面会说明它没有列表。列表需要 git 历史，所以只在使用 `--review` 时写出。
 
+### 与任意版本比较 {#every-release}
+
+要与任意一次发布比较，请为每次发布在单独的地址上发布一次目录，之后就让它留在那里。你的目录只保存地址的列表，
+因此不会随着发布次数增多而变大。配置是 TypeScript，可以从 git 标签生成列表，最新的排在最前：
+
+```ts file=soroe.config.ts project=releases
+import { defineConfig } from '@soroe/soroe';
+
+const tags = await Bun.$`git tag --list 'v*' --sort=-v:refname`.text();
+const releases = tags.split('\n').filter((tag) => tag !== '');
+
+export default defineConfig({
+  compare: [
+    { url: 'https://design.example.com/main', title: 'main' },
+    ...releases.map((tag) => ({
+      url: `https://design.example.com/${tag}`,
+      title: tag,
+      ref: tag,
+    })),
+  ],
+});
+```
+
+新的标签无需修改配置，下次构建时就会出现在列表中。构建需要标签：在 GitHub Actions 中，请为 `actions/checkout`
+设置 `fetch-depth: 0`。
+
 ### 构建过去的目录 {#building-the-catalogs-from-before}
 
 Soroe 不会构建它们：每个目录都需要其提交对应的依赖。如果每次发布都已经公开了目录，把这些地址写进 `compare`，
@@ -101,6 +127,18 @@ bunx soroe preview -o review
 
 每一个都是完整的目录，所以每增加一个时间点，要上传的文件夹就增大一次构建的大小。标签不会改变：在 CI 中，
 把标签的目录放进以提交为键的缓存，就只需重新构建当前分支和 `main`。
+
+### 由旧版本构建的目录 {#catalogs-of-older-versions}
+
+发布的目录会保持构建时的样子，因此构建它的 Soroe 版本可能比你的旧。不需要重新构建：0.0.1 以来所有版本的目录都可以比较。
+Soroe 的每次更改，都会用已发布版本构建的目录进行测试。
+
+_在 0.1.0-beta.1 之后新增（[新增内容](../whats-new.md)）。_ 目录会在 `index.json` 中写明由哪个版本构建。当两边可能因为你的更改以外的
+原因而不同时，故事上方的栏会说明：
+
+- **有 arg 未能传到。** 位于其他源的目录通过地址得到你的 args，而地址无法传递某些字符，例如 `<` 和 `/`。在 0.1.0-alpha.10
+  之前构建的目录，也不接受地址中 ASCII 以外的文字，例如日语。要用任意 arg 比较，请从同一个源提供这些目录。
+- **另一个目录比你的更新。** 它由你的 Soroe 不认识的版本构建。
 
 ## 用于 pull request {#for-a-pull-request}
 
@@ -145,6 +183,6 @@ git 需要分支分出位置之前的历史记录。在 GitHub Actions 中，请
 - 如果另一个目录中没有某个故事（新增或已重命名），界面会给出提示，并只显示当前版本。组合目录中的故事和文档页不能比较。
 - 无法写入地址的 args（例如函数）在另一个版本中保持其原有的值。
 - 与你的目录同源的目录（例如上面的 `before` 文件夹）会与你的滚动同步移动；如果它是用 Soroe 构建的，切换到其他故事时也不会重新加载。
-  位于其他源的目录会在每次切换故事时重新加载，滚动时也会稍晚一点跟上；这种情况下，一起滚动需要两边都使用此版本的 Soroe：与旧版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
+  位于其他源的目录会在每次切换故事时重新加载，滚动时也会稍晚一点跟上；这种情况下，一起滚动需要两边都使用 Soroe 0.0.4 或更高版本：与更旧的版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
 
-<!-- translated from: 555d8133453f -->
+<!-- translated from: f82d0870fe89 -->

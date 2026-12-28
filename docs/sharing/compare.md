@@ -95,6 +95,33 @@ list of points as the comparison, the sidebar marks the stories of the chosen on
 from the page is compared with that point. For a catalog without a ref, the page says that it has no list.
 The lists are only written with `--review`, because they need the git history.
 
+### Every release
+
+To compare with any release, publish the catalog of each release once, at an address of its own, and leave it
+there. Your catalog only holds the list of addresses, so it does not get larger with each release. The config
+is TypeScript and can make the list from the git tags, newest first:
+
+```ts file=soroe.config.ts project=releases
+import { defineConfig } from '@soroe/soroe';
+
+const tags = await Bun.$`git tag --list 'v*' --sort=-v:refname`.text();
+const releases = tags.split('\n').filter((tag) => tag !== '');
+
+export default defineConfig({
+  compare: [
+    { url: 'https://design.example.com/main', title: 'main' },
+    ...releases.map((tag) => ({
+      url: `https://design.example.com/${tag}`,
+      title: tag,
+      ref: tag,
+    })),
+  ],
+});
+```
+
+A new tag is then in the list at the next build, with no change to the config. The build needs the tags: in
+GitHub Actions, get them with `fetch-depth: 0` in `actions/checkout`.
+
 ### Building the catalogs from before
 
 Soroe does not build them: each needs the dependencies of its own commit. If each release already
@@ -116,6 +143,20 @@ bunx soroe preview -o review
 Each is a whole catalog, so the folder to upload grows by the size of one build for each point. A tag
 never changes: in CI, keep its catalog in a cache keyed by the commit, and only the current branch and
 `main` are built again.
+
+### Catalogs of older versions
+
+A published catalog stays as it was built, so the version of Soroe that made it can be older than yours. You do
+not have to build it again: catalogs of every version since 0.0.1 can be compared. Each change to Soroe is
+tested against catalogs built with the released versions.
+
+_Added after 0.1.0-beta.1 ([what's new](../whats-new.md))._ A catalog says in its `index.json` which version made it.
+The bar over the story says when the two sides may differ for another reason than your change:
+
+- **An arg did not arrive.** A catalog on another origin gets your args through its address, which cannot
+  carry some characters, such as `<` and `/`. Catalogs built before 0.1.0-alpha.10 do not take text outside
+  ASCII there either, such as Japanese. To compare with any arg, serve the catalogs from one origin.
+- **The other catalog is newer than yours.** It was built with a version of Soroe that yours does not know.
 
 ## For a pull request
 
@@ -172,6 +213,6 @@ git needs the history back to where the branch forked. In GitHub Actions, get it
   version.
 - A catalog on the same origin as yours, such as the `before` folder above, scrolls in step with yours,
   and shows another story without loading again when Soroe built it. A catalog on another origin loads
-  again for each story and follows your scrolling a moment later, and scrolling together needs this
-  version of Soroe on both sides there: with an older one, or with a Storybook build, each side scrolls
+  again for each story and follows your scrolling a moment later, and scrolling together needs Soroe 0.0.4
+  or later on both sides there: with an older one, or with a Storybook build, each side scrolls
   on its own. Areas that scroll inside a story always do.

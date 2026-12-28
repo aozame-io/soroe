@@ -20,6 +20,10 @@ export const zhCn: Messages = {
   'The list of stories could not be loaded.': '无法加载故事列表。',
   'Loading “{title}”…': '正在加载“{title}”…',
   'Could not load “{title}” from {url}.': '无法从 {url} 加载“{title}”。',
+  '“{title}” was built with a newer Soroe than this catalog, so it may not follow everything you change here.':
+    '“{title}”由比本目录更新的 Soroe 构建，此处的部分更改可能不会反映到其中。',
+  '“{title}” may still show its own value of {args}: an address cannot carry every value to another site.':
+    '“{title}”中的 {args} 可能仍是原来的值：向其他网站传值要通过地址，有些值无法传递。',
   'This story is not in “{title}”: it is new, or was renamed.':
     '“{title}”中没有此故事：它是新增的，或已重命名。',
   '(excluded)': '（已排除）',
