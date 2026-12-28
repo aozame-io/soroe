@@ -378,6 +378,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
+          exit 1 # 仮: 落ちたときに止まるかを見る（次の push で消す）
           version_at() {
             gh api "repos/$GH_REPO/contents/package.json?ref=$1" --jq .content | base64 -d | jq -r .version
           }

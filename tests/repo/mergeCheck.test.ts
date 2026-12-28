@@ -11,7 +11,7 @@ type Job = {
   if?: string;
   needs?: string | string[];
   steps: { run: string; env: Record<string, string> }[];
-}
+};
 
 const file = join(import.meta.dir, '../../.github/workflows/ci.yml');
 const { jobs } = Bun.YAML.parse(await Bun.file(file).text()) as { jobs: Record<string, Job> };
