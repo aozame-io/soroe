@@ -13,6 +13,7 @@ import {
 import { extractMetaSource, matchStringArray } from '../csf/csfSource';
 import { sortEntriesBy } from '../csf/storySort';
 import { isRecord } from '../guards';
+import { at, noting } from '../model/notes';
 import type { Indexer } from '../options/define';
 import { svelteIndexer } from '../svelteCsf/indexer';
 import type { IndexEntry, StoryIndex } from '../types';
@@ -20,6 +21,7 @@ import { analyzeCsf, csfIndexer, titleOf, type CsfFileInfo } from './csfIndexer'
 import { applyIndexers, indexWith, type CustomIndex } from './customIndexer';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
 import { indexMdx, isMdx, mdxPages, type MetaFacts } from './mdx';
+import { shownEntries, shownMarkdown } from './shownTexts';
 import { importPathOf, type TitleSpec } from './storiesSpec';
 
 export { analyzeCsf } from './csfIndexer';
@@ -39,7 +41,7 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
       type: 'story',
       subtype: 'story',
       tags: combineTags(...projectTags, ...info.tags, ...s.tags),
-      description: markdown(s.description),
+      description: at(s.exportName, () => markdown(shownMarkdown(s.description))),
     };
     return [story, ...s.tests.map((name) => testEntry(story, name))];
   });
@@ -54,7 +56,7 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
           type: 'docs',
           tags: combineTags(...projectTags, ...info.tags, 'autodocs'),
           storiesImports: [],
-          description: markdown(info.description),
+          description: markdown(shownMarkdown(info.description)),
         },
       ]
     : [];
@@ -70,6 +72,8 @@ type Analyzed = {
   /** The meta's own tags and JSDoc, for MDX pages attached to the file. */
   meta: MetaFacts;
   sources: Record<string, string>;
+  /** What was cut in the file. */
+  notes: string[];
 };
 const analyzed = new Map<string, Analyzed>();
 
@@ -85,18 +89,21 @@ function entriesCached(
   rel: string,
   titleSpecs: Specs,
   projectTags: string[],
-): Pick<Analyzed, 'entries' | 'meta'> {
+): Pick<Analyzed, 'entries' | 'meta' | 'notes'> {
   const hit = analyzed.get(file);
   const key = `${rel}\0${JSON.stringify(titleSpecs)}\0${projectTags.join('\0')}`;
   if (hit?.code === code && hit.key === key) return hit;
   const info = analyzeCsf(code, file, rel, titleSpecs);
-  const entries = entriesForFile(info, rel, projectTags);
+  const { result: entries, notes } = noting(() => entriesForFile(info, rel, projectTags));
   const sources = Object.fromEntries(
     info.stories.flatMap((st) => (st.source === undefined ? [] : [[st.exportName, st.source]])),
   );
-  const meta = { tags: info.tags, description: markdown(info.description) };
-  analyzed.set(file, { code, key, entries, meta, sources });
-  return { entries, meta };
+  const meta = {
+    tags: info.tags,
+    description: noting(() => markdown(shownMarkdown(info.description))).result,
+  };
+  analyzed.set(file, { code, key, entries, meta, sources, notes });
+  return { entries, meta, notes };
 }
 
 type CustomHit = CustomIndex & { code: string; key: string; indexer: Indexer };
@@ -133,6 +140,7 @@ type FileResult = {
   modules: string[];
   metas: (readonly [string, MetaFacts])[];
   error?: string;
+  notes?: string[];
 };
 
 /** `:line:column` of a syntax error, as Bun's parser reports it. */
@@ -164,8 +172,13 @@ async function indexFile(
       return { entries, modules, metas: [...paths].map((p) => [p, meta]) };
     }
     const code = await Bun.file(file).text();
-    const { entries, meta } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
-    return { entries, modules: [file], metas: [[importPathOf(rel), meta]] };
+    const { entries, meta, notes } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
+    return {
+      entries,
+      modules: [file],
+      metas: [[importPathOf(rel), meta]],
+      notes: notes.map((text) => `${rel}: ${text}`),
+    };
   } catch (error) {
     return {
       entries: [],
@@ -206,11 +219,14 @@ function named(e: IndexEntry, name: string): IndexEntry {
   return { ...e, name, id: e.id.replace(/--docs$/u, `--${sanitize(name)}`) };
 }
 
-/** `files`: what the catalog imports (the preview entry's importers). */
+/**
+ * `files`: what the catalog imports (the preview entry's importers). `notes`: the texts that were too
+ * long, for `tellNotes`.
+ */
 export async function buildIndex(
   config: ResolvedConfig,
   knownFiles?: string[],
-): Promise<{ index: StoryIndex; files: string[]; errors: string[] }> {
+): Promise<{ index: StoryIndex; files: string[]; errors: string[]; notes: string[] }> {
   // As in Storybook, `stories` may match MDX pages too: they are indexed with the `docs` ones.
   const found = knownFiles ?? (await findStoryFiles(config));
   const files = found.filter((f) => !isMdx(f));
@@ -255,9 +271,11 @@ export async function buildIndex(
     importPathOf(relative(config.root, f)),
   );
   const ordered = sortEntriesBy([...entries.values()], config.storySorts, fileOrder);
+  const shown = shownEntries(ordered);
   return {
-    index: { v: 5, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
+    index: { v: 5, entries: Object.fromEntries(shown.entries.map((e) => [e.id, e])) },
     files: [...new Set([...results.flatMap((r) => r.modules), ...mdxFiles])],
     errors,
+    notes: [...results.flatMap((r) => r.notes ?? []), ...shown.notes],
   };
 }
