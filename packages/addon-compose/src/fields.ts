@@ -2,6 +2,7 @@
 import { h, icon } from '@soroe/soroe/manager';
 
 import type { Field } from './layouts';
+import { anyJson } from './model/values';
 import type { Actions } from './panel';
 import { fieldsOf, type Fields, selected, type State } from './state';
 import { t, type Text } from './texts';
@@ -46,15 +47,10 @@ function control(field: Field, id: string, set: (value: unknown) => void): Row {
   if (kind === 'json') {
     const el = h('textarea', { ...common, rows: 4, spellcheck: 'false' });
     el.addEventListener('input', () => {
-      let value: unknown;
-      try {
-        value = JSON.parse(el.value);
-        el.setCustomValidity('');
-      } catch {
-        el.setCustomValidity(t('This is not valid JSON.'));
-      }
-      el.setAttribute('aria-invalid', String(!el.validity.valid));
-      if (el.validity.valid) set(value);
+      const typed = anyJson(el.value);
+      el.setCustomValidity(typed === undefined ? t('This is not valid JSON.') : '');
+      el.setAttribute('aria-invalid', String(typed === undefined));
+      if (typed !== undefined) set(typed.value);
     });
     return {
       el,

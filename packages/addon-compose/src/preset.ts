@@ -5,8 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 import type { Indexer } from '@soroe/soroe';
 import type { ServerChannel } from '@soroe/soroe/core-server';
+import { safeParse } from 'valibot';
 
-import { readScreen, writeScreen } from './file';
+import { readScreenText, writeScreen } from './file';
+import { Asked, Save as SaveModel } from './model/messages';
+import { globOf, read } from './model/values';
 import { EVENTS, type Save, type Saved } from './shared';
 
 /** `screenGlob`: where the files are, from the project's root. */
@@ -51,9 +54,11 @@ export const Screen = {};
 const screenIndexer: Indexer = {
   test: /\.screen\.json$/u,
   async createIndex(file, { makeTitle }) {
-    const content: unknown = await Bun.file(file).json();
     // Without a title: the one of its place, as for a story file (`pages/weekly.screen.json` → Pages/Weekly)
-    const title = makeTitle(readScreen(content).title).replace(/\.screen$/iu, '');
+    const title = makeTitle(readScreenText(await Bun.file(file).text()).title).replace(
+      /\.screen$/iu,
+      '',
+    );
     const key = `${basename(file, END)}-${Bun.hash(file).toString(36)}`;
     files.set(key, file);
     return [
@@ -72,8 +77,8 @@ const screenIndexer: Indexer = {
 
 export const stories = <T>(
   entries: T[] = [],
-  { screenGlob = `src/**/*${END}` }: AddonOptions = {},
-): (T | string)[] => [...entries, screenGlob];
+  { screenGlob }: AddonOptions = {},
+): (T | string)[] => [...entries, globOf('screenGlob', screenGlob) ?? `src/**/*${END}`];
 
 export const experimental_indexers = (existing: Indexer[] = []): Indexer[] => [
   screenIndexer,
@@ -91,7 +96,7 @@ const slug = (title: string): string =>
 export async function save({ key, screen, as }: Save): Promise<Saved> {
   const file = files.get(key);
   if (file === undefined) return { key, error: 'The file of this screen is not in the catalog.' };
-  const content = readScreen(JSON.parse(screen));
+  const content = readScreenText(screen);
   if (as === undefined) {
     await Bun.write(file, writeScreen(content));
     return { key };
@@ -105,14 +110,18 @@ export async function save({ key, screen, as }: Save): Promise<Saved> {
   return { key, as };
 }
 
-const isSave = (value: unknown): value is Save =>
-  typeof value === 'object' &&
-  value !== null &&
-  'key' in value &&
-  typeof value.key === 'string' &&
-  'screen' in value &&
-  typeof value.screen === 'string' &&
-  (!('as' in value) || value.as === undefined || typeof value.as === 'string');
+/** What to tell the panel. A request that does not fit is answered too, or the panel would wait. */
+async function answerTo(request: unknown): Promise<Saved | undefined> {
+  const asked = read(Asked, request);
+  if (asked === undefined) return undefined;
+  const result = safeParse(SaveModel, request);
+  if (!result.success) return { ...asked, error: result.issues[0].message };
+  try {
+    return await save(result.output);
+  } catch (error) {
+    return { ...asked, error: error instanceof Error ? error.message : String(error) };
+  }
+}
 
 /** Only the dev server can write files; the panel of a built catalog gets no answer to its `HELLO`. */
 export function experimental_serverChannel(channel: ServerChannel): ServerChannel {
@@ -120,18 +129,9 @@ export function experimental_serverChannel(channel: ServerChannel): ServerChanne
     channel.emit(EVENTS.READY);
   });
   channel.on(EVENTS.SAVE, (request: unknown) => {
-    if (!isSave(request)) return;
     void (async () => {
-      let answer: Saved;
-      try {
-        answer = await save(request);
-      } catch (error) {
-        answer = {
-          key: request.key,
-          error: error instanceof Error ? error.message : String(error),
-        };
-      }
-      channel.emit(EVENTS.SAVED, answer);
+      const answer = await answerTo(request);
+      if (answer !== undefined) channel.emit(EVENTS.SAVED, answer);
     })();
   });
   return channel;

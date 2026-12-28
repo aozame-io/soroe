@@ -21,6 +21,8 @@ import { codeOf } from './code';
 import { type Editor, NODE, startEditing } from './edit';
 import { readScreen } from './file';
 import { layoutElement, layoutHolds } from './layouts';
+import { Draft as DraftModel, Own } from './model/messages';
+import { read, readJson } from './model/values';
 import { partInfo } from './parts';
 import { type Draft, type Drawn, EVENTS, type PaletteStory, PARAM_KEY } from './shared';
 import { t, uiLanguage } from './texts';
@@ -189,10 +191,8 @@ function tellPanel(key: string): void {
 }
 
 const keyOf = (context: StoryContext | undefined): string | undefined => {
-  const own: unknown = context?.parameters[PARAM_KEY];
-  const key: unknown =
-    typeof own === 'object' && own !== null ? Reflect.get(own, 'key') : undefined;
-  return typeof key === 'string' && open.has(key) ? key : undefined;
+  const key = read(Own, context?.parameters[PARAM_KEY])?.key;
+  return key !== undefined && open.has(key) ? key : undefined;
 };
 
 function edit(key: string): void {
@@ -220,8 +220,8 @@ function edit(key: string): void {
 }
 
 on(EVENTS.DRAFT, (text: string) => {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 自分のパネル側（manager.ts）が送った JSON
-  const draft = JSON.parse(text) as Draft;
+  const draft = readJson(DraftModel, text);
+  if (draft === undefined) return;
   const { key } = draft;
   const before = drafts.get(key);
   const same =

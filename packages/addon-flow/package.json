@@ -29,9 +29,10 @@
   "engines": {
     "bun": ">=1.5.0"
   },
-  "//dependencies": "@dagrejs/dagre（MIT）は箱と矢印の並べ方を決める。図のページを開いたときだけ読む",
+  "//dependencies": "@dagrejs/dagre（MIT）は箱と矢印の並べ方を決める。図のページを開いたときだけ読む。valibot（MIT、依存なし）は外から来るデータを確かめる",
   "dependencies": {
-    "@dagrejs/dagre": "^3.1.5"
+    "@dagrejs/dagre": "^3.1.5",
+    "valibot": "^1.6.0"
   },
   "//peerDependencies": "プリセットの stories と preview-api の storyFrame・walkPlay があるのは 0.1.0-alpha.4 の次から（alpha.4 も入れているのは、リポジトリの版がまだそれなので）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {

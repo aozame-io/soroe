@@ -1,5 +1,6 @@
 /** Reads and writes `*.screen.json`. */
-import { isLayoutName, LAYOUTS, type LayoutName } from './layouts';
+import type { LayoutName } from './layouts';
+import { readFile, readFileText } from './model/screenFile';
 import type { Props, ScreenNode } from './tree';
 
 export type ScreenFileNode = ({ layout: LayoutName } | { story: string }) & {
@@ -12,31 +13,28 @@ export type ScreenFile = { title?: string; root?: ScreenFileNode };
 
 export type Screen = { title: string | undefined; root: ScreenNode };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+type Content = ReturnType<typeof readFile>;
 
-function readNode(value: unknown, where: string): ScreenNode {
-  if (!isRecord(value)) throw new Error(`${where}: a part must be an object`);
-  const { layout, story, props = {}, children = [] } = value;
-  if (!isRecord(props)) throw new Error(`${where}: "props" must be an object`);
-  if (!Array.isArray(children)) throw new Error(`${where}: "children" must be a list`);
-  const rest = {
-    id: where,
+function named(node: NonNullable<Content['root']>, id: string): ScreenNode {
+  const { props = {}, children = [] } = node;
+  return {
+    id,
+    part: 'story' in node ? { story: node.story } : { layout: node.layout },
     props,
-    children: children.map((child: unknown, i) => readNode(child, `${where}.${String(i)}`)),
+    children: children.map((child, i) => named(child, `${id}.${String(i)}`)),
   };
-  if (typeof story === 'string') return { ...rest, part: { story } };
-  if (isLayoutName(layout)) return { ...rest, part: { layout } };
-  throw new Error(`${where}: a part needs "story" (an id) or "layout" (${LAYOUTS.join(', ')})`);
 }
+
+const EMPTY = { layout: 'column', props: { padding: 24 } } as const;
+
+const screenOf = ({ title, root = EMPTY }: Content): Screen => ({
+  title,
+  root: named(root, 'root'),
+});
 
 /** Checks a file. The nodes get their place in it as ids (`root.0.1`), the same on every reading. */
-export function readScreen(file: unknown): Screen {
-  if (!isRecord(file)) throw new Error('A screen file must hold an object');
-  const { title, root = { layout: 'column', props: { padding: 24 } } } = file;
-  if (title !== undefined && typeof title !== 'string') throw new Error('"title" must be a text');
-  return { title, root: readNode(root, 'root') };
-}
+export const readScreen = (file: unknown): Screen => screenOf(readFile(file));
+export const readScreenText = (json: string): Screen => screenOf(readFileText(json));
 
 function writeNode({ part, props, children }: ScreenNode): ScreenFileNode {
   return {

@@ -23,8 +23,13 @@ async function read(): Promise<BaselineManifest> {
     const path = 'manifests/baseline.json';
     const response = await fetch(new URL(path, document.baseURI));
     if (!response.ok) throw new Error(`${path}: ${String(response.status)}`);
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written by the preset
-    return (await response.json()) as BaselineManifest;
+    const { readManifest } = await import('./model/manifest');
+    const manifest = await readManifest(response);
+    if (manifest === undefined)
+      throw new Error(
+        `${path} was not written by this version of the addon: build the catalog again`,
+      );
+    return manifest;
   } catch (error) {
     // Asked for again next time
     loaded = undefined;

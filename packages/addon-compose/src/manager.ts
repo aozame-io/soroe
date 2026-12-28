@@ -2,18 +2,10 @@
 import { addons, type API, types } from '@soroe/soroe/manager';
 
 import { writeScreen } from './file';
+import { Drawn, Drop, NodeId, Own, Saved } from './model/messages';
+import { read, readJson } from './model/values';
 import { createPanel, type Model } from './panel';
-import {
-  ADDON_ID,
-  type Draft,
-  type Drawn,
-  type Drop,
-  EVENTS,
-  PANEL_ID,
-  PARAM_KEY,
-  type Save,
-  type Saved,
-} from './shared';
+import { ADDON_ID, type Draft, EVENTS, PANEL_ID, PARAM_KEY, type Save } from './shared';
 import {
   added,
   drawn,
@@ -48,10 +40,7 @@ export function register(api: API): void {
   const asked = new Set<string>();
   let count = 0;
 
-  const currentKey = (): string | undefined => {
-    const own = api.getCurrentParameter<{ key?: unknown }>(PARAM_KEY);
-    return typeof own?.key === 'string' ? own.key : undefined;
-  };
+  const currentKey = (): string | undefined => read(Own, api.getCurrentParameter(PARAM_KEY))?.key;
   const current = (): State | undefined => states.get(currentKey() ?? '');
   const newId = (): string => {
     count += 1;
@@ -121,8 +110,8 @@ export function register(api: API): void {
     draw();
   });
   api.on(EVENTS.DRAWN, (text: string) => {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 自分のキャンバス側（screen.ts）が送った JSON
-    const told = JSON.parse(text) as Drawn;
+    const told = readJson(Drawn, text);
+    if (told === undefined) return;
     const state = drawn(states.get(told.key), told);
     states.set(told.key, state);
     const behind =
@@ -130,15 +119,18 @@ export function register(api: API): void {
     if (behind) tellCanvas(state);
     draw();
   });
-  api.on(EVENTS.SELECT, (id: string) => {
-    act(picked)(id);
+  api.on(EVENTS.SELECT, (value: unknown) => {
+    const id = read(NodeId, value);
+    if (id !== undefined) act(picked)(id);
   });
-  api.on(EVENTS.DROP, (drop: Drop) => {
-    act((state) => dropped(state, drop, newId()))();
+  api.on(EVENTS.DROP, (value: unknown) => {
+    const drop = read(Drop, value);
+    if (drop !== undefined) act((state) => dropped(state, drop, newId()))();
   });
-  api.on(EVENTS.SAVED, ({ key, error, as }: Saved) => {
-    const state = states.get(key);
-    if (state === undefined) return;
+  api.on(EVENTS.SAVED, (value: unknown) => {
+    const { key, error, as } = read(Saved, value) ?? {};
+    const state = states.get(key ?? '');
+    if (key === undefined || state === undefined) return;
     if (error !== undefined)
       notes.set(key, { text: t('Could not save: {error}', { error }), bad: true });
     else if (as === undefined) {

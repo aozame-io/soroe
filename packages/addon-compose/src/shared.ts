@@ -43,7 +43,7 @@ export type PaletteStory = { id: string; title: string; name: string };
 export type Drawn = {
   /** The file, see `preset.ts`. */
   key: string;
-  title: string | undefined;
+  title?: string | undefined;
   /** As in the file, and as drawn now. */
   saved: ScreenNode;
   root: ScreenNode;
@@ -62,8 +62,8 @@ export type Drag = { part: ScreenNode['part'] } | { node: string };
 export type Drop = { drag: Drag; place: Place };
 
 /** `as` makes a new file next to the old one, with that title. */
-export type Save = { key: string; screen: string; as?: string };
-export type Saved = { key: string; error?: string; as?: string };
+export type Save = { key: string; screen: string; as?: string | undefined };
+export type Saved = { key: string; error?: string | undefined; as?: string | undefined };
 
 /** The type of the data of a drag, so that files or text dragged over the canvas do nothing. */
 export const DRAG_TYPE = 'application/x-soroe-part';

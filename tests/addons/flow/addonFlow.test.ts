@@ -79,6 +79,11 @@ describe('readFlow', () => {
   test.each([
     [[], 'The file must hold an object'],
     [{ nodes: [] }, 'The file needs "epic"'],
+    [
+      file({ nodes: [node('a', { label: 'x'.repeat(501) })] }),
+      'Node "a": "label" has 501 characters, and may have 500',
+    ],
+    [file({ scenarios: [{}] }), 'A scenario needs "id", a text'],
     [file({ nodes: 'a' }), '"nodes" must be a list of objects'],
     [file({ nodes: [{ data: { label: 'x' } }] }), 'nodes[0] needs "id"'],
     [file({ nodes: [{ id: 'a' }] }), 'Node "a": "data" needs "label"'],
