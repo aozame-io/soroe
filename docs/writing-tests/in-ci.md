@@ -104,8 +104,6 @@ story uses, and `--coverage` covers what that part ran.
 
 ## Check the build
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 On every change, one of these is enough:
 
 | Command               | Checks that the catalog builds | Runs the stories | Needs Chrome | Leaves files |

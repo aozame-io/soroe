@@ -1,6 +1,6 @@
 # Compose screens
 
-_In the current source, not on npm yet._
+_This addon is not on npm yet._
 
 The compose addon puts a screen together from the stories you already have: add them from a list, drag them into
 place, change their props. The screen is saved as a file, and that file is a story of the catalog.

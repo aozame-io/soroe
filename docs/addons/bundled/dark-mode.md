@@ -42,7 +42,7 @@ Docs pages follow the UI's mode, with the colors of the theme you gave for it, a
 color it.
 
 Your stories follow the UI's mode. To give them one of their own, pick it under **Light or dark
-components** on the settings page (added after 0.1.0-alpha.3).
+components** on the settings page.
 
 | `parameters.darkMode`     | What it does                                                                                    |
 | ------------------------- | ----------------------------------------------------------------------------------------------- |

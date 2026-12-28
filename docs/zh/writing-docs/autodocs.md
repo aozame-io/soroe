@@ -71,8 +71,6 @@ export const Secondary: Story = {
 这里的控件与[“控件”面板](../essentials/controls.md)相同。编辑会改变故事、“显示代码”中的代码，以及页面上显示该故事的其他所有位置。行中的按钮
 恢复该 arg，表头中的按钮恢复全部。编辑只在此页面内有效，不会写入 URL。显示在独立 iframe 中的故事（`docs.story.inline: false`）不会随之改变。
 
-_文档页上的控件是 0.1.0-alpha.1 之后新增的（[更新内容](../whats-new.md)）。_
-
 `parameters.docs.controls` 可以用 `include`、`exclude`（名称或正则表达式）和 `sort`（`'alpha'`、`'requiredFirst'`）调整表格。如果 meta
 中有 `subcomponents`，表格会为每个组件显示一个标签页（[子组件](../writing-stories/stories-for-multiple-components.md#subcomponents)）。
 
@@ -161,7 +159,7 @@ export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 
 ## 使用多种语言 {#in-more-than-one-language}
 
-_0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。Storybook 没有类似功能。_
+_Storybook 没有类似功能。_
 
 `parameters.docs.translate` 可以把文档页面中的文字替换为工具栏所选语言的文字。切换语言时，页面会重新绘制。返回 `undefined` 则保留原文：
 
@@ -195,4 +193,4 @@ export default {
 
 侧边栏请参阅[自定义标签](../configure/sidebar-and-urls.md#custom-labels)，MDX 页面请参阅[多种语言的页面](./mdx.md#pages-in-more-than-one-language)。
 
-<!-- translated from: 05a7dbf8875c -->
+<!-- translated from: 98d6097e1a56 -->

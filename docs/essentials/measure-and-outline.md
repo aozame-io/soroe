@@ -17,8 +17,6 @@ To see fonts, colors, contrast and CSS variables as well, add the
 
 ## Rulers
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 While Measure is on, rulers stand along the top and the left of the canvas. They count the pixels of
 the story's page, also when it is scrolled or zoomed, and mark the pointer and the hovered element.
 

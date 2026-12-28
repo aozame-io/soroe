@@ -1,7 +1,5 @@
 # React Router
 
-_Added after 0.1.0-alpha.5 ([what's new](../../whats-new.md))._
-
 A React Router app in framework mode (`reactRouter()` in `vite.config.ts`, routes in `app/`) needs no preset. When Soroe
 finds React Router's plugin in the [Vite config](../../configure/vite.md), route modules work in stories:
 

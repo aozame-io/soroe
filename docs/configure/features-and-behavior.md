@@ -73,7 +73,7 @@ addons.setConfig({ locale: 'ja' });
 The headings and tables that docs pages add by themselves follow the same language. Names of stories,
 your own text, the results of accessibility checks and the messages of the CLI are not translated.
 
-The same page has the language of your components, apart from that of the UI (added after 0.1.0-alpha.3).
+The same page has the language of your components, apart from that of the UI.
 It offers what the project has declared: the items of a `locale` toolbar menu in
 [`globalTypes`](../essentials/toolbars-and-globals.md), or the locales of the
 [i18n addon](../addons/bundled/i18n.md). It sets the `locale` global, like the toolbar menu, and your
@@ -81,7 +81,7 @@ browser keeps it for the next visit. A link with a locale in `globals=` wins ove
 story that sets its own.
 
 Until the user picks one, components are shown in the project's own language. To start in the browser's
-language instead, set `componentLocale` (added after 0.1.0-alpha.4):
+language instead, set `componentLocale`:
 
 ```ts file=.soroe/manager.ts project=component-locale
 import { addons } from '@soroe/soroe/manager';
@@ -100,8 +100,6 @@ runs in the visitor's language.
 **Differs from Storybook:** Storybook's UI is in English only, and it has no settings for components.
 
 ## Theme
-
-_Added after 0.1.0-alpha.3_
 
 The settings menu also has a **Theme** page, with separate choices for the UI and for your components:
 

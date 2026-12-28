@@ -46,8 +46,6 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 ## 任意尺寸 {#any-size}
 
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
-
 从菜单中选择设备后，其尺寸固定不变，只能旋转。要尝试其他尺寸，请选择**自定义尺寸**，它从之前所选的设备或当前画布的大小开始。然后用以下任一方式更改尺寸：
 
 - **拖动**预览的右边缘、下边缘或角。
@@ -64,8 +62,6 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 ## 设备边框 {#device-frame}
 
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
-
 ![同一页面显示在手机边框内，边框按钮旁有角度菜单](../../images/zh/device-frame.webp)
 
 点击画布上方的**设备边框**按钮，故事周围会画出一个设备：手机、平板、笔记本电脑或显示器，取决于当前视口。旋转视口时，手机和平板的边框也会一起旋转。
@@ -77,8 +73,6 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 浏览器会记住是否显示边框。它不包含在 URL 中，也不会出现在[并排对比](../sharing/compare.md)和视觉测试的截图里。
 
 ## 角度 {#angle}
-
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 显示边框时，可以从其他角度查看设备：
 
@@ -95,7 +89,7 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 `@soroe/soroe/viewport` 导出以下列表：
 
-- `DEVICE_VIEWPORTS`：默认菜单中的真实设备，从 iPhone 18 Pro、Pixel 11 到 iPad、折叠屏、MacBook 和显示器。_0.0.3 之后新增。_
+- `DEVICE_VIEWPORTS`：默认菜单中的真实设备，从 iPhone 18 Pro、Pixel 11 到 iPad、折叠屏、MacBook 和显示器。
 - `MINIMAL_VIEWPORTS`：默认菜单顶部的四种尺寸，与 Storybook 相同。
 - `INITIAL_VIEWPORTS`：Storybook 在 `storybook/viewport` 中提供的手机和平板，例如 `iphone14`、`ipad11p`。
 
@@ -113,4 +107,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: f7d564af8f6a -->
+<!-- translated from: f719673fb47f -->

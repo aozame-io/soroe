@@ -1,7 +1,5 @@
 # 绘制（Draw）
 
-_在 0.1.0-alpha.5 之后添加（[新功能](../../whats-new.md)）。_
-
 draw 插件适用于一个人共享屏幕的在线评审。您可以用激光笔指向故事或文档页面，在上面绘图，并在旁边写字。
 
 ![用画笔以红色圈出卡片上的数字，上方是绘图工具、颜色和线宽的工具栏](../../../images/zh/draw.webp)
@@ -58,4 +56,4 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/draw'] });
 - 在没有工具栏的页面上，例如[已更改的故事](../../sharing/compare.md#the-stories-that-changed)列表和设置，页面的角落会有一个**绘制**按钮（也可以按 `D`）。
   工具条在页面顶部打开，图形会跟随其下方的页面部分。在这些页面上不能用方向键绘制。
 
-<!-- translated from: d52865293a25 -->
+<!-- translated from: 4a61100cfed7 -->

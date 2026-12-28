@@ -79,8 +79,6 @@ code under "Show code", and every other place the page shows that story. The but
 arg back, the one in the table's head all of them. Edits stay on this page: they are not in the URL. A
 story in an iframe of its own (`docs.story.inline: false`) does not follow them.
 
-_Controls on docs pages were added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
-
 `parameters.docs.controls` shapes the table with `include`, `exclude` (names or a regular expression)
 and `sort` (`'alpha'`, `'requiredFirst'`). With `subcomponents` on the meta, the table gets a tab per
 component ([Subcomponents](../writing-stories/stories-for-multiple-components.md#subcomponents)).
@@ -184,7 +182,7 @@ export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 
 ## In more than one language
 
-_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md)). Storybook has nothing like it._
+_Storybook has nothing like it._
 
 `parameters.docs.translate` replaces the words of the docs pages with those of the language chosen in the
 toolbar. The page is drawn again when the language changes. Return `undefined` to keep a text as it is:

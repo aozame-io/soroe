@@ -50,8 +50,6 @@ bundler plugins go in `bunfig.toml`.
 
 ## The project folder
 
-_Added after 0.1.0-alpha.9 ([what's new](../whats-new.md))._
-
 The options of every preset function also hold `root`, the absolute path of the project. Read the project's files from
 there: with `soroe build --cwd <dir>`, `process.cwd()` is another folder. An option that the project calls `root` itself
 does not reach the addon.
@@ -143,8 +141,6 @@ export const stories = (entries: string[]) => [...entries, 'src/**/*.labels.json
 ```
 
 ## Adding manifests
-
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 
 `experimental_manifests(existing, options)` adds data to the build, as in Storybook. It gets the
 [manifests](../ai/manifests.md) so far by name and returns all of them. Each one is written to

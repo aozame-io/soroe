@@ -108,7 +108,7 @@ export const Animated: Story = { parameters: { visual: { disable: true } } };
 | `ignoreSelectors`         | CSS selectors whose area is left out of the comparison (still visible in the images)          |
 | `delay`                   | Extra milliseconds to wait before the screenshot                                              |
 | `cropToViewport`          | Capture the viewport instead of the story's content                                           |
-| `prefersColorScheme`      | Emulate `prefers-color-scheme`: `'light'` or `'dark'`. A mode can set its own                 |
+| `prefersColorScheme`      | Emulate `prefers-color-scheme`: `'light'` (the default) or `'dark'`. A mode can set its own   |
 | `prefersReducedMotion`    | Emulate `prefers-reduced-motion`: `'reduce'` or `'no-preference'`                             |
 | `forcedColors`            | Emulate `forced-colors`: `'active'` or `'none'`                                               |
 | `media`                   | Emulate the CSS media type: `'print'` or `'screen'`                                           |

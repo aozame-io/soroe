@@ -1,7 +1,5 @@
 # Projects that use Vite
 
-_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
-
 An app that is built with Vite or tested with Vitest needs no second setup. When there is a `vite.config.*`
 next to `soroe.config.ts`, `soroe dev`, `soroe build` and `soroe test` read it, and stories see what the app sees:
 

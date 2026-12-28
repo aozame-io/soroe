@@ -1,13 +1,9 @@
 # What's new
 
-These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
-these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
-"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later,
-"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10. These are pre-releases that you install as `@alpha`. A plain install gives you 0.0.5:
+These pages describe the current source, which can be ahead of the versions on npm. A plain install gives you 0.1.0:
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.10
+bun add -d @soroe/soroe
 ```
 
 To see which version you have, and which ones npm has:
@@ -17,19 +13,51 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
+To read the documentation of a released version, open its tag: [docs for 0.1.0](https://github.com/aozame-io/soroe/tree/v0.1.0/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-alpha.10
+## 0.1.0
 
-In the source, but not on npm yet.
+Everything that came in the pre-releases [0.1.0-alpha.8](#010-alpha8), [0.1.0-alpha.9](#010-alpha9) and
+[0.1.0-alpha.10](#010-alpha10), listed below, is now in the default version.
 
-Fixed:
+If you update from 0.0.5:
 
+- Addons: `toolButton` takes [one object](./addons/addons-api.md#building-ui). Write `toolButton('copy', 'Copy', onClick, pressed, disabled)` as
+  `toolButton({ icon: 'copy', label: 'Copy', onClick, pressed, disabled })`. The old form still works, but it is deprecated:
+  the browser console says so once
+- Addons: what was the `footer` option of `toolMenu` comes after the object: `toolMenu({ icon, label, items, onToggle }, footer)`.
+  The option still works, but it is deprecated too
+- The paths in the `lcov.info` of `soroe test --coverage` are relative to the project. Before, they were absolute. If a step
+  in your CI rewrites them, check whether you still need it
+- `afterEach` and the accessibility check [wait until animations have ended](./writing-tests/interaction-testing.md), for at most 5 seconds
+- Soroe UI is now [Najimu](https://aozame-io.github.io/najimu/). Replace `@soroe/ui` with `@najimu/ui`, and `@soroe/icons` with
+  `@najimu/icons`: the old packages get no new versions. `DropZone` is in `@najimu/files`, and `Timeline` and `TimelineItem` are
+  in `@najimu/dashboard`. The CSS variables of the components start with `--najimu-` instead of `--soroe-`
+
+Changed since 0.1.0-alpha.10:
+
+- `soroe test` no longer follows the dark appearance of your OS: stories are tested and captured with
+  `prefers-color-scheme: light`, unless you set [`prefersColorScheme`](./writing-tests/visual-testing.md)
+
+Fixed since 0.1.0-alpha.10:
+
+- Addons written for 0.0.5, such as those made by `soroe init addon`, show their toolbar buttons again, and the `footer` of
+  `toolMenu` is drawn
+- `soroe dev` refuses WebSocket connections from other websites to the targets of [`server.proxy`](./configure/vite.md). It passes the
+  client's `Origin`, cookies and subprotocols on to the target, and follows the rule's `headers`, `changeOrigin` and `secure`
+- `soroe test --coverage` left files out when the project was reached through a symlink
 - Saving a docs page with long code as [PNG or WebP](./addons/bundled/export.md) took minutes, and the page did not respond meanwhile.
   It now takes seconds, up to about 15 for thousands of lines
 - After "Update story", "Create new story" or "Reset" under the controls, the keyboard focus jumped to the top of the page.
   It now goes to the Controls tab
+- The arrow of the **Exported at** list, for a [design laid over the story](./addons/bundled/design.md#laying-the-design-over-the-story), was
+  drawn right at the edge of its box
+- Links to the guide of Soroe UI on this site lead to the same page in the guide of Najimu, and links to the pages of
+  the last alpha (`/soroe/alpha/`) lead to the released ones
+
+Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
+[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md).
 
 ## 0.1.0-alpha.10
 
@@ -57,46 +85,18 @@ Fixed:
   It now says [what to install](./get-started/frameworks/vue.md)
 - [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) removes the saved frames when no story names one any more
 
-Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md).
-
 ## 0.1.0-alpha.9
 
-Added to the catalog since 0.1.0-alpha.8:
+Added since 0.1.0-alpha.8:
 
 - [Links to stories](./sharing/links.md) that are pasted into Slack, Discord or X show the title and a picture of the story, once
   `share` is in the config
 - [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) from `@soroe/soroe/playwright` opens a story in your own
   Playwright tests, also in WebKit and Firefox
 
-Added to [Soroe UI](https://aozame-io.github.io/najimu/) since 0.1.0-alpha.8:
-
-- [`DragArea`](https://aozame-io.github.io/najimu/components/drag-and-drop) moves your own elements by dragging or with the arrow keys: in a list, between lists and in a
-  tree. `@soroe/ui/drag` does the same without a framework
-- [`Guide` and `GuideTips`](https://aozame-io.github.io/najimu/components/guides) explain a task on the screen itself, and
-  [`GuideEditor`](https://aozame-io.github.io/najimu/components/guides#make-guides-on-the-screen) lets people who write no code make such guides
-- [`CsvViewer`, `JsonViewer` and `SheetView`](https://aozame-io.github.io/najimu/components/viewers) show CSV and JSON files, and tables with hundreds of thousands of rows.
-  [`FontViewer`](https://aozame-io.github.io/najimu/components/fonts) shows a font file. [`FilePreview`](https://aozame-io.github.io/najimu/components/files#with-viewers) opens files with them
-- [Comments on files](https://aozame-io.github.io/najimu/components/comments): on cells and values in these viewers, and with `CommentArea` in a viewer of your own. In a newer
-  file they find their place again
-- [`QrCode` and `Barcode`](https://aozame-io.github.io/najimu/components/codes) make codes to scan, [`CodeScanner`](https://aozame-io.github.io/najimu/components/camera#read-a-code) reads them, and
-  [`PhotoCamera`](https://aozame-io.github.io/najimu/components/camera) takes photos
-- [`TiltCard`, `PaymentCard`, `MemberCard` and `Ticket`](https://aozame-io.github.io/najimu/components/cards): cards that people turn by hand, in 3D
-- [`DeviceFrame`](https://aozame-io.github.io/najimu/components/devices) draws a phone, a tablet, a laptop or a monitor around a picture or a part of your app
-- [`LinkCard`, `ShareTags` and `ShareImage`](https://aozame-io.github.io/najimu/components/links) for link previews: the card in your app, and what your page tells other sites
-- [`CodeRunner`](https://aozame-io.github.io/najimu/components/code-runner) runs JavaScript that is text, away from the app
-- [`InstallSteps`](https://aozame-io.github.io/najimu/installable) shows how to put a web app on the home screen of an iPhone or in the Dock of a Mac
-- [`CopyButton`](https://aozame-io.github.io/najimu/components/buttons) copies pictures too, and [`LocationButton`](https://aozame-io.github.io/najimu/components/location) asks where the person is
-
-Changed:
-
-- What is dragged in a `Board`, a `Dashboard` and a `SortableList` follows the pointer, and the others make room. Before, it stayed in
-  its place and a line showed where it would go
-- `FileBrowser` scrolls when a file is dragged to its edge
-
 ## 0.1.0-alpha.8
 
-Added to the catalog since 0.0.5:
+Added since 0.0.5:
 
 - [Export](./addons/bundled/export.md): a new addon that saves a story or a docs page as a PNG, WebP, SVG or PDF, and a
   built catalog as one ZIP archive
@@ -113,32 +113,9 @@ Added to the catalog since 0.0.5:
 - [Next.js](./get-started/frameworks/nextjs.md#mdx-in-components): a component can import an `.mdx` file, as with `@next/mdx`.
   A `.mdx` file that the preview or a story imports, such as a template for `docs.page`, is compiled too
 - The catalog says what it is waiting for, and offers **Try again** when the stories cannot be loaded
+- A story that fails, a story that does not exist, and a wrong address each have a page that says what happened
 - `soroe` answers a wrong command or option with the right one, and `soroe --help` starts with a summary for coding agents.
   The documentation site has an `llms.txt`
-
-Added to [Soroe UI](https://aozame-io.github.io/najimu/) since 0.0.5:
-
-- For chats: [messages that come in piece by piece](https://aozame-io.github.io/najimu/components/chat), [an assistant's thinking, tools and sources](https://aozame-io.github.io/najimu/components/assistant),
-  [conversations, reactions, replies and mentions](https://aozame-io.github.io/najimu/components/messaging), [a voice recorder](https://aozame-io.github.io/najimu/components/recorder),
-  [a conversation by voice](https://aozame-io.github.io/najimu/components/voice) and [an emoji picker](https://aozame-io.github.io/najimu/components/emoji)
-- For data: [`Board`](https://aozame-io.github.io/najimu/components/data#cards-in-columns), [`DataGrid`](https://aozame-io.github.io/najimu/components/data#a-table-to-edit), a
-  [`Schedule`](https://aozame-io.github.io/najimu/components/dates#a-schedule) whose events can be moved and resized, a
-  [`Dashboard`](https://aozame-io.github.io/najimu/components/dashboards) and [`FileBrowser`](https://aozame-io.github.io/najimu/components/files). `DataTable`
-  [sorts and filters](https://aozame-io.github.io/najimu/components/data#sorting-and-filtering) by itself
-- For media: [pictures, galleries, carousels and video](https://aozame-io.github.io/najimu/components/media), [a music player](https://aozame-io.github.io/najimu/components/music),
-  [`useMedia` for your own player](https://aozame-io.github.io/najimu/components/playback), and [cropping and profile pictures](https://aozame-io.github.io/najimu/components/cropping)
-- Tools: [parts for a color picker and a palette](https://aozame-io.github.io/najimu/components/colors), [clocks and timers](https://aozame-io.github.io/najimu/components/time),
-  [a calculator](https://aozame-io.github.io/najimu/components/calculator), [an on-screen keyboard](https://aozame-io.github.io/najimu/components/keyboard) and
-  [`Frame`](https://aozame-io.github.io/najimu/components/frames), which shows another page and talks with it
-- For the page: [a side panel at the end, and navigation that folds to icons](https://aozame-io.github.io/najimu/components/layout#the-page-around-an-app),
-  [error pages](https://aozame-io.github.io/najimu/components/feedback#a-page-that-cannot-be-shown), [downloads](https://aozame-io.github.io/najimu/components/feedback#downloads) and
-  [a line between pages](https://aozame-io.github.io/najimu/components/feedback#between-pages)
-- For phones: [a sheet from the bottom, main pages at the bottom, and actions behind a row](https://aozame-io.github.io/najimu/phones)
-- [The same props for loading, errors and trying again](https://aozame-io.github.io/najimu/components/feedback#loading-and-failing-inside-a-component) in
-  all components that show fetched content
-- [Screens to copy](https://aozame-io.github.io/najimu/screens/): sign-in, settings, and 15 account emails
-- [Icons](https://aozame-io.github.io/najimu/icons#styles) can be solid, two-tone and sharp, for a whole app or one by one
-- [Pages without a build step and Claude artifacts](https://aozame-io.github.io/najimu/artifacts), and the typeface as `@soroe/ui/fonts.css`
 
 Changed:
 
@@ -146,9 +123,6 @@ Changed:
 - `afterEach` and the accessibility check [wait until animations have ended](./writing-tests/interaction-testing.md), as in
   Storybook
 - `soroe test --coverage` writes paths relative to the project into `lcov.info`, as Vitest does
-- Soroe UI is larger on touch screens: buttons are easier to press, and text fields use 16 px, so that an iPhone does not zoom in
-- Soroe UI [moves](https://aozame-io.github.io/najimu/theming#motion) when something opens, closes or changes its place, but not for people who ask their
-  system for less motion. A closed dialog or toast stays in the page for 0.15 seconds, so tests have to wait for it to go
 
 Fixed:
 
@@ -160,7 +134,6 @@ Fixed:
 - A click on the toolbar at the moment of a save is no longer lost
 - In a comparison, the side from before no longer comes and scrolls late
 - Docs pages print without the table of contents, and a story is not cut in two at the end of a sheet
-- Soroe UI: NVDA says whether a `Disclosure` with a heading is open, and says the close button of a toast once
 
 ## 0.0.5
 

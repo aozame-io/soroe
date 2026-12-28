@@ -41,7 +41,7 @@ export default preview;
 いなければ、ストーリーの後ろのページも UI のモードに従います。
 
 ストーリーは UI のモードに従います。ストーリーだけ別のモードにするには、設定ページの**コンポーネントのライト / ダーク**で
-選びます（0.1.0-alpha.3 より後に追加）。
+選びます。
 
 | `parameters.darkMode`     | 働き                                                                                        |
 | ------------------------- | ------------------------------------------------------------------------------------------- |
@@ -81,4 +81,4 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 `UPDATE_DARK_MODE` を送ると、モードが切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も
 `DARK_MODE_EVENT_NAME` と `UPDATE_DARK_MODE_EVENT_NAME` としてエクスポートされています。
 
-<!-- translated from: fda5bc918f92 -->
+<!-- translated from: bd74c39ae6ce -->

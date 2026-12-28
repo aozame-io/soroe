@@ -51,8 +51,6 @@ export const WithSpecs: Story = {
 
 ## 将设计稿叠加到故事上 {#laying-the-design-over-the-story}
 
-_0.1.0-alpha.5 之后新增（[更新内容](../../whats-new.md)）。_
-
 打开 `image` 或 `figspec` 画框上方的**叠加到故事上**，即可将设计稿放在组件上面（保存的 Figma 画框的倍率是 `1x`）：
 
 - **不透明度**调整设计稿的深浅。
@@ -65,8 +63,6 @@ _0.1.0-alpha.5 之后新增（[更新内容](../../whats-new.md)）。_
 Figma 嵌入和其他页面有各自的缩放和滚动位置，因此不能叠加。请使用 `figspec`，将画框导出为图片，或[把画框保存到目录中](#frames-saved-in-the-catalog)：保存后，`figma` 设计稿也会有**叠加到故事上**的开关。
 
 ## 保存在目录中的画框 {#frames-saved-in-the-catalog}
-
-_0.0.5 之后新增（[更新内容](../../whats-new.md)）。_
 
 `soroe figma pull` 把故事中写到的 Figma 画框保存为 SVG 文件。保存后，目录无需令牌即可显示这些画框：
 
@@ -87,4 +83,4 @@ FIGMA_ACCESS_TOKEN=figd_... bunx soroe figma pull
 
 **`figspec` 的令牌（`accessToken`）会包含在构建后的目录的 JavaScript 中**。如果目录可以被他人打开，请改为[保存画框](#frames-saved-in-the-catalog)，或使用 `figma` 类型。
 
-<!-- translated from: 58cb32c2ca0c -->
+<!-- translated from: 5ce31c11ede6 -->

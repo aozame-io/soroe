@@ -1,6 +1,6 @@
 # Slides
 
-_In the current source, not on npm yet._
+_This addon is not on npm yet._
 
 The slides addon shows an MDX page one slide at a time. The components on a slide are your real stories: they
 can be pressed during the talk, and they change when the components do.

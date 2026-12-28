@@ -102,8 +102,6 @@ jobs:
 
 ## ビルドできるかを確かめる {#check-the-build}
 
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
-
 変更のたびに実行するのは、次のどれか 1 つで足ります。
 
 | コマンド              | ビルドできるかを確かめる | ストーリーを実行する | Chrome | 残るファイル |
@@ -191,4 +189,4 @@ React、Preact、hono/jsx のカタログでは、ストーリーがパッケー
 
 [公開](../sharing/publish.md)を見てください。
 
-<!-- translated from: a474fcdfc841 -->
+<!-- translated from: 5a166a5b4b09 -->

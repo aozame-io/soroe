@@ -1,7 +1,5 @@
 # 比较更改前后
 
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
-
 在设计评审中，目录可以把每个故事更改前的样子与现在的样子放在一起显示。两边都是真实的故事，而不是图片：你可以点击、输入，也可以
 调整大小。请提供更改前的同一个目录的地址，例如从 main 分支构建的目录：
 
@@ -33,8 +31,6 @@ export default defineConfig({
 `compare=side` 或 `compare=diff` 会打开对应的视图，因此用**复制链接**就能让评审者看到与你完全相同的画面。
 
 ## 过去的多个时间点 {#several-points-in-the-past}
-
-_在 0.0.5 之后添加（[新增内容](../whats-new.md)）。_
 
 要查看自某个版本或某次提交以来的变化，可以给 `compare` 一个列表。每一项是过去的一个目录：
 
@@ -120,8 +116,6 @@ bunx soroe preview -o review
 
 ## 更改的故事 {#the-stories-that-changed}
 
-_在 0.1.0-alpha.4 之后新增（[新增内容](../whats-new.md)）。_
-
 ![“更改的故事”页面：新故事的小预览，下面是已修改的故事](../../images/zh/review.webp)
 
 `soroe build --review <ref>` 会在目录的 `?path=/review/` 加上一个审查页面，列出分支从该 git ref 分出之后更改的故事。请在 pull request
@@ -147,4 +141,4 @@ git 需要分支分出位置之前的历史记录。在 GitHub Actions 中，请
 - 与你的目录同源的目录（例如上面的 `before` 文件夹）会与你的滚动同步移动；如果它是用 Soroe 构建的，切换到其他故事时也不会重新加载。
   位于其他源的目录会在每次切换故事时重新加载，滚动时也会稍晚一点跟上；这种情况下，一起滚动需要两边都使用此版本的 Soroe：与旧版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
 
-<!-- translated from: 555d8133453f -->
+<!-- translated from: c0e188a97682 -->

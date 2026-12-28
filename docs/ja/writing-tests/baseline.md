@@ -1,6 +1,6 @@
 # Baseline の確認
 
-_現在のソースにはありますが、まだ npm にはありません。_
+_このアドオンはまだ npm にはありません。_
 
 [Baseline](https://web.dev/baseline) は、Web の機能がどのくらい多くのブラウザーで使えるかを示す目安です。Baseline アドオンは
 表示中のストーリーの HTML と CSS を調べ、使う人のブラウザーで動かないかもしれない機能を並べます。
@@ -12,10 +12,6 @@ _現在のソースにはありますが、まだ npm にはありません。_
 | 広く使える   | すべてが対応してから 30 か月以上たっている       |
 
 ![Baseline パネル。text-wrap: pretty を「限定的」、@supports の中の corner-shape を「対策済み」として並べている](../../images/ja/baseline.webp)
-
-```sh
-bun add -d @soroe/addon-baseline
-```
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -79,4 +75,4 @@ Vitest と bun test では、この確認は動きません。確認に使うデ
 
 **Storybook との違い**: Storybook 自身には、この確認はありません。
 
-<!-- translated from: 1e385597d78a -->
+<!-- translated from: 410203e46d91 -->

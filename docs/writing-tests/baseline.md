@@ -1,6 +1,6 @@
 # Baseline checks
 
-_In the current source, not on npm yet._
+_This addon is not on npm yet._
 
 [Baseline](https://web.dev/baseline) says how widely browsers support a feature of the web platform.
 The Baseline addon looks at the HTML and CSS of the story on screen, and lists the
@@ -13,10 +13,6 @@ features that your users' browsers may not have.
 | Widely available | All of them have supported it for 30 months or more   |
 
 ![The Baseline panel lists text-wrap: pretty as limited, and corner-shape as covered by @supports](../images/baseline.png)
-
-```sh
-bun add -d @soroe/addon-baseline
-```
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

@@ -50,8 +50,6 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 ## Any size
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 A device from the menu keeps its size; you can only rotate it. To try other sizes, choose **Custom size**. It
 starts from the device you had, or from the canvas as it is. Then change the size in one of these ways:
 
@@ -71,8 +69,6 @@ The kept ratio is not. The size is locked in a story that sets the viewport itse
 
 ## Device frame
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 ![The same page inside the frame of a phone, with the angle menu next to the frame button](../images/device-frame.webp)
 
 The device button above the canvas draws a device around the story: a phone, a tablet, a laptop or a
@@ -88,8 +84,6 @@ Your browser remembers whether the frame is on. It is not part of the URL, and i
 [side-by-side comparison](../sharing/compare.md) and of screenshots in visual tests.
 
 ## Angle
-
-_Added after 0.0.3 ([what's new](../whats-new.md))._
 
 With the frame on, the device can be seen from another side:
 
@@ -111,7 +105,7 @@ change at an angle.
 `@soroe/soroe/viewport` exports these lists:
 
 - `DEVICE_VIEWPORTS`: the real devices of the default menu, from the iPhone 18 Pro and the Pixel 11 to
-  iPads, foldables, MacBooks and monitors. _Added after 0.0.3._
+  iPads, foldables, MacBooks and monitors.
 - `MINIMAL_VIEWPORTS`: the four sizes at the top of the default menu, as in Storybook.
 - `INITIAL_VIEWPORTS`: the phones and tablets that Storybook has in `storybook/viewport`, such as
   `iphone14` or `ipad11p`.

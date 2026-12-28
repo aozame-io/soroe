@@ -96,8 +96,6 @@ bunx soroe dev --config-dir .catalogs/product
 
 ## 检查能否构建 {#check-the-build}
 
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
-
 ```sh
 bunx soroe build --check
 ```
@@ -127,4 +125,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: 58acac3aacab -->
+<!-- translated from: 119cd93c45d6 -->

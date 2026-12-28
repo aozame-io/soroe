@@ -50,8 +50,6 @@ export default defineConfig({
 
 ## プロジェクトのフォルダ {#the-project-folder}
 
-_0.1.0-alpha.9 より後に追加（[新着情報](../whats-new.md)）。_
-
 プリセットのどの関数でも、オプションの `root` にプロジェクトの絶対パスが入っています。プロジェクトのファイルは、ここを起点に読んでください。
 `soroe build --cwd <dir>` で動かすと、`process.cwd()` は別のフォルダになります。プロジェクトが `root` という名前のオプションを書いても、アドオンには届きません。
 
@@ -141,8 +139,6 @@ export const stories = (entries: string[]) => [...entries, 'src/**/*.labels.json
 
 ## マニフェストを足す {#adding-manifests}
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
-
 `experimental_manifests(existing, options)` は、Storybook と同じく、ビルドにマニフェストのデータを足します。それまでの
 [マニフェスト](../ai/manifests.md)を名前ごとに受け取り、足したものと合わせてすべて返します。それぞれが `manifests/<name>.json` に
 書き出され、開発サーバーではリクエストのたびに作り直します。`options` には、`manifestEntries`（`manifest` タグの付いた
@@ -166,4 +162,4 @@ export const experimental_manifests = async (
 してください。Soroe が `mdxCompiler` を呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` も、
 この仕組みを使ったプリセットです。
 
-<!-- translated from: 6992453d1bd9 -->
+<!-- translated from: 6300f82ae6be -->

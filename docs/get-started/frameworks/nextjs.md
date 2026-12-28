@@ -182,8 +182,6 @@ Also supported: CSS Modules, Sass (with `sass` installed), the project's PostCSS
 
 ## Fonts
 
-_Google Fonts are fetched at build time after 0.0.2 ([what's new](../../whats-new.md))._
-
 `next/font/local` and `next/font/google` return `className`, `style` and `variable` as in Next.js:
 
 ```tsx nocheck

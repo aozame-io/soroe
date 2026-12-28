@@ -69,11 +69,11 @@ addons.setConfig({ locale: 'ja' });
 
 文档页自动添加的标题和表格也使用同一语言。故事的名称、你自己编写的文字、无障碍检查的结果以及 CLI 的消息不会翻译。
 
-同一页面还可以单独选择组件的语言（0.1.0-alpha.3 之后新增）。可选项是项目已声明的语言：[`globalTypes`](../essentials/toolbars-and-globals.md) 中
+同一页面还可以单独选择组件的语言。可选项是项目已声明的语言：[`globalTypes`](../essentials/toolbars-and-globals.md) 中
 `locale` 工具栏菜单的各项，或 [i18n 插件](../addons/bundled/i18n.md)的区域设置。它与工具栏菜单一样设置 `locale` 全局变量，浏览器会将其保留到下次访问。
 在 `globals=` 中指定了区域设置的链接，以及自行设定了区域设置的故事，优先于此设置。
 
-在用户做出选择之前，组件以项目自身的语言显示。如果希望一开始就使用浏览器的语言，请设置 `componentLocale`（0.1.0-alpha.4 之后新增）：
+在用户做出选择之前，组件以项目自身的语言显示。如果希望一开始就使用浏览器的语言，请设置 `componentLocale`：
 
 ```ts file=.soroe/manager.ts project=component-locale
 import { addons } from '@soroe/soroe/manager';
@@ -88,8 +88,6 @@ addons.setConfig({ componentLocale: 'browser' });
 **与 Storybook 的区别**：Storybook 的界面只有英文，也没有针对组件的设置。
 
 ## 主题 {#theme}
-
-_0.1.0-alpha.3 之后新增_
 
 设置菜单中还有**主题**页面，可以分别为界面和组件选择：
 
@@ -119,4 +117,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: 84ecfa932488 -->
+<!-- translated from: 6855a7c0861e -->

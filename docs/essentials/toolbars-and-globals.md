@@ -39,8 +39,7 @@ export default preview;
 - `initialGlobals` sets the value when the catalog opens; `defaultValue` in the global type does the
   same for one global.
 - A menu with only a light and a dark item is a button that switches between them. Other menus for the
-  `theme`, and those for the `locale`, `lang` or `language`, show an icon instead of the value
-  (added after 0.1.0-alpha.4, [what's new](../whats-new.md)).
+  `theme`, and those for the `locale`, `lang` or `language`, show an icon instead of the value.
 - The selected values are kept in the URL (`globals=density:compact`).
 
 ## Pinning globals in stories

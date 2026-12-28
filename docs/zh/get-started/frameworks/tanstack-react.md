@@ -1,7 +1,5 @@
 # TanStack Router 和 TanStack Start
 
-_0.1.0-alpha.5 之后新增（[更新内容](../../whats-new.md)）。_
-
 TanStack Router 或 TanStack Start 应用中的 React 组件，会在各自的 TanStack Router 中渲染，在 Start 的服务器上运行的内容会被模拟。它移植自
 Storybook 的 `@storybook/tanstack-react`，参数也相同。它需要 [Vite 配置](../../configure/vite.md)，而这些应用本来就有。
 
@@ -136,4 +134,4 @@ Start 的服务器模块可以从 `@soroe/soroe/tanstack-react/start` 导入，�
 - [Node 上的 Vitest](../../writing-tests/integrations/vitest.md)：`soroe test` 可以使用。
 - 根路由的 `shellComponent`（`<html>` 文档）会像 Storybook 一样被去掉：目录有自己的文档。
 
-<!-- translated from: 4a6bff7b1033 -->
+<!-- translated from: 57f8bd4a7a6f -->

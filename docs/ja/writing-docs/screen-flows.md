@@ -1,6 +1,6 @@
 # 画面遷移図（Screen flows）
 
-_現在のソースにはありますが、まだ npm にはありません。_
+_このアドオンはまだ npm にはありません。_
 
 flow アドオンは、機能の画面がどうつながっているかを図にします。箱の中身は本物のストーリーなので、画面を直せば図も変わります。
 
@@ -109,4 +109,4 @@ addons: [{ name: '@soroe/addon-flow', options: { flowGlob: 'flows/*.flow.json' }
 [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) と同じなので、同じファイルを両方で使えます。Story Flow
 の機能のうち、カバレッジの色、タグ、状態の表示、きっかけになる要素の強調、配置の編集はありません。
 
-<!-- translated from: cecb16643acb -->
+<!-- translated from: 2da6478e0db3 -->

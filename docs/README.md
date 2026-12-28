@@ -10,7 +10,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Introduction](./get-started/index.md)
 - [Install](./get-started/install.md)
-- [What's new](./whats-new.md): what 0.1.0-alpha.10 adds to 0.1.0-alpha.9, and how to install it
+- [What's new](./whats-new.md): what each release adds and changes
 - [What's a story?](./get-started/whats-a-story.md)
 - [Browse stories](./get-started/browse-stories.md)
 - [Live examples](./examples.md)
@@ -40,7 +40,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
   [network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md),
   [modules](./writing-stories/mocking-data-and-modules/mocking-modules.md),
   [providers](./writing-stories/mocking-data-and-modules/mocking-providers.md)
-- [Compose screens](./writing-stories/compose-screens.md)
+- [Compose screens](./writing-stories/compose-screens.md) (not on npm yet)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 
@@ -52,8 +52,8 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Markdown pages](./writing-docs/markdown.md)
 - [Doc blocks](./writing-docs/doc-blocks.md)
 - [Code panel](./writing-docs/code-panel.md)
-- [Screen flows](./writing-docs/screen-flows.md)
-- [Slides](./writing-docs/slides.md)
+- [Screen flows](./writing-docs/screen-flows.md) (not on npm yet)
+- [Slides](./writing-docs/slides.md) (not on npm yet)
 
 ## Testing
 
@@ -61,7 +61,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Interaction tests](./writing-tests/interaction-testing.md)
 - [Accessibility tests](./writing-tests/accessibility-testing.md)
 - [Visual tests](./writing-tests/visual-testing.md)
-- [Baseline checks](./writing-tests/baseline.md)
+- [Baseline checks](./writing-tests/baseline.md) (not on npm yet)
 - [Test coverage](./writing-tests/test-coverage.md)
 - [Testing in CI](./writing-tests/in-ci.md)
 - [Vitest and bun test](./writing-tests/integrations/vitest.md)

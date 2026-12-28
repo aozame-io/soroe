@@ -54,10 +54,7 @@ bunx soroe test --visual   # also compare screenshots with the approved ones
 [Install](docs/get-started/install.md) has the details, and
 [Migrate from Storybook](docs/migration.md) the steps for an existing Storybook project.
 
-> [!NOTE]
-> Soroe is young and can change from one release to the next. This
-> documentation describes 0.1.0-alpha.10, a pre-release: install `@soroe/soroe@alpha` to use
-> everything in it. The commands above install 0.0.5. [What's new](docs/whats-new.md) lists what each adds.
+[What's new](docs/whats-new.md) lists what each release adds.
 
 ## Write a story
 

@@ -9,7 +9,7 @@ turns stories into tests in a few ways, all built on the same stories, so you wr
 | [Interaction tests](./interaction-testing.md)     | Behavior, through the story's play function and `.test()`s    |
 | [Accessibility tests](./accessibility-testing.md) | axe-core rules on the rendered story                          |
 | [Visual tests](./visual-testing.md)               | Screenshots compared pixel by pixel with approved baselines   |
-| [Baseline checks](./baseline.md)                  | HTML and CSS features that browsers do not support widely yet |
+| [Baseline checks](./baseline.md) (not on npm yet) | HTML and CSS features that browsers do not support widely yet |
 
 [Test coverage](./test-coverage.md) shows which of your code the stories ran.
 

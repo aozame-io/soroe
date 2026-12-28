@@ -52,8 +52,6 @@ export const WithSpecs: Story = {
 
 ## デザインをストーリーに重ねる {#laying-the-design-over-the-story}
 
-_0.1.0-alpha.5 より後に追加（[新着情報](../../whats-new.md)）。_
-
 `image` の画像か `figspec` のフレームの上にある**ストーリーに重ねる**をオンにすると、コンポーネントの上にデザインが重なります（保存した Figma のフレームの倍率は `1x` です）。
 
 - **不透明度**: デザインの濃さを変えます。
@@ -71,8 +69,6 @@ Figma の埋め込みやほかのページには、それぞれの拡大率と�
 `figma` のデザインにも**ストーリーに重ねる**が付きます。
 
 ## カタログに保存したフレーム {#frames-saved-in-the-catalog}
-
-_0.0.5 より後に追加（[新着情報](../../whats-new.md)）。_
 
 `soroe figma pull` は、ストーリーに書かれた Figma のフレームを SVG ファイルとして保存します。保存すると、カタログは
 トークンなしでフレームを表示します。
@@ -104,4 +100,4 @@ FIGMA_ACCESS_TOKEN=figd_... bunx soroe figma pull
 **`figspec` のトークン（`accessToken`）はビルドしたカタログの JavaScript に含まれます。** ほかの人が開けるカタログでは、
 [フレームを保存する](#frames-saved-in-the-catalog)か、`figma` タイプを使ってください。
 
-<!-- translated from: 58cb32c2ca0c -->
+<!-- translated from: 5ce31c11ede6 -->

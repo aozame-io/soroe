@@ -52,8 +52,6 @@ An array shows the designs one below the other. URLs must be absolute (`https:`)
 
 ## Laying the design over the story
 
-_Added after 0.1.0-alpha.5 ([what's new](../../whats-new.md))._
-
 Turn on **Lay over the story** above an `image` or a `figspec` frame to put it on top of the component (a saved
 Figma frame is exported at `1x`):
 
@@ -73,8 +71,6 @@ Figma's embed and other pages cannot be laid over a story, because they have the
 design then gets the switch too.
 
 ## Frames saved in the catalog
-
-_Added after 0.0.5 ([what's new](../../whats-new.md))._
 
 `soroe figma pull` saves the Figma frames that your stories name as SVG files. The catalog then shows them
 without a token:

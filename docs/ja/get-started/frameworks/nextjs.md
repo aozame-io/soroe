@@ -179,8 +179,6 @@ export async function Greeting() {
 
 ## フォント {#fonts}
 
-_Google Fonts をビルド時に取得するのは 0.0.2 より後（[新着情報](../../whats-new.md)）。_
-
 `next/font/local` と `next/font/google` は Next.js と同じく `className`、`style`、`variable` を返します。
 
 ```tsx nocheck
@@ -245,4 +243,4 @@ Storybook と同じく、`parameters.nextjs.image` で、ストーリーのす�
 
 TypeScript では、`next` を入れてその型を使うか、`tsconfig.json` の `paths` で `next/*` をモックに向けてください。
 
-<!-- translated from: 59643b139516 -->
+<!-- translated from: 45617ab93b00 -->

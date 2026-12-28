@@ -71,14 +71,14 @@ addons.setConfig({ locale: 'ja' });
 ドキュメントページに自動で入る見出しと表も、同じ言語になります。ストーリーの名前、自分で書いた文章、
 アクセシビリティのチェック結果、CLI のメッセージは翻訳されません。
 
-設定の同じページで、コンポーネントの言語も UI とは別に選べます（0.1.0-alpha.3 より後に追加）。選択肢はプロジェクトに
+設定の同じページで、コンポーネントの言語も UI とは別に選べます。選択肢はプロジェクトに
 登録されている言語です。[`globalTypes`](../essentials/toolbars-and-globals.md) にある `locale` のツールバーメニューの項目か、
 [i18n アドオン](../addons/bundled/i18n.md)のロケールが並びます。ここで選ぶと、ツールバーのメニューと同じく globals の `locale` が変わり、
 選んだ言語はブラウザーに保存されて次に開いたときも使われます。`globals=` にロケールを書いたリンクと、自分でロケールを決めている
 ストーリーは、この設定より優先されます。
 
 ユーザーが選ぶまで、コンポーネントはプロジェクトの既定の言語で表示されます。最初からブラウザーの言語で表示するには、
-`componentLocale` を設定します（0.1.0-alpha.4 より後に追加）。
+`componentLocale` を設定します。
 
 ```ts file=.soroe/manager.ts project=component-locale
 import { addons } from '@soroe/soroe/manager';
@@ -96,8 +96,6 @@ addons.setConfig({ componentLocale: 'browser' });
 **Storybook との違い**: Storybook の UI は英語だけで、コンポーネント用の設定もありません。
 
 ## テーマ {#theme}
-
-_0.1.0-alpha.3 より後に追加_
 
 設定メニューには**テーマ**のページもあり、UI とコンポーネントを別々に選べます。
 
@@ -131,4 +129,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: 84ecfa932488 -->
+<!-- translated from: 6855a7c0861e -->
