@@ -26,7 +26,7 @@ const Collection = object({
   storyIds: array(StoryId),
 });
 
-const NewReview = object({
+export const NewReview = object({
   title: ReviewTitle,
   description: text('ReviewDescription', { min: 0, max: LIMITS.description }),
   collections: array(Collection),

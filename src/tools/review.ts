@@ -7,9 +7,9 @@ import { object } from '#vendor/valibot.js';
 import { listOf } from '../model/lists';
 import { StoryId } from '../model/names';
 import { readBody } from '../model/read';
-import { readReview, type NewReview } from '../options/reviews';
+import { NewReview } from '../options/reviews';
 import { REVIEW_ENDPOINT } from '../review/routes';
-import type { Tool, ToolContext, Toolset } from './toolset';
+import { defineTool, type Tool, type ToolContext, type Toolset } from './toolset';
 
 const REVIEW_PAGE_PATH = '/review/';
 
@@ -73,7 +73,7 @@ async function publish(origin: string, review: NewReview): Promise<Response | un
   }
 }
 
-const create: Tool = {
+const create = defineTool({
   name: 'create',
   title: 'Create review',
   devServer: true,
@@ -82,35 +82,33 @@ const create: Tool = {
     title: {
       type: 'string',
       required: true,
+      model: NewReview.entries.title,
       description:
         'Short, readable title of the review: what is it about? No typographic marks or CamelCase. Plain text, no Markdown.',
     },
     description: {
       type: 'string',
       required: true,
+      model: NewReview.entries.description,
       description:
         'What the review covers, why it matters and what to look for, in one or two sentences (at most 2 paragraphs when it spans several topics). Markdown only for **bold**, _italic_ and `code`: emphasis for the key **what** and _why_, backticks for names from the code, such as components or tokens.',
     },
     collections: {
       type: 'array',
       required: true,
+      model: NewReview.entries.collections,
       description:
         'Groups of stories, most relevant first, each `{ "title", "rationale", "storyIds" }`: the title says **what** the group is, as a person would say it (plain text); the rationale says **why** it matters to the user, in one or two sentences (plain text); storyIds are the stories it shows, in order. Prefer 2-5 groups.',
     },
     changedFiles: {
       type: 'array',
       required: true,
+      model: NewReview.entries.changedFiles,
       description:
         'Paths of the files you changed, most central first. Pass `[]` only when no code changed (the user only asked to see stories).',
     },
   },
-  run: async (input, ctx) => {
-    const sent = readReview(input);
-    if (sent.kind === 'problems')
-      return failed(
-        `Invalid arguments for \`${ctx.ref('review', 'create')}\`:\n\n${sent.problems.join('\n')}`,
-      );
-    const { review } = sent;
+  run: async (review, ctx) => {
     const project = await ctx.project();
     const origin = (ctx.origin ?? `http://localhost:${String(project.port)}`).replace(/\/$/u, '');
     const res = await publish(origin, review);
@@ -136,7 +134,7 @@ const create: Tool = {
     const markdown = `Review applied: ${String(data.collectionCount)} collection${data.collectionCount === 1 ? '' : 's'}, ${String(storyCount)} ${noun(storyCount)}. ${data.instructions}`;
     return { ok: true, markdown, data };
   },
-};
+});
 
 export const reviewToolset: Toolset = {
   id: 'review',

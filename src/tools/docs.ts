@@ -2,6 +2,9 @@
  * The `docs` toolset: `docs list`, `docs show`, `docs show-story`. Same tools, arguments and
  * output as Storybook 11's (`storybook tools docs …`, and `docs-list`… in `@storybook/mcp`).
  */
+import { boolean } from '#vendor/valibot.js';
+
+import { StoryId, Title, Word } from '../model/names';
 import {
   docsSources,
   listAll,
@@ -14,11 +17,12 @@ import {
 import { formatComponent, formatDoc, formatList, formatSources, formatStory } from './format';
 import type { Catalog, Component } from './load';
 import { suggest, type Named } from './suggest';
-import type { Tool, ToolContext, Toolset } from './toolset';
+import { defineTool, type Tool, type ToolContext, type Toolset } from './toolset';
 
 const SOURCE_ARG = {
   storybookId: {
     type: 'string',
+    model: Word,
     description:
       'Which catalog to read when this one composes others: a source id that docs list prints (e.g. "design-system"). Default: "local", this catalog.',
   },
@@ -93,13 +97,11 @@ const listed = (catalog: Catalog, withIds: boolean): Record<string, unknown> => 
   };
 };
 
-const optionalString = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
-
 export const docsToolset: Toolset = {
   id: 'docs',
   description: 'Documentation of the components and docs pages in the catalog.',
   tools: [
-    {
+    defineTool({
       name: 'list',
       title: 'List All Documentation',
       description: (ref) =>
@@ -107,6 +109,7 @@ export const docsToolset: Toolset = {
       args: {
         withStoryIds: {
           type: 'boolean',
+          model: boolean(),
           description:
             "Also list each component's stories with their story ids. Makes the list much longer: leave it off to look up components.",
         },
@@ -129,8 +132,8 @@ export const docsToolset: Toolset = {
           data: { withStoryIds: withIds, sources: data },
         };
       },
-    },
-    {
+    }),
+    defineTool({
       name: 'show',
       title: 'Get Documentation',
       description: (ref) =>
@@ -139,14 +142,14 @@ export const docsToolset: Toolset = {
         id: {
           type: 'string',
           required: true,
+          model: StoryId,
           description:
             'The id of the component or docs page, as docs list prints it (e.g. "button").',
         },
       },
       composedArgs: SOURCE_ARG,
-      run: async ({ id, storybookId = LOCAL }, ctx) => {
+      run: async ({ id: wanted, storybookId: from = LOCAL }, ctx) => {
         const sources = await docsSources(ctx);
-        const [wanted, from] = [String(id), String(storybookId)];
         const list = ctx.ref('docs', 'list');
         const found = await lookUp(sources, wanted, from, isAny, list);
         if (found.kind === 'failed' || found.kind === 'private') {
@@ -190,8 +193,8 @@ export const docsToolset: Toolset = {
               ].join('\n');
         return { ok: false, markdown, data: { id: wanted, suggestions: close } };
       },
-    },
-    {
+    }),
+    defineTool({
       name: 'show-story',
       title: 'Get Documentation for Story',
       description: () =>
@@ -199,25 +202,24 @@ export const docsToolset: Toolset = {
       args: {
         storyId: {
           type: 'string',
+          model: StoryId,
           description:
             'The story id, as docs list (withStoryIds: true) and docs show print it (e.g. "button--primary"). Prefer it to componentId + storyName.',
         },
         componentId: {
           type: 'string',
+          model: StoryId,
           description:
             'The component id (e.g. "button"), with storyName, when you have no story id.',
         },
         storyName: {
           type: 'string',
+          model: Title,
           description: 'The name of the story (e.g. "Primary"), with componentId.',
         },
       },
       composedArgs: SOURCE_ARG,
-      run: async (input, ctx) => {
-        const from = optionalString(input['storybookId']) ?? LOCAL;
-        const storyId = optionalString(input['storyId']);
-        const componentId = optionalString(input['componentId']);
-        const storyName = optionalString(input['storyName']);
+      run: async ({ storybookId: from = LOCAL, storyId, componentId, storyName }, ctx) => {
         const list = ctx.ref('docs', 'list');
         const fail = (markdown: string): { ok: false; markdown: string; data: unknown } => ({
           ok: false,
@@ -273,6 +275,6 @@ export const docsToolset: Toolset = {
           },
         };
       },
-    },
+    }),
   ],
 };

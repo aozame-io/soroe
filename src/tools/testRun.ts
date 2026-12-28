@@ -5,11 +5,15 @@
  */
 import { resolve, sep } from 'node:path';
 
+import { array, boolean, union } from '#vendor/valibot.js';
+
+import { text as limited } from '../model/text';
 import { listChanged } from '../project/listChanged';
 import { runTests, type TestOptions, type TestSummary } from '../runner/runner';
 import { a11yOutcome, testFailed } from '../status/testWidgetState';
 import type { IndexEntry } from '../types';
-import { findStoryIds, isStoryInput } from './storyIds';
+import { StoryInputs, type StoryInput } from './args';
+import { findStoryIds } from './storyIds';
 import {
   formatTestRun,
   isFailedRun,
@@ -17,10 +21,10 @@ import {
   type RunResult,
   type Selection,
 } from './testFormat';
-import type { Project, ToolContext, Toolset } from './toolset';
+import { defineTool, type Project, type ToolContext, type Toolset } from './toolset';
 
 type Input = {
-  stories: unknown[] | undefined;
+  stories: StoryInput[] | undefined;
   files: string[] | undefined;
   changed: boolean | string | undefined;
   a11y: boolean;
@@ -117,11 +121,7 @@ async function pick(project: Project, input: Input): Promise<Picked | RunData> {
   }
   if (stories !== undefined) {
     selection.inputStoryCount = stories.length;
-    const found = findStoryIds(
-      project.root,
-      entries,
-      stories.filter((s) => isStoryInput(s)),
-    );
+    const found = findStoryIds(project.root, entries, stories);
     notFound.push(...found.flatMap((f) => ('errorMessage' in f ? [f.errorMessage] : [])));
     narrow(found.flatMap((f) => ('entry' in f ? [f.entry.id] : [])));
   }
@@ -202,29 +202,20 @@ async function testRun(project: Project, input: Input): Promise<RunData> {
   }
 }
 
-function readInput(raw: Record<string, unknown>): Input | string {
-  const files = Array.isArray(raw['files']) ? raw['files'].map(String) : undefined;
-  const bad = files?.find((f) => f === '' || LINE_NUMBER.test(f));
-  if (bad !== undefined)
-    return bad === ''
-      ? '`files`: an empty entry would match every story file.'
-      : '`files`: a line number after a file is not supported. To test one story, pass it in stories.';
-  const { changed } = raw;
-  if (changed === '') return '`changed`: pass true or a git ref, not an empty string.';
-  return {
-    stories: Array.isArray(raw['stories']) ? raw['stories'] : undefined,
-    files,
-    changed: typeof changed === 'boolean' || typeof changed === 'string' ? changed : undefined,
-    a11y: raw['a11y'] !== false,
-  };
+/** An empty value would test every story, though the agent named some. */
+function problemOf({ files, changed }: Input): string | undefined {
+  if (files?.includes('') === true) return '`files`: an empty entry would match every story file.';
+  if (files?.some((f) => LINE_NUMBER.test(f)) === true)
+    return '`files`: a line number after a file is not supported. To test one story, pass it in stories.';
+  return changed === '' ? '`changed`: pass true or a git ref, not an empty string.' : undefined;
 }
 
 async function run(
-  raw: Record<string, unknown>,
+  input: Input,
   ctx: ToolContext,
 ): Promise<{ ok: boolean; markdown: string; data: unknown }> {
-  const input = readInput(raw);
-  if (typeof input === 'string') return { ok: false, markdown: input, data: { error: input } };
+  const wrong = problemOf(input);
+  if (wrong !== undefined) return { ok: false, markdown: wrong, data: { error: wrong } };
   const project = await ctx.project();
   const previous = queue;
   const done = Promise.withResolvers<undefined>();
@@ -247,7 +238,7 @@ export const testToolset: Toolset = {
   id: 'test',
   description: 'Run the story tests (render, play, accessibility) in headless Chrome.',
   tools: [
-    {
+    defineTool({
       name: 'run',
       title: 'Run story tests',
       positional: 'files',
@@ -256,26 +247,31 @@ export const testToolset: Toolset = {
       args: {
         stories: {
           type: 'array',
+          model: StoryInputs,
           description:
             'Stories to test, for quick feedback: `{ "storyId": "…" }` with ids from the docs or stories tools, or `{ "absoluteStoryPath": "…", "exportName": "…" }` when you are editing that story file. Leave this, `files` and `changed` out to test every story.',
         },
         files: {
           type: 'array',
+          model: array(limited('FileFilter', { min: 0, max: 4096 })),
           description:
             'Story files to test: an entry picks the story files whose path contains it (ignoring case), or the file or folder it points to. Only story files match; for the stories of a changed component, use `changed`.',
         },
         changed: {
           type: 'boolean|string',
+          model: union([boolean(), limited('GitRef', { min: 0, max: 1000 })]),
           description:
             'Test the story files of the stories `stories changed` lists (new, modified and affected). true for the uncommitted changes, or a git ref for what this branch committed since it forked from it, plus the uncommitted changes. With files or stories, only stories that match both run.',
         },
         a11y: {
           type: 'boolean',
+          model: boolean(),
           description:
             'Report accessibility checks (default true). false for the component tests only.',
         },
       },
-      run,
-    },
+      run: ({ stories, files, changed, a11y = true }, ctx) =>
+        run({ stories, files, changed, a11y }, ctx),
+    }),
   ],
 };

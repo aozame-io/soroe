@@ -129,11 +129,14 @@ describe('test run (headless Chrome)', () => {
     expect(skipped.out).toEndWith(
       'Failed: 1 component test failed.\nAccessibility: skipped (a11y: false).',
     );
+    const wrong = await tools('test', 'run', '--stories', '[{"storyId":"other--fine"},{"nope":1}]');
+    expect(wrong.code).toBe(1);
+    expect(wrong.out).toContain('- `stories[1]`: expected "storyId"');
     const byId = await tools(
       'test',
       'run',
       '--stories',
-      '[{"storyId":"other--fine"},{"storyId":"other--fin"},{"nope":1}]',
+      '[{"storyId":"other--fine"},{"storyId":"other--fin"}]',
     );
     expect(byId.code).toBe(1);
     expect(byId.out).toBe(

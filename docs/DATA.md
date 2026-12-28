@@ -100,3 +100,4 @@ lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザー
 メッセージは、捨てると相手が待ち続ける。id やイベントの名前が合わないものだけを捨て、おまけの項目は落として先へ進む。
 
 設定ファイル・CLI の引数・`.env` と環境変数は `src/options/configModels.ts`・`src/cli/cliValues.ts`・`src/frameworks/env.ts`。
+AI 向けの道具（`soroe tools`・`/mcp`）の引数は、`defineTool`（`src/tools/toolset.ts`）に渡す引数の `model`。

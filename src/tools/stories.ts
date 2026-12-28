@@ -5,10 +5,14 @@
  */
 import { normalize, resolve } from 'node:path';
 
+import { array } from '#vendor/valibot.js';
+
+import { Path, Word } from '../model/names';
+import { nearest } from '../model/text';
 import { storiesFor, withBarrel } from '../project/graph';
 import { listChanged, storiesByFile, type StoryRef } from '../project/listChanged';
 import { previewTool } from './preview';
-import type { Project, Toolset } from './toolset';
+import { defineTool, type Project, type Toolset } from './toolset';
 
 const DEFAULT_MAX_DISTANCE = 3;
 /** At most this many unreachable changed files are named. */
@@ -104,7 +108,7 @@ export const storiesToolset: Toolset = {
   description: 'Find the stories that render a file, or that a change affects.',
   tools: [
     previewTool,
-    {
+    defineTool({
       name: 'changed',
       title: 'Get changed stories metadata',
       description: (ref) =>
@@ -112,13 +116,13 @@ export const storiesToolset: Toolset = {
       args: {
         since: {
           type: 'string',
+          model: Word,
           description:
             'A git ref (branch, tag or commit): also list the stories for what this branch committed since it forked from it. Leave it out for the uncommitted changes only.',
         },
       },
-      run: async ({ since }, ctx) => {
+      run: async ({ since: ref }, ctx) => {
         const project = await ctx.project();
-        const ref = typeof since === 'string' ? since : undefined;
         const changed = await listChanged(project, ref);
         if (typeof changed === 'string')
           return { ok: false, markdown: changed, data: { since: ref } };
@@ -172,8 +176,8 @@ export const storiesToolset: Toolset = {
         const next = `\n\nNext: when the user (or the agent instructions of the project) asked for a review, or the user asked to see the stories of the change, call **${ctx.ref('review', 'create')}** curating these story IDs${gap}. A review shows the stories as they are when it is created, so an edit after it needs a new review; individual preview URLs do not replace it. A change with no visible effect, such as to a callback, tests or types, gets no review: say that nothing visible changed. This list covers your edits so far.`;
         return { ok: true, markdown: `${parts.join('\n\n')}${note}${next}`, data };
       },
-    },
-    {
+    }),
+    defineTool({
       name: 'find-by-component',
       title: 'Get stories for component files',
       description: () =>
@@ -182,20 +186,20 @@ export const storiesToolset: Toolset = {
         componentPaths: {
           type: 'array',
           required: true,
+          model: array(Path),
           description:
             'Paths of component source files (absolute, or relative to the project). Story files are accepted too: they match themselves at distance 0.',
         },
         maxDistance: {
           type: 'integer',
+          model: nearest('MaxDistance', { min: 1, max: 1000, or: DEFAULT_MAX_DISTANCE }),
           description:
             'The largest import distance to include (default 3). Raise it for more stories, lower it for fewer.',
         },
       },
-      run: async ({ componentPaths, maxDistance }, ctx) => {
+      run: async ({ componentPaths, maxDistance: max = DEFAULT_MAX_DISTANCE }, ctx) => {
         const project = await ctx.project();
-        const max =
-          typeof maxDistance === 'number' && maxDistance > 0 ? maxDistance : DEFAULT_MAX_DISTANCE;
-        const paths = Array.isArray(componentPaths) ? [...new Set(componentPaths.map(String))] : [];
+        const paths = [...new Set(componentPaths)];
         const results = await Promise.all(paths.map((p) => lookUp(project, p, max)));
         const markdown =
           results.length === 0
@@ -203,6 +207,6 @@ export const storiesToolset: Toolset = {
             : results.map((r) => section(r, max)).join('\n\n');
         return { ok: true, markdown, data: { results, maxDistance: max } };
       },
-    },
+    }),
   ],
 };
