@@ -398,6 +398,16 @@ description = "README と docs/ の画面と動画（docs/images/）を撮り直
 depends = ["setup", "e2e:chromium"]
 run = "bun scripts/screenshots.ts"
 
+[tasks.demo]
+description = "機能を、マウスと字幕つきで順に見せるデモ。Chrome の窓が開いて動く（試験ではない）。言語は窓の右下でも選べる。`-- controls draw` で章を選び、`-- --list` で章の一覧、`-- --locale en` で言語、`-- --speed 1.5` で速さを変える"
+depends = ["setup", "e2e:chromium"]
+run = "bun scripts/demo.ts"
+
+[tasks."demo:record"]
+description = "同じデモを、説明用の動画（demo-videos/<言語>/ の MP4）にする。窓は開かない。選び方は demo と同じ"
+depends = ["setup", "e2e:chromium"]
+run = "bun scripts/demo.ts --record"
+
 [tasks."site:dev"]
 description = "ドキュメントサイト（site/。docs/ を VitePress で表示）を開く。例のカタログは入らない"
 depends = ["setup"]

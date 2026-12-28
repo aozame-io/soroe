@@ -19,6 +19,7 @@ e2e/.out
 test-results
 playwright-report
 e2e-recording
+demo-videos
 /vendor
 /dist
 # cargo の出力

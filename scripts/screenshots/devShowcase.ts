@@ -28,7 +28,12 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-export type DevShowcase = { url: string; stop: () => Promise<void> };
+export type DevShowcase = {
+  url: string;
+  /** 写しのフォルダ。ここのファイルを書き換えると、画面が追いつく */
+  dir: string;
+  stop: () => Promise<void>;
+};
 
 export async function startDevShowcase(root: string): Promise<DevShowcase> {
   // examples/ の中に置く。`../apps/shared` と、リポジトリの node_modules が同じ書き方で届く
@@ -76,7 +81,7 @@ export async function startDevShowcase(root: string): Promise<DevShowcase> {
   // oxlint-disable-next-line no-restricted-syntax -- 起きるまで順に確かめる
   while (Date.now() < deadline) {
     const answer = await fetch(`${url}/index.json`).catch(() => undefined);
-    if (answer?.ok === true) return { url, stop };
+    if (answer?.ok === true) return { url, dir, stop };
     await Bun.sleep(200);
   }
   /* oxlint-enable no-await-in-loop */
