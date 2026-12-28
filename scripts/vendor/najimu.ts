@@ -71,7 +71,7 @@ async function writeTokens(out: string): Promise<void> {
   const palette = await readFile(PALETTE, 'utf8');
   await writeFile(
     join(out, 'tokens.css'),
-    `${css.replaceAll(SCHEMES, '')}${palette.replace(/^\/\*.*?\*\/\n/su, '')}`,
+    `${css.replaceAll(SCHEMES, '')}${palette.replaceAll(/\/\*.*?\*\/\n/gsu, '')}`,
   );
   await writeFile(join(out, 'scheme.css'), `${schemes.join('\n')}\n`);
   await writeFile(

@@ -29,3 +29,13 @@
   --soroe-code-tag: #821932;
   --soroe-code-attr: #154183;
 }
+
+/* パネル・設定・一覧の背景。ライトの標準の色だけサイドバーと同じ灰色で、ダークと独自のテーマではカードと同じ（src/theming.ts） */
+:root {
+  --soroe-panel-bg: var(--soroe-surface);
+}
+
+:root:not([data-soroe-theme]),
+:root[data-soroe-theme="light"] {
+  --soroe-panel-bg: var(--soroe-bg);
+}

@@ -239,6 +239,15 @@ export function isPlain(theme: ThemeVars): boolean {
   );
 }
 
+/**
+ * Behind the addon panel, the settings pages and the grid. `appContentBg`, as in Storybook; only where the
+ * light grounds are the base theme's own, the gray of the sidebar.
+ */
+const panelBg = (t: ThemeVars): string =>
+  t.base === 'light' && t.appBg === light.appBg && t.appContentBg === light.appContentBg
+    ? t.appBg
+    : t.appContentBg;
+
 const px = (n: number): string => `${n}px`;
 
 /** CSS custom properties of the manager UI for a theme. */
@@ -246,6 +255,7 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
   return {
     '--soroe-bg': t.appBg,
     '--soroe-surface': t.appContentBg,
+    '--soroe-panel-bg': panelBg(t),
     '--soroe-surface-hover': t.appHoverBg,
     '--soroe-border': t.appBorderColor,
     '--soroe-radius-m': px(t.appBorderRadius),

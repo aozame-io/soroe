@@ -2,7 +2,7 @@
 .grid {
   min-height: 100%;
   container-type: inline-size;
-  background: var(--soroe-bg);
+  background: var(--soroe-panel-bg);
 }
 
 .grid-head {

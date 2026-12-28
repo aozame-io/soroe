@@ -38,8 +38,9 @@ addons.setConfig({
 `@soroe/soroe/theming` の `themes.light` と `themes.dark` は完全な 2 つの基本テーマです。`themes.normal`（既定）は OS の設定に
 従います。
 
-`appBg` はサイドバー、アドオンのパネル、設定のページの背景です。`appContentBg` はカードとメニュー、`appPreviewBg` は
-ストーリーの背景です。
+`appBg` はサイドバーの背景です。`appContentBg` はアドオンのパネル、設定のページ、カード、メニューの背景で、`appPreviewBg` は
+ストーリーの背景です。`appBg` も `appContentBg` も変えていないライトのテーマでは、パネルと設定のページもサイドバーと同じ
+灰色になります。
 
 ## 大きさ {#sizes}
 
@@ -208,4 +209,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: 53b6a65b91c5 -->
+<!-- translated from: da88d9ee0d3f -->

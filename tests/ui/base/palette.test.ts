@@ -71,5 +71,6 @@ test('the edges of fields and switches are seen on them (3:1)', () => {
 test('the dark screens keep the colors of Najimu', () => {
   const dark = tokensOf('dark');
   expect(resolveToken(dark, '--soroe-bg')).toBe('#15171b');
+  expect(resolveToken(dark, '--soroe-panel-bg')).toBe(resolveToken(dark, '--soroe-surface'));
   expect(resolveToken(dark, '--soroe-bar-bg')).toBe(resolveToken(dark, '--soroe-surface'));
 });

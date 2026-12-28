@@ -39,8 +39,9 @@ pass. The variable names are Storybook's:
 `themes.light` and `themes.dark` from `@soroe/soroe/theming` are the two complete base themes, and
 `themes.normal` follows the operating system (the default).
 
-`appBg` is behind the sidebar, the addon panel and the settings pages, `appContentBg` behind cards and
-menus, and `appPreviewBg` behind stories.
+`appBg` is behind the sidebar, `appContentBg` behind the addon panel, the settings pages, cards and menus, and `appPreviewBg` behind stories. A light
+theme that sets neither `appBg` nor `appContentBg` has the gray of the sidebar behind the panel and the
+settings pages too.
 
 ## Sizes
 
