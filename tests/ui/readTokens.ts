@@ -35,7 +35,12 @@ const outside = css.replaceAll(MEDIA, '');
 
 /** そのテーマで効く値。ダークは :root（ライト）に重ねる */
 export const tokensOf = (theme: Theme): Tokens =>
-  read(outside, theme === 'dark' ? [':root', '[data-soroe-theme=dark]'] : [':root']);
+  read(
+    outside,
+    theme === 'dark'
+      ? [':root', '[data-soroe-theme=dark]']
+      : [':root', ':root:not([data-soroe-theme])'],
+  );
 
 /** 指で触る画面で、ふつうの値と替わるもの */
 export function touchTokens(): Tokens {

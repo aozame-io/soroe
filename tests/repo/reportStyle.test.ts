@@ -14,7 +14,7 @@ describe('the look of the pages written to disk', () => {
   test('a page needs nothing from the network, and follows the system in dark', () => {
     expect(REPORT_BASE_CSS).not.toMatch(/url\(|@import|https?:/u);
     const dark = REPORT_BASE_CSS.slice(REPORT_BASE_CSS.indexOf('prefers-color-scheme:dark'));
-    expect(REPORT_BASE_CSS).toContain('--soroe-bg:#f6f7f9');
+    expect(REPORT_BASE_CSS).toContain('--soroe-bg:#e2e7ee');
     expect(dark).toContain('--soroe-bg:#15171b');
     expect(dark).toContain('--soroe-danger:#ff93a9');
     expect(REPORT_BASE_CSS).not.toContain(':;');
