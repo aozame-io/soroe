@@ -8,7 +8,7 @@
  * navigation treat them like local entries.
  */
 import { sanitize } from '../csf/csf';
-import { isRecord, stringArray, stringOr } from '../guards';
+import { isRecord, stringOr } from '../guards';
 import type { IndexEntry, StoryIndex } from '../types';
 
 /** A ref as written in `soroe.config.ts`. */
@@ -185,64 +185,6 @@ export function indexUrls(ref: Ref): string[] {
 export function refIframeUrl(entry: RefEntry): string {
   const params = new URLSearchParams({ id: entry.id, viewMode: entry.type });
   return `${entry.ref.url}/iframe.html?${params.toString()}`;
-}
-
-const hasEntries = (data: unknown): boolean =>
-  isRecord(data) && (isRecord(data['entries']) || isRecord(data['stories']));
-
-/**
- * The page to sign in at, when a private catalog answered `{ "loginUrl": "https://…" }` instead of
- * its index (as Storybook expects of one). Only http(s): the answer is another site's.
- */
-export function loginUrlOf(data: unknown): string | undefined {
-  if (hasEntries(data) || !isRecord(data)) return undefined;
-  const loginUrl = stringOr(data['loginUrl']);
-  return loginUrl !== undefined && /^https?:\/\//iu.test(loginUrl) ? loginUrl : undefined;
-}
-
-function rawEntries(data: unknown): unknown[] {
-  if (!isRecord(data)) return [];
-  // soroe (v1) and Storybook 7+ (v4/v5) keep `entries`; Storybook 6 (v3) keeps `stories`
-  const list = isRecord(data['entries']) ? data['entries'] : data['stories'];
-  return isRecord(list) ? Object.values(list) : [];
-}
-
-function toEntry(raw: unknown): IndexEntry | undefined {
-  if (!isRecord(raw)) return undefined;
-  const id = stringOr(raw['id']);
-  const title = stringOr(raw['title']) ?? stringOr(raw['kind']);
-  const name = stringOr(raw['name']) ?? stringOr(raw['story']);
-  if (id === undefined || title === undefined || name === undefined) return undefined;
-  return {
-    id,
-    title,
-    name,
-    exportName: stringOr(raw['exportName'], ''),
-    importPath: stringOr(raw['importPath'], ''),
-    // Storybook 6 has no `type`; everything in its index is a story
-    type: raw['type'] === 'docs' ? 'docs' : 'story',
-    tags: stringArray(raw['tags']) ?? [],
-  };
-}
-
-/**
- * Turns the index of another catalog into entries for this one.
- * Unknown shapes give no entries instead of throwing: one broken ref must not break the sidebar.
- */
-export function composeRefIndex(
-  ref: Ref,
-  data: unknown,
-): { entries: IndexEntry[]; refEntries: Map<string, RefEntry> } {
-  const entries: IndexEntry[] = [];
-  const refEntries = new Map<string, RefEntry>();
-  rawEntries(data).forEach((raw) => {
-    const entry = toEntry(raw);
-    if (entry === undefined) return;
-    const id = `${ref.id}_${entry.id}`;
-    entries.push({ ...entry, id, title: `${ref.title}/${entry.title}` });
-    refEntries.set(id, { ref, id: entry.id, type: entry.type });
-  });
-  return { entries, refEntries };
 }
 
 /** Local entries first, then each ref in config order. Local ids win if they ever collide. */

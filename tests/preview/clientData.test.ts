@@ -1,5 +1,5 @@
 /** Data handling of the client in happy-dom: serialization, the channel, loading, actions, play. */
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, mock, spyOn, test } from 'bun:test';
 
 import { listenToManager, send } from '../../src/client/channel';
 import { createActions } from '../../src/client/preview/actions';
@@ -20,7 +20,7 @@ import {
 } from '../../src/renderers/vanilla';
 import { prepareStory } from '../../src/story/compose';
 import { fn } from '../../src/testing/fn';
-import type { IndexEntry, RendererModule } from '../../src/types';
+import type { IndexEntry, RendererModule, StoryIndex } from '../../src/types';
 import { jsonFetch, ORIGIN, setupDom } from '../dom';
 
 setupDom();
@@ -134,10 +134,31 @@ describe('channel', () => {
 
 describe('preview loader', () => {
   test('fetchIndex validates the payload', async () => {
-    globalThis.fetch = jsonFetch({ v: 5, entries: { a: { id: 'a' } } });
+    globalThis.fetch = jsonFetch({ v: 4, entries: {} });
+    await expect(fetchIndex()).rejects.toThrow('not a valid story index');
+    globalThis.fetch = jsonFetch({ v: 5, entries: [] });
     await expect(fetchIndex()).rejects.toThrow('not a valid story index');
     globalThis.fetch = jsonFetch({ v: 5, entries: {} });
     expect(await fetchIndex('index.json')).toEqual({ v: 5, entries: {} });
+  });
+
+  test('an entry that is not valid is left out and named, and the others stay', async () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
+    const good = {
+      id: 'a--b',
+      title: 'A',
+      name: 'B',
+      exportName: 'B',
+      importPath: './A.stories.ts',
+      type: 'story',
+      tags: ['dev'],
+      html: '<p>Long</p>',
+    };
+    globalThis.fetch = jsonFetch({ v: 5, entries: { 'a--b': good, broken: { id: 'broken' } } });
+    expect(await fetchIndex()).toEqual({ v: 5, entries: { 'a--b': good } } as StoryIndex);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain('"broken"');
+    warn.mockRestore();
   });
 
   test("a preview reads the index of the manager around it, unless it is another catalog's", async () => {

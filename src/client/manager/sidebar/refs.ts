@@ -6,10 +6,10 @@
  * our postMessage protocol: the canvas shows it, the addon panel only links to the original.
  */
 import { isRecord } from '../../../guards';
+import { readBody } from '../../../model/read';
+import { CatalogAnswer, composeRefIndex } from '../../../options/catalogIndex';
 import {
-  composeRefIndex,
   indexUrls,
-  loginUrlOf,
   refHeaders,
   refIframeUrl,
   toRefs,
@@ -48,10 +48,11 @@ const lookup = new Map<string, RefEntry>();
 let composed: IndexEntry[] = [];
 let showingRef = false;
 
-type RefAnswer = { data: unknown } | { loginUrl: string } | undefined;
-
-async function fetchWith(ref: Ref, credentials: RequestCredentials): Promise<RefAnswer> {
-  let loginUrl: string | undefined;
+async function fetchWith(
+  ref: Ref,
+  credentials: RequestCredentials,
+): Promise<CatalogAnswer | undefined> {
+  let login: CatalogAnswer | undefined;
   // oxlint-disable-next-line no-restricted-syntax -- 新しい形式から順に試し、最初に読めたものを使う
   for (const url of indexUrls(ref)) {
     try {
@@ -59,23 +60,23 @@ async function fetchWith(ref: Ref, credentials: RequestCredentials): Promise<Ref
       const res = await fetch(url, { cache: 'no-store', credentials, headers: refHeaders(ref) });
       if (!res.ok && res.status !== 401) continue;
       // oxlint-disable-next-line no-await-in-loop -- 同上
-      const data: unknown = await res.json();
-      loginUrl ??= loginUrlOf(data);
-      if (res.ok && loginUrlOf(data) === undefined) return { data };
+      const answer = await readBody(CatalogAnswer, res);
+      if (answer?.kind === 'login') login ??= answer;
+      else if (res.ok && answer !== undefined) return answer;
     } catch {
-      // Network / CORS / JSON error: try the next format, then give up on this ref.
+      // Network / CORS error: try the next format, then give up on this ref.
     }
   }
-  return loginUrl === undefined ? undefined : { loginUrl };
+  return login;
 }
 
 /**
  * Without cookies first: a public catalog allows any origin (`*`), and browsers refuse that answer to
  * a request with cookies. Then with them, for a private catalog the reader has signed in to.
  */
-export async function fetchRefIndex(ref: Ref): Promise<RefAnswer> {
+export async function fetchRefIndex(ref: Ref): Promise<CatalogAnswer | undefined> {
   const open = await fetchWith(ref, 'omit');
-  if (open !== undefined && 'data' in open) return open;
+  if (open?.kind === 'index') return open;
   const answer = (await fetchWith(ref, 'include')) ?? open;
   if (answer === undefined)
     console.warn(`[soroe] could not load the index of ref "${ref.id}" from ${ref.url}`);
@@ -113,11 +114,11 @@ async function loadAll(): Promise<void> {
       failed.add(ref.id);
       return;
     }
-    if ('loginUrl' in answer) {
+    if (answer.kind === 'login') {
       logins.set(ref.id, answer.loginUrl);
       return;
     }
-    const { entries, refEntries } = composeRefIndex(ref, answer.data);
+    const { entries, refEntries } = composeRefIndex(ref, answer.entries);
     composed.push(...entries);
     refEntries.forEach((entry, id) => {
       lookup.set(id, entry);

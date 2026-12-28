@@ -16,20 +16,13 @@ import { Icon } from '../icon';
 import { InlineMarkdown } from '../inlineMarkdown';
 import { ago } from '../relativeTime';
 import { copy } from '../ui';
+import type { Review } from './changedStories';
 import { Points } from './compareView';
 
 import s from './review.module.css';
 
-type Collection = { title: string; rationale: string; storyIds: string[] };
-
 export type ReviewView = {
-  review: {
-    title: string;
-    description: string;
-    collections: Collection[];
-    createdAt?: number;
-    stale?: boolean;
-  } | null;
+  review: Review | null;
   /** The review is the list of a branch's changes, not an agent's. */
   changed?:
     | {
@@ -127,7 +120,7 @@ function Banner({ view }: { view: ReviewView }) {
   );
 }
 
-type GroupProps = { view: ReviewView; group: Collection; first: number };
+type GroupProps = { view: ReviewView; group: Review['collections'][number]; first: number };
 
 /** A group of stories. `first` is the place in the review of its first one. */
 function Group({ view, group, first }: GroupProps) {
@@ -186,7 +179,7 @@ function Files({ text, files }: { text: string; files: string[] }) {
   );
 }
 
-const count = (groups: Collection[]): number =>
+const count = (groups: Review['collections']): number =>
   groups.reduce((n, group) => n + group.storyIds.length, 0);
 
 /**
