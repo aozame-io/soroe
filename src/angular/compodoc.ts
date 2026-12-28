@@ -7,22 +7,20 @@
 import { argTypesFromDocgen, readLiteral } from '../docgen/argTypes';
 import { isRecord, stringOr } from '../guards';
 import type { ArgType, ArgTypes } from '../types';
+import {
+  documentationOf,
+  entryOf,
+  type Documentation,
+  type Entry,
+  type Member,
+} from './compodocModel';
 
-type Json = Record<string, unknown>;
 const KEY = '__STORYBOOK_COMPODOC_JSON__';
 
 /** Storybook's `setCompodocJson`: hands over Compodoc's output (`documentation.json`). */
 export function setCompodocJson(json: unknown): void {
   Reflect.set(globalThis, KEY, json);
 }
-
-const compodocJson = (): Json | undefined => {
-  const json: unknown = Reflect.get(globalThis, KEY);
-  return isRecord(json) ? json : undefined;
-};
-
-const rows = (value: unknown): Json[] =>
-  Array.isArray(value) ? value.filter((v) => isRecord(v)) : [];
 
 const SECTIONS = [
   'properties',
@@ -42,45 +40,35 @@ const QUERY_SECTIONS: [string, string][] = [
   ['ContentChildren', 'content children'],
 ];
 
-function sectionOf(key: string, item: Json): string {
+function sectionOf(key: string, item: Member): string {
   if (key === 'methodsClass' || key === 'methods') return 'methods';
   if (key === 'inputsClass') return 'inputs';
   if (key === 'outputsClass') return 'outputs';
-  const decorators = new Set(rows(item['decorators']).map((d) => d['name']));
+  const decorators = new Set<string>(item.decorators.map((d) => d.name));
   return QUERY_SECTIONS.find(([name]) => decorators.has(name))?.[1] ?? 'properties';
 }
 
-function findEntry(name: string, json: Json): Json | undefined {
-  return ['components', 'directives', 'pipes', 'injectables', 'classes']
-    .flatMap((group) => rows(json[group]))
-    .find((c) => c['name'] === name);
-}
-
-function misc(json: Json, group: 'typealiases' | 'enumerations', name: unknown): Json | undefined {
-  const all = isRecord(json['miscellaneous']) ? json['miscellaneous'][group] : undefined;
-  return rows(all).find((x) => x['name'] === name);
-}
-
-function enumValues(type: unknown, json: Json): unknown[] | undefined {
-  const childs = misc(json, 'enumerations', type)?.['childs'];
-  if (Array.isArray(childs) && childs.every((c) => isRecord(c) && Boolean(c['value'])))
-    return childs.map((c: unknown) => (isRecord(c) ? c['value'] : undefined));
-  if (typeof type !== 'string' || !type.includes('|')) return undefined;
+function enumValues(type: string, json: Documentation): unknown[] | undefined {
+  const childs = json.miscellaneous.enumerations.find((e) => e.name === type)?.childs;
+  if (childs?.every((c) => Boolean(c.value)) === true) return childs.map((c) => c.value);
+  if (!type.includes('|')) return undefined;
   const values = type.split('|').map((v) => readLiteral(v.trim()));
   return values.includes(undefined) ? undefined : values;
 }
 
-function resolveAlias(type: string, json: Json, seen = new Set<string>()): string {
-  const alias = seen.has(type) ? undefined : misc(json, 'typealiases', type);
+function resolveAlias(type: string, json: Documentation, seen = new Set<string>()): string {
+  const alias = seen.has(type)
+    ? undefined
+    : json.miscellaneous.typealiases.find((a) => a.name === type);
   if (alias === undefined) return type;
   seen.add(type);
-  return resolveAlias(stringOr(alias['rawtype'], type), json, seen);
+  return resolveAlias(alias.rawtype ?? type, json, seen);
 }
 
-function typeOf(item: Json, value: unknown, json: Json): ArgType['type'] {
+function typeOf(item: Member, value: unknown, json: Documentation): ArgType['type'] {
   const fromValue =
     Boolean(value) || ['number', 'boolean', 'string'].includes(typeof value) ? typeof value : null;
-  const type = stringOr(item['type']) ?? fromValue;
+  const type = item.type ?? fromValue;
   if (type === 'string' || type === 'boolean' || type === 'number') return { name: type };
   if (type === null || type === '') return { name: 'other', value: 'void' };
   const values = enumValues(resolveAlias(type, json), json);
@@ -89,7 +77,7 @@ function typeOf(item: Json, value: unknown, json: Json): ArgType['type'] {
     : { name: 'enum', value: values };
 }
 
-function castDefault(item: Json, text: string | undefined): unknown {
+function castDefault(item: Member, text: string | undefined): unknown {
   const { type } = item;
   // nothing written is no default (Storybook shows `false` and `NaN` here)
   if (text === undefined) return undefined;
@@ -102,16 +90,16 @@ function castDefault(item: Json, text: string | undefined): unknown {
   return text === 'undefined' ? undefined : text;
 }
 
-const unwrapHtml = (html: unknown): string =>
-  new DOMParser().parseFromString(String(html), 'text/html').body.textContent;
+const unwrapHtml = (html: string): string =>
+  new DOMParser().parseFromString(html, 'text/html').body.textContent;
 
-function defaultOf(item: Json): unknown {
-  const written = stringOr(item['defaultValue'])?.replace(/^'(?<v>.*)'$/u, '$<v>');
+function defaultOf(item: Member): unknown {
+  const written = item.defaultValue?.replace(/^'(?<v>.*)'$/u, '$<v>');
   let value = castDefault(item, written);
   if (value !== null && value !== undefined) return value;
-  rows(item['jsdoctags']).forEach((tag) => {
-    const name = isRecord(tag['tagName']) ? tag['tagName']['escapedText'] : undefined;
-    if (name === 'default' || name === 'defaultvalue') value = unwrapHtml(tag['comment']);
+  item.jsdoctags.forEach(({ tagName, comment }) => {
+    const names = ['default', 'defaultvalue'].includes(tagName.escapedText);
+    if (names && comment !== undefined) value = unwrapHtml(comment);
   });
   return value;
 }
@@ -122,48 +110,46 @@ function shownDefault(value: unknown): string | undefined {
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
-function signature(item: Json): string {
-  const args = rows(item['args']).map(
-    (a) => `${String(a['name'])}${a['optional'] === true ? '?' : ''}: ${String(a['type'])}`,
+function signature(item: Member): string {
+  const args = item.args?.map(
+    (a) => `${String(a.name)}${a.optional === true ? '?' : ''}: ${String(a.type)}`,
   );
-  return `(${args.join(', ')}) => ${String(item['returnType'])}`;
+  return `(${args?.join(', ') ?? ''}) => ${String(item.returnType)}`;
 }
 
 /** Storybook's `extractArgTypesFromData`: the entry's members as rows, grouped by section. */
-export function argTypesFromCompodoc(entry: Json, json: Json): ArgTypes {
-  const directive = entry['type'] === 'component' || entry['type'] === 'directive';
+function argTypesFromCompodoc(entry: Entry, json: Documentation): ArgTypes {
+  const directive = entry.type === 'component' || entry.type === 'directive';
   const keys = directive
-    ? ['propertiesClass', 'methodsClass', 'inputsClass', 'outputsClass']
-    : ['properties', 'methods'];
-  const inputLines = new Map(rows(entry['inputsClass']).map((i) => [i['name'], i['line']]));
+    ? (['propertiesClass', 'methodsClass', 'inputsClass', 'outputsClass'] as const)
+    : (['properties', 'methods'] as const);
+  const inputLines = new Map(entry.inputsClass.map((i) => [i.name, i.line]));
   // Compodoc lists a `model()` as an input and an output of the same name on the same line
   const models = directive
-    ? rows(entry['outputsClass']).filter(
-        (o) => o['line'] !== undefined && inputLines.get(o['name']) === o['line'],
-      )
+    ? entry.outputsClass.filter((o) => o.line !== undefined && inputLines.get(o.name) === o.line)
     : [];
-  const modelNames = new Set(models.map((m) => m['name']));
+  const modelNames = new Set<string>(models.map((m) => m.name));
   const sections = new Map<string, ArgType[]>();
   const add = (section: string, row: ArgType): void => {
     sections.set(section, [...(sections.get(section) ?? []), row]);
   };
   keys.forEach((key) => {
-    rows(entry[key]).forEach((item) => {
-      const name = String(item['name']);
-      const method = item['args'] !== undefined;
+    entry[key].forEach((item) => {
+      const { name } = item;
+      const method = item.args !== undefined;
       const section = sectionOf(key, item);
       if (key === 'outputsClass' && modelNames.has(name)) return;
       const value = method ? undefined : defaultOf(item);
       const typed = !method && (section === 'inputs' || section === 'properties');
       const type = typed ? typeOf(item, value, json) : { name: 'other', value: 'void' };
-      const summary = method ? signature(item) : stringOr(item['type']);
+      const summary = method ? signature(item) : item.type;
       const shown = shownDefault(value);
       add(section, {
         name,
-        description: stringOr(item['rawdescription'], stringOr(item['description'], '')),
+        description: item.rawdescription ?? item.description ?? '',
         type: {
           ...(typeof type === 'object' ? type : { name: 'other' }),
-          required: !method && item['required'] !== false && item['optional'] !== true,
+          required: !method && item.required !== false && item.optional !== true,
         },
         ...(section === 'outputs' ? { action: name } : {}),
         table: {
@@ -175,15 +161,15 @@ export function argTypesFromCompodoc(entry: Json, json: Json): ArgTypes {
     });
   });
   models.forEach((item) => {
-    const name = `${String(item['name'])}Change`;
+    const name = `${item.name}Change`;
     add('outputs', {
       name,
-      description: stringOr(item['rawdescription'], stringOr(item['description'], '')),
+      description: item.rawdescription ?? item.description ?? '',
       type: { name: 'other', value: 'void', required: false },
       action: name,
       table: {
         category: 'outputs',
-        type: { summary: `(e: ${String(item['type'])}) => void` },
+        type: { summary: `(e: ${String(item.type)}) => void` },
       },
     });
   });
@@ -194,13 +180,13 @@ export function argTypesFromCompodoc(entry: Json, json: Json): ArgTypes {
 
 /** `extractArgTypes` of the Angular renderer. */
 export function argTypesFor(component: unknown): ArgTypes | undefined {
-  const json = compodocJson();
+  const json = documentationOf(Reflect.get(globalThis, KEY));
   // a production build shortens class names: the docgen the plugin hangs on the class keeps it
   const docgen: unknown =
     typeof component === 'function' ? Reflect.get(component, '__docgenInfo') : undefined;
   const written = isRecord(docgen) ? stringOr(docgen['displayName']) : undefined;
   const name = written ?? (typeof component === 'function' ? component.name : '');
-  const entry = json === undefined || name === '' ? undefined : findEntry(name, json);
+  const entry = json === undefined || name === '' ? undefined : entryOf(name, json);
   if (json !== undefined && entry !== undefined) return argTypesFromCompodoc(entry, json);
   return argTypesFromDocgen(component);
 }
