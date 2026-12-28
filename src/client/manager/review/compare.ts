@@ -29,6 +29,7 @@ import {
   source,
   sources,
   sourceStatus,
+  takesMessages,
 } from './compareSource';
 import { messagesFor, type Shown } from './compareTold';
 import { CompareBar, CompareLayer } from './compareView';
@@ -108,11 +109,10 @@ function loadAhead(e: Event): void {
 
 if (sources.length > 0) {
   if (!sources.every(onThisOrigin)) globalThis.addEventListener('message', onMessage);
-  // The channel only hears this origin: a catalog on another one never says that it listens
   listenToPreview((msg, ev) => {
     const frame = otherFrame();
     if (msg.type !== 'previewReady' || frame === null || ev.source !== frame.contentWindow) return;
-    listening = frame;
+    if (takesMessages()) listening = frame;
     // What changed while it loaded can be told now
     if (drawer !== undefined) renderCompare(drawer);
   });

@@ -2,13 +2,14 @@ import { join, resolve } from 'node:path';
 
 import type { Server, TLSOptions } from 'bun';
 
-import { writeDevIframeHtml } from '../build/builder';
+import { VERSION, writeDevIframeHtml } from '../build/builder';
 import { notFound } from '../build/notFoundPage';
 import { loadConfig, type ConfigOverrides } from '../config/config';
 import { staticFile } from '../config/staticDirs';
 import { buildIndex } from '../indexer/indexer';
 import { log } from '../log';
 import { MOCKS_ENV } from '../mocking/modules';
+import { publishedIndex } from '../options/catalogFormat';
 import { readableBy, type HostRules } from '../request/hosts';
 import { openJson } from '../request/openJson';
 import { reviewRoutes } from '../review/routes';
@@ -80,7 +81,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const state: DevState = {
     config,
     index: first.index,
-    indexJson: JSON.stringify(first.index),
+    indexJson: publishedIndex(first.index, VERSION),
     files: first.files,
     indexErrors: first.errors,
     rules: proxyRules(config.vite),

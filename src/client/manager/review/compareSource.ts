@@ -2,11 +2,13 @@
  * The catalogs this one is compared with (`compare` in the config), the one that is chosen, and what
  * is known about each.
  */
+import { argsLostInUrl } from '../../../csf/urlArgs';
 import { isRecord } from '../../../guards';
+import { makerOf, type Maker } from '../../../options/catalogFormat';
 import { composeRefIndex, toCompareRefs, type Ref } from '../../../options/refs';
 import { t } from '../../i18n';
 import { fetchRefIndex, refEntryOf } from '../sidebar/refs';
-import { type CompareView, state } from '../state';
+import { type CompareView, diffArgs, state } from '../state';
 
 function readSources(): Ref[] {
   try {
@@ -39,19 +41,47 @@ export function nameOf(one: Ref): string {
 export const onThisOrigin = (ref: Ref): boolean =>
   new URL(ref.url, location.href).origin === location.origin;
 
-/** The ids of each catalog's stories, once loaded. */
-const stories = new Map<Ref, Set<string> | 'loading' | 'failed'>();
+/** What each catalog's index says, once loaded. */
+type Known = { stories: Set<string>; maker: Maker };
+const catalogs = new Map<Ref, Known | 'loading' | 'failed'>();
+
+function known(): Known | undefined {
+  const from = source();
+  const found = from === undefined ? undefined : catalogs.get(from);
+  return typeof found === 'object' ? found : undefined;
+}
+
+/** The chosen catalog comes from a Soroe whose format this one does not know. */
+export const isNewer = (): boolean => known()?.maker.kind === 'newer';
+
+/**
+ * Whether the chosen catalog's frame is sent messages. They only reach this origin, and one from a
+ * newer format could take them for something else. The others get everything in their address.
+ */
+export function takesMessages(): boolean {
+  const from = source();
+  return from !== undefined && onThisOrigin(from) && !isNewer();
+}
+
+/** The changed args that the chosen catalog may not show, as its address does not carry them. */
+export const lostArgs = (): string[] =>
+  takesMessages() ? [] : argsLostInUrl(diffArgs(), known()?.maker.kind === 'unmarked');
 
 /** Loads the list of the chosen catalog's stories when first asked, and says whether it did: a catalog nobody compares is not loaded. */
 export async function loadSource(): Promise<boolean> {
   const from = source();
-  if (from === undefined || stories.has(from)) return false;
-  stories.set(from, 'loading');
+  if (from === undefined || catalogs.has(from)) return false;
+  catalogs.set(from, 'loading');
   const answer = await fetchRefIndex(from);
-  stories.set(
+  catalogs.set(
     from,
     answer !== undefined && 'data' in answer
-      ? new Set([...composeRefIndex(from, answer.data).refEntries.values()].map((e) => e.id))
+      ? {
+          stories: new Set(
+            [...composeRefIndex(from, answer.data).refEntries.values()].map((e) => e.id),
+          ),
+          maker: makerOf(answer.data),
+        }
       : 'failed',
   );
   return true;
@@ -68,10 +98,12 @@ export type SourceStatus = 'loading' | 'failed' | 'missing' | 'ready';
 
 export function sourceStatus(): SourceStatus {
   const from = source();
-  const known = from === undefined ? undefined : stories.get(from);
-  if (known === undefined || known === 'loading') return 'loading';
-  if (known === 'failed') return 'failed';
-  return state.selectedId !== undefined && known.has(state.selectedId) ? 'ready' : 'missing';
+  const found = from === undefined ? undefined : catalogs.get(from);
+  if (found === undefined || found === 'loading') return 'loading';
+  if (found === 'failed') return 'failed';
+  return state.selectedId !== undefined && found.stories.has(state.selectedId)
+    ? 'ready'
+    : 'missing';
 }
 
 /** The view on screen now: nothing while the other catalog has no such story. */

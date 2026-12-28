@@ -19,6 +19,10 @@ export const ja = {
   'The list of stories could not be loaded.': 'ストーリーの一覧を読み込めませんでした。',
   'Loading “{title}”…': '「{title}」を読み込み中…',
   'Could not load “{title}” from {url}.': '「{title}」を {url} から読み込めませんでした。',
+  '“{title}” was built with a newer Soroe than this catalog, so it may not follow everything you change here.':
+    '「{title}」はこのカタログより新しい Soroe で作られています。ここでの変更の一部が反映されないことがあります。',
+  '“{title}” may still show its own value of {args}: an address cannot carry every value to another site.':
+    '「{title}」では {args} が元の値のままのことがあります。別のサイトへはアドレスで値を渡すため、渡せない値があります。',
   'This story is not in “{title}”: it is new, or was renamed.':
     'このストーリーは「{title}」にありません。新しく追加されたか、名前が変わっています。',
   '(excluded)': '（除外中）',

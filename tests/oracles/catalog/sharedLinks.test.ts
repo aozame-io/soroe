@@ -32,7 +32,9 @@ import {
 import type { ToManager } from '../../../src/client/channel';
 import {
   argsDelta,
+  argsLostInUrl,
   buildArgsParam,
+  mergeArgs,
   parseArgsParam,
   urlGlobalsOver,
 } from '../../../src/csf/urlArgs';
@@ -157,6 +159,9 @@ async function preview(own: Args, globals: Globals, argTypes: ArgTypes = {}) {
   };
 }
 
+const asText = (_key: string, value: unknown): unknown =>
+  typeof value === 'number' ? String(value) : value;
+
 /** The value of a query parameter, as the page reads it from its address. */
 const inAddress = (value: string): string | null => new URLSearchParams(`v=${value}`).get('v');
 
@@ -170,6 +175,39 @@ oracle({
     const urlArgs = parseArgsParam(inAddress(buildArgsParam(own, edited)));
     await controller.select('a--one', 'story', { urlArgs });
     expect(received()?.args).toEqual(edited);
+  },
+});
+
+/** 渡せない文字（`<`・`/` など）も混ぜる */
+const anyText = oneof(
+  text,
+  string({ unit: constantFrom('a', '1', ' ', '<', '/', ':', 'あ', '＜') }),
+);
+const anyArgs = record({ label: anyText, count: number, items: array(anyText, { maxLength: 3 }) });
+const PLAIN = { label: 'Hi', count: 1, items: ['a'] };
+
+oracle({
+  law: 'For every edit of the args, the ones an address does not carry are named, and only those',
+  authority:
+    'docs/sharing/compare.md: the bar names the args that a catalog on another site may not show',
+  inputs: record({ own: anyArgs, edited: anyArgs }),
+  edges: [
+    { own: PLAIN, edited: PLAIN },
+    { own: PLAIN, edited: { ...PLAIN, label: '<b>' } },
+    { own: PLAIN, edited: { ...PLAIN, items: ['a', 'b/c'] } },
+    { own: { ...PLAIN, label: '<b>' }, edited: PLAIN },
+  ],
+  check: ({ own, edited }) => {
+    const lost = argsLostInUrl(argsDelta(own, edited), false);
+    const shown = mergeArgs(own, parseArgsParam(inAddress(buildArgsParam(own, edited))));
+    // The address keeps every value as text: the preview gives it its type back (the first law)
+    const differs = Object.entries(edited)
+      .filter(
+        ([key, value]) => JSON.stringify(shown[key], asText) !== JSON.stringify(value, asText),
+      )
+      .map(([key]) => key);
+    expect(differs.toSorted()).toEqual(lost.toSorted());
+    return Promise.resolve();
   },
 });
 

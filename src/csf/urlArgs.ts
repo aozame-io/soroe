@@ -97,6 +97,23 @@ function encodeSpecial(value: unknown): unknown {
   return value;
 }
 
+/** Text that every version can read from a URL: up to 0.1.0-alpha.9, and in Storybook, only ASCII came through. */
+const oldText = (value: unknown): boolean => {
+  if (typeof value === 'string') return /^[ -~]*$/u.test(value);
+  if (Array.isArray(value)) return value.every((v) => oldText(v));
+  return !isPlainObject(value) || Object.values(value).every((v) => oldText(v));
+};
+
+/**
+ * The changed args that `args=` leaves out, or that a catalog which only reads ASCII there
+ * (`ascii`) drops: it shows its own values for them.
+ */
+export function argsLostInUrl(changed: Plain, ascii: boolean): string[] {
+  return Object.entries(changed)
+    .filter(([key, value]) => !validate(key, value) || (ascii && !oldText(value)))
+    .map(([key]) => key);
+}
+
 /** URI-encodes, then puts back the characters Storybook leaves readable. */
 function encode(s: string): string {
   return encodeURIComponent(s)

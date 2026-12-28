@@ -5,11 +5,12 @@
  */
 import { relative } from 'node:path';
 
-import { invalidateManager, writePreviewEntry } from '../build/builder';
+import { invalidateManager, VERSION, writePreviewEntry } from '../build/builder';
 import { addonManagers } from '../config/addonEntries';
 import type { ResolvedConfig } from '../config/config';
 import { buildIndex } from '../indexer/indexer';
 import { log } from '../log';
+import { publishedIndex } from '../options/catalogFormat';
 import { refreshResources } from '../styles/angularResources';
 import { refreshStyles } from '../styles/dev';
 import { refreshVite } from '../vite';
@@ -71,7 +72,7 @@ export function rebuilder(state: DevState, parts: Parts) {
   const reindex = async (batch: string[]): Promise<void> => {
     const startedAt = performance.now();
     const res = await buildIndex(state.config);
-    const nextJson = JSON.stringify(res.index);
+    const nextJson = publishedIndex(res.index, VERSION);
     const indexChanged = nextJson !== state.indexJson;
     state.indexJson = nextJson;
     state.index = res.index;

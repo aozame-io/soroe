@@ -6,7 +6,7 @@ import { SegmentedControl, ToggleButton, ToolSelect } from '#ui/jsx';
 import type { Ref } from '../../../options/refs';
 import { t } from '../../i18n';
 import type { CompareView } from '../state';
-import { nameOf, source, sources, type SourceStatus } from './compareSource';
+import { isNewer, lostArgs, nameOf, source, sources, type SourceStatus } from './compareSource';
 
 import shell from '../shell.module.css';
 import s from './compare.module.css';
@@ -34,6 +34,38 @@ export function Points({
       value={source()?.id}
       onChange={onSource}
     />
+  );
+}
+
+/**
+ * What the reader has to know before trusting the comparison: the other catalog is only reached by
+ * its address, which does not carry everything.
+ */
+function Differs({ of }: { of: Ref }) {
+  const title = nameOf(of);
+  const lost = lostArgs();
+  const texts = [
+    ...(isNewer()
+      ? [
+          t(
+            '“{title}” was built with a newer Soroe than this catalog, so it may not follow everything you change here.',
+            { title },
+          ),
+        ]
+      : []),
+    ...(lost.length > 0
+      ? [
+          t(
+            '“{title}” may still show its own value of {args}: an address cannot carry every value to another site.',
+            { title, args: lost.join(', ') },
+          ),
+        ]
+      : []),
+  ];
+  return (
+    <p class={s['differs']} role="status" hidden={texts.length === 0}>
+      {texts.join(' ')}
+    </p>
   );
 }
 
@@ -138,6 +170,7 @@ export function CompareBar({
       ) : (
         <Side name={t('After')} only={0} {...side} />
       )}
+      <Differs of={chosen} />
     </>
   );
 }
