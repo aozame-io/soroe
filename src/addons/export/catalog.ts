@@ -1,4 +1,9 @@
 /** The built catalog itself as one archive, or written into a folder (the manager half of the export addon). */
+import { check, pipe } from '#vendor/valibot.js';
+
+import { listOf } from '../../model/lists';
+import { Path } from '../../model/names';
+import { read, readBody } from '../../model/read';
 import { FILES_FILE } from './shared';
 import { zipWriter } from './zip';
 
@@ -20,27 +25,28 @@ export const howToOpen = (title: string): string =>
     '',
   ].join('\n');
 
-/** The paths a list of files may hold: inside the catalog, nothing that climbs out of it. */
-export function safePaths(list: unknown): string[] {
-  if (!Array.isArray(list)) return [];
-  return list.filter(
-    (path): path is string =>
-      typeof path === 'string' &&
-      path !== '' &&
+/** A path inside the catalog: nothing that climbs out of it. */
+const InnerPath = pipe(
+  Path,
+  check(
+    (path) =>
       !path.startsWith('/') &&
       !path.includes('\\') &&
       !path.includes(':') &&
       path.split('/').every((part) => part !== '' && part !== '.' && part !== '..'),
-  );
-}
+    'expected a path inside the catalog',
+  ),
+);
+const Files = listOf(InnerPath);
+
+export const safePaths = (list: unknown): string[] => read(Files, list) ?? [];
 
 /** The files of the built catalog at `base`; nothing when it has no list (a dev server, an older build). */
 export async function catalogFiles(base: string): Promise<string[]> {
   try {
     const response = await fetch(new URL(FILES_FILE, base));
     if (!response.ok) return [];
-    const list: unknown = await response.json();
-    return safePaths(list);
+    return (await readBody(Files, response)) ?? [];
   } catch {
     return [];
   }

@@ -59,7 +59,7 @@ test('the title, the time and the buttons of a run', async () => {
   const { TestView } = await import('../../../src/client/manager/testing/testView');
   const { onTestsMessage } = await import('../../../src/client/manager/testing/testState');
   const show = (state: Partial<TestWidgetState>, scope?: TestScope): void => {
-    onTestsMessage({ type: 'tests', state: { ...INITIAL_STATE, ...state } });
+    onTestsMessage({ ...INITIAL_STATE, ...state });
     draw(TestView, { app, scope });
   };
   const said = (): string[] =>

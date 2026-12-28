@@ -6,8 +6,8 @@
  * In a static build the HTML of each story's initial args is prerendered (`astro/<key>.json`);
  * in `soroe dev` any args are rendered on demand by the dev server.
  */
+import { readBody } from '../../model/read';
 import {
-  isAstroResult,
   RENDER_ENDPOINT,
   requestKey,
   SAVES,
@@ -17,6 +17,7 @@ import {
   type AstroResult,
   type AstroStub,
 } from './key';
+import { AstroAnswer, AstroKeys, Unread } from './messages';
 
 const TAG = 'soroe-astro';
 const STYLE_ATTR = 'data-soroe-astro-style';
@@ -29,8 +30,8 @@ function prerendered(): Promise<Set<string> | undefined> {
     try {
       const res = await fetch(`./${STATIC_DIR}/index.json`);
       if (!res.ok) return undefined;
-      const keys: unknown = await res.json();
-      return Array.isArray(keys) ? new Set(keys.filter((k) => typeof k === 'string')) : undefined;
+      const keys = await readBody(AstroKeys, res);
+      return keys === undefined ? undefined : new Set<string>(keys);
     } catch {
       return undefined;
     }
@@ -42,8 +43,7 @@ function prerendered(): Promise<Set<string> | undefined> {
 async function unreadFiles(): Promise<string[]> {
   try {
     const res = await fetch(`./${STATIC_DIR}/${UNREAD_FILE}`);
-    const list: unknown = res.ok ? await res.json() : [];
-    return Array.isArray(list) ? list.filter((text) => typeof text === 'string') : [];
+    return res.ok ? ((await readBody(Unread, res)) ?? []) : [];
   } catch {
     return [];
   }
@@ -69,14 +69,11 @@ async function request(body: string, key: string): Promise<Response> {
 async function fetchResult(body: string, key: string): Promise<AstroResult> {
   const res = await request(body, key);
   if (!res.ok) throw new Error(`astro: render failed (${res.status})\n${await res.text()}`);
-  const json: unknown = await res.json();
-  if (isAstroResult(json)) return json;
+  const answer = await readBody(AstroAnswer, res);
+  if (answer === undefined) throw new Error('astro: unexpected response from the render endpoint');
   // A static build wrote the error of a story that threw while it was drawn
-  const failed: unknown =
-    typeof json === 'object' && json !== null ? Reflect.get(json, 'error') : undefined;
-  throw new Error(
-    typeof failed === 'string' ? failed : 'astro: unexpected response from the render endpoint',
-  );
+  if ('error' in answer) throw new Error(answer.error);
+  return answer;
 }
 
 function applyCss(css: string[]): void {

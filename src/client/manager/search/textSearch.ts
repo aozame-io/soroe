@@ -2,6 +2,9 @@
  * The search in the text of the catalog: docs pages, and the names and descriptions of components,
  * props and stories, and tags. The file it reads (src/search) is loaded with the first search.
  */
+import { unknown } from '#vendor/valibot.js';
+
+import { readBody } from '../../../model/read';
 import { compose, fold, SEARCH_FILE, toParts, type SearchPart } from '../../../search/parts';
 import type { IndexEntry, StoryIndex } from '../../../types';
 
@@ -196,7 +199,7 @@ export async function fetchParts(
 ): Promise<readonly SearchPart[]> {
   try {
     const res = await fetch(`${base}/${SEARCH_FILE}`, { cache: 'no-store', ...init });
-    return res.ok ? toParts(await res.json()) : [];
+    return res.ok ? toParts(await readBody(unknown(), res)) : [];
   } catch {
     return [];
   }

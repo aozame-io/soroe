@@ -5,14 +5,13 @@
  */
 import { jsx, render } from '#preact';
 import { h } from '#ui';
-import { picklist, type InferOutput } from '#vendor/valibot.js';
+import type { InferOutput } from '#vendor/valibot.js';
 
-import { tableOf } from '../../../model/lists';
-import { StoryId } from '../../../model/names';
-import { read, readBody } from '../../../model/read';
+import { readBody } from '../../../model/read';
 import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../../status/statusStore';
 import type { App } from '../app';
 import { filterableEntries, matchesTags } from '../search/tagFilter';
+import { Changes } from '../serverMessages';
 import { matchesStatuses, type StatusSelection } from '../sidebar/statuses';
 import { state } from '../state';
 import { experimental_getStatusStore, internal_fullStatusStore } from '../statusApi';
@@ -25,8 +24,6 @@ import s from './changes.module.css';
 const ENDPOINT = '__soroe/changes';
 const NEW = 'status-value:new';
 const MOD = 'status-value:modified';
-/** Story id → value. Other values are left out. */
-const Changes = tableOf(StoryId, picklist([NEW, MOD, 'status-value:affected']));
 export type ChangeValues = Readonly<Record<string, InferOutput<typeof Changes>[string]>>;
 
 const store = experimental_getStatusStore(CHANGE_DETECTION_STATUS_TYPE_ID);
@@ -51,11 +48,6 @@ export function applyChanges(changes: ChangeValues | undefined): void {
   if (key(now) === key(next.map(({ storyId, value }) => [storyId, value]))) return;
   if (now.length > 0) store.unset();
   if (next.length > 0) store.set(next);
-}
-
-/** A `changes` message of the dev server. */
-export function onChangesMessage(msg: Record<string, unknown>): void {
-  applyChanges(read(Changes, msg['changes']));
 }
 
 /** The changes as the dev server has them now (dev only). */

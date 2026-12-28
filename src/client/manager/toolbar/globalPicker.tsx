@@ -4,8 +4,10 @@
 import type { ComponentChildren } from '#preact';
 import { LanguageIcon, MoonIcon, PaletteIcon, SunIcon } from '#ui/icons';
 import { ToolButton, ToolSelect } from '#ui/jsx';
+import { unknown } from '#vendor/valibot.js';
 
 import { lightAndDark, THEME_GLOBAL } from '../../../addons/themes/shared';
+import { readJson } from '../../../model/read';
 import type { GlobalType } from '../../../types';
 import { t } from '../../i18n';
 import type { App } from '../app';
@@ -51,7 +53,7 @@ export function GlobalPicker({ app, name, type }: { app: App; name: string; type
       items={items.map((it) => ({ value: JSON.stringify(it.value), title: it.title }))}
       value={JSON.stringify(current)}
       disabled={locked}
-      onChange={(v) => choose(JSON.parse(v))}
+      onChange={(v) => choose(readJson(unknown(), v))}
     />
   );
 }

@@ -14,6 +14,7 @@ import {
   setToolActive,
 } from '#ui';
 import { inspect, sliders } from '#ui/drawings';
+import { unknown } from '#vendor/valibot.js';
 
 import { t } from '../../client/i18n';
 import type { MessageKey } from '../../client/locales/ja';
@@ -21,6 +22,7 @@ import { notOnDocs, onDocsPage, storyOnly, withoutStory } from '../../client/man
 import { STORY_CHANGED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import { addons, type API, h, icon, toolButton, toolMenu, types, useGlobals } from '../../manager';
+import { readJson } from '../../model/read';
 import { MEASURE_GLOBAL } from '../measure/shared';
 import { createStayOpen } from '../stayOpen';
 import {
@@ -83,7 +85,7 @@ function choice(
       'select',
       {
         onChange: (e) => {
-          if (e.target instanceof HTMLSelectElement) onPick(JSON.parse(e.target.value));
+          if (e.target instanceof HTMLSelectElement) onPick(readJson(unknown(), e.target.value));
         },
       },
       options.map((item) =>

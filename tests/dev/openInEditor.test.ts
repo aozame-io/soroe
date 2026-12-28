@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -94,6 +94,28 @@ describe('open in editor endpoint', () => {
     expect(await hasEditor(dir, NOTHING)).toBe(true);
     await writeFile(join(dir, 'bunfig.toml'), 'not = [toml');
     expect(await hasEditor(dir, NOTHING)).toBe(false);
+  });
+
+  test('looks at this machine when it is not told where', async () => {
+    const { EDITOR, VISUAL } = process.env;
+    const which = spyOn(Bun, 'which').mockImplementation((bin) =>
+      bin === 'subl' ? '/subl' : null,
+    );
+    try {
+      Object.assign(process.env, { EDITOR: '', VISUAL: '' });
+      expect(await hasEditor(ROOT)).toBe(true);
+    } finally {
+      which.mockRestore();
+      Object.assign(process.env, { EDITOR: EDITOR ?? '', VISUAL: VISUAL ?? '' });
+    }
+  });
+
+  test('leaves out a line that is none, and refuses a file that is no path', async () => {
+    const { opened, handler } = setup();
+    await handler(post({ file: 'package.json', line: -1, column: 2 }));
+    expect(opened).toEqual([[join(ROOT, 'package.json'), { column: 2 }]]);
+    const refused = await handler(post({ file: 'x'.repeat(5000) }));
+    expect(refused.status).toBe(400);
   });
 
   test('reports an editor that fails to start', async () => {

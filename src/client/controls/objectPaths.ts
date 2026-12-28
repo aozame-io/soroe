@@ -1,5 +1,8 @@
 /** Changes to one place inside an object or array arg. Nothing is changed in place. */
+import { unknown } from '#vendor/valibot.js';
+
 import { isRecord } from '../../guards';
+import { readJson } from '../../model/read';
 
 /** The keys and indexes that lead from the arg to a value in it. */
 export type Path = readonly (string | number)[];
@@ -15,12 +18,8 @@ export const entriesOf = (value: Container): [string | number, unknown][] =>
 
 /** What typed text stands for, as in Storybook: JSON where it is JSON, else the text itself. */
 export function parseText(text: string): unknown {
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return parsed;
-  } catch {
-    return text;
-  }
+  const value = readJson(unknown(), text);
+  return value === undefined ? text : value;
 }
 
 /** The text that `parseText` reads back to the value. */

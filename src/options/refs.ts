@@ -12,7 +12,7 @@ import { boolean, check, guard, pipe } from '#vendor/valibot.js';
 import { sanitize } from '../csf/csf';
 import { isRecord, stringOr } from '../guards';
 import { fieldsOf, kept, Table } from '../model/lists';
-import { Address, Title } from '../model/names';
+import { Address, Title, Word } from '../model/names';
 import { read } from '../model/read';
 import { text } from '../model/text';
 import type { IndexEntry, StoryIndex } from '../types';
@@ -158,8 +158,8 @@ export function toCompareRef(value: unknown): CompareRef | undefined {
   const raw = typeof value === 'string' ? { url: value } : value;
   if (!isRecord(raw)) return undefined;
   const ref = toRefs({ compare: { ...raw, title: stringOr(raw['title'], '') } })[0];
-  const from = stringOr(raw['ref'], '');
-  return ref === undefined || from === '' ? ref : { ...ref, ref: from };
+  const from = read(Word, raw['ref']);
+  return ref === undefined || from === undefined ? ref : { ...ref, ref: from };
 }
 
 /**
