@@ -25,6 +25,8 @@ npm view @soroe/soroe dist-tags
 
 - `soroe dev` 和 `soroe build` 会对[配置中无法使用的值](./api/main-config.md)发出警告，并说明文件、选项和原因。以前这些值会被直接忽略，
   没有任何提示。超过 500 个字符的标题会被截断
+- 故事和文档页面的标题与名称最多 500 个字符，描述最多 20,000 个字符。超出的部分会被截断，`soroe dev` 和 `soroe build` 会指出所在的文件和导出。
+  ID 和链接保持不变
 - `env`、`define` 或配置列表中有一个值不符合要求时，其他值仍然有效
 - `--port` 只接受 0 到 65535 的整数；需要值的选项不再接受空值
 
@@ -427,4 +429,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 16a5fa41b716 -->
+<!-- translated from: 59c47bde4e52 -->

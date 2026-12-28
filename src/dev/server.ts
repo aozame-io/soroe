@@ -79,6 +79,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   }
 
   const first = await buildIndex(config);
+  tellNotes({ notes: first.notes });
   // What is served now. A rebuild (./rebuild.ts) replaces its parts; the routes read it anew each time.
   const state: DevState = {
     config,
@@ -86,6 +87,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     indexJson: publishedIndex(first.index, VERSION),
     files: first.files,
     indexErrors: first.errors,
+    indexNotes: first.notes,
     rules: proxyRules(config.vite),
     pending: undefined,
   };

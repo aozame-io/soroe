@@ -28,6 +28,8 @@ Changed:
 
 - `soroe dev` and `soroe build` [warn about config values they cannot use](./api/main-config.md), with the file, the option and the
   reason. They were left out without a word before. A title of more than 500 characters is cut
+- Titles and names of stories and docs pages can have 500 characters, and descriptions 20,000. Longer ones are cut, and `soroe dev` and
+  `soroe build` name the file and the export. Ids and links stay the same
 - One wrong value in `env`, `define`, or a list of the config no longer turns off the others
 - `--port` refuses anything but a whole number from 0 to 65535, and options that need a value refuse an empty one
 

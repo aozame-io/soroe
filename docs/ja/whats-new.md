@@ -30,6 +30,8 @@ npm view @soroe/soroe dist-tags
 
 - `soroe dev` と `soroe build` は、[設定の使えない値](./api/main-config.md)を、ファイル・項目・理由を添えて警告に出します。これまでは
   警告なしに無視していました。500 文字より長いタイトルは切り詰めます
+- ストーリーとドキュメントページは、タイトルと名前が 500 文字まで、説明が 20,000 文字までになりました。長いものは切り詰め、
+  `soroe dev` と `soroe build` がファイルとエクスポートの名前を警告に出します。ID とリンクは変わりません
 - `env`、`define`、設定の一覧に合わない値が 1 つあっても、ほかの値は有効なままです
 - `--port` は 0 から 65535 までの整数だけを受け付けます。値の要るオプションに空の値を渡すとエラーになります
 
@@ -533,4 +535,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 16a5fa41b716 -->
+<!-- translated from: 59c47bde4e52 -->

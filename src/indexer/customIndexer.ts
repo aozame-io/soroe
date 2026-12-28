@@ -6,8 +6,14 @@
  */
 import { relative, resolve } from 'node:path';
 
+import { picklist } from '#vendor/valibot.js';
+
 import { combineTags, storyNameFromExport, toId } from '../csf/csf';
-import { isRecord, stringArray, stringOr } from '../guards';
+import { isRecord } from '../guards';
+import { fieldsOf, itemsOf } from '../model/lists';
+import { Path, Word } from '../model/names';
+import { read } from '../model/read';
+import { text } from '../model/text';
 import type { Indexer, IndexInput } from '../options/define';
 import type { IndexEntry } from '../types';
 import type { MetaFacts } from './mdx';
@@ -53,22 +59,32 @@ export async function applyIndexers(
   return indexers;
 }
 
+/** What an indexer returns. Texts that are shown are cut later, with those of every file (./shownTexts.ts). */
+const Text = text('IndexText', { min: 0, max: 1_000_000 });
+const Input = fieldsOf({
+  type: picklist(['story', 'docs']),
+  exportName: Text,
+  importPath: Path,
+  name: Text,
+  title: Text,
+  metaId: Text,
+  tags: itemsOf(Word),
+  metaTags: itemsOf(Word),
+  __id: Text,
+  subtype: picklist(['story', 'test']),
+  parent: Text,
+  parentName: Text,
+});
+
 function toInput(value: unknown): IndexInput {
-  if (!isRecord(value) || typeof value['exportName'] !== 'string')
+  const input = read(Input, value);
+  if (input?.exportName === undefined)
     throw new TypeError('an indexer returned an entry without an exportName');
   return {
-    type: value['type'] === 'docs' ? 'docs' : 'story',
-    exportName: value['exportName'],
-    importPath: stringOr(value['importPath']),
-    name: stringOr(value['name']),
-    title: stringOr(value['title']),
-    metaId: stringOr(value['metaId']),
-    tags: stringArray(value['tags']),
-    metaTags: stringArray(value['metaTags']),
-    __id: stringOr(value['__id']),
-    subtype: value['subtype'] === 'test' ? 'test' : 'story',
-    parent: stringOr(value['parent']),
-    parentName: stringOr(value['parentName']),
+    ...input,
+    exportName: input.exportName,
+    type: input.type ?? 'story',
+    subtype: input.subtype ?? 'story',
   };
 }
 
