@@ -124,21 +124,21 @@ A catalog does not need it.
 
 ## Speed
 
-Compared with Storybook 11.0.7 (`@storybook/react-vite`) on the same stories:
+Compared with Storybook 11.1.0 (`@storybook/react-vite`) on the same stories:
 
 |                                    | Soroe  | Storybook |
 | ---------------------------------- | ------ | --------- |
 | **25 stories** (the React example) |        |           |
-| Static build                       | 0.16 s | 2.1 s     |
-| Dev server start to first story    | 0.57 s | 4.1 s     |
-| Saved change on screen             | 8 ms   | 112 ms    |
+| Static build                       | 0.07 s | 0.59 s    |
+| Dev server start to first story    | 0.26 s | 2.4 s     |
+| Saved change on screen             | 4 ms   | 155 ms    |
 | **1,263 stories** (Mantine 9.9.1)  |        |           |
-| Static build                       | 0.89 s | 14.2 s    |
-| Dev server start to first story    | 1.1 s  | 6.8 s     |
-| Saved change on screen             | 26 ms  | 165 ms    |
+| Static build                       | 0.35 s | 3.0 s     |
+| Dev server start to first story    | 0.43 s | 3.3 s     |
+| Saved change on screen             | 20 ms  | 182 ms    |
 
-Medians on a 4-core Linux machine; Storybook's builds and starts are with a cold cache. Measured on
-2026-12-21 from the source after 0.0.2 (commit `549a516`). The scripts are in
+Medians on an Apple M5 Mac with 10 cores; Storybook's builds and starts are with a cold cache. Measured on
+2026-12-28 from the source after 0.1.0-alpha.10. The scripts are in
 [bench/](bench/README.md).
 
 ## Documentation

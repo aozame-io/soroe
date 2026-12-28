@@ -7,5 +7,5 @@ export const fn = sbFn;
 export const mocked = sbMocked;
 export const sb = sbSb;
 export const waitFor = sbWaitFor;
-export { assert, find, type, sleep } from '../node_modules/@soroe/soroe/src/testing';
+export { assert, find, type, sleep } from '../node_modules/@soroe/soroe/src/testing/testing';
 export type { Meta, Preview, StoryObj } from '@storybook/react-vite';
