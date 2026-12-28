@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { buildStatic } from '../../../src/build/static';
 import { startDevServer } from '../../../src/dev/server';
 import { log } from '../../../src/log';
+import { LOCAL_ONLY } from '../../../src/request/hosts';
 import { devProxy, targetUrl, type ProxyRule } from '../../../src/vite/devProxy';
 import { buildOptions, proxyRules, serverHeaders } from '../../../src/vite/serverOptions';
 import { removeProjects } from '../../styleProject';
@@ -188,7 +189,6 @@ describe('the dev server', () => {
         );
         if (answers.length === 2) done.resolve(undefined);
       });
-      // Sent before the other socket is open: kept until it is
       socket.addEventListener('open', () => {
         socket.send('one');
         socket.send(new Uint8Array([1, 2, 3]));
@@ -218,7 +218,10 @@ describe('the dev server', () => {
       ws: false,
     };
     const empty: ProxyRule = { ...rule, matches: (path) => path === '/empty', target: origin };
-    const proxy = devProxy(() => [rule, empty]);
+    const proxy = devProxy(
+      () => [rule, empty],
+      () => LOCAL_ONLY,
+    );
     const server = Bun.serve({
       port: 0,
       fetch: (req, srv) => proxy.respond(req, srv as never) ?? new Response('own'),

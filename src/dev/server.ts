@@ -123,7 +123,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   // git change detection: new / modified / related stories in the sidebar
   const changes = changeDetection(current, broadcast);
 
-  const proxy = devProxy(() => state.rules);
+  const proxy = devProxy(() => state.rules, hosts);
   const hostname = host ?? 'localhost';
   const serve = (port: number) =>
     Bun.serve({
