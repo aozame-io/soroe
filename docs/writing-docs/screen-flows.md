@@ -1,6 +1,6 @@
 # Screen flows
 
-_This addon is not on npm yet._
+_In the current source, not on npm yet._
 
 The flow addon draws how the screens of a feature follow each other. Its boxes are your real stories, so
 the diagram changes when the screens do.

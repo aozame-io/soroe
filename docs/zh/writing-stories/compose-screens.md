@@ -1,6 +1,6 @@
 # 搭建页面（Compose screens）
 
-_此插件尚未发布到 npm。_
+_当前源码中已有，但尚未发布到 npm。_
 
 compose 插件用你已有的故事拼出一个页面：从列表中添加，拖到合适的位置，修改属性。页面保存为一个文件，这个文件就是目录中的一个故事。
 
@@ -136,4 +136,4 @@ export default defineConfig({
 
 页面就是故事，所以 `soroe test`、视觉测试和无障碍检查会像对待其他故事一样覆盖它。它带有 `screen` 标签，不会出现在文档页面中，也不会出现在告知 AI 代理的组件列表中。
 
-<!-- translated from: 420d492603d4 -->
+<!-- translated from: 7d436df8dbdc -->

@@ -49,6 +49,8 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 ## 好きなサイズにする {#any-size}
 
+_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
+
 メニューから端末を選んでいる間は、サイズは変えられません。できるのは回転だけです。ほかのサイズを試すときは、
 **自由なサイズ**を選びます。サイズは、直前に選んでいた端末か今のキャンバスの大きさから始まり、次の方法で変えられます。
 
@@ -67,6 +69,8 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 ## 端末の枠 {#device-frame}
 
+_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
+
 ![同じページをスマートフォンの枠の中に表示したところ。枠のボタンの横に角度のメニューがある](../../images/ja/device-frame.webp)
 
 キャンバスの上にある**端末の枠**ボタンを押すと、ストーリーのまわりに端末の絵が付きます。付くのは、スマートフォン、タブレット、
@@ -82,6 +86,8 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 ビジュアルテストのスクリーンショットには、枠は付きません。
 
 ## 角度 {#angle}
+
+_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
 枠を付けている間は、端末を別の角度から見られます。
 
@@ -102,7 +108,7 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 `@soroe/soroe/viewport` は次の一覧をエクスポートします。
 
 - `DEVICE_VIEWPORTS`: 既定のメニューに並ぶ実在の端末です。iPhone 18 Pro や Pixel 11 から、iPad、折りたたみ、MacBook、
-  モニターまであります。
+  モニターまであります。_0.0.3 より後に追加。_
 - `MINIMAL_VIEWPORTS`: 既定のメニューの先頭にある 4 つの大きさで、Storybook と同じです。
 - `INITIAL_VIEWPORTS`: Storybook の `storybook/viewport` にあるスマートフォンとタブレットです（`iphone14` や `ipad11p`
   など）。
@@ -121,4 +127,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: f719673fb47f -->
+<!-- translated from: f7d564af8f6a -->

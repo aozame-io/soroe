@@ -1,9 +1,14 @@
 # 新着情報
 
-このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。普通に入れると 0.1.0 になります。
+このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
+「0.0.2 より後に追加」「0.0.3 より後に追加」「0.0.4 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
+「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
+「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 以降が、
+「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 が必要です。どれも `@alpha` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.5
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.10
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -13,34 +18,19 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-リリース済みのバージョンのドキュメントはそのタグで読めます（[0.1.0 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.1.0/docs)）。
+リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0 {#010}
+## 0.1.0-alpha.10 より後 {#after-010-alpha10}
 
-プレリリースの [0.1.0-alpha.8](#010-alpha8)、[0.1.0-alpha.9](#010-alpha9)、[0.1.0-alpha.10](#010-alpha10) で増えたもの（下の一覧）が、
-すべて既定のバージョンに入りました。
+ソースには入っていますが、npm にはまだありません。
 
-0.0.5 から上げるときは、次の点を確かめてください。
-
-- アドオンの `toolButton` は[引数をオブジェクト 1 つ](./addons/addons-api.md#building-ui)で受け取ります。`toolButton('copy', 'Copy', onClick, pressed, disabled)` は
-  `toolButton({ icon: 'copy', label: 'Copy', onClick, pressed, disabled })` に書き換えてください。前の書き方も動きますが、非推奨です。
-  使うと、ブラウザーのコンソールに警告が 1 回出ます
-- アドオンの `toolMenu` で `footer` に渡していた要素は、`toolMenu({ icon, label, items, onToggle }, footer)` のように、オブジェクトの次の引数に渡します。
-  `footer` も動きますが、同じく非推奨です
-- `soroe test --coverage` が書く `lcov.info` のパスは、絶対パスからプロジェクトからの相対パスに変わりました。CI でパスを書き換えているなら、
-  その処理がまだ要るかを確かめてください
-- `afterEach` とアクセシビリティの検査は[アニメーションが終わるまで](./writing-tests/interaction-testing.md)待ちます。待つのは最長で 5 秒です
-- Soroe UI は [Najimu](https://aozame-io.github.io/najimu/ja/) になりました。`@soroe/ui` は `@najimu/ui` に、`@soroe/icons` は `@najimu/icons` に替えてください。
-  前の名前のパッケージに新しいバージョンは出ません。`DropZone` は `@najimu/files` に、`Timeline` と `TimelineItem` は `@najimu/dashboard` にあります。
-  部品の CSS 変数の名前は `--soroe-` ではなく `--najimu-` で始まります
-
-0.1.0-alpha.10 から、次の動作が変わりました。
+次の動作が変わりました。
 
 - `soroe test` は OS のダークモードに従わなくなりました。[`prefersColorScheme`](./writing-tests/visual-testing.md) を設定しないかぎり、
   `prefers-color-scheme: light` でストーリーを検査し、撮影します
 
-0.1.0-alpha.10 から、次の不具合を直しました。
+次の不具合を直しました。
 
 - 0.0.5 向けに書いたアドオン（`soroe init addon` で作ったものなど）のボタンが、ツールバーに出なかった。`toolMenu` の `footer` も出なかった
 - `soroe dev` が、ほかの Web サイトから [`server.proxy`](./configure/vite.md) の転送先への WebSocket 接続を受け付けていた。クライアントの `Origin`・Cookie・
@@ -51,13 +41,6 @@ npm view @soroe/soroe dist-tags
   数秒から十数秒で保存できるようにした
 - コントロールの下の「ストーリーを更新」「新しいストーリーを作成」「リセット」を使うと、キーボードのフォーカスがページの先頭に移っていた。
   「コントロール」のタブに移るようにした
-- [デザインをストーリーに重ねる](./addons/bundled/design.md#laying-the-design-over-the-story)ときの「書き出した倍率」の欄で、矢印が枠のすぐ内側に出ていた
-- このサイトにあった Soroe UI のガイドへのリンクと、最後の alpha のページ（`/soroe/alpha/`）へのリンクが切れないようにした。それぞれ、Najimu のガイドの
-  同じページと、正式版のページに移る
-
-次のものはソースにはありますが、まだ npm にはありません。アドオンの[スライド](./writing-docs/slides.md)、
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)です。
 
 ## 0.1.0-alpha.10 {#010-alpha10}
 
@@ -85,17 +68,47 @@ npm view @soroe/soroe dist-tags
   [何を入れればよいか](./get-started/frameworks/vue.md)がエラーに出るようにした
 - フレームを使うストーリーが 1 つもなくなっても、[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) が前に保存したフレームを残していた
 
+次のものはソースにはありますが、まだ npm にはありません。アドオンの[スライド](./writing-docs/slides.md)、
+[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
+[画面を組み立てる](./writing-stories/compose-screens.md)です。
+
 ## 0.1.0-alpha.9 {#010-alpha9}
 
-0.1.0-alpha.8 から、次のものが増えました。
+0.1.0-alpha.8 から、カタログに次のものが増えました。
 
 - [ストーリーへのリンク](./sharing/links.md)を Slack・Discord・X に貼ると、ストーリーの題と画像が出ます。設定に `share` を書くと使えます
 - `@soroe/soroe/playwright` の [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) で、自分の Playwright のテストから
   ストーリーを開けます。WebKit と Firefox でも動きます
 
+0.1.0-alpha.8 から、[Soroe UI](https://aozame-io.github.io/najimu/ja/) に次のものが増えました。
+
+- [`DragArea`](https://aozame-io.github.io/najimu/ja/components/drag-and-drop) で、自分の要素をドラッグや矢印キーで動かせます。1 つの一覧の中、一覧から一覧、ツリーの中で使えます。
+  フレームワークなしで使うときは `@soroe/ui/drag` を使います
+- [`Guide` と `GuideTips`](https://aozame-io.github.io/najimu/ja/components/guides) で、操作のしかたを画面の上で教えられます。
+  [`GuideEditor`](https://aozame-io.github.io/najimu/ja/components/guides#make-guides-on-the-screen) を使うと、コードを書かない人もガイドを作れます
+- [`CsvViewer`・`JsonViewer`・`SheetView`](https://aozame-io.github.io/najimu/ja/components/viewers) で、CSV と JSON のファイルや数十万行の表を見せられます。
+  [`FontViewer`](https://aozame-io.github.io/najimu/ja/components/fonts) はフォントのファイルを見せます。[`FilePreview`](https://aozame-io.github.io/najimu/ja/components/files#with-viewers) からもこれらのビューアーで開けます
+- [ファイルにコメント](https://aozame-io.github.io/najimu/ja/components/comments)を付けられます。上のビューアーではセルや値に付けられ、自作のビューアーには `CommentArea` を使います。
+  ファイルが新しくなっても、コメントは元の場所を探して付き直します
+- [`QrCode` と `Barcode`](https://aozame-io.github.io/najimu/ja/components/codes) で QR コードとバーコードを作り、[`CodeScanner`](https://aozame-io.github.io/najimu/ja/components/camera#read-a-code) で読み取れます。
+  [`PhotoCamera`](https://aozame-io.github.io/najimu/ja/components/camera) は写真を撮ります
+- [`TiltCard`・`PaymentCard`・`MemberCard`・`Ticket`](https://aozame-io.github.io/najimu/ja/components/cards) は、手で回せる 3D のカードです
+- [`DeviceFrame`](https://aozame-io.github.io/najimu/ja/components/devices) で、画像やアプリの一部をスマートフォン・タブレット・ノートパソコン・モニターの枠に入れられます
+- リンクのプレビューのために [`LinkCard`・`ShareTags`・`ShareImage`](https://aozame-io.github.io/najimu/ja/components/links) を足しました。アプリの中のカードと、ほかのサイトに伝える
+  ページの情報を作れます
+- [`CodeRunner`](https://aozame-io.github.io/najimu/ja/components/code-runner) で、文字で渡した JavaScript をアプリから切り離して動かせます
+- [`InstallSteps`](https://aozame-io.github.io/najimu/ja/installable) で、Web アプリを iPhone のホーム画面や Mac の Dock に追加する手順を見せられます
+- [`CopyButton`](https://aozame-io.github.io/najimu/ja/components/buttons) で画像もコピーできます。[`LocationButton`](https://aozame-io.github.io/najimu/ja/components/location) で現在地を取れます
+
+次の動作が変わりました。
+
+- `Board`・`Dashboard`・`SortableList` では、つかんだものがポインターに付いて動き、ほかのものが場所を空けます。前は元の場所に残り、
+  入る所に線が出ていました
+- `FileBrowser` は、ファイルをドラッグしたまま端に近づけるとスクロールします
+
 ## 0.1.0-alpha.8 {#010-alpha8}
 
-0.0.5 から、次のものが増えました。
+0.0.5 から、カタログに次のものが増えました。
 
 - [書き出し](./addons/bundled/export.md)のアドオンが増えました。ストーリーやドキュメントページを PNG・WebP・SVG・PDF で、
   ビルドしたカタログを 1 つの ZIP で保存できます
@@ -111,15 +124,39 @@ npm view @soroe/soroe dist-tags
 - [Next.js](./get-started/frameworks/nextjs.md#mdx-in-components) で、`@next/mdx` と同じようにコンポーネントから `.mdx` を import できます。
   プレビューやストーリーが import した `.mdx`（`docs.page` のテンプレートなど）もコンパイルします
 - カタログが何を待っているかを画面に出します。ストーリーを読み込めないときは **Try again** ボタンが出ます
-- ストーリーが失敗したとき、ストーリーが無いとき、アドレスが違うときに、何が起きたかを伝える画面がそれぞれ出ます
 - `soroe` のコマンドやオプションを間違えると、正しい名前を答えます。`soroe --help` の先頭にはコーディングエージェント向けの
   早見があります。ドキュメントサイトには `llms.txt` を置きました
+
+0.0.5 から、[Soroe UI](https://aozame-io.github.io/najimu/ja/) に次のものが増えました。
+
+- チャット: [少しずつ届くメッセージ](https://aozame-io.github.io/najimu/ja/components/chat)、[アシスタントの考えた内容・ツール・出典](https://aozame-io.github.io/najimu/ja/components/assistant)、
+  [会話の一覧・リアクション・返信・メンション](https://aozame-io.github.io/najimu/ja/components/messaging)、[録音](https://aozame-io.github.io/najimu/ja/components/recorder)、
+  [声での会話](https://aozame-io.github.io/najimu/ja/components/voice)、[絵文字ピッカー](https://aozame-io.github.io/najimu/ja/components/emoji)
+- データ: [`Board`](https://aozame-io.github.io/najimu/ja/components/data#cards-in-columns)、[`DataGrid`](https://aozame-io.github.io/najimu/ja/components/data#a-table-to-edit)、
+  予定を動かして長さも変えられる [`Schedule`](https://aozame-io.github.io/najimu/ja/components/dates#a-schedule)、[`Dashboard`](https://aozame-io.github.io/najimu/ja/components/dashboards)、
+  [`FileBrowser`](https://aozame-io.github.io/najimu/ja/components/files)。`DataTable` は自分で[並べ替えと絞り込み](https://aozame-io.github.io/najimu/ja/components/data#sorting-and-filtering)をします
+- 画像と音: [画像・ギャラリー・カルーセル・動画](https://aozame-io.github.io/najimu/ja/components/media)、[音楽プレイヤー](https://aozame-io.github.io/najimu/ja/components/music)、
+  [自作のプレイヤーに使う `useMedia`](https://aozame-io.github.io/najimu/ja/components/playback)、[切り抜きとプロフィール画像](https://aozame-io.github.io/najimu/ja/components/cropping)
+- 道具: [カラーピッカーとパレットのパーツ](https://aozame-io.github.io/najimu/ja/components/colors)、[時計とタイマー](https://aozame-io.github.io/najimu/ja/components/time)、
+  [電卓](https://aozame-io.github.io/najimu/ja/components/calculator)、[画面内キーボード](https://aozame-io.github.io/najimu/ja/components/keyboard)、別のページを見せて通信もできる
+  [`Frame`](https://aozame-io.github.io/najimu/ja/components/frames)
+- ページ: [行の終わり側のサイドパネルと、アイコンだけに畳めるナビゲーション](https://aozame-io.github.io/najimu/ja/components/layout#the-page-around-an-app)、
+  [エラー画面](https://aozame-io.github.io/najimu/ja/components/feedback#a-page-that-cannot-be-shown)、[ダウンロードの進み具合](https://aozame-io.github.io/najimu/ja/components/feedback#downloads)、
+  [ページを移る間の線](https://aozame-io.github.io/najimu/ja/components/feedback#between-pages)
+- スマホ: [下から出るシート、画面の下のタブバー、行の後ろの操作](https://aozame-io.github.io/najimu/ja/phones)
+- サーバーから取った内容を出す部品はどれも、[読み込み中・エラー・やり直しを同じ props](https://aozame-io.github.io/najimu/ja/components/feedback#loading-and-failing-inside-a-component) で受け取ります
+- [コピーして使う画面](https://aozame-io.github.io/najimu/ja/screens/)に、ログイン、設定、アカウントのメール 15 通を足しました
+- [アイコン](https://aozame-io.github.io/najimu/ja/icons#styles)を、ソリッド、2 トーン、シャープにできます。アプリ全体でも 1 つずつでも選べます
+- [ビルドしないページと Claude のアーティファクト](https://aozame-io.github.io/najimu/ja/artifacts)で使えます。書体は `@soroe/ui/fonts.css` で配ります
 
 次の動作が変わりました。
 
 - カタログのツールバーは道具を種類ごとに区切って並べます
 - `afterEach` とアクセシビリティの検査は Storybook と同じく[アニメーションが終わるまで待ちます](./writing-tests/interaction-testing.md)
 - `soroe test --coverage` が書く `lcov.info` のパスは Vitest と同じくプロジェクトからの相対パスになりました
+- Soroe UI は指で操作する画面で大きくなります。ボタンを押しやすくし、入力欄の文字は iPhone が拡大しない 16px にしました
+- Soroe UI は、開く・閉じる・場所が変わるときに[動きます](https://aozame-io.github.io/najimu/ja/theming#motion)。OS で動きを減らす設定にしている人には動きません。
+  閉じたダイアログとトーストは 0.15 秒のあいだページに残るので、テストでは消えるのを待ってください
 
 次の不具合を直しました。
 
@@ -131,6 +168,7 @@ npm view @soroe/soroe dist-tags
 - 保存と同時にツールバーを押すと、クリックが効かないことがあった
 - 比較で、変更前の側の表示とスクロールが遅れていた
 - ドキュメントページを印刷すると、目次が一緒に出たり、ストーリーが用紙の境目で切れたりしていた
+- Soroe UI で、見出しの付いた `Disclosure` が開いているかを NVDA が読まなかった。トーストの閉じるボタンは 2 回読まれていた
 
 ## 0.0.5 {#005}
 
@@ -478,4 +516,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b29567ca8b33 -->
+<!-- translated from: 5cf6fa93fbef -->

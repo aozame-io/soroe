@@ -1,5 +1,7 @@
 # 書き込み（Draw）
 
+_0.1.0-alpha.5 より後に追加（[新着情報](../../whats-new.md)）。_
+
 draw アドオンは、1 人が画面を共有しながら通話でレビューするときに使います。ストーリーやドキュメントページをポインターで
 指したり、上に線や図形を描いたり、文字を書いたりできます。
 
@@ -62,4 +64,4 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/draw'] });
 - [変わったストーリー](../../sharing/compare.md#the-stories-that-changed)の一覧や設定のようにツールバーのないページでは、ページの隅に**書き込む**ボタンが出ます（`D` でも開けます）。
   バーはページの上端に開き、図形は下にあるページの部品に付いて動きます。このページでも矢印キーでは描けません。
 
-<!-- translated from: 4a61100cfed7 -->
+<!-- translated from: d52865293a25 -->

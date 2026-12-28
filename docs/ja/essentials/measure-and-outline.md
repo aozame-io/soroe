@@ -14,6 +14,8 @@
 
 ## ルーラー {#rulers}
 
+_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
+
 Measure が有効な間は、キャンバスの上と左にルーラーが出ます。目盛りの単位はストーリーのページのピクセルで、スクロールしても
 拡大・縮小してもずれません。ポインターの位置と、ポインターを重ねた要素の範囲も示します。
 
@@ -50,4 +52,4 @@ export const Outlined: StoryObj<typeof meta> = { globals: { outline: true } };
 
 無効にするには `features: { measure: false, outline: false }` を使います。
 
-<!-- translated from: 325e9391dae9 -->
+<!-- translated from: 678817185673 -->

@@ -13,6 +13,8 @@
 
 ## 标尺 {#rulers}
 
+_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
+
 开启 Measure 后，画布的上方和左侧会显示标尺。刻度是故事页面的像素，滚动或缩放后依然准确，并会标出指针位置和悬停元素的范围。
 
 - **任意距离**：在画布上拖动。两端会吸附到下方元素的边缘，按住 Shift 可保持直线，按 Esc 清除。
@@ -42,4 +44,4 @@ export const Outlined: StoryObj<typeof meta> = { globals: { outline: true } };
 
 用 `features: { measure: false, outline: false }` 关闭它们。
 
-<!-- translated from: 325e9391dae9 -->
+<!-- translated from: 678817185673 -->

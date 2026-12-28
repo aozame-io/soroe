@@ -18,6 +18,8 @@
 
 ## iframe をストーリーの大きさに合わせる {#fit-the-iframe-to-the-story}
 
+_0.1.0-alpha.9 より後に追加。_
+
 `embed=true` を付けて開いたストーリーは、埋め込んだページに自分の大きさを伝えます。伝えるのは、描画のたびと、
 後から大きさが変わったときです。埋め込むページのオリジンは問いません。
 
@@ -69,4 +71,4 @@ UI の一部を隠したカタログ全体を埋め込むには、`index.html` �
 ドキュメントページも同じ `iframe.html` で、`viewMode=docs` を付けて開くと描画されます
 （`iframe.html?id=components-button--docs&viewMode=docs`）。
 
-<!-- translated from: da853a51095d -->
+<!-- translated from: 9a81d2c965a7 -->

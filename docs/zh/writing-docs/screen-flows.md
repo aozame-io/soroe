@@ -1,6 +1,6 @@
 # 页面流程图（Screen flows）
 
-_此插件尚未发布到 npm。_
+_已在当前源代码中，尚未发布到 npm。_
 
 flow 插件把一个功能的各个页面如何相连画成图。方框里是真正的故事，因此页面改了，图也会跟着变。
 
@@ -105,4 +105,4 @@ addons: [{ name: '@soroe/addon-flow', options: { flowGlob: 'flows/*.flow.json' }
 **与 Storybook 的区别**：Storybook 本身没有这样的页面。文件格式与插件
 [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) 相同，因此同一个文件两边都能用。它的功能中，覆盖率颜色、标签、状态、触发元素高亮和布局编辑在这里没有。
 
-<!-- translated from: 2da6478e0db3 -->
+<!-- translated from: cecb16643acb -->

@@ -137,7 +137,7 @@ Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイ�
 `storyFrame(id, { until: 2 })` とすると、play 関数を 2 つ目のインタラクションの後で止めます。`storyFrame(id, { args })` では、[ストーリーに別の args を渡せます](#args-of-a-story-frame)。
 `walkPlay(iframe, id, visit)` は、ページに置いた iframe の中でストーリーの play 関数を動かします。
 最初のインタラクションの前と、1 つ終わるたびに `visit` を呼び、終わったインタラクションのラベル（`done`）とストーリーの `document` を渡します。
-返す Promise の値で、どう終わったかが分かります。
+返す Promise の値で、どう終わったかが分かります（_0.1.0-alpha.9 より後_。それまでは値がありません）。
 
 | `status`    | 意味                                                                                                                                                               |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -152,9 +152,11 @@ if (end.status !== 'passed') console.warn(end.error);
 
 `loadStory(id)` も Soroe 独自で、あるストーリーを別のストーリーが自分の一部として描けるように読み込みます。結果には、そのストーリーの `component`、`args`、`argTypes`、`parameters` と、2 つの関数が入っています。
 `prepare(context)` はそのストーリーのローダーと `beforeEach` を実行します。`render(changes, context, loaded)` は、args に `changes` を重ね、デコレーターを付けて描きます。
-`createElement(type, props)` は、カタログ自身の JSX レンダラー（React、Preact、hono/jsx）で要素を作ります。ほかのレンダラーではエラーを投げます。[compose アドオン](../writing-stories/compose-screens.md)（まだ npm にはありません）は、この 2 つを使って作られています。
+`createElement(type, props)` は、カタログ自身の JSX レンダラー（React、Preact、hono/jsx）で要素を作ります。ほかのレンダラーではエラーを投げます。[compose アドオン](../writing-stories/compose-screens.md)は、この 2 つを使って作られています。
 
 ### ストーリーの iframe の args {#args-of-a-story-frame}
+
+_0.1.0-alpha.9 より後に追加（[新着情報](../whats-new.md)）。_
 
 `storyFrame(id, { args })` は、args の一部を置き換えてストーリーを表示します。後から変えるには `updateFrameArgs(iframe, changes)` を使います。
 `resetFrameArgs(iframe, names?)` は、ストーリー自身の args に戻します。名前を渡すと、その args だけを戻します。
@@ -192,4 +194,4 @@ resetFrameArgs(frame, ['disabled']);
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: fc2f454ac199 -->
+<!-- translated from: e2891424f0ab -->

@@ -39,13 +39,13 @@ plugin there ([Projects that use Vite](../configure/vite.md)).
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | [Lint rules](../configure/integration/eslint-plugin.md) for story files         |
 
 Only the first one is required. Every release publishes all of them with the same version, so keep them
-on the same one. While Soroe is at 0.x, a new minor version (0.2.0) can change how something works, and a
-patch (0.1.1) only adds or fixes. [What's new](../whats-new.md) lists the changes.
+on the same one. Until 0.1.0, any release can change how something works; [What's new](../whats-new.md)
+lists what each release adds.
 
 ### Pre-releases
 
 Versions that are not final yet are published under their own tags and never replace the default
-one. There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
+one. 0.1.0-alpha.10 is one of them, and has the features marked "Added after 0.0.5", "Added after 0.1.0-alpha.8" and "Added after 0.1.0-alpha.9". There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
 to try upcoming changes early:
 
 ```sh

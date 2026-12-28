@@ -1,5 +1,7 @@
 # Color picker
 
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
 Press the **Pick a color** button in the toolbar (shortcut `C`) and click anywhere on the screen. You see:
 
 - the color as HEX, RGB and OKLCH, each with a copy button;

@@ -143,7 +143,7 @@ export const WithStar: StoryObj<Args> = { args: { icon: 'star' } };
 再現できます（`?path=/story/components-button--primary&args=label:Hello;primary:!false`）。真偽値は `!true` / `!false`、
 `!null` と `!undefined` はその値、色は `!hex(f00)`、入れ子の値は `obj.key:value` と `list[0]:value` です。安全のため、URL から
 読み戻すのは単純な値（文字と数字、空白、`-` と `_`、数値、真偽値、日付、色）だけです。文字はどの言語のものでも使え、日本語と中国語の句読点やかっこも
-読み戻します（`label:カートに入れる` など）。
+読み戻します（`label:カートに入れる` など。_0.1.0-alpha.9 より後_）。
 
 **Storybook との違い**: Storybook が読み戻す文字は、A から Z までのアルファベットだけです。
 
@@ -156,4 +156,4 @@ URL から読んだ値は `argTypes` の型に変換します。型が無けれ�
 [アクション](../essentials/actions.md)パネルに並び、[play 関数](./play-function.md)で検証できます。スパイは描画のたびに
 リセットされます。
 
-<!-- translated from: 12f43c896b5c -->
+<!-- translated from: 1c17009b844f -->

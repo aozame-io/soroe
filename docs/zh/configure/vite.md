@@ -1,5 +1,7 @@
 # 使用 Vite 的项目
 
+_0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_
+
 用 Vite 构建或用 Vitest 测试的应用不需要再写一份配置。如果 `soroe.config.ts` 旁边有 `vite.config.*`，`soroe dev`、`soroe build` 和 `soroe test`
 会读取它，故事看到的内容与应用相同：
 
@@ -79,4 +81,4 @@ export default defineConfig({ viteConfigPath: false });
 
 修改 Vite 配置后，请重新启动开发服务器。新增与 `import.meta.glob()` 匹配的文件后，保存写有该 glob 的文件即可显示。
 
-<!-- translated from: e1030207c972 -->
+<!-- translated from: 9532ac5c6770 -->

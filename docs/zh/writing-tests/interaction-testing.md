@@ -47,6 +47,8 @@ export const Submits: Story = {
 
 ## 选择何时运行交互 {#choose-when-interactions-run}
 
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
+
 故事一打开就会运行交互，往往快得看不清。如果想先看故事最初的样子，请在交互面板中关闭**打开故事时运行**。之后故事会停在第一个交互之前，
 直到你按下面板或工具栏中的运行按钮，或逐步前进。**重新挂载组件**会让故事回到这个状态。
 
@@ -112,4 +114,4 @@ play 函数运行期间，如果出现未被捕获的错误（在事件处理程
 
 用 [`soroe test`](./in-ci.md) 在 Chrome 中运行所有故事，或用 [Vitest / bun test](./integrations/vitest.md) 与单元测试一起运行。
 
-<!-- translated from: 393f028c0a7b -->
+<!-- translated from: e495da6483e3 -->

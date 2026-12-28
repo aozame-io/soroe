@@ -15,8 +15,7 @@
 - [疑似状態](./addons/bundled/pseudo-states.md)、[デザイン](./addons/bundled/design.md)、[タグのバッジ](./addons/bundled/tag-badges.md)、[リンク](./addons/bundled/links.md)
 - [DevTools 風のツール](./addons/bundled/devtools.md)。ポインターを重ねた要素のスタイル、動きを減らす設定、コンソール
 - [MDX のページ](./writing-docs/mdx.md)と、[同じサイドバーに並ぶ](./sharing/composition.md) Vue と Svelte のカタログ
-- [Baseline の確認](./writing-tests/baseline.md)、[画面フロー](./writing-docs/screen-flows.md)（どちらのアドオンもまだ npm にはありません）
-- 定規と[カラーピッカー](./essentials/color-picker.md)、端末の枠、失敗するテスト
+- [Baseline の確認](./writing-tests/baseline.md)、[画面フロー](./writing-docs/screen-flows.md)、定規と[カラーピッカー](./essentials/color-picker.md)、端末の枠、失敗するテスト
 - [変更されたストーリーの一覧と、1 つずつの変更前後の比較](./sharing/compare.md)。ショーケースは、プルリクエストの確認用カタログと同じ形でビルドしています
 
 **Guide / Everything to try** のページには、すべての機能と、それを試せるストーリーが並びます。開発サーバーでしか使えない機能も、このページにまとめています。
@@ -67,4 +66,4 @@ React の店の管理画面を 10 通りの見た目で用意しました。ど�
 | [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 暖かい焦げ茶、オレンジのアクセント、ロゴ画像                           |
 | [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | ドットのウェブフォント、紺と黄色、大きめの文字、角丸なし               |
 
-<!-- translated from: b0ce9c640ce5 -->
+<!-- translated from: 06dcc3055cd4 -->

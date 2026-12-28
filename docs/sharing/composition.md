@@ -27,7 +27,7 @@ export default defineConfig({
   Storybook 6). `soroe preview` already does. The Soroe dev server allows pages on the same machine and pages of
   the [allowed hosts](../api/main-config.md#security).
 - The search also looks in the ref's docs and descriptions when it is a Soroe build with a
-  `soroe-search.json` that can be read without signing in.
+  `soroe-search.json` (added after 0.0.3) that can be read without signing in.
 - The canvas loads the ref's own `iframe.html`. Panels such as Controls belong to that catalog: the
   panel offers a link to open the story there.
 - A ref that cannot be loaded has no entries in the sidebar. Below the tree, the sidebar names it

@@ -93,6 +93,8 @@ jobs:
 
 ## 检查能否构建 {#check-the-build}
 
+_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
+
 每次更改只需运行其中一个命令：
 
 | 命令                  | 检查能否构建 | 运行故事 | Chrome | 留下的文件 |
@@ -170,4 +172,4 @@ Soroe 会重新读取 docgen 读过的每个文件，重新查找它找过但没
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: 5a166a5b4b09 -->
+<!-- translated from: a474fcdfc841 -->

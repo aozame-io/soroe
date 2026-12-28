@@ -1,5 +1,7 @@
 # Vite を使うプロジェクト
 
+_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）。_
+
 Vite でビルドしたり、Vitest でテストしたりしているアプリなら、同じ設定をもう一度書く必要はありません。`soroe.config.ts` の
 隣に `vite.config.*` があれば、`soroe dev`、`soroe build`、`soroe test` がそれを読み、ストーリーでもアプリと同じ設定を使います。
 
@@ -84,4 +86,4 @@ export default defineConfig({ viteConfigPath: false });
 Vite の設定を変えたら、開発サーバーを起動し直してください。`import.meta.glob()` に一致するファイルを新しく足したときは、その glob を
 書いたファイルを保存すると表示されます。
 
-<!-- translated from: e1030207c972 -->
+<!-- translated from: 9532ac5c6770 -->

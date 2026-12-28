@@ -18,6 +18,8 @@ Add `embed=true` to show a story without running its play function, as in Storyb
 
 ## Fit the iframe to the story
 
+_Added after 0.1.0-alpha.9._
+
 A story opened with `embed=true` tells the page around it how large it is, each time it is drawn and
 when its size changes later. The page can be on any origin:
 

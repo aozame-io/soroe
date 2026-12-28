@@ -1,5 +1,7 @@
 # TanStack Router と TanStack Start
 
+_0.1.0-alpha.5 より後に追加（[新着情報](../../whats-new.md)）。_
+
 TanStack Router や TanStack Start のアプリの React コンポーネントを、ストーリーごとの TanStack Router の中で描画します。Start のサーバーで
 動く処理はモックになります。Storybook の `@storybook/tanstack-react` を移植したもので、パラメーターも同じです。
 [Vite の設定](../../configure/vite.md)が必要ですが、これらのアプリには初めからあります。
@@ -138,4 +140,4 @@ Start のサーバー用モジュールは `@soroe/soroe/tanstack-react/start` �
 - [Node の Vitest](../../writing-tests/integrations/vitest.md)での実行。`soroe test` は使えます。
 - ルートツリーの根のルートの `shellComponent`（`<html>` のドキュメント）は、Storybook と同じく取り除きます。カタログには独自のドキュメントがあるためです。
 
-<!-- translated from: 57f8bd4a7a6f -->
+<!-- translated from: 4a6bff7b1033 -->

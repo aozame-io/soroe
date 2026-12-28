@@ -100,6 +100,8 @@ page. `build` writes everything except `index.html` and its assets, which is eno
 
 ## Check the build
 
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
 ```sh
 bunx soroe build --check
 ```

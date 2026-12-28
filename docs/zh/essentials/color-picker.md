@@ -1,5 +1,7 @@
 # 颜色拾取器（Color picker）
 
+_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
+
 按下工具栏中的**拾取颜色**按钮（快捷键 `C`），然后点击屏幕上的任意位置，即可看到：
 
 - 以 HEX、RGB 和 OKLCH 表示的颜色，均可复制；
@@ -24,4 +26,4 @@ Chrome、Edge 等 Chromium 浏览器自带取色器，可以读取任意像素�
 
 **与 Storybook 的区别**：Storybook 没有用于画布的颜色拾取器。用于修改 arg 的 `color` 控件请参阅[控件](./controls.md)页面。要就地查看元素的样式，请使用 [DevTools 插件](../addons/bundled/devtools.md)的 Inspect。
 
-<!-- translated from: b873f8fc0cbc -->
+<!-- translated from: 5f50ad751c44 -->

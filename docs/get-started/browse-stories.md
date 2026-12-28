@@ -43,7 +43,7 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
 <video src="../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing &quot;roast&quot; in the search field and opening a result: the docs page opens at that place with the word marked"></video>
 
-Below the stories whose names match, the search lists what it found in:
+Added after 0.0.3. Below the stories whose names match, the search lists what it found in:
 
 - Markdown and MDX pages, section by section;
 - component names and descriptions;
@@ -65,6 +65,8 @@ draws, values that code computes, or the code of your stories. The texts are in
 **Differs from Storybook:** Storybook's search looks at names only.
 
 ## See components side by side
+
+_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
 
 ![The grid page: small previews of every component, grouped as in the sidebar, with size buttons at the top](../images/grid.webp)
 
@@ -115,7 +117,8 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 
 Tools that do not fit are behind the **…** button at the end, the less often used ones first, so the
 toolbar never scrolls sideways. The button is highlighted while one of the tools behind it is on. When
-the toolbar also switches the theme, the background and the grid are always behind this button.
+the toolbar also switches the theme, the background and the grid are always behind this button. This way of fitting,
+and the same toolbar on docs pages, were added after 0.1.0-alpha.4 ([what's new](../whats-new.md)).
 
 A docs page has the same toolbar. Tools that need a single story, such as the viewport, stay in their
 place but are disabled.
@@ -141,6 +144,8 @@ and the size. To start every reader with the panel on the right, set
 [`panelPosition`](../configure/features-and-behavior.md).
 
 ## Phones and tablets
+
+_Added after 0.0.3 ([what's new](../whats-new.md))._
 
 ![The catalog on a phone: the story fills the screen, and a bar at the bottom opens the sidebar and the addon panel](../images/mobile.webp)
 
@@ -185,7 +190,7 @@ Change them on the Keyboard shortcuts page (`?path=/settings/shortcuts`): click 
 new keys, or press `Backspace` to go back to the default. Your choices are saved in the browser.
 `F6` cannot be changed.
 
-Everything in the catalog works without a mouse:
+Everything in the catalog works without a mouse (added after 0.1.0-alpha.3):
 
 - **Sidebar tree**: `↑` and `↓` go through the rows, `→` opens a group or goes into it, `←` closes it
   or goes to its parent, `Enter` opens a story. `Tab` goes on to the row's menu button.

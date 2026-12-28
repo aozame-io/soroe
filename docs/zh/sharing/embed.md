@@ -18,6 +18,8 @@
 
 ## 让 iframe 适应故事的大小 {#fit-the-iframe-to-the-story}
 
+_0.1.0-alpha.9 之后新增。_
+
 用 `embed=true` 打开的故事会把自己的大小告诉嵌入它的页面：每次渲染时，以及之后大小发生变化时。嵌入页面可以属于任何来源：
 
 ```html
@@ -65,4 +67,4 @@
 文档页也由同一个 `iframe.html` 渲染，加上 `viewMode=docs` 即可：
 `iframe.html?id=components-button--docs&viewMode=docs`。
 
-<!-- translated from: da853a51095d -->
+<!-- translated from: 9a81d2c965a7 -->

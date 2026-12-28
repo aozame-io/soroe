@@ -1,5 +1,7 @@
 # Compare before and after
 
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
 For a design review, the catalog can show each story as it was before a change next to how it is now.
 Both are the real stories, not pictures: you can click, type and resize them. Give the address of the
 same catalog from before the change, for example the one built from your main branch:
@@ -37,6 +39,8 @@ scroll together. `compare=slider`, `compare=side` or `compare=diff` in the addre
 **Copy link** gives reviewers exactly what you see.
 
 ## Several points in the past
+
+_Added after 0.0.5 ([what's new](../whats-new.md))._
 
 To see what changed since a release, or since a commit, give `compare` a list. Each entry is one catalog
 from the past:
@@ -130,6 +134,8 @@ Build the pull request first: a build empties its output folder.
 Upload `review/` to any static host to share it. A relative address starts at the catalog's own page.
 
 ## The stories that changed
+
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 
 ![The Changed stories page: small previews of the new stories, and below them the modified ones](../images/review.webp)
 

@@ -1,5 +1,7 @@
 # Links in other places
 
+_Added after 0.1.0-alpha.8 ([what's new](../whats-new.md))._
+
 When you paste a link into Slack, Discord, X or Confluence, they read the page behind it and show a card with its
 title and picture. They run no scripts, so every link into a catalog looks the same to them. With `share` in the
 config, the build adds a small page for each story that says which story it is:

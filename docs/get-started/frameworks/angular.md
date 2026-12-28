@@ -1,5 +1,7 @@
 # Angular
 
+_Added after 0.0.4 ([what's new](../../whats-new.md))._
+
 Angular components are compiled in the browser by Angular's own JIT compiler, after a Bun bundler
 plugin has prepared their source. Add the plugin to the `bunfig.toml` at the root of your project;
 the dev server and `soroe build` both read it there:

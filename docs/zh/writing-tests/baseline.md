@@ -1,6 +1,6 @@
 # Baseline 检查
 
-_此插件尚未发布到 npm。_
+_已在当前源代码中，尚未发布到 npm。_
 
 [Baseline](https://web.dev/baseline) 说明一项 Web 平台功能在各浏览器中的支持程度。Baseline 插件会检查当前故事的 HTML 和 CSS，
 并列出用户的浏览器可能不支持的功能。
@@ -12,6 +12,10 @@ _此插件尚未发布到 npm。_
 | 广泛可用 | 主要浏览器都已支持 30 个月或更久   |
 
 ![Baseline 面板把 text-wrap: pretty 列为“有限”，把 @supports 中的 corner-shape 列为“已有应对”](../../images/zh/baseline.webp)
+
+```sh
+bun add -d @soroe/addon-baseline
+```
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -71,4 +75,4 @@ Vitest 和 bun test 不运行此检查，因为没有构建好的目录可供读
 
 **与 Storybook 的区别**：Storybook 自身没有这样的检查。
 
-<!-- translated from: 410203e46d91 -->
+<!-- translated from: 1e385597d78a -->

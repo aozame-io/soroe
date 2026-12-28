@@ -9,7 +9,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 
 - [介绍](./get-started/index.md)
 - [安装](./get-started/install.md)
-- [更新内容](./whats-new.md)：各版本新增和变更的内容
+- [更新内容](./whats-new.md)：0.1.0-alpha.10 相对于 0.1.0-alpha.9 新增的功能，以及安装方法
 - [什么是故事？](./get-started/whats-a-story.md)
 - [浏览故事](./get-started/browse-stories.md)
 - [在线示例](./examples.md)
@@ -39,7 +39,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
   [网络请求](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、
   [模块](./writing-stories/mocking-data-and-modules/mocking-modules.md)、
   [provider](./writing-stories/mocking-data-and-modules/mocking-providers.md)
-- [搭建页面（Compose screens）](./writing-stories/compose-screens.md)（尚未发布到 npm）
+- [搭建页面（Compose screens）](./writing-stories/compose-screens.md)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 
@@ -51,8 +51,8 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [Markdown 页面](./writing-docs/markdown.md)
 - [文档块](./writing-docs/doc-blocks.md)
 - [“代码”面板](./writing-docs/code-panel.md)
-- [页面流程图](./writing-docs/screen-flows.md)（尚未发布到 npm）
-- [幻灯片](./writing-docs/slides.md)（尚未发布到 npm）
+- [页面流程图](./writing-docs/screen-flows.md)
+- [幻灯片](./writing-docs/slides.md)
 
 ## 测试
 
@@ -60,7 +60,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [交互测试](./writing-tests/interaction-testing.md)
 - [无障碍测试](./writing-tests/accessibility-testing.md)
 - [视觉测试](./writing-tests/visual-testing.md)
-- [Baseline 检查](./writing-tests/baseline.md)（尚未发布到 npm）
+- [Baseline 检查](./writing-tests/baseline.md)
 - [测试覆盖率](./writing-tests/test-coverage.md)
 - [在 CI 中测试](./writing-tests/in-ci.md)
 - [Vitest 和 bun test](./writing-tests/integrations/vitest.md)
@@ -164,4 +164,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: 0376193cb91e -->
+<!-- translated from: 537a81a6e907 -->

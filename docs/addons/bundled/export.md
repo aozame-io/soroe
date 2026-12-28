@@ -1,5 +1,7 @@
 # Export
 
+_Added after 0.0.5 ([what's new](../../whats-new.md))._
+
 The export addon saves what the catalog shows as a file: a story or a docs page as a PNG, WebP, SVG or PDF,
 and a built catalog as one ZIP archive. It runs in the browser, so it also works in a catalog that is
 published as static files.
