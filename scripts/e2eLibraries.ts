@@ -23,9 +23,17 @@ async function fromFolder(): Promise<boolean> {
   const files = await Array.fromAsync(new Bun.Glob('*.deb').scan({ cwd: debs, absolute: true }));
   // 何も足さなくてよかったランナーでは、印だけがある
   if (files.length === 0) return true;
+  // 取りに行く先を 1 つも教えないので、足りないものがあればつなぎに行かずに落ちる。
+  // （--no-download は、手元の .deb を渡しても落ちるので使えない）
+  const offline = ['Dir::Etc::sourcelist=/dev/null', 'Dir::Etc::sourceparts=/dev/null'];
+  const options = offline.flatMap((option) => ['-o', option]);
   const { exitCode } =
-    await Bun.$`sudo apt-get install -y --no-install-recommends --no-download ${files}`.nothrow();
-  if (exitCode === 0) console.log(`キャッシュの ${files.length} 個から入れた（ネットワークなし）`);
+    await Bun.$`sudo apt-get install -y --no-install-recommends ${options} ${files}`.nothrow();
+  console.log(
+    exitCode === 0
+      ? `キャッシュの ${String(files.length)} 個から入れた（ネットワークなし）`
+      : '::warning::OS のライブラリをキャッシュから入れられなかったので、取りに行く',
+  );
   return exitCode === 0;
 }
 
