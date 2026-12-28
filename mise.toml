@@ -236,7 +236,10 @@ run = [
 
 [tasks."lint:actions"]
 description = "GitHub Actions のワークフローの書き間違い（arbitre。run: のシェルは shellcheck で）と、Dependabot の設定も含めた危ない書き方（zizmor。ネットワークを使わない検査だけ）を調べる"
-run = ["arbitre", "zizmor --offline --min-severity=low .github/workflows .github/dependabot.yml"]
+run = [
+  "arbitre",
+  "zizmor --offline --min-severity=low .github/workflows .github/actions .github/dependabot.yml",
+]
 
 # dev-tools は npm の @aozame/dev-tools のコマンド。npm には、他人の作った dev-tools という名前のパッケージもある。
 # 依存が入っていないときにそれを取ってきて動かさないよう、いつも --no-install を付ける
@@ -553,6 +556,12 @@ run = "bunx --bun playwright install chromium"
 description = "E2E を Safari のエンジン（Playwright の WebKit）で回す。ビルドの全部と、dev にしか無いもの（HMR など）"
 depends = ["setup", "test:e2e:webkit:install"]
 env = { E2E_BROWSER = "webkit" }
+run = "bunx --bun playwright test -c e2e"
+
+[tasks."test:e2e:webkit:picked"]
+description = "test:e2e:webkit のうち、エンジンで差が出やすい試験（e2e/webkitPicks.ts の一覧）だけを回す。CI がふだん回すのはこれ。版を上げる PR では全部を回す"
+depends = ["setup"]
+env = { E2E_BROWSER = "webkit", E2E_PICKED = "true" }
 run = "bunx --bun playwright test -c e2e"
 
 [tasks."test:e2e:webkit:install"]

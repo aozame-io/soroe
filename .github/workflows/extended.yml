@@ -3,7 +3,7 @@
 # **PR の CI は増やさない。** ここは 1 日 1 回と、手で起こしたときに走る。必須チェックにもしない。
 # 落ちたら、次の日までに直す。PR で走るのは、このワークフローか、ここだけが動かす試験を変えたときだけ。
 #
-#   - Firefox での画面の E2E（Chromium と Safari のエンジンは、PR の CI が見ている）
+#   - Firefox での画面の E2E（Chromium と Safari のエンジンは、CI が見ている）
 #   - 実物の OSS のカタログのビルド（ビルドできるか、ストーリーが揃うか、時間の上限に収まるか）
 #   - dev サーバーを開いたまま置いたあと（メモリ、保存が届くか、起こし直し）
 #   - 公開するパッケージを全部いっしょに npm で入れて動かす
@@ -22,6 +22,8 @@ on:
       - 'bench/oss/budget.*'
       - 'bench/oss/setup.ts'
       - 'e2e/playwright.config.ts'
+      - '.github/actions/e2e-browser/**'
+      - 'scripts/e2eLibraries.ts'
 
 permissions:
   contents: read
@@ -54,8 +56,9 @@ jobs:
           # 検査のツール（gitleaks など）は要らない。bun だけ入れる。依存関係は mise.toml の postinstall が入れる
           install_args: bun
           cache: true
-      - name: Playwright の Firefox（と OS のライブラリ）
-        run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:firefox:install -- --with-deps
+      - uses: $/.github/actions/e2e-browser
+        with:
+          browser: firefox
       - run: mise run test:e2e:firefox
       - name: 落ちたときは Playwright のレポートとトレースを残す
         if: failure()

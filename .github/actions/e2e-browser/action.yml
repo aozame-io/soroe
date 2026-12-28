@@ -1,0 +1,42 @@
+# 画面の E2E のブラウザー（Playwright のもの）と、それが要る OS のライブラリを入れる。mise のあとに使う。
+# どちらもキャッシュし、2 回目からは外に取りに行かない（ライブラリの入れ方は scripts/e2eLibraries.ts）。
+name: E2E のブラウザー
+description: Playwright のブラウザーと OS のライブラリを、キャッシュから（無ければ取ってきて）入れる
+inputs:
+  browser:
+    description: chromium・webkit・firefox のどれか
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: キャッシュの名前を決める
+      id: key
+      shell: bash
+      # ブラウザーも要るライブラリも、Playwright の版で決まる。ランナーのイメージが新しくなったら、ライブラリは取り直して残す
+      run: |
+        echo "playwright=$(jq -r .version node_modules/@playwright/test/package.json)" >>"$GITHUB_OUTPUT"
+        echo "image=$ImageOS-$ImageVersion" >>"$GITHUB_OUTPUT"
+    - name: ブラウザーをキャッシュ
+      id: browser
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ inputs.browser }}-${{ runner.os }}-${{ steps.key.outputs.playwright }}
+    - name: ブラウザーを取ってくる
+      if: steps.browser.outputs.cache-hit != 'true'
+      shell: bash
+      # 外から取ってくる手順は、止まったら切ってやり直す（1 度、ジョブの 15 分を使い切った）
+      run: bunx --bun --no-install dev-tools retry 240 3 bunx --bun playwright install "$BROWSER"
+      env:
+        BROWSER: ${{ inputs.browser }}
+    - name: OS のライブラリをキャッシュ
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/e2e-libraries
+        key: e2e-libraries-${{ inputs.browser }}-${{ steps.key.outputs.playwright }}-${{ steps.key.outputs.image }}
+        restore-keys: e2e-libraries-${{ inputs.browser }}-${{ steps.key.outputs.playwright }}-
+    - name: OS のライブラリを入れる
+      shell: bash
+      run: bunx --bun --no-install dev-tools retry 180 3 bun scripts/e2eLibraries.ts "$BROWSER" ~/.cache/e2e-libraries
+      env:
+        BROWSER: ${{ inputs.browser }}
