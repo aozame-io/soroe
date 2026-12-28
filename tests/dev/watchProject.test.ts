@@ -47,6 +47,8 @@ async function settled(seen: Set<string>): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.sleep(20);
   }
+  // those of the folders made before, too
+  seen.clear();
 }
 
 /** Waits until `seen` has `path` (file events arrive asynchronously). */
