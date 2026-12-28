@@ -1,6 +1,6 @@
 /**
- * Who the dev server answers. It reads the project's sources, runs tests and writes story files, so
- * a website open in the same browser must not reach it:
+ * Who the dev server answers. It reads the project's sources and runs tests, so a
+ * website open in the same browser must not reach it:
  *
  * - the `Host` of every request must be this machine, an address, the `--host` name or one of
  *   `core.allowedHosts`. That stops DNS rebinding, where a website points its own name at this

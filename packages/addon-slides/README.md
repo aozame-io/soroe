@@ -14,7 +14,7 @@ export default defineConfig({
 
 The arrow keys move, <kbd>F</kbd> fills the screen, <kbd>N</kbd> opens the speaker notes, and the same file
 reads as an ordinary docs page. Lists can come one item at a time, and slides take themes. See the
-[slides docs](https://github.com/aozame-io/soroe/blob/main/docs/writing-docs/slides.md).
+[slides docs](https://github.com/aozame-io/soroe/blob/8c2b5452377debd57382e57698995cf79d3c0e20f67462650128148d7366c1f6/docs/writing-docs/slides.md).
 
 ## License
 

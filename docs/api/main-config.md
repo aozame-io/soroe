@@ -68,15 +68,14 @@ As in Storybook, the dev server can only be shown in a frame by its own pages an
 `security: { insecureRemoteIframeEmbed: true }` if a page elsewhere has to embed it. Built catalogs
 are never restricted.
 
-The dev server reads your sources, runs tests and writes story files, so it answers only its own
-page:
+The dev server reads your sources and runs tests, so it answers only its own page:
 
 - A request must name the server as `localhost`, as an address such as `127.0.0.1`, or as the name
   given to `--host`. Any other name gets `403`. This stops a website from pointing a name of its own at
   your machine (DNS rebinding). To reach the server under another name, for example behind a reverse
   proxy, list it: `core: { allowedHosts: ['catalog.example.com'] }`. `.example.com` also covers every
   subdomain. `allowedHosts: true` turns the check off, which is insecure.
-- Requests that change something (saving a story, opening the editor, a review) and the dev socket
+- Requests that change something (opening the editor, a review) and the dev socket
   are refused when another site's page sends them.
 - `index.json`, the manifests and the search texts can be read by pages on this machine, so that a local
   catalog can [compose](../sharing/composition.md) this one, and by pages of the allowed hosts. Other

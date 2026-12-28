@@ -82,7 +82,7 @@ export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
   // dev サーバーとのつなぎ。2 つめと最初の訪問は、WebKit でだけ揺れたことがある
   'hmr.spec.ts': [
     'should update the story when its file changes',
-    'should create a new story from changed controls',
+    'should never write changed controls to the story file',
   ],
   'managerFirstVisit.spec.ts': [
     'should follow the browser until the user or a link says otherwise',
