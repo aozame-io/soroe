@@ -44,7 +44,7 @@ export async function autoRefs(
 ): Promise<Record<string, RefConfig>> {
   // A catalog in a subfolder uses the package it belongs to; hoisted packages are further up.
   const dirs = parents(root);
-  const names = dependencyNames(readPackageJson((await closest(dirs, 'package.json')) ?? ''));
+  const names = dependencyNames(readPackageJson((await closest(dirs, 'package.json')) ?? '') ?? {});
   const found = await Promise.all(
     names.map(async (name): Promise<[string, RefConfig][]> => {
       const file = join('node_modules', name, 'package.json');
@@ -52,13 +52,13 @@ export async function autoRefs(
       // Most packages have no such field: skip parsing them
       if (text?.includes('"storybook"') !== true) return [];
       const { result, notes } = noting(() => readPackageJson(text));
-      const { url, title } = result.storybook ?? {};
+      const { url, title } = result?.storybook ?? {};
       // another package's text: only a web address is taken from it
       if (url === undefined || !/^https?:\/\//iu.test(url) || !isRefUrl(url)) return [];
       notes.forEach((note) => {
         tell?.(`${file}: ${note}`);
       });
-      return [[result.name ?? name, { url, title }]];
+      return [[result?.name ?? name, { url, title }]];
     }),
   );
   return Object.fromEntries(found.flat());

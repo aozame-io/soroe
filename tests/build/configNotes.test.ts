@@ -135,6 +135,13 @@ describe('the notes of a config', () => {
   });
 });
 
+test('a broken package.json is an error, not a project without a framework', async () => {
+  await Bun.write(join(dir, 'broken/package.json'), '{ "dependencies": ');
+  await expect(loadConfig(join(dir, 'broken'))).rejects.toThrow(
+    'package.json cannot be read: it is not JSON',
+  );
+});
+
 test('the command line refuses values that cannot be one, and names the option', () => {
   expect(['0', ' 8080 ', '65535'].map(parsePort)).toEqual([0, 8080, 65_535]);
   ['', 'x', '-1', '1.5', '65536', '0x50'].forEach((value) => {

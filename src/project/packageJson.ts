@@ -1,5 +1,5 @@
 /** What Soroe reads of a package.json: the project's own, and those of its dependencies. */
-import { unknown, type InferOutput } from '#vendor/valibot.js';
+import { fallback, unknown, type InferOutput } from '#vendor/valibot.js';
 
 import { fieldsOf, tableOf } from '../model/lists';
 import { Address, Title, Word } from '../model/names';
@@ -17,8 +17,9 @@ const PackageJson = fieldsOf({
 });
 export type PackageJson = InferOutput<typeof PackageJson>;
 
-/** Nothing for a file that is no package.json. */
-export const readPackageJson = (json: string): PackageJson => readJson(PackageJson, json) ?? {};
+/** `undefined` for text that is not JSON. JSON that is no object says nothing. */
+export const readPackageJson = (json: string): PackageJson | undefined =>
+  readJson(fallback(PackageJson, {}), json);
 
 /** The names of the packages the project asks for, each once. */
 export const dependencyNames = ({ dependencies, devDependencies }: PackageJson): string[] => [
