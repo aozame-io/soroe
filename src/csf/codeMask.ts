@@ -103,10 +103,12 @@ function tokenEnd(src: string, i: number): number {
 
 /** As long as `text`, with its line breaks. */
 const spaces = (text: string): string =>
-  text
-    .split('\n')
-    .map((line) => ' '.repeat(line.length))
-    .join('\n');
+  text.includes('\n')
+    ? text
+        .split('\n')
+        .map((line) => ' '.repeat(line.length))
+        .join('\n')
+    : ' '.repeat(text.length);
 
 const STARTS = /["'`/]/gu;
 
@@ -134,17 +136,27 @@ function build(src: string): string {
   return out.join('');
 }
 
-let lastSource: string | undefined;
-let lastMask = '';
+/**
+ * Masks already made. A build reads each story file in several steps (index, sources, docs, search),
+ * and each step asks about the file and the objects cut out of it many times. Bounded by length: the
+ * dev server lives long, and a large catalog has thousands of files.
+ */
+const MAX_REMEMBERED = 4_000_000;
+const masks = new Map<string, string>();
+let remembered = 0;
 
-/** The mask of `src`. The last one is remembered: a file is asked about many times in a row. */
+/** The mask of `src`, remembered unless it is short. */
 export function codeMask(src: string): string {
-  if (src === lastSource) return lastMask;
+  const known = masks.get(src);
+  if (known !== undefined) return known;
   const made = build(src);
-  // Only whole files are worth remembering, and a short text must not push a file out
   if (src.length < 200) return made;
-  lastSource = src;
-  lastMask = made;
+  if (remembered + src.length > MAX_REMEMBERED) {
+    masks.clear();
+    remembered = 0;
+  }
+  masks.set(src, made);
+  remembered += src.length;
   return made;
 }
 
