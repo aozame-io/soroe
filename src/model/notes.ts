@@ -14,6 +14,7 @@ let notes: string[] | undefined;
 const written = (path: readonly Place[]): string =>
   path.reduce<string>((before, part) => {
     if (typeof part === 'number') return `${before}[${String(part)}]`;
+    if (part === '') return before;
     return before === '' || part === '()' ? `${before}${part}` : `${before}.${part}`;
   }, '');
 
