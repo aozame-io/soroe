@@ -45,14 +45,7 @@ export const REVIEWER: Chapter[] = [
       });
       await click(button('Next story'));
       await click(button('Next story'));
-      await pause(1000);
-      await say({
-        en: 'Back in the list, the ones you opened are marked as seen.',
-        ja: '一覧に戻ると|、見たものに「確認済み」の印が付いています。',
-        zh: '回到列表，看过的内容会带有“已查看”标记。',
-      });
-      await click(button('Back to review'));
-      await pause(1500);
+      await pause(2000);
     },
   },
   {
