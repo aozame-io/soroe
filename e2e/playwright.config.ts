@@ -5,6 +5,8 @@
  *   片方だけ回すときは `E2E_MODE=dev` / `E2E_MODE=build`（立てるサーバーも減る）。
  * - ブラウザは Chromium。`E2E_BROWSER=webkit`（`mise run test:e2e:webkit`）で Safari のエンジン（WebKit）に、
  *   `E2E_BROWSER=firefox`（`mise run test:e2e:firefox`）で Firefox に替わる。
+ * - PR の CI は Chromium で全部回し、WebKit ではエンジンで差が出やすい試験だけを回す（`E2E_PICKED=true`。
+ *   `mise run test:e2e:webkit:picked`。一覧は webkitPicks.ts）。WebKit での全部は毎日の実行が回す。
  * - 人が画面を見るための回は `E2E_WATCH`。`headed`（`mise run test:e2e:watch`）は 1 手ごとに `E2E_SLOW_MO` ミリ秒
  *   待ちながら進み、`ui`（`mise run test:e2e:ui`）は Playwright の UI モードで選んで回し、`record`
  *   （`mise run test:e2e:record`）は全部を録画して 1 枚のページにまとめる（recording.ts）。同じ試験を 2 度見せない
@@ -16,6 +18,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 import type { CatalogOptions } from './fixtures';
 import { CATALOGS, commandOf, SERVERS, urlOf, type Catalog, type Mode } from './servers';
+import { webkitPicked } from './webkitPicks';
 
 const ci = process.env['CI'] !== undefined;
 const watch = process.env['E2E_WATCH'];
@@ -59,6 +62,7 @@ function catalogsOf(mode: Mode): Catalog[] {
 export default defineConfig<CatalogOptions>({
   testDir: '.',
   testMatch: '**/*.spec.ts',
+  ...(process.env['E2E_PICKED'] === 'true' ? { grep: webkitPicked } : {}),
   // ゆっくり進める回は、待つ時間のぶんで時間切れにしない
   timeout: slowMo > 0 ? 300_000 : 30_000,
   expect: { timeout: 5000 },
@@ -68,8 +72,8 @@ export default defineConfig<CatalogOptions>({
   // 落ちたら、その試験を直す（レポートの flaky に、どの試験かと 1 回目の失敗が出る）。手元では 1 回で落とす
   retries: ci ? 2 : 0,
   failOnFlakyTests: ci,
-  // CI は 2 vCPU。待ちの多い試験なので、既定（コア数の半分 = 1）より増やす
-  ...(ci ? { workers: 2 } : {}),
+  // CI は 4 vCPU（公開リポジトリのランナー）。待ちの多い試験なので、既定（コア数の半分）より増やす
+  ...(ci ? { workers: 4 } : {}),
   reporter: ci
     ? [['list'], ['github'], ['html', { open: 'never', outputFolder: '../playwright-report' }]]
     : record

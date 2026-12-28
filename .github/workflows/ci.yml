@@ -266,7 +266,13 @@ jobs:
   e2e:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.e2e != 'false' }}
-    name: 画面の E2E（manager と preview）
+    name: 画面の E2E（manager と preview・${{ matrix.mode }}）
+    # 一番長いジョブなので、dev サーバー相手とビルド相手に分けて並べる
+    strategy:
+      # 片方が落ちても、もう片方は最後まで見る
+      fail-fast: false
+      matrix:
+        mode: [dev, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -282,13 +288,38 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      # OS のライブラリは Ubuntu のサーバーから取ってくる（WebKit は 220MB）。向こうが遅いと時間切れで落ちるので
+      # （1 週間で 13 回）、取ってきたものを取っておき、変わったものだけを取りに行く
+      - &apt-cache
+        name: OS のライブラリをキャッシュ
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-${{ github.job }}-${{ hashFiles('bun.lock') }}
+          restore-keys: apt-${{ github.job }}-
+      - &apt-config
+        name: apt の置き場所をキャッシュに向ける
+        # 止まった接続は 20 秒で切ってつなぎ直す。やり直すとき、前の apt がまだ動いていたら終わるのを待つ
+        run: |
+          mkdir -p ~/.cache/apt-archives/partial
+          sudo tee /etc/apt/apt.conf.d/99ci >/dev/null <<EOF
+          Dir::Cache::archives "$HOME/.cache/apt-archives";
+          Acquire::Retries "3";
+          Acquire::http::Timeout "20";
+          DPkg::Lock::Timeout "60";
+          EOF
       - name: Playwright の Chromium（と OS のライブラリ）
         run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:install -- --with-deps
         if: steps.playwright-cache.outputs.cache-hit != 'true'
       - name: OS のライブラリだけ（Chromium はキャッシュから）
         run: bunx --bun --no-install dev-tools retry 180 3 bunx --bun playwright install-deps chromium
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-      - run: mise run test:e2e
+      - &apt-readable
+        name: 取ってきた OS のライブラリを、キャッシュに入れられる持ち主にする
+        run: sudo chown -R "$USER" ~/.cache/apt-archives
+      - run: mise run "test:e2e:$MODE"
+        env:
+          MODE: ${{ matrix.mode }}
       - &e2e-report
         name: 落ちたときは Playwright のレポートとトレースを残す
         if: failure()
@@ -296,13 +327,14 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-${{ github.job }}
+          name: playwright-report-${{ github.job }}-${{ strategy.job-index }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
 
-  # 同じ E2E を Safari のエンジンで。画面の E2E と並べて走らせ、PR の待ち時間を延ばさない
+  # Safari のエンジンでは、差が出やすい試験（e2e/webkitPicks.ts の一覧）だけ。全部は Chromium で回し（上の e2e）、
+  # Safari のエンジンでの全部は毎日の実行（extended.yml）が回す
   e2e-webkit:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.e2e != 'false' }}
@@ -321,6 +353,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-webkit-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - *apt-cache
+      - *apt-config
       - name: Playwright の WebKit（と OS のライブラリ）
         # 外から取ってくる手順は、止まったら 4 分で切ってやり直す（1 度、ジョブの 15 分を使い切った）
         run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:webkit:install -- --with-deps
@@ -328,5 +362,6 @@ jobs:
       - name: OS のライブラリだけ（WebKit はキャッシュから）
         run: bunx --bun --no-install dev-tools retry 180 3 bunx --bun playwright install-deps webkit
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-      - run: mise run test:e2e:webkit
+      - *apt-readable
+      - run: mise run test:e2e:webkit:picked
       - *e2e-report

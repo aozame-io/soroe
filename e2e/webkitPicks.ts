@@ -1,0 +1,101 @@
+/**
+ * Safari のエンジン（WebKit）でも、PR ごとに回す試験の一覧（`mise run test:e2e:webkit:picked`）。
+ *
+ * 画面の試験は Chromium で全部回す。ここに書くのは、**エンジンで結果が変わりやすいもの**だけ。
+ * 書いていない試験も、毎日の実行（.github/workflows/extended.yml）が WebKit で全部回す。
+ * そこで WebKit でだけ落ちた試験があれば、直すときにここへ足す。
+ *
+ * 値は、試験の題か、題の変わらない部分。`'all'` はそのファイルの全部。題を変えたのに直し忘れると、
+ * 何も言わずに外れるので、tests/repo/webkitPicks.test.ts が見張る。
+ */
+export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
+  // フォーカスとキー。フォーカスした要素を見える所まで送る時機が違う（WebKit でだけ落ちたことがある）
+  'keyboard.spec.ts': 'all',
+  // スマホの画面。入力欄での拡大は Safari にしか無い（WebKit でだけ落ちたことがある）
+  'phone.spec.ts': 'all',
+  // 書かないとブラウザーの既定の色になる（Safari でだけ薄すぎた）
+  'accessibility.spec.ts': ['the hint in the search box should be readable'],
+  // クリップボード（WebKit でだけ落ちたことがある）
+  'addonPinNotes.spec.ts': ['should copy the notes as Markdown'],
+  // スクロールと重なり（スクロールのほうは WebKit でだけ落ちたことがある）
+  'addonDraw.spec.ts': [
+    'should draw on a docs page, and scroll with it',
+    'should write over a modal dialog of the story',
+  ],
+  'compare.spec.ts': ['should keep the width of the canvas side by side, and scroll both'],
+  // 画像への書き出し、印刷、ダウンロード（文字の幅の違いで、保存した絵が崩れたことがある）
+  'addonExport.spec.ts': 'all',
+  // 文字の幅で変わる、入りきるかどうか
+  'toolbarFit.spec.ts': [
+    'should not scroll sideways at ',
+    'should have the tools that do not fit behind one button',
+    'should open the menus of tools inside the window at ',
+  ],
+  'panelRight.spec.ts': ['should show the controls without scrolling sideways'],
+  'addonSlides.spec.ts': [
+    'should fit the slide into the room, whatever the window is',
+    // 別の窓
+    'should show the speaker notes in a window of their own',
+  ],
+  // iframe をまたぐドラッグと、はみ出しのスクロール
+  'sidebarResize.spec.ts': [
+    'should follow the drag over the canvas and survive a reload',
+    'should keep the page in place when scrolling past its end',
+    'should not show a scrollbar on the rows of tabs',
+  ],
+  'addonCompose.spec.ts': [
+    'should pick a part by a click on the canvas, and drag parts into what holds them',
+    'should drag a part of the list between the others',
+  ],
+  // 拡大（zoom）、奥行きのある回転、iframe の大きさ
+  'addonViewport.spec.ts': [
+    'should follow the drag of an edge and of the corner',
+    'should keep the edge under the pointer while a framed preview is resized',
+    'should turn the device by a drag, and keep it on the canvas',
+    'should let the story be used at an angle',
+  ],
+  'addonMeasure.spec.ts': [
+    'should measure a drag from edge to edge',
+    'should show the gap between two elements while Alt is held, at any zoom',
+    'should keep the size of the rulers when a framed device is turned',
+    // Safari にはスポイトが無い
+    'should pick from an element where the browser has no eyedropper',
+  ],
+  'addonDevtools.spec.ts': ['should enlarge all text, and zoom a device'],
+  'grid.spec.ts': [
+    'should keep the keyboard on the links, not in the previews',
+    'should zoom every component as a zoomed browser does',
+    'should show the components when it is opened again at once',
+  ],
+  'storySize.spec.ts': ['should fit the iframe of a page of another origin'],
+  // Service Worker と、読み込みに失敗したときの知らせ方
+  'addonsBundled.spec.ts': ['msw: should '],
+  'canvasWait.spec.ts': [
+    'says that the canvas could not start',
+    'a script of the page that fails does not count',
+  ],
+  // 履歴と、ボタンを押したときのフォーカス
+  'manager.spec.ts': [
+    'goes back to the previous story with the browser history',
+    'opened when the canvas is pressed',
+  ],
+  // dev サーバーとのつなぎ。2 つめと最初の訪問は、WebKit でだけ揺れたことがある
+  'hmr.spec.ts': [
+    'should update the story when its file changes',
+    'should create a new story from changed controls',
+  ],
+  'managerFirstVisit.spec.ts': [
+    'should follow the browser until the user or a link says otherwise',
+  ],
+};
+
+const literal = (text: string): string => text.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
+
+/** Playwright の `grep`。相手の文字列は「プロジェクト ファイル describe の題 試験の題」を空白でつないだもの。 */
+export const webkitPicked: RegExp[] = Object.entries(WEBKIT_PICKS).map(([file, titles]) => {
+  const place = `(?:^|[ /])${literal(file)} `;
+  return new RegExp(
+    titles === 'all' ? place : `${place}.*(?:${titles.map(literal).join('|')})`,
+    'u',
+  );
+});

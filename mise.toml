@@ -536,6 +536,12 @@ depends = ["setup"]
 env = { E2E_BROWSER = "webkit" }
 run = "bunx --bun playwright test -c e2e"
 
+[tasks."test:e2e:webkit:picked"]
+description = "test:e2e:webkit のうち、エンジンで差が出やすい試験（e2e/webkitPicks.ts の一覧）だけを回す。PR と main の CI が回すのはこれ。全部は毎日の実行（.github/workflows/extended.yml）"
+depends = ["setup"]
+env = { E2E_BROWSER = "webkit", E2E_PICKED = "true" }
+run = "bunx --bun playwright test -c e2e"
+
 [tasks."test:e2e:webkit:install"]
 description = "test:e2e:webkit が使う WebKit を入れる（初回と @playwright/test を上げたとき）。Linux では --with-deps で OS のライブラリも入れる"
 depends = ["setup"]
