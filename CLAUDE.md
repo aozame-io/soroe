@@ -27,6 +27,14 @@
 - 決まりより前からあるループの数は、ファイルごとに `oxlint-suppressions.json` にある。**減らすだけで、増やさない**（`--suppress-all` や
   `--suppress-rule` で書き直さない）。減ったら `mise run fmt` が一覧を直すので、一緒にコミットする。
 
+## 外から来るデータは Valibot のモデルで確かめる（docs/DATA.md）
+
+- 設定・リクエスト・メッセージ・ファイル・URL・環境変数など、外から来るデータは Valibot のモデルで確かめ、そのあとは確かめた値と型（`InferOutput`）だけを引き回す。
+  読むのは `src/model/read.ts` の `readJson`・`readBody`・`read`。`JSON.parse` や `.json()` を直に呼ぶと lint が止める。
+- 文字列と数には、必ずブランドと最小・最大を付ける（`src/model/text.ts` の `text`・`shownText`・`amount`）。コードに書いた決まった値は `literal`・`picklist` でよい。
+- 形がいくつかあるものは、目印（`type` など）で分けるユニオン（`variant`）にする。
+- 前からある違反の数は `oxlint-suppressions.json` にある。減らすだけで、増やさない。
+
 ## Rust を足すとき
 
 - 整形（rustfmt）・検査（clippy）・試験（cargo test）は npm の `@aozame/dev-tools`（`dev-tools rust`）が行い、`mise run fmt`・`check`・pre-push（試験は除く）・CI に入っている。`.rs` か `Cargo.toml` を置いた時点で効く。版は `rust-toolchain.toml`。

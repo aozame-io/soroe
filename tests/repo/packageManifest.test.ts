@@ -17,6 +17,8 @@ const VENDOR = [
   'vendor/spy.js',
   'vendor/testing.d.ts',
   'vendor/testing.js',
+  'vendor/valibot.d.ts',
+  'vendor/valibot.js',
 ];
 
 describe('published package', () => {

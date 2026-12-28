@@ -2,6 +2,7 @@
  * The manager's copy of the status store (`experimental_getStatusStore`), synced with the preview's
  * copy. Needs no DOM, so `@soroe/soroe/manager` can be imported anywhere.
  */
+import { toStatuses } from '../../status/statusModel';
 import {
   CHANGE_DETECTION_STATUS_TYPE_ID,
   REVIEW_STATUS_TYPE_ID,
@@ -11,7 +12,6 @@ import {
   createSharedStatuses,
   createStatusStore,
   mostCriticalStatus,
-  toStatuses,
   type StatusesByStoryIdAndTypeId,
   type StatusValue,
 } from '../../status/statusStore';

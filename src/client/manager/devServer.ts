@@ -3,7 +3,9 @@
  * channel events of addons with a server part and the statuses.
  */
 import { isRecord } from '../../guards';
-import { applyPatch, diffStatuses, toStatusPatch } from '../../status/statusPatch';
+import { read } from '../../model/read';
+import { SharedMessage } from '../../status/pageMessages';
+import { applyPatch, diffStatuses } from '../../status/statusPatch';
 import type { TestCommand } from '../../status/testWidgetState';
 import type { App } from './app';
 import { dispatchEvent } from './registry';
@@ -30,18 +32,13 @@ export function sendToServer(event: string, args: unknown[]): void {
 
 /** Handles the two shared kinds of message; false for the others. */
 function onSharedMessage(app: App, msg: Record<string, unknown>): boolean {
-  if (msg['type'] === 'event' && typeof msg['event'] === 'string') {
-    const args: unknown[] = Array.isArray(msg['args']) ? msg['args'] : [];
-    app.post({ type: 'addonEvent', event: msg['event'], args });
-    dispatchEvent(msg['event'], args);
-    return true;
-  }
-  if (msg['type'] === 'statuses') {
-    const patch = toStatusPatch(msg['patch']);
-    sharedStatuses.setState((state) => applyPatch(state, patch), 'server');
-    return true;
-  }
-  return false;
+  const shared = read(SharedMessage, msg);
+  if (shared === undefined) return false;
+  if (shared.type === 'event') {
+    app.post({ type: 'addonEvent', event: shared.event, args: shared.args });
+    dispatchEvent(shared.event, shared.args);
+  } else sharedStatuses.setState((state) => applyPatch(state, shared.patch), 'server');
+  return true;
 }
 
 export function connectDevServer(

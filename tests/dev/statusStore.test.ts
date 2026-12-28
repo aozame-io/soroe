@@ -1,12 +1,12 @@
 /** The shared status store (Storybook's `experimental_getStatusStore`), without any UI. */
 import { describe, expect, test } from 'bun:test';
 
+import { toStatuses } from '../../src/status/statusModel';
 import {
   createSharedStatuses,
   createStatusStore,
   mostCriticalStatus,
   statusValueShortName,
-  toStatuses,
   toStatusValue,
   type Status,
 } from '../../src/status/statusStore';

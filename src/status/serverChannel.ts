@@ -3,10 +3,12 @@
  * in `experimental_serverChannel(channel, options)`, as in Storybook, and may set statuses with
  * `experimental_getStatusStore` from `@soroe/soroe/core-server`.
  */
-import { isRecord } from '../guards';
 import { log } from '../log';
-import { applyPatch, diffStatuses, toStatusPatch, type StatusPatch } from './statusPatch';
+import { readJson } from '../model/read';
+import { PageMessage } from './pageMessages';
+import { applyPatch, diffStatuses, type StatusPatch } from './statusPatch';
 import { createSharedStatuses, type SharedStatuses } from './statusStore';
+import type { TestCommand } from './testWidgetState';
 
 type Listener = (...args: never[]) => void;
 
@@ -78,8 +80,8 @@ type Socket = { send: (data: string) => unknown };
 /** Connects the channel and the status store to the pages' sockets. */
 export function serverLink(
   sockets: ReadonlySet<Socket>,
-  /** Other messages of the pages, by their `type`. */
-  handlers: Record<string, (msg: Record<string, unknown>) => void> = {},
+  /** What a page asks of the test widget. */
+  onTests?: (command: TestCommand) => void,
 ) {
   const statuses = serverStatuses();
   const broadcast = (msg: ServerSyncMessage, except?: Socket): void => {
@@ -107,24 +109,18 @@ export function serverLink(
     },
     /** A message of a page (anything else is ignored). */
     message(socket: Socket, raw: string): void {
-      let msg: unknown;
-      try {
-        msg = JSON.parse(raw);
-      } catch {
-        return;
-      }
-      if (!isRecord(msg)) return;
-      if (msg['type'] === 'event' && typeof msg['event'] === 'string') {
-        dispatch(msg['event'], Array.isArray(msg['args']) ? msg['args'] : []);
-      } else if (msg['type'] === 'statuses') {
+      const msg = readJson(PageMessage, raw);
+      if (msg === undefined) return;
+      if (msg.type === 'event') dispatch(msg.event, msg.args);
+      else if (msg.type === 'tests') onTests?.(msg);
+      else {
         from = socket;
         try {
-          const patch = toStatusPatch(msg['patch']);
-          statuses.setState((state) => applyPatch(state, patch), 'manager');
+          statuses.setState((state) => applyPatch(state, msg.patch), 'manager');
         } finally {
           from = undefined;
         }
-      } else if (typeof msg['type'] === 'string') handlers[msg['type']]?.(msg);
+      }
     },
     close: stop,
   };

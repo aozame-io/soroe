@@ -1,0 +1,34 @@
+/**
+ * Entry of vendor/valibot.js (scripts/vendor.ts): the parts of Valibot that Soroe checks data from
+ * outside with (docs/DATA.md). Only what is named here is bundled, so add a name when a model needs it.
+ */
+export {
+  array,
+  boolean,
+  brand,
+  check,
+  fallback,
+  integer,
+  literal,
+  looseObject,
+  maxLength,
+  maxValue,
+  minLength,
+  minValue,
+  nullable,
+  number,
+  object,
+  optional,
+  picklist,
+  pipe,
+  record,
+  regex,
+  safeParse,
+  string,
+  transform,
+  tuple,
+  union,
+  unknown,
+  variant,
+} from 'valibot';
+export type { GenericSchema, InferOutput } from 'valibot';

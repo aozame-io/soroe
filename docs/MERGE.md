@@ -59,6 +59,7 @@ npm への公開の手順は [RELEASE.md](RELEASE.md)、レビューの手引き
 - `tests/budget.json` の上限を上げる（何が増えたかを書く）
 - `dev-tools.config.ts` の `coverage.except`、bunfig.toml のカバレッジの除外に足す
 - `oxlint-suppressions.json`（前からあるループの数）を増やす
+- `oxlint-suppressions.json` の `outside-data/read-with-model`（外から来るデータの読み方。[DATA.md](DATA.md)）を増やす
 - `stylelint-disable`・`oxlint-disable`・`@ts-expect-error`・`as any` を足す
 - CI のジョブを外す、飛ばす条件（ci.yml の `changes`）を広げる、`retries` を増やす
 - git フックを飛ばして push した（`LEFTHOOK=0`）

@@ -3,11 +3,9 @@
  * Only what changed goes over the socket: several browser tabs may share one server, and a tab
  * that has just opened must not wipe what the others already have.
  */
-import { isRecord } from '../guards';
 import {
   CHANGE_DETECTION_STATUS_TYPE_ID,
   REVIEW_STATUS_TYPE_ID,
-  toStatuses,
   type Status,
   type StatusesByStoryIdAndTypeId,
 } from './statusStore';
@@ -52,18 +50,4 @@ export function applyPatch(
     next[status.storyId] = { ...next[status.storyId], [status.typeId]: status };
   });
   return next;
-}
-
-const isPair = (value: unknown): value is [string, string] =>
-  Array.isArray(value) && typeof value[0] === 'string' && typeof value[1] === 'string';
-
-/** A patch from the other side: anything that is not a status is dropped. */
-export function toStatusPatch(value: unknown): StatusPatch {
-  const raw = isRecord(value) ? value : {};
-  const set = (Array.isArray(raw['set']) ? raw['set'] : []).flatMap((s: unknown) =>
-    isRecord(s) && typeof s['storyId'] === 'string' && typeof s['typeId'] === 'string'
-      ? Object.values(toStatuses({ s: { s } })['s'] ?? {})
-      : [],
-  );
-  return { set, unset: Array.isArray(raw['unset']) ? raw['unset'].filter(isPair) : [] };
 }

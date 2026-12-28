@@ -152,6 +152,7 @@ These pages are written in Japanese:
 - [ACCESSIBILITY.md](./ACCESSIBILITY.md): how Soroe's own screens meet WCAG 2.2 AA, criterion by criterion
 - [RELEASE.md](./RELEASE.md): how versions are published to npm
 - [MERGE.md](./MERGE.md): what a pull request must meet before it is merged into main
+- [DATA.md](./DATA.md): how data from outside is checked, with Valibot
 - [TEST-QUALITY.md](./TEST-QUALITY.md): how well the tests catch bugs, checked by breaking the code on purpose
 - [AI-AGENTS.md](./AI-AGENTS.md): a survey of what Storybook and similar tools offer AI agents
 - [_translations.md](./_translations.md): how the Japanese and Chinese pages are kept up to date

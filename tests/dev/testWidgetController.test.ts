@@ -2,7 +2,9 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { a11yOutcome, coverageSummary, toTestCommand } from '../../src/status/testWidgetState';
+import { read } from '../../src/model/read';
+import { PageMessage } from '../../src/status/pageMessages';
+import { a11yOutcome, coverageSummary } from '../../src/status/testWidgetState';
 import { readSettings, saveSettings } from '../../src/testWidget/files';
 import {
   last,
@@ -25,12 +27,16 @@ setupWidget();
 const { config } = project;
 
 test('commands of a page are checked', () => {
-  expect(toTestCommand('run')).toBeUndefined();
-  expect(toTestCommand({ action: 'run' })).toBeUndefined();
-  expect(toTestCommand({ action: 'run', triggeredBy: 'x', storyIds: [1] })).toBeUndefined();
-  expect(toTestCommand({ action: 'nope', triggeredBy: 'x' })).toBeUndefined();
-  expect(toTestCommand({ action: 'cancel', more: 1 })).toEqual({ action: 'cancel' });
-  expect(toTestCommand({ action: 'config', config: { a11y: true, coverage: 'x' } })).toEqual({
+  const command = (sent: object) => read(PageMessage, { type: 'tests', ...sent });
+  expect(read(PageMessage, 'run')).toBeUndefined();
+  expect(command({ action: 'run' })).toBeUndefined();
+  expect(command({ action: 'run', triggeredBy: 'x', storyIds: [1] })).toBeUndefined();
+  expect(command({ action: 'run', triggeredBy: 'x'.repeat(201) })).toBeUndefined();
+  expect(command({ action: 'nope', triggeredBy: 'x' })).toBeUndefined();
+  expect(command({ action: 'cancel', more: 1 })).toEqual({ type: 'tests', action: 'cancel' });
+  expect(command({ action: 'config' })).toMatchObject({ config: { a11y: false, coverage: false } });
+  expect(command({ action: 'config', config: { a11y: true, coverage: 'x' } })).toEqual({
+    type: 'tests',
     action: 'config',
     config: { a11y: true, coverage: false },
   });
