@@ -17,6 +17,17 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0-beta.1 之后 {#after-010-beta1}
+
+已在源代码中，但尚未发布到 npm。
+
+变更：
+
+- `soroe dev` 和 `soroe build` 会对[配置中无法使用的值](./api/main-config.md)发出警告，并说明文件、选项和原因。以前这些值会被直接忽略，
+  没有任何提示。超过 500 个字符的标题会被截断
+- `env`、`define` 或配置列表中有一个值不符合要求时，其他值仍然有效
+- `--port` 只接受 0 到 65535 的整数；需要值的选项不再接受空值
+
 ## 0.1.0-beta.1 {#010-beta1}
 
 自 0.1.0-alpha.10 以来的变更：
@@ -411,4 +422,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 83e98daef664 -->
+<!-- translated from: 28e11ac5ee1f -->

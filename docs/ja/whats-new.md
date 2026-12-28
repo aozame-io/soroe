@@ -22,6 +22,17 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-beta.1 より後 {#after-010-beta1}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の動作が変わりました。
+
+- `soroe dev` と `soroe build` は、[設定の使えない値](./api/main-config.md)を、ファイル・項目・理由を添えて警告に出します。これまでは
+  警告なしに無視していました。500 文字より長いタイトルは切り詰めます
+- `env`、`define`、設定の一覧に合わない値が 1 つあっても、ほかの値は有効なままです
+- `--port` は 0 から 65535 までの整数だけを受け付けます。値の要るオプションに空の値を渡すとエラーになります
+
 ## 0.1.0-beta.1 {#010-beta1}
 
 0.1.0-alpha.10 から、次の動作が変わりました。
@@ -516,4 +527,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 83e98daef664 -->
+<!-- translated from: 28e11ac5ee1f -->

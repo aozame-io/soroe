@@ -100,16 +100,6 @@ export async function resolveMocks(
   return [...new Map(resolved.map((e) => [e.path, e])).values()];
 }
 
-export function toMockSpecs(value: unknown): MockSpec[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.flatMap((v): MockSpec[] => {
-    if (typeof v === 'string') return [v];
-    if (isRecord(v) && typeof v['path'] === 'string')
-      return [{ path: v['path'], spy: v['spy'] === true }];
-    return [];
-  });
-}
-
 function loaderFor(path: string): JavaScriptLoader {
   const ext = extname(path).slice(1);
   return ext === 'tsx' || ext === 'jsx' || ext === 'ts' ? ext : 'js';

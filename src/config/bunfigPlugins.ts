@@ -1,17 +1,20 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
-import { isRecord, stringArray } from '../guards';
+import { fieldsOf, listOf } from '../model/lists';
+import { Path } from '../model/names';
+import { readToml } from '../model/readToml';
+
+const Bunfig = fieldsOf({
+  serve: fieldsOf({ static: fieldsOf({ plugins: listOf(Path) }) }),
+});
 
 /** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */
 export async function bunfigPlugins(root: string): Promise<string[]> {
   const file = Bun.file(join(root, 'bunfig.toml'));
   if (!(await file.exists())) return [];
-  const toml: unknown = Bun.TOML.parse(await file.text());
-  const serve = isRecord(toml) ? toml['serve'] : undefined;
-  const statics = isRecord(serve) ? serve['static'] : undefined;
-  const specs = isRecord(statics) ? stringArray(statics['plugins']) : undefined;
+  const bunfig = readToml(Bunfig, await file.text());
   return Promise.all(
-    (specs ?? []).map((spec) =>
+    (bunfig?.serve?.static?.plugins ?? []).map((spec) =>
       spec.startsWith('.') || isAbsolute(spec)
         ? Promise.resolve(resolve(root, spec))
         : Bun.resolve(spec, root),

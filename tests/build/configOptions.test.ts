@@ -77,20 +77,20 @@ describe('main.ts options', () => {
       build: { test: { disableMDXEntries: 'no', disabledAddons: [1, 'x'] } },
     });
     expect(user.previewBody).toBeUndefined();
-    expect(user.env).toBeUndefined();
+    expect(user.env).toEqual({ A: 'a' });
     expect(user.docs).toEqual({ defaultName: undefined, docsMode: undefined });
     expect(user.build?.test).toEqual({
       disableMDXEntries: undefined,
       disableAutoDocs: undefined,
       disableDocgen: undefined,
-      disabledAddons: undefined,
+      disabledAddons: ['x'],
     });
     expect(toUserConfig({ build: 1 }).build).toBeUndefined();
     expect(toUserConfig({ docs: 'x' }).docs).toBeUndefined();
     const { env } = toUserConfig({ env: () => ({ X: 'x', N: 1 }) });
-    expect(typeof env === 'function' ? env({}) : env).toEqual({});
-    expect(resolveHtml(undefined, 'base')).toBe('base');
-    expect(resolveHtml((h) => `${h}!`, 'base')).toBe('base!');
+    expect(typeof env === 'function' ? env({}) : env).toEqual({ X: 'x' });
+    expect(resolveHtml('previewHead', undefined, 'base')).toBe('base');
+    expect(resolveHtml('previewHead', (h) => `${h}!`, 'base')).toBe('base!');
 
     await Bun.write(join(dir, 'obj/soroe.config.ts'), `export default { env: { B: 'b' } };`);
     const config = await loadConfig(join(dir, 'obj'));

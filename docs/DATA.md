@@ -45,9 +45,26 @@ Storybook から持ってきたカタログが、値 1 つのせいで開けな�
 | ---------------------------------------- | ------------------- | --------------------------------------------------------- |
 | id・パス・名前など、ほかの処理が頼るもの | `text`              | その 1 件を受け取らない                                   |
 | 見せるだけの文字（題・説明・エラーの文） | `shownText`         | 長すぎれば切って `…` を付ける。無ければ空。ほかは止めない |
+| 設定の題（無ければ既定値がある）         | `cutText`           | 長すぎれば切って `…` を付ける                             |
+| 項目を省略できる設定                     | `fieldsOf`          | その項目だけ捨てる                                        |
 | 人が Soroe の画面や道具に打ち込むもの    | `text`              | 受け取らず、どの欄が何文字までかを返す                    |
 | 数                                       | `amount`            | 受け取らない。省略できる値なら既定値（`fallback`）        |
 | 一覧の中の 1 件                          | `listOf`・`tableOf` | その 1 件だけ捨てる                                       |
+
+### 切った値・捨てた値は、必ず知らせる
+
+使う人が書いたもの（設定ファイルなど）を黙って切ったり捨てたりしない。`cutText`・`fieldsOf`・`listOf`・`tableOf` は、何をしたかを
+`src/model/notes.ts` に書き残す。読む側は `noting` で受け取り、**ファイルの名前を付けて** 警告に出す … レビュー
+
+```text
+soroe.config.ts: title has 612 characters and was cut to 500
+soroe.config.ts: refs.design.url was ignored: expected an address with https:// or a path, without spaces
+```
+
+- 設定ファイルは `loadConfig` が `notes` に集め、コマンドが 1 回だけ `tellNotes` で出す。設定は 1 つのコマンドで何度も読まれるので、
+  `loadConfig` の中では出さない
+- 値そのものは書かない。`env` などの秘密がログに残る。決まった言葉から選ぶ値（`logLevel` など）だけは、書いてよい
+- 一覧の中の `false`・`null`・`undefined` は `[条件 && 'x']` の書き方なので、何も言わずに飛ばす
 
 上限は、いま使われている長さより十分に大きくする。あふれた入力を止めるためのもので、書き方を縛るためのものではない。
 長さは JavaScript の文字列の長さで数える（たいていの文字は 1、絵文字は 2）。
@@ -66,5 +83,6 @@ Storybook から持ってきたカタログが、値 1 つのせいで開けな�
 ## まだモデルになっていない所
 
 前からある読み方は `oxlint-suppressions.json` の `outside-data/read-with-model` に数がある。**減らすだけで、増やさない。**
-lint が見つけるのは JSON と TOML の読み取りだけなので、次の入口は人が見る: 環境変数、CLI の引数、URL の引数、`postMessage`、
-`import()` で読む設定ファイル。
+lint が見つけるのは JSON と TOML の読み取りだけなので、次の入口は人が見る: URL の引数、`postMessage`、`localStorage`、
+ストーリーのファイルから読む題と説明。設定ファイル・CLI の引数・`.env` と環境変数は済んでいる（`src/options/configModels.ts`、
+`src/cli/cliValues.ts`、`src/frameworks/env.ts`）。

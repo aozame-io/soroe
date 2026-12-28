@@ -5,6 +5,7 @@ import type { Server, TLSOptions } from 'bun';
 import { VERSION, writeDevIframeHtml } from '../build/builder';
 import { notFound } from '../build/notFoundPage';
 import { loadConfig, type ConfigOverrides } from '../config/config';
+import { tellNotes } from '../config/configFile';
 import { staticFile } from '../config/staticDirs';
 import { buildIndex } from '../indexer/indexer';
 import { log } from '../log';
@@ -65,6 +66,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const { cwd, host, exactPort, tls, ...overrides } = opts;
   const readConfig = async () => withVite(await loadConfig(cwd, overrides), 'development');
   const config = await readConfig();
+  tellNotes(config);
   const t0 = performance.now();
   if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
     log.warn('module mocks are ignored by this dev server: start it with `soroe dev`');

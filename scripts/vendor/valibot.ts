@@ -7,8 +7,11 @@ export {
   boolean,
   brand,
   check,
+  custom,
   fallback,
+  guard,
   integer,
+  lazy,
   literal,
   looseObject,
   maxLength,
@@ -31,4 +34,4 @@ export {
   unknown,
   variant,
 } from 'valibot';
-export type { GenericSchema, InferOutput } from 'valibot';
+export type { BaseIssue, GenericSchema, InferOutput } from 'valibot';
