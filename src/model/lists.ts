@@ -5,6 +5,7 @@
 import {
   array,
   check,
+  fallback,
   pipe,
   record,
   safeParse,
@@ -41,11 +42,15 @@ export const Table = pipe(
 /** What `[condition && 'item']` leaves in a list: no item, and no mistake to tell of. */
 const isGap = (value: unknown): boolean => value === false || value === null || value === undefined;
 
-export const listOf = <Item>(item: GenericSchema<unknown, Item>) =>
+/** A list, refused when it is none: for a config, where the default counts then. */
+export const itemsOf = <Item>(item: GenericSchema<unknown, Item>) =>
   pipe(
     array(unknown()),
     transform((values) => values.flatMap((value, i) => (isGap(value) ? [] : kept(item, i, value)))),
   );
+
+/** The same, but empty for anything that is not a list. */
+export const listOf = <Item>(item: GenericSchema<unknown, Item>) => fallback(itemsOf(item), []);
 
 /** An object used as a table, by its keys and values. */
 export const tableOf = <Key extends string, Item>(

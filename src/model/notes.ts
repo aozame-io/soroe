@@ -39,9 +39,14 @@ const kindOf = (value: unknown): string => {
 
 const KINDS: Readonly<Record<string, string>> = { Array: 'a list', Object: 'an object' };
 
+/** The issues of every form a union can have, also of unions in it. */
+const formsOf = ({ issues }: BaseIssue<unknown>): BaseIssue<unknown>[] =>
+  (issues ?? []).flatMap((one) => (one.type === 'union' ? formsOf(one) : [one]));
+
 /** `a string or a list`: what an issue of a schema or of a `custom` asks for. */
-function wantedBy({ type, expected, message, issues }: BaseIssue<unknown>): string {
-  if (type === 'union') return [...new Set((issues ?? []).map(wantedBy))].join(' or ');
+function wantedBy(issue: BaseIssue<unknown>): string {
+  const { type, expected, message } = issue;
+  if (type === 'union') return [...new Set(formsOf(issue).map(wantedBy))].join(' or ');
   if (type === 'custom' || type === 'check')
     return message.replace(/^expected /u, '').replace(/, received .*$/u, '');
   const kind = expected ?? '';
@@ -53,7 +58,7 @@ function wantedBy({ type, expected, message, issues }: BaseIssue<unknown>): stri
  * should have been one of some fixed words: any other may be a secret (`env`).
  */
 export function reasonOf(issue: BaseIssue<unknown>): string {
-  const { type, expected, received, input, message, issues } = issue;
+  const { type, expected, received, input, message } = issue;
   if (type === 'max_length')
     return `it has ${received} characters, at most ${limit(expected)} are allowed`;
   if (type === 'min_length') return 'it is empty';
@@ -64,7 +69,7 @@ export function reasonOf(issue: BaseIssue<unknown>): string {
   // A `check`, a `custom` or a `guard`: its message is ours
   if (type === 'check' || type === 'custom' || type === 'guard') return message;
   // One of the forms was right but for what a `guard` asks
-  const almost = type === 'union' ? issues?.find((one) => one.type === 'guard') : undefined;
+  const almost = formsOf(issue).find((one) => one.type === 'guard');
   return almost?.message ?? `expected ${wantedBy(issue)}, received ${kindOf(input)}`;
 }
 

@@ -1,11 +1,11 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
-import { fieldsOf, listOf } from '../model/lists';
+import { fieldsOf, itemsOf } from '../model/lists';
 import { Path } from '../model/names';
 import { readToml } from '../model/readToml';
 
 const Bunfig = fieldsOf({
-  serve: fieldsOf({ static: fieldsOf({ plugins: listOf(Path) }) }),
+  serve: fieldsOf({ static: fieldsOf({ plugins: itemsOf(Path) }) }),
 });
 
 /** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */

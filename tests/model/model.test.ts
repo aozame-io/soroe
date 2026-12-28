@@ -1,7 +1,7 @@
 /** The parts that models are made of (src/model, docs/DATA.md). */
 import { describe, expect, test } from 'bun:test';
 
-import { fallback, object, picklist } from '#vendor/valibot.js';
+import { object, picklist } from '#vendor/valibot.js';
 
 import { listOf, tableOf } from '../../src/model/lists';
 import { read, readBody, readJson } from '../../src/model/read';
@@ -58,8 +58,8 @@ describe('lists', () => {
   const Pet = object({ name: Name, kind: picklist(['cat', 'dog']) });
   const cat = { name: 'Tama', kind: 'cat' };
 
-  test('keep the items that fit', () => {
-    const Pets = object({ pets: fallback(listOf(Pet), []) });
+  test('keep the items that fit, and are empty for anything else', () => {
+    const Pets = object({ pets: listOf(Pet) });
     expect(read(Pets, { pets: [cat, { ...cat, kind: 'fox' }, 1] })).toEqual<unknown>({
       pets: [cat],
     });

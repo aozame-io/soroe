@@ -20,11 +20,11 @@ import {
 
 import type { StorySortOrder } from '../csf/storySort';
 import { LOG_LEVELS } from '../log';
-import { fieldsOf, listOf, Table, tableOf } from '../model/lists';
+import { fieldsOf, itemsOf, Table, tableOf } from '../model/lists';
 import { Address, Path, Port, Title, Word } from '../model/names';
 import { text } from '../model/text';
 
-export const Fn = custom<(...args: never[]) => unknown>(
+const Fn = custom<(...args: never[]) => unknown>(
   (value) => typeof value === 'function',
   'expected a function',
 );
@@ -36,7 +36,7 @@ const Anything = unknown();
 export const Html = text('Html', { min: 0, max: 5_000_000 });
 
 /** Linux takes no longer variable than 128 KB, but `.env` files have no limit of their own. */
-export const EnvValue = text('EnvValue', { min: 0, max: 1_000_000 });
+const EnvValue = text('EnvValue', { min: 0, max: 1_000_000 });
 export const EnvTable = tableOf(Word, EnvValue);
 
 const TitlePrefix = text('TitlePrefix', { min: 0, max: 500 });
@@ -47,7 +47,7 @@ const StoriesFolder = pipe(
     'it has no `directory`',
   ),
 );
-export const Stories = listOf(union([Path, StoriesFolder]));
+export const Stories = itemsOf(union([Path, StoriesFolder]));
 
 const MountedDir = pipe(
   fieldsOf({ from: Path, to: Path }),
@@ -56,7 +56,7 @@ const MountedDir = pipe(
     'it needs both `from` and `to`',
   ),
 );
-export const StaticDirs = listOf(union([Path, MountedDir]));
+export const StaticDirs = itemsOf(union([Path, MountedDir]));
 
 const AddonWithOptions = pipe(
   fieldsOf({ name: Path, options: Table }),
@@ -103,7 +103,7 @@ const Compared = union([
   ),
 ]);
 
-const Docs = union([listOf(Path), fieldsOf({ defaultName: Title, docsMode: boolean() })]);
+const Docs = union([itemsOf(Path), fieldsOf({ defaultName: Title, docsMode: boolean() })]);
 
 const HtmlOption = union([Html, Fn]);
 
@@ -126,16 +126,16 @@ export const PLAIN_FIELDS = {
   viteConfigPath: union([literal(false), Path]),
   viteFinal: Fn,
   storySort: Sorter,
-  storySorts: union([Fn, listOf(Sorter)]),
-  mocks: listOf(union([Path, Mock])),
-  addons: listOf(Addon),
+  storySorts: union([Fn, itemsOf(Sorter)]),
+  mocks: itemsOf(union([Path, Mock])),
+  addons: itemsOf(Addon),
   experimental_indexers: union([Fn, array(Anything)]),
   framework: Addon,
   features: tableOf(Word, boolean()),
   tags: tableOf(Word, Tag),
   typescript: fieldsOf({ reactDocgen: Anything }),
   managerMode: picklist(['light', 'react']),
-  compare: union([listOf(Compared), Compared]),
+  compare: union([itemsOf(Compared), Compared]),
   share: fieldsOf({
     url: text('ShareUrl', { min: 0, max: 8192 }),
     image: Address,
@@ -143,7 +143,7 @@ export const PLAIN_FIELDS = {
   }),
   security: fieldsOf({ insecureRemoteIframeEmbed: boolean() }),
   core: fieldsOf({
-    allowedHosts: union([literal(true), listOf(Word)]),
+    allowedHosts: union([literal(true), itemsOf(Word)]),
     crossOriginIsolated: boolean(),
   }),
   logLevel: picklist(LOG_LEVELS),
@@ -152,7 +152,7 @@ export const PLAIN_FIELDS = {
       disableMDXEntries: boolean(),
       disableAutoDocs: boolean(),
       disableDocgen: boolean(),
-      disabledAddons: listOf(Path),
+      disabledAddons: itemsOf(Path),
     }),
   }),
 };

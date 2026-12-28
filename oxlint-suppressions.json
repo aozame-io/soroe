@@ -149,26 +149,6 @@
       "count": 1
     }
   },
-  "src/config/autoRefs.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/config/bunfigPlugins.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/config/detectRenderer.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
-  "src/config/userConfig.ts": {
-    "outside-data/read-with-model": {
-      "count": 1
-    }
-  },
   "src/dev/changeBaseline.ts": {
     "outside-data/read-with-model": {
       "count": 1

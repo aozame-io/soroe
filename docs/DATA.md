@@ -53,7 +53,7 @@ Storybook から持ってきたカタログが、値 1 つのせいで開けな�
 
 ### 切った値・捨てた値は、必ず知らせる
 
-使う人が書いたもの（設定ファイルなど）を黙って切ったり捨てたりしない。`cutText`・`fieldsOf`・`listOf`・`tableOf` は、何をしたかを
+使う人が書いたもの（設定ファイルなど）を黙って切ったり捨てたりしない。`cutText`・`fieldsOf`・`itemsOf`・`listOf`・`tableOf` は、何をしたかを
 `src/model/notes.ts` に書き残す。読む側は `noting` で受け取り、**ファイルの名前を付けて** 警告に出す … レビュー
 
 ```text

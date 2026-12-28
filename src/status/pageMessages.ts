@@ -21,10 +21,7 @@ import { StatusModel, TypeId } from './statusModel';
 
 /** Anything that is not a status is dropped from a patch, and the rest of it counts. */
 export const StatusPatchModel = fallback(
-  object({
-    set: fallback(listOf(StatusModel), []),
-    unset: fallback(listOf(tuple([StoryId, TypeId])), []),
-  }),
+  object({ set: listOf(StatusModel), unset: listOf(tuple([StoryId, TypeId])) }),
   { set: [], unset: [] },
 );
 

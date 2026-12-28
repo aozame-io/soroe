@@ -91,6 +91,22 @@ describe('the notes of a config', () => {
     expect(storySorts).toEqual([{ order: ['A', ['B', '*']] }]);
   });
 
+  test('say what an object lacks', () => {
+    expect(
+      told({
+        staticDirs: [{ from: 'a' }],
+        mocks: [{ spy: true }],
+        addons: [{ options: {} }],
+        compare: { title: 'Before' },
+      }),
+    ).toEqual([
+      'staticDirs[0] was ignored: it needs both `from` and `to`',
+      'mocks[0] was ignored: it has no `path`',
+      'addons[0] was ignored: it has no `name`',
+      'compare was ignored: it has no `url`',
+    ]);
+  });
+
   test('do not repeat a value that may be a secret', () => {
     expect(told({ env: 'hunter2', compare: 1, viteConfigPath: 1 })).toEqual([
       'env was ignored: expected a function or an object, received a string',

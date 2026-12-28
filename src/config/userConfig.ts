@@ -4,7 +4,7 @@ import { pipe, transform, type InferOutput } from '#vendor/valibot.js';
 import type { StorySort } from '../csf/storySort';
 import { publicVars } from '../frameworks/env';
 import { applyIndexers, toIndexerHook } from '../indexer/customIndexer';
-import { fieldsOf, kept, listOf, Table } from '../model/lists';
+import { fieldsOf, kept, itemsOf, Table } from '../model/lists';
 import { at } from '../model/notes';
 import { read } from '../model/read';
 import { EnvTable, Html, PLAIN_FIELDS, Sorter } from '../options/configModels';
@@ -61,7 +61,7 @@ function toStorySorts(one: Checked['storySort'], more: Checked['storySorts']): S
   const existing = one === undefined ? [] : [toSorter(one)];
   if (typeof more !== 'function') return [...existing, ...(more ?? []).map(toSorter)];
   const given: unknown = Reflect.apply(more, undefined, [[...existing]]);
-  const [sorters] = at('storySorts', () => kept(listOf(Sorter), '()', given));
+  const [sorters] = at('storySorts', () => kept(itemsOf(Sorter), '()', given));
   return sorters?.map(toSorter) ?? existing;
 }
 

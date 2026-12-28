@@ -16,7 +16,7 @@ import {
   unknown,
 } from '#vendor/valibot.js';
 
-import { fieldsOf, listOf, Table, tableOf } from '../model/lists';
+import { fieldsOf, itemsOf, Table, tableOf } from '../model/lists';
 import { Path, Word } from '../model/names';
 import { read } from '../model/read';
 import { amount, text } from '../model/text';
@@ -70,13 +70,13 @@ const Share = pipe(
   amount('Share', { min: 0, max: 1_000_000, whole: false }),
   transform((share) => Math.min(share, 1)),
 );
-const Selectors = listOf(text('Selector', { min: 1, max: 10_000 }));
+const Selectors = itemsOf(text('Selector', { min: 1, max: 10_000 }));
 
 const Settings = pipe(
   fieldsOf({
     disable: boolean(),
     disableSnapshot: boolean(),
-    viewports: listOf(ViewportModel),
+    viewports: itemsOf(ViewportModel),
     modes: tableOf(Word, Mode),
     delay: Delay,
     threshold: Share,
