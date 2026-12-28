@@ -14,7 +14,7 @@ import { readScroll, sendScroll, type ScrollPosition } from '../../scroll';
 import type { App } from '../app';
 import { applyViewport } from '../layout';
 import { uiTheme } from '../settings/uiMode';
-import { COMPARE_VIEWS, type CompareView, diffArgs, state, store } from '../state';
+import { type CompareView, diffArgs, state, store } from '../state';
 import { waitsToRun } from '../toolbar/autoplay';
 import { canvas, compareBar, compareLayer, iframe, toolbar } from '../ui';
 import { iframeUrl, syncUrl } from '../url';
@@ -284,8 +284,7 @@ function setView(app: App, view: CompareView | undefined): void {
   app.renderToolbar();
 }
 
-const lastView = (): CompareView =>
-  COMPARE_VIEWS.find((v) => v === store.get('compareView')) ?? 'slider';
+const lastView = (): CompareView => store.get('compareView') ?? 'slider';
 
 /** The next story opens in the comparison, when there is a catalog to compare with. */
 export function startCompare(): void {

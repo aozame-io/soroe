@@ -22,10 +22,8 @@ export function closeNarrowSidebar(app: App): void {
 }
 
 /** Whether a part is open in a wide window: as the user left it, else as configured. */
-function openWhenWide(key: 'sidebarOpen' | 'panelOpen', configured = true): boolean {
-  const stored = store.get(key);
-  return typeof stored === 'boolean' ? stored : configured;
-}
+const openWhenWide = (key: 'sidebarOpen' | 'panelOpen', configured = true): boolean =>
+  store.get(key) ?? configured;
 
 export function listenToNarrow(app: App): void {
   sidebarHead.append(

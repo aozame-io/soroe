@@ -4,14 +4,20 @@
  * when used.
  *
  * To add a language: a dictionary in ./locales (the type asks for every message), and a line in
- * `LANGUAGES`, `matchLocale` and `load`.
+ * `LOCALES`, `LANGUAGES`, `matchLocale` and `load`.
  */
 import type { MessageKey, Messages } from './locales/ja';
 
-/** Every language of the UI, by its own name. */
-export const LANGUAGES = { en: 'English', ja: '日本語', 'zh-CN': '简体中文' } as const;
+export const LOCALES = ['en', 'ja', 'zh-CN'] as const;
 
-export type Locale = keyof typeof LANGUAGES;
+export type Locale = (typeof LOCALES)[number];
+
+/** Every language of the UI, by its own name. */
+export const LANGUAGES = {
+  en: 'English',
+  ja: '日本語',
+  'zh-CN': '简体中文',
+} as const satisfies Record<Locale, string>;
 
 type Params = Record<string, string | number>;
 

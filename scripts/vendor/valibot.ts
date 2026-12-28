@@ -34,4 +34,4 @@ export {
   unknown,
   variant,
 } from 'valibot';
-export type { BaseIssue, GenericSchema, InferOutput } from 'valibot';
+export type { BaseIssue, GenericSchema, InferInput, InferOutput } from 'valibot';

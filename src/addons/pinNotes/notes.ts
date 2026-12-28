@@ -1,7 +1,11 @@
 /** The notes of this catalog: kept in this browser, and written as Markdown to hand them on. */
+import { object } from '#vendor/valibot.js';
+
 import { t } from '../../client/i18n';
-import { store } from '../../client/manager/store';
-import { isRecord } from '../../guards';
+import { readStored, writeStored } from '../../client/stored';
+import { listOf } from '../../model/lists';
+import { FilePath, ShownTitle, StoryId } from '../../model/names';
+import { amount, shownText, text } from '../../model/text';
 import type { Pin, Target } from './shared';
 
 /** What a note is about: the element, and the story as it was. */
@@ -16,33 +20,32 @@ export type Place = Target & {
 
 export type Note = Place & { note: string };
 
-const FIELDS = [
-  'selector',
-  'name',
-  'text',
-  'storyId',
-  'story',
-  'importPath',
-  'url',
-  'note',
-] as const satisfies (keyof Note)[];
+const Side = amount('CanvasSide', { min: 0, max: 1_000_000, whole: false });
+const Label = shownText('NoteLabel', { max: 1000 });
 
-const isNote = (v: unknown): v is Note =>
-  isRecord(v) &&
-  FIELDS.every((key) => typeof v[key] === 'string') &&
-  typeof v['width'] === 'number' &&
-  typeof v['height'] === 'number';
+/** A note is the user's own writing: a long one is cut on the next visit, never lost. */
+const Notes = listOf(
+  object({
+    selector: text('Selector', { min: 1, max: 10_000 }),
+    name: Label,
+    text: Label,
+    storyId: StoryId,
+    story: ShownTitle,
+    importPath: FilePath,
+    url: text('Url', { min: 1, max: 100_000 }),
+    note: shownText('Note', { max: 100_000 }),
+    width: Side,
+    height: Side,
+  }),
+);
 
 /** Catalogs on one site, such as the previews of two pull requests, each have their own notes. */
 const key = (): string => `pinNotes:${location.pathname.replace(/index\.html$/u, '')}`;
 
-export function readNotes(): Note[] {
-  const saved = store.get(key());
-  return Array.isArray(saved) ? saved.filter((v) => isNote(v)) : [];
-}
+export const readNotes = (): Note[] => readStored(key(), Notes) ?? [];
 
 export function saveNotes(notes: readonly Note[]): void {
-  store.set(key(), notes);
+  writeStored(key(), notes);
 }
 
 /** Notes by story, in the order in which the stories got their first one. */
@@ -59,13 +62,13 @@ export const pinsOf = (notes: readonly Note[], storyId: string | undefined): Pin
     .filter((n) => n.storyId === storyId)
     .map(({ selector }, i) => ({ number: i + 1, selector }));
 
-const code = (text: string): string => `\`${text.replaceAll('`', "'")}\``;
+const code = (words: string): string => `\`${words.replaceAll('`', "'")}\``;
 
 /** `(` and `)` would end the link early. */
 const linkable = (url: string): string => url.replaceAll('(', '%28').replaceAll(')', '%29');
 
-function item({ note, name, text, selector, width, height, url }: Note, i: number): string {
-  const element = `${code(name)}${text === '' ? '' : ` “${text}”`}`;
+function item({ note, name, text: words, selector, width, height, url }: Note, i: number): string {
+  const element = `${code(name)}${words === '' ? '' : ` “${words}”`}`;
   const size = `${String(width)}×${String(height)}`;
   return [
     `${String(i + 1)}. ${note.replaceAll('\n', '\n   ')}`,

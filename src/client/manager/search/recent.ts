@@ -2,7 +2,6 @@
  * The entries opened last, newest first, kept in localStorage. Storybook shows them under
  * "Recently opened" while its search box is focused and empty; so does Soroe (./recentList.tsx).
  */
-import { stringArray } from '../../../guards';
 import type { IndexEntry, StoryIndex } from '../../../types';
 import { store } from '../store';
 
@@ -20,7 +19,7 @@ let active = -1;
 let shown = 0;
 
 const read = (): string[] => {
-  ids ??= (stringArray(store.get(KEY)) ?? []).slice(0, MOST);
+  ids ??= (store.get(KEY) ?? []).slice(0, MOST);
   return ids;
 };
 

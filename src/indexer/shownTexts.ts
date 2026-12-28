@@ -1,9 +1,9 @@
-import { ShownDescription, ShownTitle, StoryId } from '../model/names';
 /**
  * The limits of what story files and docs pages say of themselves (docs/DATA.md). Texts that are too
  * long are cut here, where the file and the export are known, and not in the browser, where nobody
  * who can change the file would see it.
  */
+import { ShownDescription, ShownTitle, StoryId } from '../model/names';
 import { at, note, noting } from '../model/notes';
 import { read } from '../model/read';
 import type { IndexEntry } from '../types';

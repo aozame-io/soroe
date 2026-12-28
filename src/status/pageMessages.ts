@@ -15,7 +15,7 @@ import {
 } from '#vendor/valibot.js';
 
 import { listOf } from '../model/lists';
-import { StoryId } from '../model/names';
+import { ChannelEvent, StoryId } from '../model/names';
 import { text } from '../model/text';
 import { StatusModel, TypeId } from './statusModel';
 
@@ -28,7 +28,7 @@ export const StatusPatchModel = fallback(
 /** The args are the addon's own: its two halves agree on them, so they are not looked into. */
 const EventMessage = object({
   type: literal('event'),
-  event: text('ChannelEvent', { min: 1, max: 1000 }),
+  event: ChannelEvent,
   args: fallback(array(unknown()), []),
 });
 const StatusesMessage = object({ type: literal('statuses'), patch: StatusPatchModel });

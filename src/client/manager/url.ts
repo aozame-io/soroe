@@ -2,12 +2,13 @@
 import { LOCALE_GLOBAL } from '../../addons/i18n/shared';
 import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../csf/urlArgs';
 import { refIframeUrl } from '../../options/refs';
+import { managerQuery } from '../urlQuery';
 import { followsBrowser } from './componentChoices';
 import { readTagsParam, tagsParam } from './search/tagFilter';
 import { isPage } from './settings/pages';
 import { refEntryOf } from './sidebar/refs';
 import { parseStatusesParam, statusesParam } from './sidebar/statuses';
-import { COMPARE_VIEWS, state } from './state';
+import { state } from './state';
 import { customParams } from './urlParams';
 
 const PATH = /^\/(?<mode>story|docs)\/(?<id>.+)$/u;
@@ -81,8 +82,8 @@ export function syncUrl(replace = true): void {
 }
 
 export function readUrl(): void {
-  const params = new URLSearchParams(location.search);
-  const path = params.get('path') ?? '';
+  const asked = managerQuery(location.search);
+  const path = asked.path ?? '';
   const groups = PATH.exec(path)?.groups;
   const id = groups?.['id'];
   state.page = id === undefined && isPage(path) ? path : undefined;
@@ -90,15 +91,15 @@ export function readUrl(): void {
     state.viewMode = groups?.['mode'] === 'docs' ? 'docs' : 'story';
     state.selectedId = id;
   }
-  const args = parseArgsParam(params.get('args'));
+  const args = parseArgsParam(asked.args);
   state.urlArgs = Object.keys(args).length > 0 ? args : undefined;
   pendingUrlArgs = state.urlArgs !== undefined;
-  urlGlobals = parseArgsParam(params.get('globals'));
+  urlGlobals = parseArgsParam(asked.globals);
   applyUrlGlobals();
-  state.compare = COMPARE_VIEWS.find((v) => v === params.get('compare'));
-  state.compareWith = params.get('compareWith') ?? undefined;
-  readTagsParam(location.search);
-  state.statusFilters = parseStatusesParam(params.get('statuses'));
+  state.compare = asked.compare;
+  state.compareWith = asked.compareWith;
+  readTagsParam(asked.tags);
+  state.statusFilters = parseStatusesParam(asked.statuses);
 }
 
 /** Standalone canvas URL for "open in new tab" (Storybook's iframe.html query). */

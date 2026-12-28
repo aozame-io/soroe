@@ -13,9 +13,10 @@ import { connectBridge, dispatch, renderedContext } from '../../story/hub';
 import { globalTypesOf, initialGlobalsOf } from '../../story/previewAnnotations';
 import { composeProjectAnnotations } from '../../story/projectAnnotations';
 import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
-import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
+import { listenToManager, send, type ToManager } from '../channel';
 import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
+import { previewQuery } from '../urlQuery';
 import { setUpAddons } from './addonSetup';
 import { createConsoleCapture } from './consoleCapture';
 import { createController } from './controller';
@@ -203,18 +204,17 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   });
 
   // Standalone mode: iframe.html?id=button--primary&args=...
-  const params = new URLSearchParams(globalThis.location.search);
-  const id = params.get('id');
-  if (params.get('navigator') === 'true') {
+  const asked = previewQuery(globalThis.location.search);
+  const { id, viewMode = 'story' } = asked;
+  if (asked.navigator !== undefined) {
     const { showNavigator } = await import('./navigator');
-    showNavigator(entries, id);
+    showNavigator(entries, id ?? null);
   }
-  if (id !== null) {
-    const viewMode: ViewMode = params.get('viewMode') === 'docs' ? 'docs' : 'story';
-    const urlArgs = parseArgsParam(params.get('args'));
-    const urlGlobals = urlGlobalsOver(globals, parseArgsParam(params.get('globals')));
+  if (id !== undefined) {
+    const urlArgs = parseArgsParam(asked.args);
+    const urlGlobals = urlGlobalsOver(globals, parseArgsParam(asked.globals));
     // As in Storybook, an embedded story does not play
-    const over = withFrameArgs({ urlArgs, autoplay: params.get('embed') !== 'true' });
+    const over = withFrameArgs({ urlArgs, autoplay: asked.embed === undefined });
     const show = () => controller.select(id, viewMode, over, urlGlobals);
     const parameters = () => controller.current?.prepared.parameters ?? {};
     recorder.unhandled(id, await unhandledDuring(show, parameters));
@@ -233,7 +233,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       storiesOf,
       serializable,
       /** What happened to the story of the URL, once it is done (`@soroe/soroe/playwright` waits for it). */
-      opened: id === null ? undefined : recorder.result(id),
+      opened: id === undefined ? undefined : recorder.result(id),
       /**
        * Render one story (loaders, beforeEach, play, a11y) and report what happened. Every story
        * starts from the preview's initial globals; `modeGlobals` (a visual test mode) go on top.

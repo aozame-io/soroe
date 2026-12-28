@@ -2,8 +2,8 @@
  * The stories that a branch changed, in a catalog built with `soroe build --review <ref>`: the list the
  * build wrote (src/review/changed.ts) as a review, and which of them this browser has opened.
  */
-import { read, readBody } from '../../../model/read';
-import { ChangedStories, SeenStories } from '../../../options/reviews';
+import { readBody } from '../../../model/read';
+import { ChangedStories } from '../../../options/reviews';
 import { t } from '../../i18n';
 import { store } from '../store';
 import type { ChangeValues } from './changes';
@@ -93,7 +93,7 @@ export const changesOf = (list: ChosenList): ChangeValues =>
  * does another point to compare with: the same story was seen beside another version.
  */
 export function seenStories({ head, since }: ChosenList): ReadonlySet<string> {
-  const saved = read(SeenStories, store.get(SEEN));
+  const saved = store.get(SEEN);
   return new Set(saved?.head === head && (saved.since ?? since) === since ? saved.ids : []);
 }
 

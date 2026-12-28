@@ -4,6 +4,7 @@
  * are dropped from the URL afterwards; any other ("custom") parameter stays in the URL and is
  * passed on to the preview iframe.
  */
+import { type ManagerQuery, managerQuery } from '../urlQuery';
 
 const MANAGED = new Set([
   'path',
@@ -57,34 +58,12 @@ export function previewSrc(search: string): string {
   return custom.length === 0 ? 'iframe.html' : `iframe.html?${custom.join('&')}`;
 }
 
-export type LayoutParams = {
-  full?: boolean | undefined;
-  nav?: boolean | undefined;
-  panel?: false | 'right' | 'bottom' | undefined;
-  shortcuts?: boolean | undefined;
-  addonPanel?: string | undefined;
-};
-
-function parseBoolean(value: string | null): boolean | undefined {
-  if (value === 'true' || value === '1') return true;
-  if (value === 'false' || value === '0') return false;
-  return undefined;
-}
+export type LayoutParams = Pick<
+  ManagerQuery,
+  'full' | 'nav' | 'panel' | 'shortcuts' | 'addonPanel'
+>;
 
 export function layoutParams(search: string): LayoutParams {
-  const params = new URLSearchParams(search);
-  const panel = params.get('panel');
-  const addonPanel = params.get('addonPanel') ?? '';
-  return {
-    full: parseBoolean(params.get('full')),
-    nav: parseBoolean(params.get('nav')),
-    panel:
-      panel === 'right' || panel === 'bottom'
-        ? panel
-        : parseBoolean(panel) === false
-          ? false
-          : undefined,
-    shortcuts: parseBoolean(params.get('shortcuts')),
-    addonPanel: addonPanel === '' ? undefined : addonPanel,
-  };
+  const { full, nav, panel, shortcuts, addonPanel } = managerQuery(search);
+  return { full, nav, panel, shortcuts, addonPanel };
 }
