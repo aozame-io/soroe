@@ -145,7 +145,6 @@ const LAYERS: LayerRules = {
     'visual',
     'config',
     'review',
-    'figma',
     'build',
     'runner',
     'testWidget',

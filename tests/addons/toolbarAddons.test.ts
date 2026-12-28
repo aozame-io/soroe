@@ -7,7 +7,7 @@ import type {
   visibleTools,
 } from '../../src/client/manager/registry';
 import type { API } from '../../src/manager';
-import { flush, openList, setupDom, toolSelectOf } from '../dom';
+import { flush, openList, setupDom, toolSelectOf, waitFor } from '../dom';
 
 setupDom();
 
@@ -265,6 +265,13 @@ describe('Design', () => {
       'https://example.com/doc',
       'https://example.com/nope',
     ]);
+  });
+
+  test('figspec without an accessToken says what it needs', async () => {
+    const url = 'https://www.figma.com/design/KeyA/Buttons?node-id=1-2';
+    const el = panel({ type: 'figspec', url });
+    await waitFor(() => el?.textContent.includes('and an accessToken') === true);
+    expect(el?.querySelector('img')).toBeNull();
   });
 
   test('the same designs keep their node, so an embedded page is not loaded again', () => {
