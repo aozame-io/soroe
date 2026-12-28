@@ -38,6 +38,7 @@ const answers: Report[] = [];
 const errors: string[] = [];
 let requests: string[] = [];
 let broken = false;
+let data: object = manifest;
 let afterEach: typeof AfterEach;
 let dispatch: typeof Dispatch;
 let runStoryHooks: typeof RunHooks;
@@ -49,7 +50,7 @@ beforeAll(async () => {
     if (broken) return new Response('', { status: 404 });
     if (pathname === '/gone.css') throw new Error('offline');
     if (pathname.endsWith('.css')) return new Response('.tip { corner-shape: bevel }');
-    return Response.json(manifest);
+    return Response.json(data);
   };
   globalThis.fetch = Object.assign(answer, { preconnect: () => undefined });
   const hub = await import('../../../src/story/hub');
@@ -93,6 +94,11 @@ describe('the panel asks', () => {
     await waitFor(() => errors.length > 0);
     expect(errors.pop()).toContain('manifests/baseline.json: 404');
     broken = false;
+    data = { ...manifest, v: 2 };
+    dispatch('soroe/baseline/check', ['tip--a']);
+    await waitFor(() => errors.length > 0);
+    expect(errors.pop()).toContain('not written by this version of the addon');
+    data = manifest;
     dispatch('soroe/baseline/check', ['tip--a']);
     await waitFor(() => answers.length > 0);
     expect(answers[0]?.outside).toEqual([]);

@@ -2,9 +2,11 @@ import { join, resolve } from 'node:path';
 
 import type { Server, TLSOptions } from 'bun';
 
-import { VERSION, writeDevIframeHtml } from '../build/builder';
+import { writeDevIframeHtml } from '../build/builder';
 import { notFound } from '../build/notFoundPage';
+import { VERSION } from '../build/version';
 import { loadConfig, type ConfigOverrides } from '../config/config';
+import { tellNotes } from '../config/configFile';
 import { staticFile } from '../config/staticDirs';
 import { buildIndex } from '../indexer/indexer';
 import { log } from '../log';
@@ -65,6 +67,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const { cwd, host, exactPort, tls, ...overrides } = opts;
   const readConfig = async () => withVite(await loadConfig(cwd, overrides), 'development');
   const config = await readConfig();
+  tellNotes(config);
   const t0 = performance.now();
   if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
     log.warn('module mocks are ignored by this dev server: start it with `soroe dev`');
@@ -76,7 +79,10 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     );
   }
 
-  const first = await buildIndex(config);
+  const token = crypto.randomUUID();
+  // The manager does not need the index, and Bun bundles it beside the main thread
+  const [first, manager] = await Promise.all([buildIndex(config), devManager(config, token)]);
+  tellNotes({ notes: first.notes });
   // What is served now. A rebuild (./rebuild.ts) replaces its parts; the routes read it anew each time.
   const state: DevState = {
     config,
@@ -84,13 +90,12 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     indexJson: publishedIndex(first.index, VERSION),
     files: first.files,
     indexErrors: first.errors,
+    indexNotes: first.notes,
     rules: proxyRules(config.vite),
     pending: undefined,
   };
   const iframePath = await writeDevIframeHtml(config, state.files);
   const iframe = htmlBundle(await import(iframePath));
-  const token = crypto.randomUUID();
-  const manager = await devManager(config, token);
   const preview = previewPage(() => state.config);
 
   const { sockets, broadcast } = openSockets();

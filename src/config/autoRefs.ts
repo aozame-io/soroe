@@ -6,7 +6,8 @@
  */
 import { dirname, join } from 'node:path';
 
-import { isRecord, stringOr } from '../guards';
+import { dependencyNames, readPackageJson } from '../bundler/packageJson';
+import { noting } from '../model/notes';
 import { isRefUrl, type RefConfig } from '../options/refs';
 
 async function readText(file: string): Promise<string | undefined> {
@@ -14,15 +15,6 @@ async function readText(file: string): Promise<string | undefined> {
     return await Bun.file(file).text();
   } catch {
     return undefined;
-  }
-}
-
-function parse(text: string): Record<string, unknown> {
-  try {
-    const value: unknown = JSON.parse(text);
-    return isRecord(value) ? value : {};
-  } catch {
-    return {};
   }
 }
 
@@ -42,26 +34,31 @@ async function closest(dirs: string[], name: string): Promise<string | undefined
   return undefined;
 }
 
-/** The composed catalogs of the project's direct dependencies, keyed by package name. */
-export async function autoRefs(root: string): Promise<Record<string, RefConfig>> {
+/**
+ * The composed catalogs of the project's direct dependencies, keyed by package name. `tell` gets what
+ * was cut or left out of their package.json.
+ */
+export async function autoRefs(
+  root: string,
+  tell?: (note: string) => void,
+): Promise<Record<string, RefConfig>> {
   // A catalog in a subfolder uses the package it belongs to; hoisted packages are further up.
   const dirs = parents(root);
-  const pkg = parse((await closest(dirs, 'package.json')) ?? '');
-  const names = ['dependencies', 'devDependencies'].flatMap((key) =>
-    isRecord(pkg[key]) ? Object.keys(pkg[key]) : [],
-  );
+  const names = dependencyNames(readPackageJson((await closest(dirs, 'package.json')) ?? '') ?? {});
   const found = await Promise.all(
-    [...new Set(names)].map(async (name): Promise<[string, RefConfig][]> => {
-      const text = await closest(dirs, join('node_modules', name, 'package.json'));
+    names.map(async (name): Promise<[string, RefConfig][]> => {
+      const file = join('node_modules', name, 'package.json');
+      const text = await closest(dirs, file);
       // Most packages have no such field: skip parsing them
       if (text?.includes('"storybook"') !== true) return [];
-      const manifest = parse(text);
-      const info = manifest['storybook'];
-      const url = isRecord(info) ? stringOr(info['url']) : undefined;
+      const { result, notes } = noting(() => readPackageJson(text));
+      const { url, title } = result?.storybook ?? {};
       // another package's text: only a web address is taken from it
-      if (!isRecord(info) || url === undefined || !/^https?:\/\//iu.test(url) || !isRefUrl(url))
-        return [];
-      return [[stringOr(manifest['name'], name), { url, title: stringOr(info['title']) }]];
+      if (url === undefined || !/^https?:\/\//iu.test(url) || !isRefUrl(url)) return [];
+      notes.forEach((note) => {
+        tell?.(`${file}: ${note}`);
+      });
+      return [[result?.name ?? name, { url, title }]];
     }),
   );
   return Object.fromEntries(found.flat());

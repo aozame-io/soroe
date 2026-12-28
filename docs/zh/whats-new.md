@@ -17,6 +17,31 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0-beta.1 之后 {#after-010-beta1}
+
+已在源代码中，但尚未发布到 npm。
+
+变更：
+
+- `soroe dev` 和 `soroe build` 会对[配置中无法使用的值](./api/main-config.md)发出警告，并说明文件、选项和原因。以前这些值会被直接忽略，
+  没有任何提示。超过 500 个字符的标题会被截断
+- 故事和文档页面的标题与名称最多 500 个字符，描述最多 20,000 个字符。超出的部分会被截断，`soroe dev` 和 `soroe build` 会指出所在的文件和导出。
+  ID 和链接保持不变
+- `env`、`define` 或配置列表中有一个值不符合要求时，其他值仍然有效
+- `--port` 只接受 0 到 65535 的整数；需要值的选项不再接受空值
+- [面向 AI 代理的工具](./ai/tools.md)会检查每个参数，并指出哪一处不符合要求以及原因。以前，`stories` 中无法确定故事的条目会被直接跳过
+- `soroeTest()` 的选项和 Next.js 预设读取的 `next.config` 中的值，如果无法使用，也会给出警告
+
+移除：
+
+- `soroe figma pull`，以及[设计面板](./addons/bundled/design.md)中将设计稿叠加到故事上的开关。面板仍会在故事旁边显示设计稿。`figspec` 设计稿需要 `accessToken`
+- [更改的故事](./sharing/compare.md#the-stories-that-changed)列表中，打开过的故事上的“已查看”标记及其数量。标记只保存在一个浏览器中，其他人无法得知审查到了哪里
+
+修复：
+
+- 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
+- `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
+
 ## 0.1.0-beta.1 {#010-beta1}
 
 自 0.1.0-alpha.10 以来的变更：
@@ -56,7 +81,7 @@ npm view @soroe/soroe dist-tags
 - 工具较多的目录在某些窗口宽度下页面会失去响应
 - 将滚动后的页面保存为 PNG 或 WebP 时，打开的对话框以及固定在窗口中的部分（例如文档页面的目录）会出现在滚动之前的位置
 - 在只安装了 TypeScript 7 的项目中，props 使用包中类型的 Vue 组件会因为看不出原因的错误而失败。现在错误信息会说明[需要安装什么](./get-started/frameworks/vue.md)
-- 不再有故事使用任何画框时，[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) 仍会留下以前保存的画框。现在会将其删除
+- 不再有故事使用任何画框时，`soroe figma pull` 仍会留下以前保存的画框。现在会将其删除
 
 ## 0.1.0-alpha.9 {#010-alpha9}
 
@@ -89,7 +114,7 @@ npm view @soroe/soroe dist-tags
 自 0.0.5 以来，目录的新增内容：
 
 - [导出](./addons/bundled/export.md)：新增的插件，可以将故事或文档页保存为 PNG、WebP、SVG 或 PDF，并将构建好的目录保存为一个 ZIP 文件
-- [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) 会保存故事中写明的 Figma 画框，设计面板无需令牌即可显示它们
+- `soroe figma pull` 会保存故事中写明的 Figma 画框，设计面板无需令牌即可显示它们（已在 [0.1.0-beta.1 之后](#after-010-beta1)移除）
 - [比较](./sharing/compare.md#several-points-in-the-past)可以选择过去的多个时间点，例如某个分支和之前的几个版本，并为每个时间点列出有变更的故事
 - 主题可以设置文字、间距和圆角的[尺寸](./configure/theming.md#sizes)、[图标的样式](./configure/theming.md#icons)，以及[浅色和深色两个版本](./configure/theming.md#a-light-and-a-dark-theme)。新增[十个示例主题](./examples.md#themes-for-the-catalog-ui)
 - [绘制](./addons/bundled/draw.md)现在可用于比较画面、并排显示所有组件的页面，以及没有工具栏的页面
@@ -229,7 +254,7 @@ npm view @soroe/soroe dist-tags
 - [并排查看组件](./get-started/browse-stories.md#see-components-side-by-side)：一个实时绘制所有组件的页面，跟随工具栏的主题、语言、背景和视口
 - [绘制](./addons/bundled/draw.md)：在共享屏幕的评审中，可在故事和文档页面上使用激光笔、画笔、图形、文字、橡皮擦以及撤销和重做
 - [图钉备注](./addons/bundled/pin-notes.md)：指向元素，写下需要更改的内容，并将备注复制为 Markdown，交给 pull request 或 AI 代理
-- [将设计稿叠加到故事上](./addons/bundled/design.md#laying-the-design-over-the-story)：以半透明或差异的方式，将图片或 Figma 画框叠加到组件上
+- 将设计稿叠加到故事上：以半透明或差异的方式，将图片或 Figma 画框叠加到组件上（已在 [0.1.0-beta.1 之后](#after-010-beta1)移除）
 - 渲染菜单中的[放大文字和浏览器缩放](./addons/bundled/devtools.md#text-size-and-browser-zoom)，按浏览器和手机提供的档位模拟
 - `soroe test` 会在故事的[每个模式](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages)（例如深色或其他语言）下运行 play 函数和无障碍检查
 - 即使故事没有 play 函数，`soroe test` 也会因[未处理的错误](./writing-tests/interaction-testing.md#unhandled-errors)判定它失败
@@ -411,4 +436,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 83e98daef664 -->
+<!-- translated from: b979816999b3 -->

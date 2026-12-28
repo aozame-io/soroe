@@ -4,8 +4,7 @@ import { parseArgs } from 'node:util';
 
 import type { TLSOptions } from 'bun';
 
-import { VERSION } from './build/builder';
-import { serveDir, serverUrl } from './build/serveStatic';
+import { VERSION } from './build/version';
 import { BuildError, UsageError } from './bundler/buildError';
 import { CONFIG_ENV, encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './bundler/devBunfig';
 import {
@@ -18,10 +17,11 @@ import {
   tlsOptions,
   isUsageError,
 } from './cli/cliOptions';
+import { checkValues, parsePort } from './cli/cliValues';
 import { refusedOption, unknownCommand, unknownOption } from './cli/usageHints';
 import { type ConfigOverrides, loadConfig } from './config/config';
+import { tellNotes } from './config/configFile';
 import { openBrowser, pageUrl } from './dev/cliUrls';
-import { buildIndex } from './indexer/indexer';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV } from './mocking/modules';
 import { parseCompareFlag } from './options/refs';
@@ -110,6 +110,7 @@ async function dev(o: Options): Promise<void> {
 }
 
 async function servePreview(o: Options): Promise<void> {
+  const { serveDir, serverUrl } = await import('./build/serveStatic');
   const config = await loadConfig(o.cwd, o.overrides);
   const root = config.outDir;
   const has = (page: string) => Bun.file(resolve(root, page)).exists();
@@ -133,8 +134,11 @@ async function servePreview(o: Options): Promise<void> {
 }
 
 async function printIndex(o: Options): Promise<void> {
+  const { buildIndex } = await import('./indexer/indexer');
   const config = await loadConfig(o.cwd, o.overrides);
-  const { index, errors } = await buildIndex(config);
+  tellNotes(config);
+  const { index, errors, notes } = await buildIndex(config);
+  tellNotes({ notes });
   errors.forEach((e) => {
     log.warn(e);
   });
@@ -161,14 +165,6 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
     }
     const { init } = await import('./cli/init');
     return init(o.cwd);
-  },
-  figma: async (o) => {
-    if (o.positionals[1] !== 'pull')
-      throw new UsageError('The Figma command is `soroe figma pull`.');
-    const { runPull, TOKEN_ENV } = await import('./figma/pull');
-    const { configDir, outDir: out } = o.overrides;
-    const done = await runPull({ cwd: o.cwd, configDir, out, token: process.env[TOKEN_ENV] });
-    if (!done) process.exitCode = 1;
   },
   test: async (o) => {
     const { runTests } = await import('./runner/runner');
@@ -223,6 +219,7 @@ async function main(args: string[]): Promise<void> {
     console.log(VERSION);
     return;
   }
+  checkValues(values);
   const command = positionals[0] ?? 'dev';
   const run = COMMANDS[command];
   if (run === undefined) {
@@ -252,7 +249,7 @@ async function main(args: string[]): Promise<void> {
     statsJson: values['stats-json'] === '' ? true : values['stats-json'],
     tls: values.https ? tlsOptions(values) : undefined,
     overrides: {
-      port: values.port === undefined ? undefined : Number(values.port),
+      port: values.port === undefined ? undefined : parsePort(values.port),
       renderer: values.renderer,
       outDir: values.out ?? values['output-dir'],
       docsMode: values.docs ? true : undefined,

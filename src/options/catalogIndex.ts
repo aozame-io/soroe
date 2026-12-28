@@ -15,11 +15,10 @@ import {
   regex,
   transform,
   union,
-  unknown,
   type InferOutput,
 } from '#vendor/valibot.js';
 
-import { listOf, tableOf } from '../model/lists';
+import { listOf, Table, tableOf } from '../model/lists';
 import { FilePath, ShownTitle, StoryId } from '../model/names';
 import { read } from '../model/read';
 import { amount, shownText, text } from '../model/text';
@@ -60,7 +59,8 @@ const OwnEntry = pipe(
   transform((entry) => ({ ...entry, exportName: entry.exportName ?? '' })),
 );
 
-const OwnIndex = object({ v: literal(5), entries: tableOf(StoryId, unknown()) });
+/** The entries are checked one by one in `readOwnIndex`: there may be thousands, so only once each. */
+const OwnIndex = object({ v: literal(5), entries: Table });
 
 /**
  * This catalog's index; nothing when the file is something else. An entry that does not fit is left
@@ -70,7 +70,7 @@ export function readOwnIndex(value: unknown): StoryIndex | undefined {
   const file = read(OwnIndex, value);
   if (file === undefined) return undefined;
   const entries = Object.entries(file.entries).flatMap(([id, raw]) => {
-    const entry = read(OwnEntry, raw);
+    const entry = read(StoryId, id) === undefined ? undefined : read(OwnEntry, raw);
     if (entry === undefined) console.warn(`[soroe] left "${id}" out: its index entry is not valid`);
     return entry === undefined ? [] : [[id, entry] as const];
   });

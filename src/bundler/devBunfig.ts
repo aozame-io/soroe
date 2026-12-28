@@ -10,7 +10,11 @@
  */
 import { isAbsolute, resolve } from 'node:path';
 
-import { isRecord } from '../guards';
+import type { InferOutput } from '#vendor/valibot.js';
+
+import { fieldsOf, listOf } from '../model/lists';
+import { Path } from '../model/names';
+import { readJson } from '../model/read';
 import { ownPath } from '../ownPaths';
 
 /** Set on the dev server process started with the generated bunfig: the story globs for storyHot.ts. */
@@ -22,17 +26,21 @@ export const CONFIG_ENV = 'SOROE_CONFIG_DIR';
 /** Where the dev server's Vite plugin finds the project: `{ root, configDir }` (vite/servePlugin.ts). */
 export const VITE_ENV = 'SOROE_VITE';
 
+const ViteSettings = fieldsOf({ root: Path, configDir: Path });
+
+/** What {@link VITE_ENV} says. */
+export const viteSettings = (json: string | undefined): InferOutput<typeof ViteSettings> =>
+  readJson(ViteSettings, json ?? '') ?? {};
+
+const Stories = fieldsOf({ root: Path, globs: listOf(Path) });
+
 export function encodeStories(root: string, globs: string[]): string {
   return JSON.stringify({ root, globs });
 }
 
 export function decodeStories(json: string | undefined): { root: string; globs: string[] } {
-  const parsed: unknown = json === undefined || json === '' ? {} : JSON.parse(json);
-  const data = isRecord(parsed) ? parsed : {};
-  const globs = Array.isArray(data['globs'])
-    ? data['globs'].filter((g): g is string => typeof g === 'string')
-    : [];
-  return { root: typeof data['root'] === 'string' ? data['root'] : process.cwd(), globs };
+  const { root = process.cwd(), globs = [] } = readJson(Stories, json ?? '') ?? {};
+  return { root, globs };
 }
 
 const QUOTED = /"(?<dq>(?:[^"\\]|\\.)*)"|'(?<sq>[^']*)'/gu;

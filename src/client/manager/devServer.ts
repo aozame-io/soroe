@@ -2,13 +2,12 @@
  * The socket to the dev server: its messages (index, changes, review, …), and, both ways, the
  * channel events of addons with a server part and the statuses.
  */
-import { isRecord } from '../../guards';
-import { read } from '../../model/read';
-import { SharedMessage } from '../../status/pageMessages';
+import { readJson } from '../../model/read';
 import { applyPatch, diffStatuses } from '../../status/statusPatch';
 import type { TestCommand } from '../../status/testWidgetState';
 import type { App } from './app';
 import { dispatchEvent } from './registry';
+import { type OwnMessage, ServerMessage } from './serverMessages';
 import { config } from './state';
 import { sharedStatuses } from './statusApi';
 
@@ -30,21 +29,7 @@ export function sendToServer(event: string, args: unknown[]): void {
     post({ type: 'event', event, args });
 }
 
-/** Handles the two shared kinds of message; false for the others. */
-function onSharedMessage(app: App, msg: Record<string, unknown>): boolean {
-  const shared = read(SharedMessage, msg);
-  if (shared === undefined) return false;
-  if (shared.type === 'event') {
-    app.post({ type: 'addonEvent', event: shared.event, args: shared.args });
-    dispatchEvent(shared.event, shared.args);
-  } else sharedStatuses.setState((state) => applyPatch(state, shared.patch), 'server');
-  return true;
-}
-
-export function connectDevServer(
-  app: App,
-  onMessage: (msg: Record<string, unknown>) => void,
-): void {
+export function connectDevServer(app: App, onMessage: (msg: OwnMessage) => void): void {
   sharedStatuses.onStateChange((after, before, source) => {
     const patch = source === 'server' ? undefined : diffStatuses(before, after);
     if (patch !== undefined) post({ type: 'statuses', patch });
@@ -69,8 +54,13 @@ export function connectDevServer(
       if (patch !== undefined) post({ type: 'statuses', patch });
     });
     socket.addEventListener('message', (ev) => {
-      const msg: unknown = JSON.parse(String(ev.data));
-      if (isRecord(msg) && !onSharedMessage(app, msg)) onMessage(msg);
+      const msg = readJson(ServerMessage, String(ev.data));
+      if (msg?.type === 'event') {
+        app.post({ type: 'addonEvent', event: msg.event, args: msg.args });
+        dispatchEvent(msg.event, msg.args);
+      } else if (msg?.type === 'statuses')
+        sharedStatuses.setState((state) => applyPatch(state, msg.patch), 'server');
+      else if (msg !== undefined) onMessage(msg);
     });
     socket.addEventListener(
       'close',

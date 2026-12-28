@@ -231,3 +231,17 @@ test('what the canvas tells: a click selects, a drop adds or moves', () => {
   emit('drop', { drag: { node: 'root.2' }, place: { parent: 'root', index: 0 } });
   expect(lastDraft().root.children.map(({ id }) => id)).toEqual(['root.2', 'root.0', 'root.1']);
 });
+
+test('what does not fit leaves the screen as it is', () => {
+  open();
+  const before = layers();
+  const told = drafts().length;
+  emit('select', 1);
+  emit('drop', { drag: { node: 'root.2' }, place: { parent: 'root', index: -1 } });
+  emit('drop', undefined);
+  emit('saved', 'yes');
+  emit('drawn', '{');
+  emit('drawn', '{"key": "k"}');
+  expect(layers()).toEqual(before);
+  expect(drafts()).toHaveLength(told);
+});

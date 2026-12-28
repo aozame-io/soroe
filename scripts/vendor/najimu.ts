@@ -19,6 +19,8 @@ import { bundleTypes } from '../bundleTypes';
 const ENTRIES = 'scripts/vendor/ui';
 const DOM = 'node_modules/@najimu/ui/dom';
 const THEME = 'node_modules/@najimu/theme';
+/** Soroe の画面だけの色。Najimu のトークンに重ねる */
+export const PALETTE = 'scripts/vendor/palette.css';
 /** Soroe が、部品を通さずにクラスの名前で使うもの（src/compat/components.ts など） */
 const CLASSES = new Set([
   'badge',
@@ -66,7 +68,11 @@ async function writeTokens(out: string): Promise<void> {
   const css = renamed(unlayered(await readFile(file, 'utf8'), file));
   const schemes = css.match(SCHEMES) ?? [];
   if (schemes.length !== 2) throw new Error(`${file} の color-scheme が 2 つでない`);
-  await writeFile(join(out, 'tokens.css'), css.replaceAll(SCHEMES, ''));
+  const palette = await readFile(PALETTE, 'utf8');
+  await writeFile(
+    join(out, 'tokens.css'),
+    `${css.replaceAll(SCHEMES, '')}${palette.replaceAll(/\/\*.*?\*\/\n/gsu, '')}`,
+  );
   await writeFile(join(out, 'scheme.css'), `${schemes.join('\n')}\n`);
   await writeFile(
     join(out, 'fonts.css'),

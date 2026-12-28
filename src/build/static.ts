@@ -5,6 +5,7 @@ import { BuildError } from '../bundler/buildError';
 import { pruneCompileCache } from '../bundler/compileCache';
 import { writeManagerEntry } from '../config/addonEntries';
 import { loadConfig, type ConfigOverrides, type ResolvedConfig } from '../config/config';
+import { tellNotes } from '../config/configFile';
 import { copyStaticDirs } from '../config/staticDirs';
 import type { CoverageFilter } from '../coverage/report';
 import { buildIndex } from '../indexer/indexer';
@@ -19,10 +20,11 @@ import { SEARCH_FILE } from '../search/parts';
 import type { StoryIndex } from '../types';
 import type { VisualSettings } from '../visual/visualSettings';
 import { withVite } from '../vite';
-import { buildManager, bundlePreview, VERSION, writePreviewHtml } from './builder';
+import { buildManager, bundlePreview, writePreviewHtml } from './builder';
 import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './edge';
 import { managerHtml } from './managerHtml';
 import { assertRemovable } from './removable';
+import { VERSION } from './version';
 
 export type BuildResult = {
   outDir: string;
@@ -122,10 +124,12 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     throw new Error('--check writes no output: give --stats-json a folder');
   const t0 = performance.now();
   const config = await withVite(await loadConfig(cwd, overrides), 'production');
+  tellNotes(config);
   // before any work: the answer does not depend on the build
   if (check !== true)
     assertRemovable(config.outDir, [config.root, process.cwd()], '`outDir` or `-o`');
-  const { index, files, errors } = await buildIndex(config);
+  const { index, files, errors, notes } = await buildIndex(config);
+  tellNotes({ notes });
   if (errors.length > 0) throw new BuildError(errors);
   if (check !== true) refuseSourceFolder(config, files);
 

@@ -1,11 +1,11 @@
 /** The Vitest plugin (`@soroe/soroe/vitest`): bin/vitest.js, and the half that reads the config. */
-import { afterAll, describe, expect, test } from 'bun:test';
+import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { soroeTest } from '../../bin/vitest';
 import { askBun } from '../../bin/vitestSettings';
 import { loadConfig } from '../../src/config/config';
-import { storyTestFooter, vitestSettings } from '../../src/vitest';
+import { storyTestFooter, vitestSettings, type SoroeTestOptions } from '../../src/vitest';
 import { project, removeProjects } from '../styleProject';
 
 const examples = join(import.meta.dir, '../../examples');
@@ -66,9 +66,33 @@ describe('vitest plugin', () => {
     const settings = askBun(root, options);
     expect(settings).toEqual(await vitestSettings(root, options));
     expect(settings.conditions).toContain('browser');
-    expect(() => askBun(join(examples, 'svelte'), { cwd: 5 as unknown as string })).toThrow(
-      "cannot read the catalog's config",
-    );
+    const broken = await project({ 'soroe.config.ts': "throw new Error('no');" });
+    expect(() => askBun(broken, {})).toThrow("cannot read the catalog's config");
+  });
+
+  test('an option of the wrong kind is left out, and named', async () => {
+    const root = await project({
+      'soroe.config.ts': "export default { renderer: 'vanilla', stories: ['*.stories.ts'] };",
+      'A.stories.ts': "export default { title: 'A' };\nexport const One = {};\n",
+    });
+    const wrong = { cwd: 5, a11y: 'no', tags: { skip: ['wip', 7] } } as unknown as SoroeTestOptions;
+    const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
+    const stderr = spyOn(process.stderr, 'write').mockImplementation(() => true);
+    try {
+      const settings = await vitestSettings(root, wrong);
+      expect(Object.values(settings.footers)[0]).toContain('"tags":{"skip":["wip"]}');
+      expect(warn.mock.calls.join('\n')).toContain(
+        'soroeTest(): cwd was ignored: expected a string, received a number',
+      );
+      expect(warn.mock.calls.join('\n')).toContain('a11y was ignored');
+      expect(warn.mock.calls.join('\n')).toContain('tags.skip[1] was ignored');
+      // Vitest on Node tells the same
+      expect(askBun(root, wrong)).toEqual(settings);
+      expect(stderr.mock.calls.join('\n')).toContain('soroeTest(): cwd was ignored');
+    } finally {
+      warn.mockRestore();
+      stderr.mockRestore();
+    }
   });
 
   test('stories files that are added while Vitest is watching', async () => {

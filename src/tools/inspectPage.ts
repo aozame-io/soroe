@@ -2,7 +2,10 @@
  * What `soroe tools inspect` reads from the preview page: the story's HTML, indented, and its
  * accessibility tree (from Chrome's, through the DevTools Protocol), as text for an agent.
  */
-import { isRecord } from '../guards';
+import { boolean, object, optional, unknown, type InferOutput } from '#vendor/valibot.js';
+
+import { listOf } from '../model/lists';
+import { Word } from '../model/names';
 
 /** Characters of HTML printed at most; a longer page is cut with a note. */
 export const MAX_HTML = 40_000;
@@ -53,16 +56,23 @@ export const STORY_HTML = `(() => {
   return lines.join('\\n');
 })()`;
 
-type AxValue = { value?: unknown };
-export type AxNode = {
-  nodeId: string;
-  ignored?: boolean;
-  role?: AxValue;
-  name?: AxValue;
-  value?: AxValue;
-  properties?: { name: string; value: AxValue }[];
-  childIds?: string[];
-};
+/** The value of a role or a state is text, a number or a boolean; others are not printed. */
+const AxValueModel = object({ value: optional(unknown()) });
+type AxValue = InferOutput<typeof AxValueModel>;
+
+const AxNodeModel = object({
+  nodeId: Word,
+  ignored: optional(boolean()),
+  role: optional(AxValueModel),
+  name: optional(AxValueModel),
+  value: optional(AxValueModel),
+  properties: optional(listOf(object({ name: Word, value: AxValueModel }))),
+  childIds: optional(listOf(Word)),
+});
+type AxNode = InferOutput<typeof AxNodeModel>;
+
+/** Chrome's answer to `Accessibility.getFullAXTree`. */
+export const AxTree = object({ nodes: listOf(AxNodeModel) });
 
 /** States worth printing next to a role, as `[name=value]` (or `[name]` for true). */
 const STATES = [
@@ -130,12 +140,4 @@ export function formatAxTree(nodes: AxNode[]): string {
   const root = nodes.find((n) => text(n.role) === 'RootWebArea') ?? nodes[0];
   if (root !== undefined) walk(root, 0, '');
   return lines.join('\n');
-}
-
-export function isAxNodes(value: unknown): value is { nodes: AxNode[] } {
-  return (
-    isRecord(value) &&
-    Array.isArray(value['nodes']) &&
-    value['nodes'].every((n) => isRecord(n) && typeof n['nodeId'] === 'string')
-  );
 }

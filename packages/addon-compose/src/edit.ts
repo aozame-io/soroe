@@ -1,5 +1,7 @@
 /** Picking, dragging and dropping on the canvas, while the panel is open. Works on the page's DOM only. */
 import { type Box, indexAt, lineAt, standSideBySide } from './drop';
+import { Drag as DragModel } from './model/messages';
+import { readJson } from './model/values';
 import { DRAG_TYPE, type Drag, type Drop } from './shared';
 import type { ScreenNode } from './tree';
 
@@ -36,14 +38,9 @@ const closest = (target: EventTarget | null): Element | null =>
 const idOf = (wrapper: Element | null): string | undefined =>
   wrapper?.getAttribute(NODE) ?? undefined;
 
-function readDrag(data: DataTransfer | null): Drag | undefined {
-  try {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 自分の種類（DRAG_TYPE）のデータは、このアドオンだけが入れる
-    return JSON.parse(data?.getData(DRAG_TYPE) ?? '') as Drag;
-  } catch {
-    return undefined;
-  }
-}
+/** Another page can put data of our type into a drag too. */
+const readDrag = (data: DataTransfer | null): Drag | undefined =>
+  readJson(DragModel, data?.getData(DRAG_TYPE) ?? '');
 
 function put(el: HTMLElement, box: Box | undefined): void {
   el.hidden = box === undefined;

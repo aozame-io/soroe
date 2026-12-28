@@ -6,10 +6,9 @@
 import { isRecord } from '../guards';
 import type { Area } from './imageDiff';
 import { sameBytes } from './visual';
+import { toColorScheme, toViewport } from './visualModel';
 import {
   DEFAULT_VIEWPORT,
-  toColorScheme,
-  toViewport,
   type ColorScheme,
   type Viewport,
   type VisualSettings,

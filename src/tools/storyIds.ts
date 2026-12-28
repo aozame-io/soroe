@@ -5,16 +5,12 @@
 import { resolve } from 'node:path';
 
 import { sanitize, storyNameFromExport } from '../csf/csf';
-import { isRecord } from '../guards';
 import type { IndexEntry } from '../types';
+import type { StoryInput } from './args';
 
 const MAX_SUGGESTIONS = 3;
 const MAX_FILE_STORIES = 5;
 const MAX_COMPONENT_TYPOS = 2;
-
-export type StoryInput =
-  | { storyId: string }
-  | { absoluteStoryPath: string; exportName: string; explicitStoryName?: string | undefined };
 
 type Found = { entry: IndexEntry } | { errorMessage: string };
 
@@ -32,13 +28,6 @@ function leven(a: string, b: string): number {
     row = next;
   }
   return row[b.length] ?? 0;
-}
-
-/** Whether a value is one story input; anything else is ignored. */
-export function isStoryInput(value: unknown): value is StoryInput {
-  if (!isRecord(value)) return false;
-  if (typeof value['storyId'] === 'string') return true;
-  return typeof value['absoluteStoryPath'] === 'string' && typeof value['exportName'] === 'string';
 }
 
 const isNonTestStory = (e: IndexEntry): boolean => e.type === 'story' && e.subtype !== 'test';

@@ -7,6 +7,7 @@
   align-items: center;
   min-width: 0;
   padding: var(--soroe-space-xs) var(--soroe-space-m);
+  container-type: inline-size;
   background: var(--soroe-bar-bg);
   border-bottom: 1px solid var(--soroe-border);
 }
@@ -67,6 +68,15 @@
 .hint {
   justify-self: end;
   color: var(--soroe-text-muted);
+}
+
+/* Beside the views, only a thin column is left for it: it goes below them */
+@container (width < 680px) {
+  .hint {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+  }
 }
 
 /* Over the canvas; what it does not draw on stays the story's */

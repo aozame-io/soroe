@@ -20,6 +20,35 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-beta.1
+
+In the source, but not on npm yet.
+
+Changed:
+
+- `soroe dev` and `soroe build` [warn about config values they cannot use](./api/main-config.md), with the file, the option and the
+  reason. They were left out without a word before. A title of more than 500 characters is cut
+- Titles and names of stories and docs pages can have 500 characters, and descriptions 20,000. Longer ones are cut, and `soroe dev` and
+  `soroe build` name the file and the export. Ids and links stay the same
+- One wrong value in `env`, `define`, or a list of the config no longer turns off the others
+- `--port` refuses anything but a whole number from 0 to 65535, and options that need a value refuse an empty one
+- The [tools for AI agents](./ai/tools.md) check every argument, and say which part does not fit and why. An entry of `stories` that
+  names no story was skipped before
+- `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
+
+Removed:
+
+- `soroe figma pull`, and the switch in the [Design panel](./addons/bundled/design.md) that laid a design over the story. The
+  panel still shows designs next to the story. A `figspec` design needs an `accessToken`
+- The **Seen** marks in the [list of changed stories](./sharing/compare.md#the-stories-that-changed), and the count of the
+  stories you opened. They stayed in one browser, so nobody else could tell what was reviewed
+
+Fixed:
+
+- In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
+  lines. It is now below them
+- `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
+
 ## 0.1.0-beta.1
 
 Changed since 0.1.0-alpha.10:
@@ -68,7 +97,7 @@ Fixed:
   headings on a docs page, as if the page was not scrolled. They are now where you see them
 - With TypeScript 7 alone, a Vue component whose props are a type from a package failed with an error that did not help.
   It now says [what to install](./get-started/frameworks/vue.md)
-- [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) removes the saved frames when no story names one any more
+- `soroe figma pull` removes the saved frames when no story names one any more
 
 ## 0.1.0-alpha.9
 
@@ -110,8 +139,8 @@ Added to the catalog since 0.0.5:
 
 - [Export](./addons/bundled/export.md): a new addon that saves a story or a docs page as a PNG, WebP, SVG or PDF, and a
   built catalog as one ZIP archive
-- [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) saves the Figma frames that stories name, so
-  that the Design panel shows them without a token
+- `soroe figma pull` saves the Figma frames that stories name, so
+  that the Design panel shows them without a token (removed [after 0.1.0-beta.1](#after-010-beta1))
 - [Compare](./sharing/compare.md#several-points-in-the-past) takes several points in the past, such as a branch and the last
   releases, with a list of the changed stories for each
 - A theme can set the [sizes](./configure/theming.md#sizes) of the text, the spacing and the corners, the
@@ -305,8 +334,8 @@ Added since 0.1.0-alpha.5:
   pages, for reviews on a shared screen
 - [Pin notes](./addons/bundled/pin-notes.md): point at an element, write what should change, and copy the notes as
   Markdown for a pull request or an AI agent
-- [The design over the story](./addons/bundled/design.md#laying-the-design-over-the-story): lay an image or a Figma frame
-  over the component, faded or as the difference
+- The design over the story: lay an image or a Figma frame
+  over the component, faded or as the difference (removed [after 0.1.0-beta.1](#after-010-beta1))
 - [Larger text and browser zoom](./addons/bundled/devtools.md#text-size-and-browser-zoom) in the Rendering menu, in the
   steps that browsers and phones offer
 - `soroe test` runs every story in [each of its modes](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages),

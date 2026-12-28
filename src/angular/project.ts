@@ -9,7 +9,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import type { StaticDirEntry } from '../config/staticDirs';
-import { isRecord, stringArray, stringOr } from '../guards';
+import { readJson } from '../model/read';
+import { Workspace, type BuildOptions } from './workspaceModel';
 
 export type AngularProject = {
   /** Global stylesheets, as absolute paths (entries with `inject: false` are left out). */
@@ -24,43 +25,37 @@ export type AngularProject = {
 
 const NONE: AngularProject = { styles: [], zone: false, assets: [], includePaths: [] };
 
-const list = (value: unknown): unknown[] =>
-  Array.isArray(value) ? value : value === undefined || value === null ? [] : [value];
-
 /** The build options of `name`, or of the first application of the workspace. */
 function buildOptions(
-  workspace: unknown,
+  { projects = {} }: Workspace,
   name: string | undefined,
-): [Record<string, unknown>, string] {
-  const projects =
-    isRecord(workspace) && isRecord(workspace['projects']) ? workspace['projects'] : {};
-  const all = Object.entries(projects).filter((e): e is [string, Record<string, unknown>] =>
-    isRecord(e[1]),
-  );
+): { options: BuildOptions; sourceRoot: string } {
+  const all = Object.entries(projects);
   const [, project] =
     all.find(([key]) => key === name) ??
-    all.find(([, p]) => p['projectType'] === 'application') ??
+    all.find(([, p]) => p.projectType === 'application') ??
     all[0] ??
     [];
-  const targets = isRecord(project?.['architect']) ? project['architect'] : project?.['targets'];
-  const build = isRecord(targets) ? targets['build'] : undefined;
-  const options = isRecord(build) && isRecord(build['options']) ? build['options'] : {};
-  return [options, stringOr(project?.['sourceRoot'], 'src')];
+  const targets = project?.architect ?? project?.targets;
+  return { options: targets?.build?.options ?? {}, sourceRoot: project?.sourceRoot ?? 'src' };
 }
 
 const isDir = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
 
-function assetDirs(assets: unknown, root: string, sourceRoot: string): StaticDirEntry[] {
-  return list(assets).flatMap((asset): StaticDirEntry[] => {
+function assetDirs(
+  assets: NonNullable<BuildOptions['assets']>,
+  root: string,
+  sourceRoot: string,
+): StaticDirEntry[] {
+  return assets.flatMap((asset): StaticDirEntry[] => {
     if (typeof asset === 'string') {
       // `src/assets` is served as `/assets`: its path below the source root
       if (!isDir(join(root, asset))) return [];
       const below = relative(join(root, sourceRoot), join(root, asset));
       return [{ from: asset, to: below.startsWith('..') ? '/' : `/${below}` }];
     }
-    if (!isRecord(asset) || typeof asset['input'] !== 'string') return [];
-    if (!isDir(join(root, asset['input']))) return [];
-    return [{ from: asset['input'], to: stringOr(asset['output'], '/') }];
+    const { input, output = '/' } = asset;
+    return input !== undefined && isDir(join(root, input)) ? [{ from: input, to: output }] : [];
   });
 }
 
@@ -72,25 +67,17 @@ function assetDirs(assets: unknown, root: string, sourceRoot: string): StaticDir
 export function angularProject(root: string, name?: string): AngularProject {
   const file = join(root, 'angular.json');
   if (!existsSync(file)) return NONE;
-  let workspace: unknown;
-  try {
-    workspace = JSON.parse(readFileSync(file, 'utf8'));
-  } catch {
-    return NONE;
-  }
-  const [options, sourceRoot] = buildOptions(workspace, name);
-  const preprocessor = options['stylePreprocessorOptions'];
+  const workspace = readJson(Workspace, readFileSync(file, 'utf8'));
+  if (workspace === undefined) return NONE;
+  const { options, sourceRoot } = buildOptions(workspace, name);
+  const { styles = [], polyfills = [], assets = [], stylePreprocessorOptions } = options;
   return {
-    styles: list(options['styles']).flatMap((style): string[] => {
+    styles: styles.flatMap((style): string[] => {
       if (typeof style === 'string') return [join(root, style)];
-      return isRecord(style) && typeof style['input'] === 'string' && style['inject'] !== false
-        ? [join(root, style['input'])]
-        : [];
+      return style.input !== undefined && style.inject !== false ? [join(root, style.input)] : [];
     }),
-    zone: list(options['polyfills']).some((p) => typeof p === 'string' && /^zone\.js\b/u.test(p)),
-    assets: assetDirs(options['assets'], root, sourceRoot),
-    includePaths: (
-      (isRecord(preprocessor) ? stringArray(preprocessor['includePaths']) : undefined) ?? []
-    ).map((p) => join(root, p)),
+    zone: polyfills.some((p) => /^zone\.js\b/u.test(p)),
+    assets: assetDirs(assets, root, sourceRoot),
+    includePaths: (stylePreprocessorOptions?.includePaths ?? []).map((p) => join(root, p)),
   };
 }

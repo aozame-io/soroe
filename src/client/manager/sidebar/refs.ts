@@ -5,7 +5,6 @@
  * A composed catalog lives on another origin (or at least is another app), so it does not speak
  * our postMessage protocol: the canvas shows it, the addon panel only links to the original.
  */
-import { isRecord } from '../../../guards';
 import { readBody } from '../../../model/read';
 import { CatalogAnswer, composeRefIndex } from '../../../options/catalogIndex';
 import {
@@ -18,6 +17,7 @@ import {
 } from '../../../options/refs';
 import type { SearchPart } from '../../../search/parts';
 import type { IndexEntry } from '../../../types';
+import { pageConfig } from '../pageConfig';
 import { getConfig } from '../registry';
 import { fetchParts } from '../search/textSearch';
 import { state } from '../state';
@@ -25,25 +25,8 @@ import { iframe, setCanvasLoading } from '../ui';
 import { previewSrc } from '../urlParams';
 import type { RootRules } from './sidebarTree';
 
-function readRefs(): Ref[] {
-  const raw = document.querySelector('#soroe-config')?.textContent ?? '';
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return isRecord(parsed) ? toRefs(Object.fromEntries(toRefList(parsed['refs']))) : [];
-  } catch {
-    return [];
-  }
-}
-
-/** The server writes refs as an array (already validated); `toRefs` wants them keyed by id. */
-function toRefList(value: unknown): [string, unknown][] {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((r: unknown) =>
-    isRecord(r) && typeof r['id'] === 'string' ? [[r['id'], r] as [string, unknown]] : [],
-  );
-}
-
-const refs = readRefs();
+/** The server writes refs as an array; `toRefs` wants them by id. */
+const refs = toRefs(Object.fromEntries((pageConfig.refs ?? []).map((ref) => [ref.id, ref])));
 const lookup = new Map<string, RefEntry>();
 let composed: IndexEntry[] = [];
 let showingRef = false;

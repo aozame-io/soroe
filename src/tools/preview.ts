@@ -3,13 +3,13 @@ import { buildArgsParam } from '../csf/urlArgs';
  * `stories preview`: links that open stories in the running dev server, with args and globals in
  * the URL. Same arguments and output as Storybook 11's.
  */
-import { isRecord } from '../guards';
-import { findStoryIds, isStoryInput } from './storyIds';
-import type { Tool, ToolContext } from './toolset';
+import { StoryInputs, type StoryInput } from './args';
+import { findStoryIds } from './storyIds';
+import { defineTool, type ToolContext } from './toolset';
 
 type Preview =
   | { title: string; name: string; previewUrl: string }
-  | { input: unknown; error: string };
+  | { input: StoryInput | undefined; error: string };
 
 /** Whether a dev server answers at `origin`. */
 async function running(origin: string): Promise<boolean> {
@@ -21,9 +21,7 @@ async function running(origin: string): Promise<boolean> {
   }
 }
 
-const plain = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {});
-
-export const previewTool: Tool = {
+export const previewTool = defineTool({
   name: 'preview',
   title: 'Get story preview URLs',
   devServer: true,
@@ -33,6 +31,7 @@ export const previewTool: Tool = {
     stories: {
       type: 'array',
       required: true,
+      model: StoryInputs,
       description:
         'Stories to link: `{ "storyId": "…" }` with ids from the docs or stories tools, or `{ "absoluteStoryPath": "…", "exportName": "…" }` when you are editing that story file. Each can add `props` (args to show the story with) and `globals` (such as `{ "theme": "dark" }`).',
     },
@@ -44,15 +43,14 @@ export const previewTool: Tool = {
       const message = `\`${ctx.ref('stories', 'preview')}\` requires a running soroe dev server, and none was found for this project. Start it first with \`bunx soroe dev\`, then re-run this command.`;
       return { ok: false, markdown: message, data: { error: message } };
     }
-    const inputs = (Array.isArray(stories) ? stories : []).filter((s) => isStoryInput(s));
-    const found = findStoryIds(project.root, Object.values(project.index.entries), inputs);
+    const found = findStoryIds(project.root, Object.values(project.index.entries), stories);
     const results = found.map((f, i): Preview => {
-      const input: unknown = inputs[i];
+      const input = stories[i];
       if ('errorMessage' in f) return { input, error: f.errorMessage };
       let previewUrl = `${origin}/?path=/story/${f.entry.id}`;
-      const args = buildArgsParam({}, plain(plain(input)['props']));
+      const args = buildArgsParam({}, input?.props ?? {});
       if (args !== '') previewUrl += `&args=${args}`;
-      const globals = buildArgsParam({}, plain(plain(input)['globals']));
+      const globals = buildArgsParam({}, input?.globals ?? {});
       if (globals !== '') previewUrl += `&globals=${globals}`;
       return { title: f.entry.title, name: f.entry.name, previewUrl };
     });
@@ -68,4 +66,4 @@ export const previewTool: Tool = {
     // as in Storybook, a story that is not found does not fail the call
     return { ok: true, markdown, data: { stories: results, instructions } };
   },
-};
+});

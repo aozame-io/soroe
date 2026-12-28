@@ -1,7 +1,9 @@
 import { checkedOf, cx, h, toggleClass, valueOf, muted } from '#ui';
 import f from '#ui/styles/field';
+import { unknown } from '#vendor/valibot.js';
 
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
+import { readJson } from '../../model/read';
 import type { ArgType, ControlConfig } from '../../types';
 import { t, uiLang } from '../i18n';
 import { objectTree } from './objectTree';
@@ -181,13 +183,12 @@ function objectInput({ id, name, value, set }: Input): HTMLElement {
   };
   area.value = value === undefined ? '' : JSON.stringify(value, null, 2);
   area.addEventListener('change', () => {
-    try {
-      const parsed: unknown = area.value.trim() === '' ? undefined : JSON.parse(area.value);
-      set(parsed);
-      mark(false);
-    } catch {
-      mark(true);
-    }
+    const isEmpty = area.value.trim() === '';
+    // The value is the user's own: any JSON is right, and none of it is `undefined`
+    const typed = readJson(unknown(), area.value);
+    const invalid = !isEmpty && typed === undefined;
+    if (!invalid) set(typed);
+    mark(invalid);
   });
   return h('div', null, area, error);
 }

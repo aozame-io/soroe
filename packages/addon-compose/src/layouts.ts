@@ -7,7 +7,7 @@ export type LayoutName = (typeof LAYOUTS)[number];
 export type Field = {
   name: string;
   kind: 'boolean' | 'json' | 'number' | 'select' | 'text';
-  options?: (boolean | number | string)[];
+  options?: (boolean | number | string)[] | undefined;
 };
 
 type Layout = { tag: string; defaults: Props; fields: Field[] };
@@ -48,9 +48,6 @@ const layouts: Record<LayoutName, Layout> = {
 };
 
 export const layoutOf = (name: LayoutName): Layout => layouts[name];
-
-export const isLayoutName = (name: unknown): name is LayoutName =>
-  LAYOUTS.some((layout) => layout === name);
 
 export const layoutHolds = (name: LayoutName): boolean => name !== 'heading' && name !== 'text';
 

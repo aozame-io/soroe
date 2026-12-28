@@ -5,9 +5,11 @@
  */
 import { relative } from 'node:path';
 
-import { invalidateManager, VERSION, writePreviewEntry } from '../build/builder';
+import { invalidateManager, writePreviewEntry } from '../build/builder';
+import { VERSION } from '../build/version';
 import { addonManagers } from '../config/addonEntries';
 import type { ResolvedConfig } from '../config/config';
+import { tellNotes } from '../config/configFile';
 import { buildIndex } from '../indexer/indexer';
 import { log } from '../log';
 import { publishedIndex } from '../options/catalogFormat';
@@ -28,6 +30,7 @@ export type DevState = {
   /** The story files of the preview entry. */
   files: Built['files'];
   indexErrors: Built['errors'];
+  indexNotes: Built['notes'];
   /** The proxy rules of the project's Vite config. */
   rules: ReturnType<typeof proxyRules>;
   /** Set while files changed and the index is not rebuilt yet. */
@@ -59,6 +62,7 @@ export function rebuilder(state: DevState, parts: Parts) {
   const reloadConfig = async (): Promise<void> => {
     const before = JSON.stringify(state.config.mocks);
     state.config = await parts.loadConfig();
+    tellNotes(state.config);
     state.rules = proxyRules(state.config.vite);
     if (JSON.stringify(state.config.mocks) !== before)
       log.warn('mocks changed: restart the dev server');
@@ -77,6 +81,9 @@ export function rebuilder(state: DevState, parts: Parts) {
     state.indexJson = nextJson;
     state.index = res.index;
     state.indexErrors = res.errors;
+    // Only what is new: the rest was told when it was written
+    tellNotes({ notes: res.notes.filter((text) => !state.indexNotes.includes(text)) });
+    state.indexNotes = res.notes;
     if (res.files.join('\n') !== state.files.join('\n') || batch.some((f) => f.endsWith('.mdx'))) {
       state.files = res.files;
       // Bun's dev server watches the entry too, so new/removed story files hot-reload the preview.

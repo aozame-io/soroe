@@ -6,8 +6,14 @@
  */
 import { join } from 'node:path';
 
+import { array, minLength, object, pipe } from '#vendor/valibot.js';
+
+import { StoryId } from '../model/names';
+import { readBody } from '../model/read';
 import { git } from '../project/git';
 import type { StoryIndex } from '../types';
+
+const Baseline = object({ entryIds: pipe(array(StoryId), minLength(1)) });
 
 /** The ids that count: stories and docs pages of real files. */
 const entryIds = (index: StoryIndex): string[] =>
@@ -45,13 +51,13 @@ export function changeBaseline(root: string, cacheDir: string) {
       return;
     }
     const saved = Bun.file(file(state.head));
-    const cached: unknown = (await saved.exists()) ? await saved.json() : undefined;
-    const list =
-      typeof cached === 'object' && cached !== null && 'entryIds' in cached
-        ? cached.entryIds
-        : undefined;
-    if (Array.isArray(list) && list.length > 0) ids = new Set(list.map(String));
-    else await take(index, state.head);
+    // Also a file that cannot be read is written anew
+    const baseline = await readBody(Baseline, saved);
+    if (baseline === undefined) {
+      await take(index, state.head);
+    } else {
+      ids = new Set(baseline.entryIds);
+    }
   };
 
   /** Reads the baseline once; when that fails, there is none (no entry is new by it). */

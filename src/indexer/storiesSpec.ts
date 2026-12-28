@@ -4,7 +4,8 @@
  * `directory` (for a glob, the part before its first wildcard), behind `titlePrefix`.
  */
 import { autoTitle } from '../csf/csf';
-import { isRecord, stringOr } from '../guards';
+import { read } from '../model/read';
+import { Stories } from '../options/configModels';
 import type { StoriesEntry } from '../options/define';
 
 /** One `stories` (or `docs`) entry, ready to match files relative to the project root. */
@@ -75,20 +76,8 @@ export function prefixedTitle(relPath: string, specs: readonly TitleSpec[], titl
 }
 
 /** `stories` of the config file, without trusting its shape. */
-export function toStoriesEntries(value: unknown): StoriesEntry[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.flatMap((v: unknown): StoriesEntry[] => {
-    if (typeof v === 'string') return [v];
-    if (!isRecord(v) || typeof v['directory'] !== 'string') return [];
-    return [
-      {
-        directory: v['directory'],
-        files: stringOr(v['files']),
-        titlePrefix: stringOr(v['titlePrefix']),
-      },
-    ];
-  });
-}
+export const toStoriesEntries = (value: unknown): StoriesEntry[] | undefined =>
+  read(Stories, value);
 
 export type StoriesHook = (entries: StoriesEntry[]) => Promise<StoriesEntry[]>;
 

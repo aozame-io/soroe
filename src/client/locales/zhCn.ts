@@ -186,8 +186,8 @@ export const zhCn: Messages = {
   'Failed to accept pending review': '无法接受待处理的审查',
   'Failed to dismiss review': '无法忽略审查',
   'Failed to open in editor — {error}': '无法在编辑器中打开 — {error}',
-  'figspec needs a Figma URL with ?node-id=, and the frame saved by `soroe figma pull` or an accessToken.':
-    'figspec 需要带 ?node-id= 的 Figma URL，以及用 `soroe figma pull` 保存的画框或 accessToken。',
+  'figspec needs a Figma URL with ?node-id= and an accessToken.':
+    'figspec 需要带 ?node-id= 的 Figma URL 和 accessToken。',
   'Filter main navigation to show {n} tests with errors': '筛选导航，显示 {n} 个有错误的测试',
   'Filter main navigation to show {n} tests with warnings': '筛选导航，显示 {n} 个有警告的测试',
   'Filter sidebar to show {n} tests with errors': '筛选侧边栏，显示 {n} 个有错误的测试',
@@ -329,7 +329,6 @@ export const zhCn: Messages = {
   'Running tests…': '正在运行测试…',
   'Running…': '运行中…',
   'Same as the catalog UI': '与目录界面相同',
-  'Saved from Figma on {date}': '{date} 从 Figma 保存',
   'Search stories': '搜索故事',
   'Select all': '全选',
   'Set array': '设置数组',
@@ -538,13 +537,11 @@ export const zhCn: Messages = {
   'No story changed since `{ref}`.': '自 `{ref}` 以来没有故事发生更改。',
   'No story uses these changed files:': '没有故事使用这些已更改的文件：',
   'Related stories': '相关的故事',
-  Seen: '已查看',
   'Their component, its styles or the story file changed.':
     '组件、组件的样式或故事文件发生了更改。',
   'Their story files were added.': '新增了故事文件。',
   'They use something that changed.': '它们使用了发生更改的内容。',
   'What changed since `{ref}`.': '自 `{ref}` 以来的更改。',
-  '{i} of {n} seen': '已查看 {i} / {n}',
   'All components': '所有组件',
   'All stories': '所有故事',
   Group: '分组',
@@ -600,9 +597,6 @@ export const zhCn: Messages = {
   'Open the story': '打开故事',
   'Point at an element in the story and write what should change.':
     '指向故事中的元素，写下需要更改的内容。',
-  'Lay over the story': '叠加到故事上',
-  Opacity: '不透明度',
-  'Exported at': '导出倍率',
   // export addon
   'Save as a file': '保存为文件',
   'PNG picture': 'PNG 图片',

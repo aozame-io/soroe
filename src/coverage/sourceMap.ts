@@ -2,7 +2,10 @@
  * Just enough of Source Map v3 for coverage and the lines of errors: the map of each chunk of a test
  * build (inline with `--coverage`), decoded into points (generated offset → original file and line).
  */
-import { isRecord } from '../guards';
+import { array, object } from '#vendor/valibot.js';
+
+import { readJson } from '../model/read';
+import { shownText, text } from '../model/text';
 
 const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const DIGIT = new Map([...BASE64].map((c, i) => [c, i]));
@@ -74,11 +77,15 @@ export function inlineSourceMap(code: string): DecodedMap | undefined {
     : readSourceMap(Buffer.from(match[1], 'base64').toString('utf8'), code);
 }
 
+const SourceMap = object({
+  mappings: text('Mappings', { min: 0, max: 500_000_000 }),
+  // The mappings count the sources, so one without a name keeps its place
+  sources: array(shownText('SourcePath', { max: 100_000 })),
+});
+
 /** The source map `json` of the script `code`, or undefined when it is not one. */
 export function readSourceMap(json: string, code: string): DecodedMap | undefined {
-  const map: unknown = JSON.parse(json);
-  if (!isRecord(map) || typeof map['mappings'] !== 'string' || !Array.isArray(map['sources']))
-    return undefined;
-  const sources = map['sources'].map((s: unknown) => (typeof s === 'string' ? s : ''));
-  return { sources, points: decodeMappings(map['mappings'], code) };
+  const map = readJson(SourceMap, json);
+  if (map === undefined) return undefined;
+  return { sources: map.sources, points: decodeMappings(map.mappings, code) };
 }

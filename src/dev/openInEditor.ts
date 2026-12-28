@@ -7,24 +7,26 @@
  */
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
-import { isRecord } from '../guards';
+import { fallback, object, optional, type InferOutput } from '#vendor/valibot.js';
+
+import { fieldsOf } from '../model/lists';
+import { Path } from '../model/names';
+import { readBody } from '../model/read';
+import { readToml } from '../model/readToml';
+import { amount } from '../model/text';
 import { isOwnJsonRequest, type HostRules } from '../request/hosts';
 
 export const OPEN_IN_EDITOR_ENDPOINT = '/__soroe/open-in-editor';
 
-type Payload = { file: string; line?: number | undefined; column?: number | undefined };
+/** Counted from 1. One that is none is left out: the file opens at its start. */
+const Position = fallback(
+  optional(amount('Position', { min: 1, max: 1_000_000_000, whole: true })),
+  undefined,
+);
+const Payload = object({ file: Path, line: Position, column: Position });
+type Payload = InferOutput<typeof Payload>;
 
-const optionalNumber = (v: unknown): number | undefined =>
-  typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : undefined;
-
-function readPayload(body: unknown): Payload | undefined {
-  if (!isRecord(body) || typeof body['file'] !== 'string' || body['file'] === '') return undefined;
-  return {
-    file: body['file'],
-    line: optionalNumber(body['line']),
-    column: optionalNumber(body['column']),
-  };
-}
+const Bunfig = fieldsOf({ debug: fieldsOf({ editor: Path }) });
 
 /** GUI editors `Bun.openInEditor` finds on the PATH by itself. */
 const KNOWN_EDITORS = [
@@ -51,9 +53,8 @@ const defaultLookup: EditorLookup = { env: process.env, which: (bin) => Bun.whic
 
 async function bunfigEditor(root: string): Promise<boolean> {
   try {
-    const parsed: unknown = Bun.TOML.parse(await Bun.file(join(root, 'bunfig.toml')).text());
-    const debug = isRecord(parsed) ? parsed['debug'] : undefined;
-    return isRecord(debug) && typeof debug['editor'] === 'string' && debug['editor'] !== '';
+    const bunfig = readToml(Bunfig, await Bun.file(join(root, 'bunfig.toml')).text());
+    return bunfig?.debug?.editor !== undefined;
   } catch {
     return false;
   }
@@ -84,7 +85,7 @@ export function openInEditorHandler(
   return async (req) => {
     if (req.method !== 'POST') return reply({}, 'Use POST', 405);
     if (!isOwnJsonRequest(req, hosts?.())) return reply({}, 'Forbidden', 403);
-    const payload = readPayload(await req.json().catch(() => undefined));
+    const payload = await readBody(Payload, req);
     if (payload === undefined) return reply({}, 'No file was provided to open', 400);
     const path = resolve(root(), payload.file);
     const rel = relative(root(), path);

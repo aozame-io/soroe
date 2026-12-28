@@ -2,8 +2,11 @@
  * Tag badges addon (manager): badges for tags next to sidebar entries and in the toolbar. Reads the
  * same `tagBadges` / `tagBadgesOptions` manager config as `storybook-addon-tag-badges`.
  */
+import { unknown } from '#vendor/valibot.js';
+
 import { isRecord, stringArray, stringOr } from '../../guards';
 import { addons, types } from '../../manager';
+import { readJson } from '../../model/read';
 import { readConfig, renderAriaLabel, renderLabel, Tool } from './labels';
 import { ADDON_ID, badgesFor, BADGES_REQUEST, BADGES_RESPONSE, KEY } from './shared';
 
@@ -16,8 +19,7 @@ addons.register(ADDON_ID, (api) => {
       tags: stringArray(request['tags']) ?? [],
     };
     // A link's `onClick` cannot go to the page
-    // oxlint-disable-next-line unicorn/prefer-structured-clone -- structuredClone は関数で例外になる
-    const badges: unknown = JSON.parse(JSON.stringify(badgesFor(readConfig(), 'mdx', entry)));
+    const badges = readJson(unknown(), JSON.stringify(badgesFor(readConfig(), 'mdx', entry)));
     api.emit(BADGES_RESPONSE, { requestId, badges });
   });
   const userSidebar = addons.getConfig().sidebar;

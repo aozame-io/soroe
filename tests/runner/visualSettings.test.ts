@@ -3,12 +3,8 @@ import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { loadConfig } from '../../src/config/config';
-import {
-  mergeVisualSettings,
-  modeSlug,
-  toViewport,
-  toVisualSettings,
-} from '../../src/visual/visualSettings';
+import { toViewport, toVisualSettings } from '../../src/visual/visualModel';
+import { mergeVisualSettings, modeSlug } from '../../src/visual/visualSettings';
 
 describe('visual settings', () => {
   test('keeps valid values and drops the rest', () => {
@@ -35,7 +31,7 @@ describe('visual settings', () => {
       maxDiffPixelRatio: 0.01,
       mask: ['.clock'],
     });
-    expect(toVisualSettings({ delay: -1, viewports: [], mask: [1] })).toEqual({});
+    expect(toVisualSettings({ delay: -1, viewports: [], mask: [1] })).toEqual({ mask: [] });
     expect(toVisualSettings(false)).toEqual({ disable: true });
     expect(toVisualSettings('nope')).toEqual({});
   });
@@ -101,6 +97,8 @@ describe('visual settings', () => {
   test('viewports: width, object or WxH; mode names become file names', () => {
     expect(toViewport(320)).toEqual({ width: 320, height: 768 });
     expect(toViewport('375x667')).toEqual({ width: 375, height: 667 });
+    // it may be the name of one of the project's own sizes
+    expect(toViewport('375')).toBeUndefined();
     expect(toViewport(' 375 x 667')).toBeUndefined();
     expect(toViewport('mobile1')).toBeUndefined();
     expect(toViewport({ width: 10.6, height: 0.2 })).toEqual({ width: 11, height: 1 });

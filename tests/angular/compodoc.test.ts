@@ -1,8 +1,8 @@
 /** Arg types from Compodoc's `documentation.json`, read as `@storybook/angular` reads it. */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import { argTypesFor, argTypesFromCompodoc, setCompodocJson } from '../../src/angular/compodoc';
-import type { ArgType } from '../../src/types';
+import { argTypesFor, setCompodocJson } from '../../src/angular/compodoc';
+import type { ArgType, ArgTypes } from '../../src/types';
 import { setupDom } from '../dom';
 
 setupDom();
@@ -103,6 +103,14 @@ const JSON_DOC = {
   },
 };
 
+/** The rows of a class of the file, asked for as the docs do. */
+function rowsOf(name: string, json: unknown): ArgTypes {
+  setCompodocJson(json);
+  const component = class {};
+  Object.defineProperty(component, 'name', { value: name });
+  return argTypesFor(component) ?? {};
+}
+
 const brief = (row: ArgType | undefined): unknown[] => [
   row?.table?.category,
   typeof row?.type === 'object' ? row.type.name : row?.type,
@@ -110,11 +118,11 @@ const brief = (row: ArgType | undefined): unknown[] => [
   row?.table?.defaultValue?.summary,
 ];
 
-describe('argTypesFromCompodoc', () => {
+describe('the rows of a class', () => {
   // read once the DOM is there: a default from a doc comment is HTML
   let rows: Record<string, ArgType> = {};
   beforeAll(() => {
-    rows = argTypesFromCompodoc(BUTTON, JSON_DOC);
+    rows = rowsOf('ButtonComponent', JSON_DOC);
   });
 
   test("rows come by section, in Storybook's order", () => {
@@ -193,16 +201,38 @@ describe('argTypesFromCompodoc', () => {
   });
 
   test('a service gives its properties and methods', () => {
-    const [store] = JSON_DOC.injectables;
-    const found = argTypesFromCompodoc(store ?? {}, JSON_DOC);
+    const found = rowsOf('Store', JSON_DOC);
     expect(Object.keys(found)).toEqual(['state', 'load']);
     expect(brief(found['load'])[2]).toBe('() => void');
   });
 
   test('an alias that names itself ends', () => {
-    const entry = { type: 'component', inputsClass: [member('a', { type: 'Loop' })] };
-    expect(argTypesFromCompodoc(entry, JSON_DOC)['a']?.type).toMatchObject({ value: 'empty-enum' });
+    const loop = { name: 'L', type: 'component', inputsClass: [member('a', { type: 'Loop' })] };
+    const found = rowsOf('L', { ...JSON_DOC, components: [loop] });
+    expect(found['a']?.type).toMatchObject({ value: 'empty-enum' });
   });
+});
+
+test('what does not fit is left out, and the rest of the class keeps its rows', () => {
+  const odd = {
+    name: 'Odd',
+    type: 'component',
+    inputsClass: [
+      member('label', { type: 5, defaultValue: 1, rawdescription: [], description: 'Shown.' }),
+      { type: 'string' },
+      'text',
+      member('empty', { type: 'string', jsdoctags: [{ tagName: { escapedText: 'default' } }] }),
+      member('long', { type: 'string', rawdescription: 'a'.repeat(20_001) }),
+    ],
+    methodsClass: 'none',
+  };
+  const rows = rowsOf('Odd', { components: [null, { name: 1 }, odd], miscellaneous: [] });
+  expect(Object.keys(rows)).toEqual(['label', 'empty', 'long']);
+  expect(rows['label']?.description).toBe('Shown.');
+  expect(brief(rows['label'])).toEqual(['inputs', 'other', undefined, undefined]);
+  // A tag without a text says nothing
+  expect(brief(rows['empty'])[3]).toBeUndefined();
+  expect(rows['long']?.description).toHaveLength(20_000);
 });
 
 describe('argTypesFor', () => {

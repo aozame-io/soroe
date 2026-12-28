@@ -1,6 +1,6 @@
 import { argsDelta } from '../../csf/urlArgs';
 /** Manager state, persisted UI preferences and constants. */
-import { isRecord, stringArray, stringOr } from '../../guards';
+import { isRecord } from '../../guards';
 import { toShare, type ShareConfig } from '../../options/share';
 import type { StatusValue } from '../../status/statusStore';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
@@ -13,6 +13,7 @@ import type {
   StorySource,
   ViewMode,
 } from '../channel';
+import { pageConfig } from './pageConfig';
 import type { StatusSelection } from './sidebar/statuses';
 import { store } from './store';
 
@@ -38,42 +39,19 @@ type ManagerConfig = {
   share: ShareConfig | undefined;
 };
 
-/** Written by the server into `<script type="application/json" id="soroe-config">`. */
-function readConfig(): ManagerConfig {
-  const raw = document.querySelector('#soroe-config')?.textContent ?? '';
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    parsed = undefined;
-  }
-  const c = isRecord(parsed) ? parsed : {};
-  return {
-    title: stringOr(c['title'], 'Soroe'),
-    dev: c['dev'] === true,
-    version: stringOr(c['version'], ''),
-    features: isRecord(c['features'])
-      ? Object.fromEntries(
-          Object.entries(c['features']).filter(
-            (e): e is [string, boolean] => typeof e[1] === 'boolean',
-          ),
-        )
-      : {},
-    tags: isRecord(c['tags']) ? c['tags'] : {},
-    docsMode: c['docsMode'] === true,
-    wsToken: stringOr(c['wsToken']),
-    review: c['review'] === true,
-    reviews: Object.fromEntries(
-      Object.entries(isRecord(c['reviews']) ? c['reviews'] : {}).filter(
-        (e): e is [string, string] => typeof e[1] === 'string',
-      ),
-    ),
-    serverChannel: c['serverChannel'] === true,
-    share: toShare(c['share']),
-  };
-}
-
-export const config = readConfig();
+export const config: ManagerConfig = {
+  title: pageConfig.title ?? 'Soroe',
+  dev: pageConfig.dev === true,
+  version: pageConfig.version ?? '',
+  features: pageConfig.features ?? {},
+  tags: pageConfig.tags ?? {},
+  docsMode: pageConfig.docsMode === true,
+  wsToken: pageConfig.wsToken,
+  review: pageConfig.review === true,
+  reviews: pageConfig.reviews ?? {},
+  serverChannel: pageConfig.serverChannel === true,
+  share: toShare(pageConfig.share),
+};
 
 export { store } from './store';
 
@@ -85,15 +63,6 @@ export type ActionLog = {
   time: number;
   count: number;
 };
-
-function oneOf<T extends string>(value: unknown, options: readonly T[], fallback: T): T {
-  return options.find((o) => o === value) ?? fallback;
-}
-
-function storedBoolean(k: string, fallback: boolean): boolean {
-  const v = store.get(k);
-  return typeof v === 'boolean' ? v : fallback;
-}
 
 /** How a story is shown beside its earlier version (./compare.ts). */
 export type CompareView = 'slider' | 'side' | 'diff';
@@ -180,14 +149,14 @@ export const state: State = {
   renderMs: undefined,
   query: '',
   reveal: undefined,
-  expanded: new Set(stringArray(store.get('expanded'))),
-  panelTab: stringOr(store.get('panelTab'), 'controls'),
+  expanded: new Set(store.get('expanded')),
+  panelTab: store.get('panelTab') ?? 'controls',
   activePanel: undefined,
-  panelOpen: storedBoolean('panelOpen', true),
-  sidebarOpen: storedBoolean('sidebarOpen', true),
-  autoplay: storedBoolean('autoplay', true),
-  toolbarOpen: storedBoolean('toolbarOpen', true),
-  panelPosition: oneOf(store.get('panelPosition'), ['bottom', 'right'], 'bottom'),
+  panelOpen: store.get('panelOpen') ?? true,
+  sidebarOpen: store.get('sidebarOpen') ?? true,
+  autoplay: store.get('autoplay') ?? true,
+  toolbarOpen: store.get('toolbarOpen') ?? true,
+  panelPosition: store.get('panelPosition') ?? 'bottom',
   fullscreen: false,
   zoom: 1,
   previewReady: false,

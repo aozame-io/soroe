@@ -15,17 +15,27 @@ import { dirname, join } from 'node:path';
 
 import type { Loader } from 'bun';
 
-import { isRecord, stringOr } from '../guards';
-import { PACKAGE_JSON } from '../ownPaths';
+import { array, nullable, object, picklist, tuple } from '#vendor/valibot.js';
+
+import { Path, Word } from '../model/names';
+import { readBody } from '../model/read';
+import { text } from '../model/text';
+import { ownVersion } from './ownVersion';
 
 /** A project file a compile read: its text's hash, or null where it did not exist. */
 type Dep = [path: string, hash: string | null];
 /** Bundler `onLoad` output. */
 export type Compiled = { contents: string; loader: Loader };
 
-/** The loaders soroe's compilers answer with. */
-const LOADERS = new Set<string>(['js', 'ts', 'css']);
-const isLoader = (v: unknown): v is Loader => typeof v === 'string' && LOADERS.has(v);
+/** An entry as it is on the disk. One that does not fit is compiled again. */
+const Entry = object({
+  deps: array(tuple([Path, nullable(Word)])),
+  value: object({
+    contents: text('CompiledCode', { min: 0, max: 100_000_000 }),
+    /** The loaders soroe's compilers answer with. */
+    loader: picklist(['js', 'ts', 'css']),
+  }),
+});
 
 const LOCKFILES = ['bun.lock', 'bun.lockb', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'];
 
@@ -65,13 +75,8 @@ const caches = new Map<string, Promise<CompileCache | undefined>>();
 export const compileCacheDir = (root: string): string =>
   join(root, 'node_modules', '.cache', 'soroe', 'compile');
 
-async function depsUnchanged(deps: unknown): Promise<boolean> {
-  if (!Array.isArray(deps)) return false;
-  const now = await Promise.all(
-    deps.map(async (d: unknown) =>
-      Array.isArray(d) && typeof d[0] === 'string' ? (await fileHash(d[0])) === d[1] : false,
-    ),
-  );
+async function depsUnchanged(deps: readonly Dep[]): Promise<boolean> {
+  const now = await Promise.all(deps.map(async ([path, hash]) => (await fileHash(path)) === hash));
   return now.every(Boolean);
 }
 
@@ -79,8 +84,7 @@ async function open(root: string): Promise<CompileCache | undefined> {
   if (process.env['SOROE_COMPILE_CACHE'] === 'off') return undefined;
   const lock = await lockHash(root);
   if (lock === undefined) return undefined;
-  const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
-  const version = isRecord(pkg) ? stringOr(pkg['version'], '') : '';
+  const version = await ownVersion();
   const dir = compileCacheDir(root);
   const keys = used.get(dir) ?? new Set<string>();
   used.set(dir, keys);
@@ -95,16 +99,8 @@ async function open(root: string): Promise<CompileCache | undefined> {
     async get(parts) {
       const key = keyOf(parts);
       keys.add(key);
-      let entry: unknown;
-      try {
-        entry = await Bun.file(join(dir, `${key}.json`)).json();
-      } catch {
-        return undefined;
-      }
-      if (!isRecord(entry) || !isRecord(entry['value'])) return undefined;
-      const { contents, loader } = entry['value'];
-      if (typeof contents !== 'string' || !isLoader(loader)) return undefined;
-      return (await depsUnchanged(entry['deps'])) ? { contents, loader } : undefined;
+      const entry = await readBody(Entry, Bun.file(join(dir, `${key}.json`)));
+      return entry !== undefined && (await depsUnchanged(entry.deps)) ? entry.value : undefined;
     },
     async set(parts, value, deps = []) {
       const key = keyOf(parts);

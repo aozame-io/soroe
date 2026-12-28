@@ -66,7 +66,7 @@ describe('experimental_indexers', () => {
     expect(index.entries['own--one']?.tags).toEqual(['dev', 'test', 'manifest', 'a', 'b']);
     expect(files).toContain('virtual:lines?Solo');
     // From the cache, and again when the text changes
-    expect(await buildIndex(config)).toEqual({ index, files, errors });
+    expect(await buildIndex(config)).toEqual({ index, files, errors, notes: [] });
     await Bun.write(join(config.root, 'src/B.lines'), 'Other');
     const changed = await buildIndex(config);
     expect(changed.index.entries['b--other']).toBeDefined();

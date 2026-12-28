@@ -45,9 +45,29 @@ Storybook から持ってきたカタログが、値 1 つのせいで開けな�
 | ---------------------------------------- | ------------------- | --------------------------------------------------------- |
 | id・パス・名前など、ほかの処理が頼るもの | `text`              | その 1 件を受け取らない                                   |
 | 見せるだけの文字（題・説明・エラーの文） | `shownText`         | 長すぎれば切って `…` を付ける。無ければ空。ほかは止めない |
+| 設定の題（無ければ既定値がある）         | `cutText`           | 長すぎれば切って `…` を付ける                             |
+| 項目を省略できる設定                     | `fieldsOf`          | その項目だけ捨てる                                        |
 | 人が Soroe の画面や道具に打ち込むもの    | `text`              | 受け取らず、どの欄が何文字までかを返す                    |
 | 数                                       | `amount`            | 受け取らない。省略できる値なら既定値（`fallback`）        |
+| 見せるだけの数・おおよそでよい数         | `nearest`           | 上限か下限に寄せる。数でなければ決めた値                  |
 | 一覧の中の 1 件                          | `listOf`・`tableOf` | その 1 件だけ捨てる                                       |
+
+### 切った値・捨てた値は、必ず知らせる
+
+使う人が書いたもの（設定ファイルなど）を黙って切ったり捨てたりしない。`cutText`・`fieldsOf`・`itemsOf`・`listOf`・`tableOf` は、何をしたかを
+`src/model/notes.ts` に書き残す。読む側は `noting` で受け取り、**ファイルの名前を付けて** 警告に出す … レビュー
+
+```text
+soroe.config.ts: title has 612 characters and was cut to 500
+soroe.config.ts: refs.design.url was ignored: expected an address with https:// or a path, without spaces
+```
+
+- 設定ファイルは `loadConfig` が `notes` に集め、コマンドが 1 回だけ `tellNotes` で出す。設定は 1 つのコマンドで何度も読まれるので、
+  `loadConfig` の中では出さない
+- ストーリーのファイルの題・名前・説明は、`buildIndex` が切って `notes` で返す（`src/indexer/shownTexts.ts`）。`index.json` を読む
+  ブラウザーの側でも同じ上限で切るが、そこで切ると直す人に届かない。id は切る前の題から作り、リンクを変えない
+- 値そのものは書かない。`env` などの秘密がログに残る。決まった言葉から選ぶ値（`logLevel` など）だけは、書いてよい
+- 一覧の中の `false`・`null`・`undefined` は `[条件 && 'x']` の書き方なので、何も言わずに飛ばす
 
 上限は、いま使われている長さより十分に大きくする。あふれた入力を止めるためのもので、書き方を縛るためのものではない。
 長さは JavaScript の文字列の長さで数える（たいていの文字は 1、絵文字は 2）。
@@ -63,8 +83,27 @@ Storybook から持ってきたカタログが、値 1 つのせいで開けな�
 モデルの出力をそこへ渡す。モデルは、公開の型があるファイルとは別のファイルに書く（`src/status/statusStore.ts` と `statusModel.ts`）。
 混ざると `mise run test:types` が落ちる。ブランド付きの文字列は `string` としてそのまま渡せる。
 
-## まだモデルになっていない所
+## どこで読んでいるか
 
-前からある読み方は `oxlint-suppressions.json` の `outside-data/read-with-model` に数がある。**減らすだけで、増やさない。**
-lint が見つけるのは JSON と TOML の読み取りだけなので、次の入口は人が見る: 環境変数、CLI の引数、URL の引数、`postMessage`、
-`import()` で読む設定ファイル。
+JSON と TOML の読み取りには、`src/` にも `packages/` にも残っていない。**`oxlint-suppressions.json` に足さない。**
+lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザーの側の入口は、次の所から読む … レビュー
+
+| 入口                                     | 読む所                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| アドレスの引数                           | `src/client/urlQuery.ts` の `managerQuery`・`previewQuery`           |
+| 画面とキャンバスのあいだの `postMessage` | `src/client/channel.ts` の `listenTo…`（モデルは `channelModel.ts`） |
+| 画面の設定（`localStorage`）             | `src/client/manager/store.ts` の `store`。項目ごとのモデルの表がある |
+| ほかの `localStorage`                    | `src/client/stored.ts` の `readStored`                               |
+| ページに書いてある設定                   | `src/client/manager/pageConfig.ts` の `pageConfig`                   |
+| 開発サーバーからのメッセージ             | `src/client/manager/serverMessages.ts`                               |
+
+メッセージは、捨てると相手が待ち続ける。id やイベントの名前が合わないものだけを捨て、おまけの項目は落として先へ進む。
+
+設定ファイル・CLI の引数・`.env` と環境変数は `src/options/configModels.ts`・`src/cli/cliValues.ts`・`src/frameworks/env.ts`。
+`package.json` は `src/bundler/packageJson.ts`（読む項目だけのモデルを `packageFile` に渡す）。Soroe が自分で書いて読み直すもの（コンパイルのキャッシュ、
+別のプロセスへ渡す環境変数と引数）も、同じようにモデルで読む。キャッシュは、合わなければ作り直す。
+AI 向けの道具（`soroe tools`・`/mcp`）の引数は、`defineTool`（`src/tools/toolset.ts`）に渡す引数の `model`。
+
+`packages/` のアドオンは Soroe の `src/` を読めないので、npm の `valibot` を自分の `dependencies` に入れ、モデルを `src/model/` に置く
+（`addon-baseline`・`addon-compose`・`addon-flow`）。`text`・`amount` も、そこの `values.ts` に要る分だけ書く。`*.screen.json` と `*.flow.json` は
+人が書くファイルなので、モデルに文を書いて、どこがどう違うかをエラーに出す。

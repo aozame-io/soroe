@@ -3,8 +3,10 @@
  * components and docs pages, following their `$ref`s into `services/`. Takes the version-1 layout
  * Storybook 11 and soroe write, and the older inline one (no `$ref`s).
  */
-import { isRecord } from '../guards';
 import { COMPONENTS_MANIFEST, DOCS_MANIFEST } from '../manifest/paths';
+import { Table } from '../model/lists';
+import { read as readAs, readJson } from '../model/read';
+import { DocgenModel, Entry, Names, PageModel, Reference, StoryModel } from './manifestModel';
 
 export type Story = {
   id?: string | undefined;
@@ -56,16 +58,15 @@ export type Catalog = { components: Component[]; docs: DocEntry[] };
 /** Path (from the catalog's root, like `manifests/components.json`) → its text, if it exists. */
 export type ManifestReader = (path: string) => Promise<string | undefined>;
 
-const text = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
-
-function parse(source: string | undefined, path: string): unknown {
+function parse(source: string | undefined, path: string): Record<string, unknown> | undefined {
   if (source === undefined) return undefined;
-  try {
-    return JSON.parse(source);
-  } catch (error) {
-    throw new Error(`${path} is not valid JSON`, { cause: error });
-  }
+  const found = readJson(Table, source);
+  if (found === undefined) throw new Error(`${path} is not valid JSON, or no object`);
+  return found;
 }
+
+/** An object as it is, and nothing of any other value. */
+const table = (value: unknown): Record<string, unknown> => readAs(Table, value) ?? {};
 
 /** A path that stays in the catalog's folder: no root, host or scheme, and no step up. */
 const isInside = (path: string): boolean =>
@@ -73,75 +74,45 @@ const isInside = (path: string): boolean =>
 
 /** Follows `{ $ref: '../services/x.json#/a/b' }` (relative to `manifests/`); other values as is. */
 async function deref(value: unknown, read: ManifestReader): Promise<unknown> {
-  if (!isRecord(value) || typeof value['$ref'] !== 'string') return value;
-  const [file = '', pointer = ''] = value['$ref'].split('#');
+  const reference = readAs(Reference, value);
+  if (reference === undefined) return value;
+  const [file = '', pointer = ''] = reference.$ref.split('#');
   // the URL encodes what is not ASCII (`部品-button.json`); the reader takes the file's own name
   const path = decodeURIComponent(new URL(file, 'file:///manifests/').pathname.slice(1));
   // a catalog that is not ours wrote this: decoded, it must not name a place outside the catalog
   if (!isInside(path)) return undefined;
-  let node = parse(await read(path), path);
+  let node: unknown = parse(await read(path), path);
   pointer
     .split('/')
     .filter(Boolean)
     .forEach((key) => {
-      node = isRecord(node)
-        ? node[decodeURIComponent(key.replaceAll('~1', '/').replaceAll('~0', '~'))]
-        : undefined;
+      node = table(node)[decodeURIComponent(key.replaceAll('~1', '/').replaceAll('~0', '~'))];
     });
   return node;
 }
 
-function story(value: unknown): Story | undefined {
-  if (!isRecord(value) || typeof value['name'] !== 'string') return undefined;
-  return {
-    id: text(value['id']),
-    name: value['name'],
-    description: text(value['description']),
-    summary: text(value['summary']),
-    snippet: text(value['snippet']),
-  };
-}
-
 async function docEntry(value: unknown, read: ManifestReader): Promise<DocEntry | undefined> {
-  if (!isRecord(value) || typeof value['id'] !== 'string') return undefined;
-  const mdx = await deref(value['mdx'], read);
-  const merged = isRecord(mdx) ? { ...mdx, ...value } : value;
-  return {
-    id: value['id'],
-    name: text(merged['name']) ?? value['id'],
-    path: text(merged['path']),
-    title: text(merged['title']),
-    summary: text(merged['summary']),
-    content: text(merged['content']) ?? (isRecord(mdx) ? text(mdx['content']) : undefined),
-  };
+  const entry = readAs(Entry, value);
+  if (entry === undefined) return undefined;
+  const mdx = readAs(PageModel, await deref(entry['mdx'], read));
+  const page = { ...mdx, ...readAs(PageModel, entry) };
+  return { ...page, id: entry.id, name: page.name ?? entry.id };
 }
 
-function tags(value: unknown): Record<string, string[]> | undefined {
-  if (!isRecord(value)) return undefined;
-  const out: Record<string, string[]> = {};
-  Object.entries(value).forEach(([k, v]) => {
-    out[k] = Array.isArray(v) ? v.map(String) : [String(v)];
-  });
-  return out;
-}
+/** The keys that `DocgenModel` checks: a value that did not fit must not stay beside them. */
+const UNCHECKED = {
+  description: undefined,
+  summary: undefined,
+  import: undefined,
+  apiDescription: undefined,
+  jsDocTags: undefined,
+  error: undefined,
+};
 
 /** The parts of a component's docgen that the tools print, checked. */
-function described(value: unknown, name: string): Subcomponent {
-  const v = isRecord(value) ? value : {};
-  const { error } = v;
-  return {
-    ...v,
-    name: text(v['name']) ?? name,
-    description: text(v['description']),
-    summary: text(v['summary']),
-    import: text(v['import']),
-    apiDescription: text(v['apiDescription']),
-    jsDocTags: tags(v['jsDocTags']),
-    error:
-      isRecord(error) && typeof error['message'] === 'string'
-        ? { name: text(error['name']) ?? 'Error', message: error['message'] }
-        : undefined,
-  };
+function described(value: Record<string, unknown>, name: string): Subcomponent {
+  const docgen = readAs(DocgenModel, value);
+  return { ...value, ...UNCHECKED, ...docgen, name: docgen?.name ?? name };
 }
 
 /** What to read of a catalog; everything by default. */
@@ -163,45 +134,40 @@ const readerOf = (
   outer: ManifestReader,
   reader: ManifestReader,
   want: Want | undefined,
-): ManifestReader => (isRecord(page) && page['id'] === want?.entry ? reader : outer);
+): ManifestReader => (table(page)['id'] === want?.entry ? reader : outer);
 
 async function component(
   value: unknown,
   reader: ManifestReader,
   want: Want | undefined,
 ): Promise<Component | undefined> {
-  if (!isRecord(value) || typeof value['id'] !== 'string') return undefined;
-  const { docgen, stories, docs, ...rest } = value;
-  const read = want === undefined || want.entry === value['id'] ? reader : skip;
+  const entry = readAs(Entry, value);
+  if (entry === undefined) return undefined;
+  const { docgen, stories, docs, id, ...rest } = entry;
+  const read = want === undefined || want.entry === id ? reader : skip;
   const [gen, storyDocs] = await Promise.all([
     deref(docgen, read),
     deref(stories, want?.stories === true ? reader : read),
   ]);
-  const merged: Record<string, unknown> = { ...(isRecord(gen) ? gen : {}), ...rest };
-  const storyList =
-    isRecord(storyDocs) && !Array.isArray(storyDocs) ? storyDocs['stories'] : stories;
-  if (isRecord(storyDocs) && merged['import'] === undefined) merged['import'] = storyDocs['import'];
-  const rawStories = Array.isArray(storyList)
-    ? storyList
-    : isRecord(storyList)
-      ? Object.values(storyList)
-      : [];
-  const pages = isRecord(docs)
-    ? await Promise.all(
-        Object.values(docs).map((d) => docEntry(d, readerOf(d, read, reader, want))),
-      )
-    : [];
+  const merged: Record<string, unknown> = { ...table(gen), ...rest };
+  const storyFile = readAs(Table, storyDocs);
+  const storyList = storyFile === undefined ? stories : storyFile['stories'];
+  merged['import'] ??= storyFile?.['import'];
+  const rawStories = Array.isArray(storyList) ? storyList : Object.values(table(storyList));
+  const pages = await Promise.all(
+    Object.values(table(docs)).map((d) => docEntry(d, readerOf(d, read, reader, want))),
+  );
   const found = pages.filter((p) => p !== undefined);
-  const subs = isRecord(merged['subcomponents'])
-    ? Object.entries(merged['subcomponents']).map(([k, v]) => [k, described(v, k)] as const)
-    : [];
+  const subs = Object.entries(table(merged['subcomponents'])).map(
+    ([k, v]) => [k, described(table(v), k)] as const,
+  );
   const names = merged['subcomponentNames'];
   return {
-    ...described(merged, value['id']),
-    id: value['id'],
-    subcomponentNames: Array.isArray(names) ? names.map(String) : subs.map(([name]) => name),
+    ...described(merged, id),
+    id,
+    subcomponentNames: names === undefined ? subs.map(([name]) => name) : readAs(Names, names),
     subcomponents: subs.length > 0 ? Object.fromEntries(subs) : undefined,
-    stories: rawStories.map(story).filter((s) => s !== undefined),
+    stories: rawStories.map((s) => readAs(StoryModel, s)).filter((s) => s !== undefined),
     docs: found.length > 0 ? Object.fromEntries(found.map((d) => [d.id, d])) : undefined,
   };
 }
@@ -214,19 +180,13 @@ export async function loadCatalog(read: ManifestReader, want?: Want): Promise<Ca
   ]);
   const components = parse(componentsText, COMPONENTS_MANIFEST);
   const docs = parse(docsText, DOCS_MANIFEST);
-  const componentMap = isRecord(components) ? components['components'] : undefined;
-  const docMap = isRecord(docs) ? docs['docs'] : undefined;
   const page = want === undefined ? read : skip;
   const [c, d] = await Promise.all([
     Promise.all(
-      Object.values(isRecord(componentMap) ? componentMap : {}).map((v) =>
-        component(v, read, want),
-      ),
+      Object.values(table(components?.['components'])).map((v) => component(v, read, want)),
     ),
     Promise.all(
-      Object.values(isRecord(docMap) ? docMap : {}).map((v) =>
-        docEntry(v, readerOf(v, page, read, want)),
-      ),
+      Object.values(table(docs?.['docs'])).map((v) => docEntry(v, readerOf(v, page, read, want))),
     ),
   ]);
   return {

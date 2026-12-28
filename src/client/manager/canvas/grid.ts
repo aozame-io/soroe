@@ -35,8 +35,8 @@ import { previewSrc } from '../urlParams';
 
 const SIZES: readonly GridSize[] = ['s', 'm', 'l'];
 
-const chosenSize = (): GridSize => SIZES.find((size) => size === store.get('gridSize')) ?? 'm';
-const chosenOf = (): GridOf => (store.get('gridOf') === 'stories' ? 'stories' : 'components');
+const chosenSize = (): GridSize => store.get('gridSize') ?? 'm';
+const chosenOf = (): GridOf => store.get('gridOf') ?? 'components';
 
 let frames: GridFrames | undefined;
 
@@ -63,7 +63,7 @@ function shownNow(of: GridOf, group: string): Shown {
 /** The toolbar's zoom: the next larger or smaller cells, or the usual ones. */
 export function resizeGrid(by: 1 | 0 | -1): void {
   const at = by === 0 ? SIZES.indexOf('m') : SIZES.indexOf(chosenSize()) + by;
-  choose('gridSize', SIZES[at] ?? chosenSize());
+  chooseSize(SIZES[at] ?? chosenSize());
 }
 
 function openGrid(app: App, group = ''): void {
@@ -143,8 +143,13 @@ export function renderGrid(app: App): void {
   if (onGrid()) renderPage();
 }
 
-function choose(key: 'gridOf' | 'gridSize', value: string): void {
-  store.set(key, value);
+function chooseOf(of: GridOf): void {
+  store.set('gridOf', of);
+  renderPage();
+}
+
+function chooseSize(size: GridSize): void {
+  store.set('gridSize', size);
   renderPage();
 }
 
@@ -165,8 +170,8 @@ export function registerGrid(app: App): void {
       of,
       size: chosenSize(),
       group,
-      onOf: (next) => choose('gridOf', next),
-      onSize: (next) => choose('gridSize', next),
+      onOf: chooseOf,
+      onSize: chooseSize,
       onGroup: (next) => openGrid(app, next),
       onOpen: (id) => app.select(id),
       onCells,

@@ -1,0 +1,41 @@
+/*
+ * Soroe の画面の、ライトの色（cool gray）。Najimu のトークンのうち、ここに書いたものだけを替える。
+ * scripts/vendor/najimu.ts が vendor/ui/tokens.css の終わりに足す。部品は Najimu のまま使う。
+ *
+ * サイドバーとパネルは灰色、ツールバーは少し明るい灰色で、ストーリーの背景と入力欄は白。背景を濃くした分だけ、文字と線も濃い。
+ * 明るさの差は tests/ui/base/palette.test.ts が見る。同じ値が src/theming.ts（公開しているテーマ）と
+ * src/request/reportStyle.ts にもあり、ずれると試験が落ちる。
+ *
+ * `:root` だけだと、うしろにある分ダークの値にも勝ってしまうので、テーマの付いた `:root` には効かせない。
+ */
+:root:not([data-soroe-theme]),
+[data-soroe-theme="light"],
+[data-soroe-theme="system"] {
+  --soroe-bg: #e2e7ee;
+  --soroe-bar-bg: #edf0f5;
+  --soroe-surface-hover: #d5dbe4;
+  --soroe-border: #c5ccd7;
+  --soroe-text-muted: #3c434e;
+  --soroe-accent: #5050c0;
+  --soroe-input-border: #737a85;
+  --soroe-switch-off: #737a85;
+  --soroe-danger: #821932;
+  --soroe-success: #064e2d;
+  --soroe-warning: #5d3d00;
+  --soroe-code-comment: #3c434e;
+  --soroe-code-string: #064e2d;
+  --soroe-code-keyword: #5719ab;
+  --soroe-code-number: #6a3500;
+  --soroe-code-tag: #821932;
+  --soroe-code-attr: #154183;
+}
+
+/* パネル・設定・一覧の背景。ライトの標準の色だけサイドバーと同じ灰色で、ダークと独自のテーマではカードと同じ（src/theming.ts） */
+:root {
+  --soroe-panel-bg: var(--soroe-surface);
+}
+
+:root:not([data-soroe-theme]),
+:root[data-soroe-theme="light"] {
+  --soroe-panel-bg: var(--soroe-bg);
+}

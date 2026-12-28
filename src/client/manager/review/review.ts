@@ -10,7 +10,7 @@
 import { jsx, render } from '#preact';
 import { h, toggleClass } from '#ui';
 
-import { read, readBody } from '../../../model/read';
+import { readBody } from '../../../model/read';
 import { ReviewState, type ChangedStories } from '../../../options/reviews';
 import { t } from '../../i18n';
 import { icon } from '../../icons';
@@ -22,10 +22,8 @@ import { syncUrl } from '../url';
 import {
   changesOf,
   loadChangedStories,
-  markSeen,
   NO_LIST,
   reviewOf,
-  seenStories,
   type ChosenList,
   type Review,
 } from './changedStories';
@@ -108,8 +106,6 @@ function openSlot(app: App, index: number): void {
   const target = slots()[index];
   if (target === undefined) return;
   slot = index;
-  const changed = changedNow();
-  if (changed !== undefined) markSeen(changed, target.storyId);
   app.select(target.storyId);
 }
 
@@ -183,7 +179,6 @@ function view(app: App): ReviewView {
         : {
             shared: changed.shared,
             unreachable: changed.unreachable,
-            seen: seenStories(changed),
           },
     loading: config.review && changed === undefined,
     pending: review.pending !== null,
@@ -256,9 +251,7 @@ async function showChanged(): Promise<void> {
 }
 
 /** A `review` message of the dev server: the review changed. */
-export function onReviewMessage(msg: Record<string, unknown>): void {
-  const next = read(ReviewState, msg['review']);
-  if (next === undefined) return;
+export function onReviewMessage(next: ReviewState): void {
   const before = review.current?.createdAt;
   review = next;
   // a different review: the story opened from the old one is no longer part of it

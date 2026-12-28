@@ -5,6 +5,11 @@
  */
 import { isAbsolute, relative, resolve } from 'node:path';
 
+import { object, optional } from '#vendor/valibot.js';
+
+import { Path, Word } from '../model/names';
+import { read } from '../model/read';
+import { text } from '../model/text';
 import { packageComponentDoc } from './packages';
 
 export const PACKAGE_DOCGEN_ENDPOINT = '/__soroe/docgen';
@@ -26,19 +31,24 @@ export function packageQueryUrl(q: PackageQuery): string {
 /** Docgen read so far, by query (packages don't change while the server runs). */
 const docs = new Map<string, ReturnType<typeof packageComponentDoc>>();
 
-function docFor(root: string, params: URLSearchParams): ReturnType<typeof packageComponentDoc> {
-  const dir = resolve(root, params.get('from') ?? '');
+const Query = object({
+  spec: Path,
+  name: Word,
+  member: optional(Word),
+  /** Empty: the root itself. */
+  from: text('Folder', { min: 0, max: 4096 }),
+});
+
+function docFor(root: string, search: URLSearchParams): ReturnType<typeof packageComponentDoc> {
+  const query = read(Query, Object.fromEntries(search));
+  if (query === undefined) return undefined;
+  const { spec, name, member, from } = query;
+  const dir = resolve(root, from);
   // only folders of the project are looked up from
   const rel = relative(root, dir);
   if (rel.startsWith('..') || isAbsolute(rel)) return undefined;
-  const key = params.toString();
-  if (!docs.has(key)) {
-    const member = params.get('member') ?? undefined;
-    docs.set(
-      key,
-      packageComponentDoc(params.get('spec') ?? '', params.get('name') ?? '', dir, member),
-    );
-  }
+  const key = JSON.stringify([spec, name, member, from]);
+  if (!docs.has(key)) docs.set(key, packageComponentDoc(spec, name, dir, member));
   return docs.get(key);
 }
 

@@ -8,18 +8,25 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 
+import { check, pipe, transform } from '#vendor/valibot.js';
+
 import { serveDir, serverUrl } from '../build/serveStatic';
 import { buildStatic } from '../build/static';
 import type { StoryResult } from '../client/preview/recorder';
 import { isRecord } from '../guards';
+import { Table } from '../model/lists';
+import { Path, StoryId } from '../model/names';
+import { read } from '../model/read';
+import { text } from '../model/text';
 import { openView } from '../runner/runnerPage';
 import { withTimeout } from '../timeout';
 import type { IndexEntry } from '../types';
 import { capture, prepare, setViewport } from '../visual/visualCapture';
-import { toViewport, type Viewport } from '../visual/visualSettings';
-import { formatAxTree, isAxNodes, MAX_HTML, STORY_HTML } from './inspectPage';
+import { ViewportModel } from '../visual/visualModel';
+import type { Viewport } from '../visual/visualSettings';
+import { AxTree, formatAxTree, MAX_HTML, STORY_HTML } from './inspectPage';
 import { findStoryIds } from './storyIds';
-import type { Project, Tool, ToolContext, Toolset } from './toolset';
+import { defineTool, type Project, type Tool, type ToolContext, type Toolset } from './toolset';
 
 const TIMEOUT = 15_000;
 
@@ -49,12 +56,18 @@ async function withBrowser<T>(
 // One browser at a time: inspecting is for one story, not a batch.
 let queue: Promise<unknown> = Promise.resolve();
 
+type Input = {
+  storyId: StoryId;
+  args: Record<string, unknown> | undefined;
+  globals: Record<string, unknown> | undefined;
+  viewport: Viewport | undefined;
+};
+
 async function show(
   project: Project,
-  input: Record<string, unknown>,
+  { storyId, args = {}, globals = {}, viewport }: Input,
   use: (shown: Shown) => Promise<Result>,
 ): Promise<Result> {
-  const storyId = typeof input['storyId'] === 'string' ? input['storyId'] : '';
   const entries = Object.values(project.index.entries);
   const [found] = findStoryIds(project.root, entries, [{ storyId }]);
   if (found === undefined || 'errorMessage' in found || found.entry.type !== 'story') {
@@ -64,9 +77,6 @@ async function show(
         : `\`${storyId}\` is a docs page, not a story.`;
     return { ok: false, markdown: message, data: { error: message } };
   }
-  const viewport = toViewport(input['viewport']);
-  const args = isRecord(input['args']) ? input['args'] : {};
-  const globals = isRecord(input['globals']) ? input['globals'] : {};
   const previous = queue;
   const done = Promise.withResolvers<undefined>();
   queue = done.promise;
@@ -107,28 +117,43 @@ function heading({ entry, result }: Shown): string {
   return `# ${entry.title} / ${entry.name} (\`${entry.id}\`)\n\n${state}`;
 }
 
+/** `375x667`, or a width alone. */
+const PageSize = pipe(
+  text('PageSize', { min: 1, max: 100 }),
+  check(
+    (size) => /^\d+(?:x\d+)?$/u.test(size),
+    'expected a size such as `375x667`, or a width in pixels',
+  ),
+  transform((size): unknown => (/^\d+$/u.test(size) ? Number(size) : size)),
+  ViewportModel,
+);
+
 const STORY_ARGS = {
   storyId: {
     type: 'string',
     required: true,
+    model: StoryId,
     description: 'The id of the story (from the docs or stories tools).',
   },
   args: {
     type: 'object',
+    model: Table,
     description:
       'Args to render the story with, on top of its own (`{ "disabled": true }`): try a state without writing a story.',
   },
   globals: {
     type: 'object',
+    model: Table,
     description: 'Globals to render with, such as `{ "theme": "dark" }` or `{ "locale": "ja" }`.',
   },
   viewport: {
     type: 'string',
+    model: PageSize,
     description: 'Size of the page, `375x667` or a width in pixels (default 1024x768).',
   },
 } as const satisfies Tool['args'];
 
-const dom: Tool = {
+const dom = defineTool({
   name: 'dom',
   title: 'Show the HTML of a story',
   description: () =>
@@ -150,9 +175,9 @@ const dom: Tool = {
         data: { storyId: shown.entry.id, result: shown.result, html: all },
       };
     }),
-};
+});
 
-const a11yTree: Tool = {
+const a11yTree = defineTool({
   name: 'a11y-tree',
   title: 'Show the accessibility tree of a story',
   description: () =>
@@ -162,21 +187,21 @@ const a11yTree: Tool = {
     show(await ctx.project(), input, async (shown) => {
       await shown.view.cdp('Accessibility.enable');
       const raw: unknown = await shown.view.cdp('Accessibility.getFullAXTree');
-      const tree = isAxNodes(raw) ? formatAxTree(raw.nodes) : '';
+      const tree = formatAxTree(read(AxTree, raw)?.nodes ?? []);
       const markdown = `${heading(shown)}\n\n${tree === '' ? 'The page has no accessible content.' : `\`\`\`\n${tree}\n\`\`\``}`;
       return { ok: true, markdown, data: { storyId: shown.entry.id, result: shown.result, tree } };
     }),
-};
+});
 
 const OUTSIDE = Symbol('outside the project');
 
 function screenshotPath(
   ctx: ToolContext,
-  path: unknown,
+  path: string | undefined,
   id: string,
   root: string,
 ): string | typeof OUTSIDE | undefined {
-  if (typeof path === 'string') {
+  if (path !== undefined) {
     const file = resolve(root, path);
     // An agent over MCP acts on what it read, which may be someone else's text: it writes inside
     // the project only. On the command line the user chose the path.
@@ -188,7 +213,7 @@ function screenshotPath(
   return ctx.transport === 'cli' ? join(tmpdir(), 'soroe-screenshots', `${id}.png`) : undefined;
 }
 
-const screenshot: Tool = {
+const screenshot = defineTool({
   name: 'screenshot',
   title: 'Take a screenshot of a story',
   description: () =>
@@ -197,21 +222,22 @@ const screenshot: Tool = {
     ...STORY_ARGS,
     path: {
       type: 'string',
+      model: Path,
       description:
         'Where to save the PNG (relative to the project). Over MCP, only when given, and only a `.png` inside the project.',
     },
   },
   run: async (input, ctx) => {
     const project = await ctx.project();
-    if (screenshotPath(ctx, input['path'], '', project.root) === OUTSIDE) {
-      const markdown = `\`path\` must be a \`.png\` file inside the project, got \`${String(input['path'])}\`.`;
+    if (screenshotPath(ctx, input.path, '', project.root) === OUTSIDE) {
+      const markdown = `\`path\` must be a \`.png\` file inside the project, got \`${input.path ?? ''}\`.`;
       return { ok: false, markdown, data: { error: markdown } };
     }
     return show(project, input, async (shown) => {
       const { area } = await prepare(shown.view, {});
       const png = await capture(shown.view, area, shown.viewport);
       await shown.view.evaluate('globalThis.__SOROE__.endCapture()');
-      const found = screenshotPath(ctx, input['path'], shown.entry.id, project.root);
+      const found = screenshotPath(ctx, input.path, shown.entry.id, project.root);
       const file = found === OUTSIDE ? undefined : found;
       if (file !== undefined) {
         await mkdir(resolve(file, '..'), { recursive: true });
@@ -233,7 +259,7 @@ const screenshot: Tool = {
       };
     });
   },
-};
+});
 
 export const inspectToolset: Toolset = {
   id: 'inspect',

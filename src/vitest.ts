@@ -22,10 +22,13 @@ import { basename, join, relative } from 'node:path';
 import { addonPreviews } from './config/addonEntries';
 import { A11Y_ADDON } from './config/addonResolve';
 import { loadConfig, type ResolvedConfig } from './config/config';
-import { isRecord, stringOr } from './guards';
 import { DATA_STORY_FILES, titleFor } from './indexer/storiesSpec';
 import { storyFilter } from './indexer/storyHot';
+import { log } from './log';
+import { noting } from './model/notes';
+import { read, readJson } from './model/read';
 import { ownPath } from './ownPaths';
+import { VitestOptions, VitestOrder } from './runner/vitestOptions';
 import type { TagFilter } from './story/storyTest';
 import type { Globals } from './types';
 
@@ -151,10 +154,18 @@ export type VitestSettings = {
 };
 
 /** Reads the catalog's config for a Vitest project with its root at `viteRoot`. */
-export async function vitestSettings(
+export function vitestSettings(
   viteRoot: string,
-  options: SoroeTestOptions = {},
+  given: SoroeTestOptions = {},
 ): Promise<VitestSettings> {
+  return settingsOf(viteRoot, given);
+}
+
+async function settingsOf(viteRoot: string, given: unknown): Promise<VitestSettings> {
+  const { result: options = {}, notes } = noting(() => read(VitestOptions, given));
+  notes.forEach((note) => {
+    log.warn(`soroeTest(): ${note}`);
+  });
   const config = await loadConfig(options.cwd ?? viteRoot, { configDir: options.configDir });
   const base = relative(viteRoot, config.root);
   const names = await Promise.all(
@@ -192,10 +203,8 @@ export declare function soroeTest(options?: SoroeTestOptions): SoroeVitePlugin;
 
 // Started by the plugin when Vitest runs in Node: answers on stdout
 if (import.meta.main) {
-  const input: unknown = JSON.parse(process.argv[2] ?? '{}');
-  const { root, options } = isRecord(input) ? input : {};
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 渡すのは bin/vitest.js だけ
-  const settings = await vitestSettings(stringOr(root, process.cwd()), options as SoroeTestOptions);
+  const { root = process.cwd(), options } = readJson(VitestOrder, process.argv[2] ?? '') ?? {};
+  const settings = await settingsOf(root, options ?? {});
   await Bun.write(Bun.stdout, `${SETTINGS_MARK}${JSON.stringify(settings)}`);
   // oxlint-disable-next-line unicorn/no-process-exit -- 設定が開いたままにしたものがあっても終わる
   process.exit(0);

@@ -6,10 +6,14 @@
  */
 import { resolve } from 'node:path';
 
+import { picklist } from '#vendor/valibot.js';
+
 import { type Mode, withVite } from '.';
 import { BuildError, formatLog } from '../bundler/buildError';
 import { loadConfig } from '../config/config';
-import { isRecord, stringOr } from '../guards';
+import { fieldsOf } from '../model/lists';
+import { Path } from '../model/names';
+import { readJson } from '../model/read';
 import { vitePlugin } from './plugin';
 
 /** A worker script with everything it imports, in one file. */
@@ -36,16 +40,18 @@ export async function buildWorker(
   return { code: await script.text(), inputs: [file, ...inputs] };
 }
 
+const Order = fieldsOf({
+  file: Path,
+  root: Path,
+  configDir: Path,
+  mode: picklist(['development', 'production']),
+});
+
 /** Bundles what `input` (JSON) names and sends it to the parent process; prints why it cannot, and gives 1. */
 export async function answer(input: string): Promise<number> {
-  const parsed: unknown = JSON.parse(input);
-  const { file, root, configDir, mode } = isRecord(parsed) ? parsed : {};
+  const { file = '', root = '', configDir, mode = 'development' } = readJson(Order, input) ?? {};
   try {
-    const bundle = await buildWorker(stringOr(file, ''), {
-      root: stringOr(root, ''),
-      configDir: stringOr(configDir),
-      mode: mode === 'production' ? 'production' : 'development',
-    });
+    const bundle = await buildWorker(file, { root, configDir, mode });
     const sent = Promise.withResolvers<unknown>();
     process.send?.(bundle, undefined, undefined, sent.resolve);
     await sent.promise;

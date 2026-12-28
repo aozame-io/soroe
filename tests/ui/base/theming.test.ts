@@ -49,6 +49,16 @@ describe('theming', () => {
     expect(vars['--soroe-bar-bg']).toBe('#eee');
     expect(vars['--soroe-accent']).toBe(themes.light.colorSecondary);
   });
+
+  test('the panel has the background of the theme, and the gray only where the theme names none', () => {
+    const panel = (vars: Parameters<typeof create>[0]): string | undefined =>
+      themeToCssVars(create(vars))['--soroe-panel-bg'];
+    expect(panel({ base: 'light', colorSecondary: '#3fb950' })).toBe(themes.light.appBg);
+    expect(panel({ base: 'light', appContentBg: '#fffbe6' })).toBe('#fffbe6');
+    // White written out, as Storybook themes do, beside a background of their own
+    expect(panel({ base: 'light', appBg: '#f3f6fa', appContentBg: '#ffffff' })).toBe('#ffffff');
+    expect(panel({ base: 'dark' })).toBe(themes.dark.appContentBg);
+  });
 });
 
 describe('sizes of a theme', () => {

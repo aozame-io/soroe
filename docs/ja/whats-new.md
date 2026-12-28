@@ -22,6 +22,35 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-beta.1 より後 {#after-010-beta1}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の動作が変わりました。
+
+- `soroe dev` と `soroe build` は、[設定の使えない値](./api/main-config.md)を、ファイル・項目・理由を添えて警告に出します。これまでは
+  警告なしに無視していました。500 文字より長いタイトルは切り詰めます
+- ストーリーとドキュメントページは、タイトルと名前が 500 文字まで、説明が 20,000 文字までになりました。長いものは切り詰め、
+  `soroe dev` と `soroe build` がファイルとエクスポートの名前を警告に出します。ID とリンクは変わりません
+- `env`、`define`、設定の一覧に合わない値が 1 つあっても、ほかの値は有効なままです
+- `--port` は 0 から 65535 までの整数だけを受け付けます。値の要るオプションに空の値を渡すとエラーになります
+- [AI エージェント向けのツール](./ai/tools.md)はすべての引数を検査し、合わない箇所とその理由を返します。これまでは `stories` に
+  ストーリーを特定できない項目があると、その項目を無視していました
+- `soroeTest()` のオプションと、Next.js のプリセットが読む `next.config` の値も、使えないものは警告に出します
+
+次の機能を外しました。
+
+- `soroe figma pull` と、[デザインパネル](./addons/bundled/design.md)でデザインをストーリーに重ねるスイッチ。デザインは
+  これまでどおりストーリーの隣に表示できます。`figspec` のデザインには `accessToken` が必要です
+- [変わったストーリーの一覧](./sharing/compare.md#the-stories-that-changed)で、開いたストーリーに付いていた「確認済み」の印と、
+  その件数。印は 1 つのブラウザーにしか残らず、どこまでレビューしたかをほかの人には伝えられませんでした
+
+次の不具合を直しました。
+
+- 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
+  下に出る
+- `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
+
 ## 0.1.0-beta.1 {#010-beta1}
 
 0.1.0-alpha.10 から、次の動作が変わりました。
@@ -70,7 +99,7 @@ npm view @soroe/soroe dist-tags
   スクロールする前の位置に写っていた
 - TypeScript 7 だけを入れたプロジェクトで、パッケージの型を props に使う Vue のコンポーネントが、原因の分からないエラーで止まっていた。
   [何を入れればよいか](./get-started/frameworks/vue.md)がエラーに出るようにした
-- フレームを使うストーリーが 1 つもなくなっても、[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) が前に保存したフレームを残していた
+- フレームを使うストーリーが 1 つもなくなっても、`soroe figma pull` が前に保存したフレームを残していた
 
 ## 0.1.0-alpha.9 {#010-alpha9}
 
@@ -112,8 +141,7 @@ npm view @soroe/soroe dist-tags
 
 - [書き出し](./addons/bundled/export.md)のアドオンが増えました。ストーリーやドキュメントページを PNG・WebP・SVG・PDF で、
   ビルドしたカタログを 1 つの ZIP で保存できます
-- [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) で、ストーリーに書いた Figma のフレームを保存できます。
-  デザインパネルはトークンなしでそのフレームを出します
+- `soroe figma pull` で、ストーリーに書いた Figma のフレームを保存できます。デザインパネルはトークンなしでそのフレームを出します（[0.1.0-beta.1 より後](#after-010-beta1)に外しました）
 - [比較](./sharing/compare.md#several-points-in-the-past)の相手に、ブランチや前のリリースなど、過去の時点をいくつも選べます。
   変更のあったストーリーの一覧も時点ごとに出ます
 - テーマで、文字・余白・角丸の[大きさ](./configure/theming.md#sizes)、[アイコンのスタイル](./configure/theming.md#icons)、
@@ -300,8 +328,8 @@ npm view @soroe/soroe dist-tags
   ペン、図形、文字で書き込んだりできます。消しゴムと、元に戻す・やり直すもあります
 - [ピン留めメモ](./addons/bundled/pin-notes.md)。要素を指して直したいことを書き、Markdown でコピーして、プルリクエストや
   AI エージェントに渡せます
-- [デザインをストーリーに重ねる](./addons/bundled/design.md#laying-the-design-over-the-story)。画像や Figma のフレームを、
-  透かすか差分にして、コンポーネントに重ねられます
+- デザインをストーリーに重ねる機能。画像や Figma のフレームを、透かすか差分にして、
+  コンポーネントに重ねられます（[0.1.0-beta.1 より後](#after-010-beta1)に外しました）
 - 表示環境メニューの[大きな文字とブラウザーのズーム](./addons/bundled/devtools.md#text-size-and-browser-zoom)。
   ブラウザーやスマートフォンで選べる段階で再現します
 - `soroe test` が、ダークや別の言語などの[モードごと](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages)に、
@@ -516,4 +544,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 83e98daef664 -->
+<!-- translated from: b979816999b3 -->

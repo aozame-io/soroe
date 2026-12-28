@@ -16,7 +16,11 @@ import { basename, dirname, extname, isAbsolute, join } from 'node:path';
 
 import type { BunPlugin, JavaScriptLoader } from 'bun';
 
-import { isRecord } from '../guards';
+import { boolean, fallback, object, optional } from '#vendor/valibot.js';
+
+import { fieldsOf, listOf } from '../model/lists';
+import { Path } from '../model/names';
+import { readJson } from '../model/read';
 import { ownPath } from '../ownPaths';
 
 export type MockSpec = string | { path: string; spy?: boolean | undefined };
@@ -98,16 +102,6 @@ export async function resolveMocks(
   );
   // A module listed twice keeps its last entry (preview `sb.mock` wins over the config).
   return [...new Map(resolved.map((e) => [e.path, e])).values()];
-}
-
-export function toMockSpecs(value: unknown): MockSpec[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.flatMap((v): MockSpec[] => {
-    if (typeof v === 'string') return [v];
-    if (isRecord(v) && typeof v['path'] === 'string')
-      return [{ path: v['path'], spy: v['spy'] === true }];
-    return [];
-  });
 }
 
 function loaderFor(path: string): JavaScriptLoader {
@@ -229,26 +223,23 @@ export async function runtimeMockPlugin(
 /** Environment variable that hands the mock list to the dev server's bundler plugin (see servePlugin.ts). */
 export const MOCKS_ENV = 'SOROE_MOCKS';
 
+const Mocks = fieldsOf({
+  entries: listOf(
+    object({
+      spec: Path,
+      path: Path,
+      replacement: fallback(optional(Path), undefined),
+      spy: fallback(boolean(), false),
+    }),
+  ),
+  cacheDir: Path,
+});
+
 export function encodeMocks(entries: MockEntry[], cacheDir: string): string {
   return JSON.stringify({ entries, cacheDir });
 }
 
 export function decodeMocks(json: string | undefined): { entries: MockEntry[]; cacheDir: string } {
-  const parsed: unknown = json === undefined || json === '' ? {} : JSON.parse(json);
-  const data = isRecord(parsed) ? parsed : {};
-  const entries = Array.isArray(data['entries'])
-    ? data['entries'].flatMap((e): MockEntry[] =>
-        isRecord(e) && typeof e['path'] === 'string' && typeof e['spec'] === 'string'
-          ? [
-              {
-                spec: e['spec'],
-                path: e['path'],
-                replacement: typeof e['replacement'] === 'string' ? e['replacement'] : undefined,
-                spy: e['spy'] === true,
-              },
-            ]
-          : [],
-      )
-    : [];
-  return { entries, cacheDir: typeof data['cacheDir'] === 'string' ? data['cacheDir'] : '' };
+  const { entries = [], cacheDir = '' } = readJson(Mocks, json ?? '') ?? {};
+  return { entries, cacheDir };
 }

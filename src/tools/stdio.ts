@@ -6,7 +6,7 @@
  */
 import { resolve, sep } from 'node:path';
 
-import { VERSION } from '../build/builder';
+import { VERSION } from '../build/version';
 import type { ManifestReader } from './load';
 import { publishedMcp } from './published';
 

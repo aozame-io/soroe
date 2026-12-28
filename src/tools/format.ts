@@ -2,10 +2,13 @@
  * The Markdown the docs tools print. Same layout as Storybook 11's docs tools (its CLI and
  * `@storybook/mcp`), so agents and skills written for those read soroe's output the same way.
  */
-import { isRecord } from '../guards';
+import type { InferOutput } from '#vendor/valibot.js';
+
 import { docsSummary } from '../manifest/text';
+import { read } from '../model/read';
 import { privateNotice, type Listing } from './docsSources';
 import type { Catalog, Component, DocEntry, Story, Subcomponent } from './load';
+import { PropsModel } from './manifestModel';
 
 /** Stories with code shown in full by `docs show`; the others are listed by name and id. */
 const SHOWN_STORIES = 3;
@@ -23,7 +26,6 @@ type Prop = {
 type Props = { props: [string, Prop][]; typeParams?: string | undefined };
 
 const cut = (s: string, n = SUMMARY_LENGTH): string => (s.length > n ? `${s.slice(0, n)}...` : s);
-const text = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
 
 function shortText(item: {
   summary?: string | undefined;
@@ -34,37 +36,32 @@ function shortText(item: {
   return undefined;
 }
 
+type Docgen = NonNullable<InferOutput<typeof PropsModel>['props']>[string];
+
 /** A react-docgen-typescript / component-meta type: the enum members, else its raw text or name. */
-function typeOf(type: unknown): string | undefined {
-  if (!isRecord(type)) return undefined;
-  const members = Array.isArray(type['value'])
-    ? type['value'].map((m) => (isRecord(m) ? text(m['value']) : undefined))
-    : [];
+function typeOf(type: Docgen['type']): string | undefined {
+  const members = (type?.value ?? []).map((m) => m.value);
   if (members.length > 0 && members.every((m) => m !== undefined)) return members.join(' | ');
-  return text(type['raw']) ?? text(type['name']);
+  return type?.raw ?? type?.name;
 }
 
+const filled = (text: string | undefined): string | undefined => (text === '' ? undefined : text);
+
 function docgenProps(c: Subcomponent): Props | undefined {
-  const doc = c['reactDocgenTypescript'] ?? c['reactComponentMeta'];
-  if (!isRecord(doc)) return undefined;
-  const props = isRecord(doc['props']) ? doc['props'] : {};
-  const typeParams = text(doc['typeParams']);
+  const doc = read(PropsModel, c['reactDocgenTypescript'] ?? c['reactComponentMeta']);
+  if (doc === undefined) return undefined;
+  const { typeParams, props = {} } = doc;
   return {
-    typeParams: typeParams === '' ? undefined : typeParams,
+    typeParams: filled(typeParams),
     props: Object.entries(props).map(([name, p]): [string, Prop] => {
-      if (!isRecord(p)) return [name, {}];
-      const declared = isRecord(p['type']) ? text(p['type']['declared']) : undefined;
-      const description = text(p['description']);
+      const declared = typeParams === undefined ? undefined : filled(p.type?.declared);
       return [
         name,
         {
-          description: description === '' ? undefined : description,
-          type:
-            typeParams !== undefined && declared !== undefined && declared !== ''
-              ? declared
-              : typeOf(p['type']),
-          defaultValue: isRecord(p['defaultValue']) ? text(p['defaultValue']['value']) : undefined,
-          required: typeof p['required'] === 'boolean' ? p['required'] : undefined,
+          description: filled(p.description),
+          type: declared ?? typeOf(p.type),
+          defaultValue: p.defaultValue?.value,
+          required: p.required,
         },
       ];
     }),

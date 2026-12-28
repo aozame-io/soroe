@@ -5,7 +5,7 @@
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { VERSION } from '../build/builder';
+import { VERSION } from '../build/version';
 import { BUILTIN_ADDONS } from '../config/addonResolve';
 import { loadConfig } from '../config/config';
 import { setLogLevel } from '../log';

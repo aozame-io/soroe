@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 import type { TLSOptions } from 'bun';
 
-import { VERSION } from '../build/builder';
+import { VERSION } from '../build/version';
 import { UsageError } from '../bundler/buildError';
 import { isLogLevel, log, LOG_LEVELS, setLogLevel } from '../log';
 import type { Shard } from '../runner/runner';
@@ -45,9 +45,6 @@ ${log.bold('Commands')}
   mcp <url | dir>
                MCP server over stdio for a published or built catalog (soroe mcp --help)
   skills [id]  Instructions for AI agents (soroe skills install: SKILL.md files + AGENTS.md)
-  figma pull   Save the Figma frames that stories name (parameters.design) as SVG files into
-               a static folder, for the Design panel (needs FIGMA_ACCESS_TOKEN; -o <dir>:
-               another folder)
   init         Create a config, preview file and an example story
   init addon [name]
                Create a local addon in addons/<name>/ (manager + preview)

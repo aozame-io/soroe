@@ -65,7 +65,7 @@ const FORBIDDEN: Architecture['forbidden'] = [
     to: ['src/client/manager/**', 'src/client/preview/**', 'src/client/mdx/**'],
     // 同梱のアドオンがいま使っている、画面の中の部品。増やさず、入口（src の直下）に寄せていく
     exceptTo: [
-      'src/client/manager/{ui,store,state,registry,storyOnly,componentChoices,modeLabel}.ts',
+      'src/client/manager/{ui,state,registry,storyOnly,componentChoices,modeLabel}.ts',
       'src/story/hub.ts',
       'src/client/mdx/{jsx-runtime,scope}.ts',
     ],
@@ -145,7 +145,6 @@ const LAYERS: LayerRules = {
     'visual',
     'config',
     'review',
-    'figma',
     'build',
     'runner',
     'testWidget',

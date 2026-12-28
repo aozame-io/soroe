@@ -18,7 +18,6 @@ import type { BunPlugin } from 'bun';
 
 import { pluginRoot } from '../../bundler/pluginRoot';
 import { setupSingleCopy } from '../../bundler/singleCopy';
-import { isRecord } from '../../guards';
 import { log } from '../../log';
 import { ownPath, PACKAGE_ROOT } from '../../ownPaths';
 import { setSassOptions } from '../../styles/sass';
@@ -33,7 +32,8 @@ import { imageSize } from './imageSize';
 import { setupMdxImports } from './mdxImports';
 import { sheetKey } from './mocks/font';
 import type { Settings } from './mocks/settings';
-import { nextConfig, nextSettings, type ImageFilter, type NextConfig } from './nextConfig';
+import { nextConfig, nextSettings, type ImageFilter } from './nextConfig';
+import type { NextConfig } from './nextModel';
 import { setupStyledJsx } from './styledJsx';
 
 /** `next/*` module → its stand-in in `./mocks`. */
@@ -137,12 +137,11 @@ async function imageModule(file: string): Promise<string> {
 
 /** The `next.config` values the mocks use (`./mocks/settings`). */
 function mockSettings(config: NextConfig): Settings {
-  const { basePath, publicRuntimeConfig } = config;
   return {
-    basePath: typeof basePath === 'string' ? basePath : '',
-    trailingSlash: config['trailingSlash'] === true,
-    skipTrailingSlashRedirect: config['skipTrailingSlashRedirect'] === true,
-    publicRuntimeConfig: isRecord(publicRuntimeConfig) ? publicRuntimeConfig : undefined,
+    basePath: config.basePath ?? '',
+    trailingSlash: config.trailingSlash === true,
+    skipTrailingSlashRedirect: config.skipTrailingSlashRedirect === true,
+    publicRuntimeConfig: config.publicRuntimeConfig,
   };
 }
 
@@ -152,8 +151,7 @@ export function imageFilter(
   config: NextConfig,
   { includeFiles, excludeFiles }: ImageFilter = {},
 ): (file: string) => boolean {
-  const { images } = config;
-  if (isRecord(images) && images['disableStaticImages'] === true) return () => false;
+  if (config.images?.disableStaticImages === true) return () => false;
   const matcher = (patterns: string | string[]): ((file: string) => boolean) => {
     // A relative pattern starts at the project root, as in Vite
     const globs = [patterns].flat().map((p) => new Bun.Glob(resolve(root, p)));
@@ -170,7 +168,7 @@ const nextPlugin: BunPlugin = {
     setupSingleCopy(build);
     const root = pluginRoot(build);
     const config = nextConfig(root);
-    if (isRecord(config['sassOptions'])) setSassOptions(root, config['sassOptions']);
+    if (config.sassOptions !== undefined) setSassOptions(root, config.sassOptions);
     setupStyledJsx(build, root);
     setupMdxImports(build, root);
     const settingsFile = mock('settings');

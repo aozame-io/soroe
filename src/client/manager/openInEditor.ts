@@ -2,13 +2,18 @@
  * "Open in editor" (dev server only), as Storybook's: the server opens the story file in the user's
  * editor (`Bun.openInEditor`: `$VISUAL` / `$EDITOR`, or `[debug] editor` in bunfig.toml).
  */
-import { isRecord } from '../../guards';
+import { nullable, object } from '#vendor/valibot.js';
+
+import { ShownDescription } from '../../model/names';
+import { readBody } from '../../model/read';
 import { t } from '../i18n';
 import { refEntryOf } from './sidebar/refs';
 import { config, state } from './state';
 import { notify } from './ui';
 
 const OPEN_IN_EDITOR_ENDPOINT = '/__soroe/open-in-editor';
+/** `null`: the editor was asked to open the file. */
+const Answer = object({ error: nullable(ShownDescription) });
 
 export type OpenInEditorPayload = { file: string; line?: number; column?: number };
 export type OpenInEditorResult = OpenInEditorPayload & { error: string | null };
@@ -20,9 +25,8 @@ async function request(payload: OpenInEditorPayload): Promise<string | null> {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const body: unknown = await res.json().catch(() => undefined);
-    const reported = isRecord(body) ? body['error'] : undefined;
-    if (typeof reported === 'string') return reported;
+    const answer = await readBody(Answer, res);
+    if (typeof answer?.error === 'string') return answer.error;
     return res.ok ? null : `HTTP ${res.status}`;
   } catch (error) {
     return String(error);

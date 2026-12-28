@@ -41,6 +41,5 @@ export function setNavWidth(px: number): void {
 }
 
 export function applyNavSize(configured: number | undefined): void {
-  const stored = store.get('navSize');
-  setNavWidth(typeof stored === 'number' ? stored : (configured ?? DEFAULT_NAV));
+  setNavWidth(store.get('navSize') ?? configured ?? DEFAULT_NAV);
 }

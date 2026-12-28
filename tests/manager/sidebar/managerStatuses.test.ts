@@ -114,7 +114,7 @@ describe('status filters', () => {
       included: ['status-value:new'],
       excluded: ['status-value:affected'],
     });
-    expect(parseStatusesParam(null)).toEqual({ included: [], excluded: [] });
+    expect(parseStatusesParam(undefined)).toEqual({ included: [], excluded: [] });
     await api.setAllStatusFilters(['status-value:error'], ['status-value:affected']);
     expect(statusesParam()).toBe('error;!related');
     await api.resetStatusFilters();

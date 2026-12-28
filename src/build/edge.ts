@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { BuildError } from '../bundler/buildError';
 import type { ResolvedConfig } from '../config/config';
 import { ownPath } from '../ownPaths';
-import { VERSION } from './builder';
+import { VERSION } from './version';
 
 export const MCP_HOSTS = ['cloudflare'] as const;
 export type McpHost = (typeof MCP_HOSTS)[number];

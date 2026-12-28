@@ -59,6 +59,10 @@ export default defineConfig({
 
 框架预设（`nextjs()`、`nuxt()`、`sveltekit()`、`astro()`）返回部分配置，可以展开到你的配置中。
 
+不符合要求的值会被忽略，其余配置照常生效。对每个被忽略的值，`soroe dev` 和 `soroe build` 都会发出警告，说明文件、选项和原因，例如
+`soroe.config.ts: port was ignored: 70000 is more than 65535`。标题最多 500 个字符，超出时会被截断，并同样发出警告，例如
+`soroe.config.ts: title has 612 characters and was cut to 500`。
+
 ## 安全 {#security}
 
 与 Storybook 一样，只有开发服务器自己的页面和 `localhost` 上的页面才能在 frame 中显示它，这样你访问的网站就无法在隐藏的 frame 中打开你的本地目录。如果需要让其他
@@ -154,4 +158,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 75f3784facc9 -->
+<!-- translated from: 642522033c4e -->

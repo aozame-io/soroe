@@ -2,17 +2,15 @@
 import type { BunPlugin } from 'bun';
 
 import { withVite } from '.';
-import { VITE_ENV } from '../bundler/devBunfig';
+import { VITE_ENV, viteSettings } from '../bundler/devBunfig';
 import { loadConfig } from '../config/config';
-import { isRecord, stringOr } from '../guards';
 import { setupVite } from './plugin';
 
 const plugin: BunPlugin = {
   name: 'soroe:vite',
   async setup(build) {
-    const settings: unknown = JSON.parse(process.env[VITE_ENV] ?? '{}');
-    const { root, configDir } = isRecord(settings) ? settings : {};
-    const config = await loadConfig(stringOr(root), { configDir: stringOr(configDir) });
+    const { root, configDir } = viteSettings(process.env[VITE_ENV]);
+    const config = await loadConfig(root, { configDir });
     const { vite } = await withVite(config, 'development');
     if (vite !== undefined) setupVite(build, vite, config);
   },

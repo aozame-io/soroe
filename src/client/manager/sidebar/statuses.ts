@@ -8,7 +8,7 @@ import { state } from '../state';
 import { internal_fullStatusStore as fullStatusStore } from '../statusApi';
 export type StatusSelection = { included: StatusValue[]; excluded: StatusValue[] };
 
-export function parseStatusesParam(param: string | null): StatusSelection {
+export function parseStatusesParam(param: string | undefined): StatusSelection {
   const out: StatusSelection = { included: [], excluded: [] };
   (param ?? '').split(';').forEach((raw) => {
     const excluded = raw.startsWith('!');

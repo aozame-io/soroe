@@ -49,10 +49,13 @@ const readWithModel: Rule = {
   }),
 };
 
+/** `src/` は同梱した写しから、`packages/` は npm のものから読む */
+const SOURCES = new Set<unknown>(['#vendor/valibot.js', 'valibot']);
+
 const namedValues: Rule = {
   create: (context) => ({
     ImportDeclaration(node) {
-      if (node.source?.value !== '#vendor/valibot.js') return;
+      if (!SOURCES.has(node.source?.value)) return;
       node.specifiers
         ?.filter((s) => s.imported?.name === 'string' || s.imported?.name === 'number')
         .forEach((specifier) => {

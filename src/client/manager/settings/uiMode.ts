@@ -25,8 +25,7 @@ export const isColorMode = (value: unknown): value is ColorMode =>
 export function chosenMode(): ColorMode | undefined {
   const { uiMode } = registry();
   if (uiMode !== undefined) return uiMode.chosen();
-  const stored = store.get('colorMode');
-  return isColorMode(stored) ? stored : undefined;
+  return store.get('colorMode') ?? undefined;
 }
 
 /** The mode without a choice of the user (the "Automatic" entry of the settings). */

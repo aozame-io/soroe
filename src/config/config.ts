@@ -1,4 +1,4 @@
-import { isAbsolute, join, resolve } from 'node:path';
+import { basename, isAbsolute, join, resolve } from 'node:path';
 
 import { coverageOptions, type CoverageFilter } from '../coverage/report';
 import type { StorySort } from '../csf/storySort';
@@ -27,11 +27,21 @@ import {
 import { toCompareRefs, toRefConfigs, toRefs, type CompareRef, type Ref } from '../options/refs';
 import { toShare, type ShareConfig } from '../options/share';
 import { mcpEndpoint } from '../request/mcpHttp';
-import { toVisualSettings, type VisualSettings } from '../visual/visualSettings';
+import { toVisualSettings } from '../visual/visualModel';
+import type { VisualSettings } from '../visual/visualSettings';
 import { findViteConfig, type ViteProject } from '../vite';
 import { A11Y_ADDON, resolveAddons, type ResolvedAddon } from './addonResolve';
 import { autoRefs } from './autoRefs';
 import { bunfigPlugins } from './bunfigPlugins';
+import {
+  CONFIG_FILES,
+  firstExisting,
+  importConfig,
+  inDir,
+  MANAGER_FILES,
+  notesOf,
+  PREVIEW_FILES,
+} from './configFile';
 import { detectRenderer } from './detectRenderer';
 import { defaultStaticDirs, resolveStaticDirs, type StaticDir } from './staticDirs';
 import { envDefines, resolveHtml, toUserConfig } from './userConfig';
@@ -127,34 +137,11 @@ export type ResolvedConfig = {
   visualReportDir: string;
   /** Config `logLevel` (the CLI's `--loglevel` / `--quiet` win). */
   logLevel: LogLevel | undefined;
+  /** What was cut or left out of the config and the environment, for `tellNotes`. */
+  notes: readonly string[];
 };
 
-const CONFIG_FILES = ['soroe.config.ts', 'soroe.config.tsx', 'soroe.config.js', 'soroe.config.mjs'];
-const MANAGER_FILES = [
-  '.soroe/manager.ts',
-  '.soroe/manager.tsx',
-  '.soroe/manager.js',
-  'catalog.manager.ts',
-];
-const PREVIEW_FILES = [
-  '.soroe/preview.ts',
-  '.soroe/preview.tsx',
-  'catalog.preview.ts',
-  'catalog.preview.tsx',
-];
-
 const DEFAULT_DOCS = ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'];
-
-async function firstExisting(root: string, names: string[]): Promise<string | undefined> {
-  const found = await Promise.all(
-    names.map(async (n) => ((await Bun.file(join(root, n)).exists()) ? n : undefined)),
-  );
-  const name = found.find((n) => n !== undefined);
-  return name === undefined ? undefined : join(root, name);
-}
-
-/** File names in a `--config-dir`, as in Storybook's `.storybook`. */
-const inDir = (name: string): string[] => ['ts', 'tsx', 'js', 'mjs'].map((e) => `${name}.${e}`);
 
 /** Command-line settings on top of the config. */
 export type ConfigOverrides = Partial<UserConfig> & {
@@ -168,8 +155,6 @@ export type ConfigOverrides = Partial<UserConfig> & {
   configDir?: string | undefined;
 };
 
-let reads = 0;
-
 export async function loadConfig(
   rootArg = process.cwd(),
   { docsMode, test, previewOnly, configDir, ...overrides }: ConfigOverrides = {},
@@ -180,12 +165,11 @@ export async function loadConfig(
   const configFile = await firstExisting(dir, CONFIG_FILES);
   if (!inRoot && configFile === undefined)
     throw new Error(`No soroe.config.ts (or .tsx, .js, .mjs) in ${dir} (--config-dir)`);
-  // cache-bust so that `dev` can reload the config. Counted, not timed: two reads in one millisecond
-  // would get the same module, and the second would miss what was written in between
-  reads += 1;
-  const mod: unknown =
-    configFile === undefined ? {} : await import(`${configFile}?t=${String(reads)}`);
-  const fromFile = toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod);
+  const mod = await importConfig(configFile);
+  const { notes, noted } = notesOf(basename(configFile ?? 'soroe.config.ts'));
+  const fromFile = noted(() =>
+    toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod),
+  );
   const user = namedFramework({ ...fromFile, ...stripUndefined(overrides) });
   if (user.logLevel !== undefined) setLogLevel(user.logLevel, 'config');
 
@@ -238,9 +222,9 @@ export async function loadConfig(
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Soroe',
     port: user.port ?? 6006,
-    previewHead: resolveHtml(user.previewHead),
-    previewBody: resolveHtml(user.previewBody),
-    managerHead: resolveHtml(user.managerHead),
+    previewHead: noted(() => resolveHtml('previewHead', user.previewHead)),
+    previewBody: noted(() => resolveHtml('previewBody', user.previewBody)),
+    managerHead: noted(() => resolveHtml('managerHead', user.managerHead)),
     docsDefaultName: docsOptions.defaultName ?? 'Docs',
     docsMode: docsMode ?? docsOptions.docsMode === true,
     testBuild: test === true ? testBuild(user.build?.test) : undefined,
@@ -251,7 +235,7 @@ export async function loadConfig(
     insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
     allowedHosts: user.core?.allowedHosts ?? [],
     crossOriginIsolated: user.core?.crossOriginIsolated === true,
-    define: { ...envDefines(root, user.env), ...user.define },
+    define: { ...noted(() => envDefines(root, user.env)), ...user.define },
     storySorts: Array.isArray(user.storySorts) ? user.storySorts : [],
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     // The Accessibility panel and the vision filter come with @soroe/addon-a11y
@@ -269,7 +253,17 @@ export async function loadConfig(
       ...[toIndexerHook(user.experimental_indexers)].filter((h) => h !== undefined),
     ],
     // As in Storybook, a catalog built for tests composes nothing
-    refs: test === true ? [] : toRefs({ ...toRefConfigs(await autoRefs(dir)), ...user.refs }),
+    refs:
+      test === true
+        ? []
+        : toRefs({
+            ...toRefConfigs(
+              await autoRefs(dir, (note) => {
+                notes.push(note);
+              }),
+            ),
+            ...user.refs,
+          }),
     compare: test === true ? [] : toCompareRefs(user.compare),
     share: test === true ? undefined : toShare(user.share),
     mcpEndpoint: mcpEndpoint(user.addons ?? []),
@@ -280,6 +274,7 @@ export async function loadConfig(
     // Each config folder has its own generated files, so that two catalogs of one project can run at once
     cacheDir: join(root, 'node_modules', '.cache', 'soroe', ...(inRoot ? [] : [hashOf(dir)])),
     logLevel: user.logLevel,
+    notes,
   };
 }
 

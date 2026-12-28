@@ -1,4 +1,4 @@
-/** The review page of a catalog built with `--review`: what a branch changed, and what was seen. */
+/** The review page of a catalog built with `--review`: what a branch changed. */
 import { beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../dom';
@@ -14,7 +14,6 @@ setupDom(
 
 const LIST = {
   since: 'origin/main',
-  head: 'abc',
   new: ['card--basic'],
   modified: ['button--primary', 'button--secondary'],
   affected: [],
@@ -23,8 +22,6 @@ const LIST = {
 };
 
 beforeAll(async () => {
-  // Marks of another commit do not count
-  localStorage.setItem('soroe:reviewSeen', '{"head":"old","ids":["button--primary"]}');
   await bootManager({
     url: '/?path=/review/',
     entries: [
@@ -45,7 +42,7 @@ test('lists the changed stories, new ones first, without what only an agent has'
   expect(texts('.soroe-review-collection h2')).toEqual(['New stories', 'Modified stories']);
   expect($('.soroe-review-summary').textContent).toContain('What changed since origin/main.');
   expect(texts('.soroe-review-files li')).toEqual(['.soroe/tokens.css', 'src/unused.css']);
-  expect($('.soroe-review-meta').textContent).toBe('0 of 3 seen');
+  expect($('.soroe-review-meta').textContent).toBe('Showing 3 stories for quick review');
   expect($('.soroe-review-entry').textContent).toBe('Review · 3');
   expect($$('.soroe-review-footer')).toHaveLength(0);
   expect(texts('.soroe-review button')).not.toContain('Dismiss');
@@ -73,18 +70,16 @@ test('a preview that takes the focus does not move the page', () => {
   expect(page.scrollTop).toBe(0);
 });
 
-test('a story opens in the comparison, and counts as seen', async () => {
+test('a story opens in the comparison, and going back shows the same list', async () => {
+  const cards = texts('.soroe-review-cell');
   $$('.soroe-review-card')[1]?.click();
   await flush();
   expect(path()).toBe('/story/button--primary');
   expect(location.search).toContain('compare=slider');
   $('.soroe-review-bar [aria-label="Next story"]').click();
   await flush();
+  expect(path()).toBe('/story/button--secondary');
   $('.soroe-review-back').click();
   await flush();
-  expect($('.soroe-review-meta').textContent).toBe('2 of 3 seen');
-  expect($$('.soroe-review-seen')).toHaveLength(2);
-  expect(localStorage.getItem('soroe:reviewSeen')).toBe(
-    '{"head":"abc","since":"origin/main","ids":["button--primary","button--secondary"]}',
-  );
+  expect(texts('.soroe-review-cell')).toEqual(cards);
 });

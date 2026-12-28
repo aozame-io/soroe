@@ -1146,15 +1146,15 @@ describe('manager', () => {
     expect($('.soroe-banner pre').textContent).toBe('a.stories.ts: bad\n\nb');
     await send({ type: 'error' });
     await send(['not', 'a', 'message']);
-    await send({ type: 'update', files: ['src/Guide.mdx'] });
+    await send({ type: 'index', files: ['src/Guide.mdx'] });
     expect($('.soroe-banner').hidden).toBe(true);
     expect(preview.reloads).toBe(1);
     // The selected story was removed: the first remaining story is selected instead.
     localIndex = indexOf(ENTRIES.filter((e) => e.name !== 'Primary'));
-    await send({ type: 'update', files: ['x.stories.ts'], indexChanged: true });
+    await send({ type: 'index', files: ['x.stories.ts'], indexChanged: true });
     expect(document.title).toContain('Secondary');
     localIndex = indexOf([...ENTRIES, entry('New', 'One')]);
-    await send({ type: 'update', indexChanged: true });
+    await send({ type: 'index', indexChanged: true });
     expect($$('.soroe-branch').map((b) => b.textContent)).toContain('New');
     // Reconnects after the socket closes. The first socket's opening loaded nothing again
     const reload = spyOn(location, 'reload').mockImplementation(() => undefined);
@@ -1218,10 +1218,11 @@ describe('manager', () => {
     const setItem = spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
     });
-    expect(() => store.set('x', 1)).not.toThrow();
+    expect(() => store.set('navSize', 300)).not.toThrow();
     setItem.mockRestore();
-    localStorage.setItem('soroe:bad', '{not json');
-    expect(store.get('bad')).toBeUndefined();
+    localStorage.setItem('soroe:navSize', '{not json');
+    expect(store.get('navSize')).toBeUndefined();
+    localStorage.removeItem('soroe:navSize');
   });
 
   test('dom helpers', async () => {

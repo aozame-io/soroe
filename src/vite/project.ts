@@ -7,12 +7,15 @@
 import { existsSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 
+import { unknown } from '#vendor/valibot.js';
+
 import type { Alias, Mode, ViteProject } from '.';
 import { BuildError } from '../bundler/buildError';
 import type { ResolvedConfig } from '../config/config';
 import { fileEnv } from '../frameworks/env';
 import { isRecord, stringOr } from '../guards';
 import { log } from '../log';
+import { readJson } from '../model/read';
 import { ownPath } from '../ownPaths';
 import type { Plugin } from './filter';
 import { registerSteps } from './finish';
@@ -91,16 +94,14 @@ async function readConfig(file: string, mode: Mode): Promise<Record<string, unkn
 
 const NAME = /^[\w$]+(?:\.[\w$]+)*$/u;
 
+/** `define` may put any value into the code: what matters is only that it is JSON. */
+const AnyJson = unknown();
+
 /** A value of `define` as code; undefined for what no bundler can put in. */
 function asCode(value: unknown): string | undefined {
   if (typeof value !== 'string') return JSON.stringify(value);
   if (NAME.test(value)) return value;
-  try {
-    JSON.parse(value);
-    return value;
-  } catch {
-    return undefined;
-  }
+  return readJson(AnyJson, value) === undefined ? undefined : value;
 }
 
 /** `define`, and `import.meta.env` from the `.env` files (`envDir`, `envPrefix`) and the mode. */
@@ -120,7 +121,7 @@ function defines(resolved: Record<string, unknown>, mode: Mode): Record<string, 
     if (code === undefined) return;
     own[key] = code;
     const name = /^import\.meta\.env\.(?<name>[\w$]+)$/u.exec(key)?.groups?.['name'];
-    if (name !== undefined && !NAME.test(code)) env[name] = JSON.parse(code);
+    if (name !== undefined && !NAME.test(code)) env[name] = readJson(AnyJson, code);
   });
   return {
     'import.meta.env': JSON.stringify(env),
