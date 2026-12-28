@@ -117,7 +117,7 @@ async function stepMain(): Promise<boolean> {
   try {
     return await step(base);
   } catch (error) {
-    // 手元の検査は npm に届かなくても通す。PR（release-gate.yml）と Release では落とす
+    // 手元の検査は npm に届かなくても通す。PR（ci.yml の version ジョブ）と Release では落とす
     console.log(`版の進み方は見ない: ${String(error)}`);
     return true;
   }

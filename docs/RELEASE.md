@@ -69,7 +69,7 @@ mise run release:version -- 0.0.3   # 版を指定するとき
 
 ### リリースの PR のマージ（正式版は人の承認が要る）
 
-正式版（`x.y.z`）に上げる PR は、マージすると npm の `latest` に出る。なので、あおきが GitHub の画面で承認するまでマージできないようにしている（`.github/workflows/release-gate.yml`）。
+正式版（`x.y.z`）に上げる PR は、マージすると npm の `latest` に出る。なので、あおきが GitHub の画面で承認するまでマージできないようにしている（`.github/workflows/ci.yml` の「リリースの承認」と「マージしてよいか」）。
 プレリリース（`-alpha.N`・`-beta.N`・`-rc.N`）に上げる PR は承認なしでマージしてよい（Claude がマージしてもよい。あおきの決定）。
 
 | PR の中身            | ラベル       | 「リリースの承認」 | マージ                  |
@@ -78,15 +78,16 @@ mise run release:version -- 0.0.3   # 版を指定するとき
 | プレリリースに上げる | `prerelease` | スキップ（通る）   | そのまま（Claude も可） |
 | version を変えない   | なし         | スキップ（通る）   | そのまま                |
 
-- 承認は PR の Checks → Release gate → **Review deployments** → `release-approval` にチェック → **Approve and deploy**
+- 承認待ちになるのは、CI のほかのジョブが全部通ってから。却下すると「マージしてよいか」が落ち、マージできない
+- 承認は PR の Checks → CI → **Review deployments** → `release-approval` にチェック → **Approve and deploy**
 - 承認のあとに push すると、もう一度承認が要る
 - Claude はこの承認をしない。正式版の PR もマージしない（CLAUDE.md）
 
 Claude もあおきの GitHub アカウントで動いているので、GitHub からは区別できない。止めているのは「Actions の画面で承認ボタンを押す」という手の操作で、Claude はそれをしない決まりにしている。
 
-**いまは決まりだけで止めている。** 承認待ちの仕組みには環境の Required reviewers とルールセットが要り、非公開リポジトリでは有料プランでしか設定できない。なので「リリースの承認」ジョブは、リポジトリの変数 `RELEASE_APPROVAL` が `true` のときだけ動く（それまでは動かず、正式版の PR は CLAUDE.md の決まりで Claude がマージしない）。
+承認待ちの仕組みには、環境の Required reviewers とルールセットの設定が要る。保護の無い環境では承認なしで通ってしまうので、「リリースの承認」ジョブは、リポジトリの変数 `RELEASE_APPROVAL` が `true` のときだけ動く（`true` でないあいだ、正式版の PR は「マージしてよいか」が落ちる）。
 
-リポジトリを公開したとき（か有料プランにしたとき）に有効にする:
+設定の手順:
 
 1. Settings → Environments → **New environment** → `release-approval`
    - **Required reviewers** にチェックして `aozame-dev` を入れる。Prevent self-review は **入れない**（PR を作るのも同じアカウントなので、入れると誰も承認できなくなる）
@@ -96,7 +97,7 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 3. Settings → Rules → Rulesets → **New branch ruleset**
    - Name: `main`、Enforcement status: Active、Target branches: **Include default branch**
    - **Require a pull request before merging** と **Require status checks to pass** を入れる（承認の必要数は 0。自分の PR は自分で承認できない）
-   - 必須のチェックは `リリースの承認`・`version を変える PR か`・CI の 6 ジョブ（スキップは通った扱い。一度 PR で動いたあとに候補に出る）。`version を変える PR か` が落ちると `リリースの承認` はスキップされて通った扱いになるので、両方要る
+   - 必須のチェックは `マージしてよいか` の 1 つだけ（一度 PR で動いたあとに候補に出る）。CI のほかのジョブ・版の検査・承認の結果をまとめて判定し、失敗・取り消し・却下と、訳の無いスキップを落とす。ほかのジョブを直接足すと、スキップが通った扱いになる
    - **Restrict deletions** と **Block force pushes** も入れる
    - Bypass list は空のまま（入れた人・アプリは承認なしでマージできてしまう）
 
