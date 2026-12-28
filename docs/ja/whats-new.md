@@ -4,11 +4,12 @@
 「0.0.2 より後に追加」「0.0.3 より後に追加」「0.0.4 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
 「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
 「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 以降が、
-「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 が必要です。どれも `@alpha` で入れるプレリリースです。普通に入れると 0.0.5 になります。
+「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 以降が必要です。
+0.1.0-beta.1 には、そのすべてが入っています。`@beta` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.10
+bun add -d @soroe/soroe        # 0.0.5
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.1
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -21,11 +22,9 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-alpha.10 より後 {#after-010-alpha10}
+## 0.1.0-beta.1 {#010-beta1}
 
-ソースには入っていますが、npm にはまだありません。
-
-次の動作が変わりました。
+0.1.0-alpha.10 から、次の動作が変わりました。
 
 - `soroe test` は OS のダークモードに従わなくなりました。[`prefersColorScheme`](./writing-tests/visual-testing.md) を設定しないかぎり、
   `prefers-color-scheme: light` でストーリーを検査し、撮影します
@@ -477,7 +476,7 @@ npm view @soroe/soroe dist-tags
 ### カタログ {#in-the-catalog}
 
 - コントロールパネルの値を保存する: ストーリーファイルに書き込むか、新しいストーリーを作る
-  （[0.1.0-alpha.10 より後](#after-010-alpha10)に外しました）
+  （[0.1.0-beta.1](#010-beta1) で外しました）
 - git の差分から[変更したストーリーに付く印](./get-started/browse-stories.md#sidebar)と、
   [サイドバーの行のメニュー](./get-started/browse-stories.md#the-row-menu)
 - パネルを右側へ移す・隠す、[アドオンパネルのボタン](./get-started/browse-stories.md#addon-panel)
@@ -517,4 +516,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a51ce332f584 -->
+<!-- translated from: 83e98daef664 -->
