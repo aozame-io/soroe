@@ -6,7 +6,7 @@
 import { resolve, sep } from 'node:path';
 
 import type { ResolvedConfig } from '../config/config';
-import { changedFiles, changedPath, git } from '../project/git';
+import { changedFiles, changedPath } from '../project/git';
 import { importGraph } from '../project/graph';
 import { listChanged } from '../project/listChanged';
 import type { Project } from '../tools/toolset';
@@ -15,8 +15,6 @@ import type { StoryIndex } from '../types';
 export type ChangedReview = {
   /** The ref the branch is compared with, as given. */
   since: string;
-  /** The commit that was built: "seen" marks belong to it. */
-  head: string;
   /** Story ids. */
   new: string[];
   modified: string[];
@@ -62,10 +60,7 @@ async function changedSince(
 ): Promise<ChangedReview> {
   const files = await changedFiles(config.root, since);
   if (typeof files === 'string') throw new Error(`--review: ${files}`);
-  const [found, head] = await Promise.all([
-    listChanged(project, since),
-    git(config.root, ['rev-parse', 'HEAD']),
-  ]);
+  const found = await listChanged(project, since);
   if (typeof found === 'string') throw new Error(`--review: ${found}`);
   const absolute = (file: string): string => changedPath(files, file);
   const isShared = (file: string): boolean =>
@@ -76,7 +71,6 @@ async function changedSince(
     found.stories.filter((s) => s.status === status).map((s) => s.storyId);
   return {
     since,
-    head: head.out.trim(),
     new: ids('new'),
     modified: ids('modified'),
     affected: ids('affected'),

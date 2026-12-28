@@ -39,6 +39,8 @@ npm view @soroe/soroe dist-tags
 
 - `soroe figma pull` と、[デザインパネル](./addons/bundled/design.md)でデザインをストーリーに重ねるスイッチ。デザインは
   これまでどおりストーリーの隣に表示できます。`figspec` のデザインには `accessToken` が必要です
+- [変わったストーリーの一覧](./sharing/compare.md#the-stories-that-changed)で、開いたストーリーに付いていた「確認済み」の印と、
+  その件数。印は 1 つのブラウザーにしか残らず、どこまでレビューしたかをほかの人には伝えられませんでした
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -533,4 +535,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 6a9ffe710cbc -->
+<!-- translated from: 59c47bde4e52 -->

@@ -19,7 +19,6 @@ setupDom(
 
 const list = (since: string, modified: string[], added: string[]): Record<string, unknown> => ({
   since,
-  head: 'abc',
   new: added,
   modified,
   affected: [],
@@ -85,17 +84,17 @@ test('another point shows what changed since it, and is named in the address', a
   expect(marked()).toBe('3');
 });
 
-test('a story seen beside one point is not seen beside another', async () => {
+test('going back from a story keeps the point, and another one can be chosen', async () => {
   $$('.soroe-review-card')[0]?.click();
   await flush();
   expect(location.search).toContain('compareWith=v1-0');
   expect(location.search).toContain('compare=');
   $('.soroe-review-back').click();
   await flush();
-  expect($('.soroe-review-meta').textContent).toBe('1 of 3 seen');
+  expect($('.soroe-review-meta').textContent).toBe('Showing 3 stories for quick review');
   await choose('main');
   await waitFor(() => $('.soroe-review-summary').textContent.includes('origin/main'));
-  expect($('.soroe-review-meta').textContent).toBe('0 of 1 seen');
+  expect($('.soroe-review-meta').textContent).toBe('Showing 1 story for quick review');
   expect(location.search).not.toContain('compareWith');
   expect(marked()).toBe('1');
 });

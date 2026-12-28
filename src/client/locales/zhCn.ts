@@ -537,13 +537,11 @@ export const zhCn: Messages = {
   'No story changed since `{ref}`.': '自 `{ref}` 以来没有故事发生更改。',
   'No story uses these changed files:': '没有故事使用这些已更改的文件：',
   'Related stories': '相关的故事',
-  Seen: '已查看',
   'Their component, its styles or the story file changed.':
     '组件、组件的样式或故事文件发生了更改。',
   'Their story files were added.': '新增了故事文件。',
   'They use something that changed.': '它们使用了发生更改的内容。',
   'What changed since `{ref}`.': '自 `{ref}` 以来的更改。',
-  '{i} of {n} seen': '已查看 {i} / {n}',
   'All components': '所有组件',
   'All stories': '所有故事',
   Group: '分组',

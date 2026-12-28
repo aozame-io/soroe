@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { read } from '../../src/model/read';
 import { CatalogAnswer } from '../../src/options/catalogIndex';
-import { ChangedStories, ReviewState, SeenStories } from '../../src/options/reviews';
+import { ChangedStories, ReviewState } from '../../src/options/reviews';
 
 const story = { id: 'a--b', title: 'A', name: 'B' };
 const index = (more: Record<string, unknown>) =>
@@ -35,7 +35,6 @@ describe("another catalog's index", () => {
 test('a list of changed stories keeps what fits, and is empty where the file has nothing', () => {
   expect(read(ChangedStories, { since: 'main', new: ['a--b', 1, ''], modified: 'a--b' })).toEqual({
     since: 'main',
-    head: '',
     new: ['a--b'],
     modified: [],
     affected: [],
@@ -43,12 +42,6 @@ test('a list of changed stories keeps what fits, and is empty where the file has
     unreachable: [],
   } as unknown as ChangedStories);
   expect(read(ChangedStories, '<!doctype html>')).toBeUndefined();
-});
-
-test('the marks of an older Soroe, which name no point to compare with, still count', () => {
-  const seen = read(SeenStories, { head: 'abc', ids: ['a--b'] });
-  expect(seen?.since).toBeUndefined();
-  expect(seen).toMatchObject({ head: 'abc', ids: ['a--b'] });
 });
 
 test('a review state from the dev server is taken whole or not at all', () => {

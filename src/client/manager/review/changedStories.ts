@@ -1,14 +1,11 @@
 /**
  * The stories that a branch changed, in a catalog built with `soroe build --review <ref>`: the list the
- * build wrote (src/review/changed.ts) as a review, and which of them this browser has opened.
+ * build wrote (src/review/changed.ts) as a review.
  */
 import { readBody } from '../../../model/read';
 import { ChangedStories } from '../../../options/reviews';
 import { t } from '../../i18n';
-import { store } from '../store';
 import type { ChangeValues } from './changes';
-
-const SEEN = 'reviewSeen';
 
 /** A review as the page shows it. */
 export type Review = {
@@ -22,7 +19,6 @@ export type Review = {
 /** What a point to compare with shows when the build wrote no list for it: nothing, not another point's changes. */
 export const NO_LIST = {
   since: '',
-  head: '',
   new: [],
   modified: [],
   affected: [],
@@ -87,17 +83,3 @@ export const changesOf = (list: ChosenList): ChangeValues =>
       list[status].map((id) => [id, `status-value:${status}` as const]),
     ),
   );
-
-/**
- * The stories opened from the review. The next commit starts anew: they may have changed again. So
- * does another point to compare with: the same story was seen beside another version.
- */
-export function seenStories({ head, since }: ChosenList): ReadonlySet<string> {
-  const saved = store.get(SEEN);
-  return new Set(saved?.head === head && (saved.since ?? since) === since ? saved.ids : []);
-}
-
-export function markSeen(list: ChosenList, id: string): void {
-  const ids = [...new Set([...seenStories(list), id])];
-  store.set(SEEN, { head: list.head, since: list.since, ids });
-}

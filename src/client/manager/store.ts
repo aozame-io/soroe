@@ -14,7 +14,6 @@ import {
 import { listOf, Table, tableOf } from '../../model/lists';
 import { StoryId, Word } from '../../model/names';
 import { amount, text } from '../../model/text';
-import { SeenStories } from '../../options/reviews';
 import { LOCALES } from '../i18n';
 import { readStored, writeStored } from '../stored';
 
@@ -40,7 +39,6 @@ const PREFERENCES = {
   panelTab: Word,
   panelW: CssPixels,
   recentlyOpened: listOf(StoryId),
-  reviewSeen: SeenStories,
   /** Keys by action, or by `<addon>-<action>`. Without one of its keys, a binding would be another one. */
   shortcuts: tableOf(Word, pipe(array(text('Key', { min: 1, max: 100 })), minLength(1))),
   /** Read by the page itself before any script (src/build/managerHtml.ts). */
