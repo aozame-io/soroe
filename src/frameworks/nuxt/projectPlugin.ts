@@ -5,13 +5,12 @@
  * catalog is replaced: requests, navigation and cookies.
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
-import { readFileSync } from 'node:fs';
 import { isAbsolute, join, sep } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
+import { packageDependencies } from '../../bundler/packageJson';
 import { isOwnFile, packageEntry, setupSingleCopy } from '../../bundler/singleCopy';
-import { isRecord } from '../../guards';
 import { hotStory } from '../../indexer/storyHot';
 import { ownPath } from '../../ownPaths';
 import { fullBuild, setupVue } from '../../plugins/vue';
@@ -121,8 +120,7 @@ export function directImports(code: string, resolve: (spec: string) => string | 
 /** Nuxt's own dependencies, for generated modules and auto-imports in projects that do not list them. */
 function setupNuxtDependencies(build: PluginBuilder, manifest: NuxtManifest): void {
   const { nuxtDir, root } = manifest;
-  const pkg: unknown = JSON.parse(readFileSync(join(nuxtDir, 'package.json'), 'utf8'));
-  const dependencies = isRecord(pkg) && isRecord(pkg['dependencies']) ? pkg['dependencies'] : {};
+  const { dependencies = {} } = packageDependencies(nuxtDir);
   const names = Object.keys(dependencies).filter((name) => name !== 'vue');
   const filter = new RegExp(`^(?:${names.map((n) => RegExp.escape(n)).join('|')})(?:/|$)`, 'u');
   build.onResolve({ filter }, ({ path, importer }) => {

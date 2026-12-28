@@ -1,8 +1,8 @@
 /** The renderer of a project whose config names none: from the dependencies in `package.json`. */
 import { join } from 'node:path';
 
+import { dependencyNames, readPackageJson } from '../bundler/packageJson';
 import type { RendererName } from '../options/define';
-import { dependencyNames, readPackageJson } from '../project/packageJson';
 
 export async function detectRenderer(root: string): Promise<RendererName> {
   const file = Bun.file(join(root, 'package.json'));

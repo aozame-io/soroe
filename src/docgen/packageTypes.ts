@@ -1,8 +1,8 @@
 /** Which file an import that is not relative stands for: a package's declarations, or a path alias. */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { isRecord } from '../guards';
+import { packageEntries, type Exports } from '../bundler/packageJson';
 import { observe } from './observed';
 import { packageMemos } from './packageMemos';
 
@@ -28,25 +28,13 @@ export function aliasedNow(spec: string, fromDir: string): string | undefined {
   }
 }
 
-type Exports = string | { [key: string]: Exports } | null | undefined;
-
 /** The declaration file of `exp` (an `exports` entry): its `types`, else its conditions'. */
-function typesOf(exp: Exports): string | undefined {
+function typesOf(exp: Exports | undefined): string | undefined {
   if (typeof exp === 'string') return /\.d\.[cm]?ts$/u.test(exp) ? exp : undefined;
-  if (exp === null || exp === undefined) return undefined;
+  if (exp === null || exp === undefined || Array.isArray(exp)) return undefined;
   return ['types', 'import', 'default', 'require']
     .map((key) => typesOf(exp[key]))
     .find((found) => found !== undefined);
-}
-
-function readJson(path: string): Record<string, unknown> | undefined {
-  try {
-    // oxlint-disable-next-line node/no-sync -- package.json を 1 つ読むだけ（結果はキャッシュ）
-    const value: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    return isRecord(value) ? value : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 const entries = new Map<string, string | undefined>();
@@ -73,19 +61,15 @@ export function typesEntryNow(spec: string, fromDir: string): string | undefined
     found = ['.d.mts', '.d.ts', '.d.cts'].map((e) => base + e).find((p) => existsSync(p));
     // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder up to the package that is asked for
     for (let dir = dirname(resolved); found === undefined && dir.includes('node_modules');) {
-      const pkg = readJson(join(dir, 'package.json'));
-      const name = pkg?.['name'];
-      if (typeof name === 'string' && (spec === name || spec.startsWith(`${name}/`))) {
+      const { name, exports: exp, ...own } = packageEntries(dir);
+      if (name !== undefined && (spec === name || spec.startsWith(`${name}/`))) {
         const sub = `.${spec.slice(name.length)}`;
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- package.json の exports
-        const exp = pkg?.['exports'] as Exports;
-        const main = typeof exp === 'object' && exp !== null && sub in exp ? exp[sub] : undefined;
+        const main =
+          typeof exp === 'object' && exp !== null && !Array.isArray(exp) ? exp[sub] : undefined;
         const types =
           typesOf(main ?? (sub === '.' && typeof exp === 'string' ? exp : undefined)) ??
-          (sub === '.'
-            ? [pkg?.['types'], pkg?.['typings']].find((t) => typeof t === 'string')
-            : undefined);
-        found = typeof types === 'string' ? join(dir, types) : undefined;
+          (sub === '.' ? (own.types ?? own.typings) : undefined);
+        found = types === undefined ? undefined : join(dir, types);
         break;
       }
       const up = dirname(dir);

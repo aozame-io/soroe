@@ -9,8 +9,10 @@
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
 import { isRecord } from '../../guards';
+import { readJson } from '../../model/read';
 import { ownPath } from '../../ownPaths';
 import { call, importFrom, list, record, text, warnings, type Loose } from './loose';
+import { SettingsModel } from './nuxtModel';
 import type { NuxtManifest, NuxtSettings, RouteRecord } from './project';
 import { NITRO_ALIASES, postcssPlugins, virtualModules, viteParts } from './viteParts';
 
@@ -280,10 +282,7 @@ export async function readNuxt(
 
 if (import.meta.main) {
   const [root = '', buildDir = '', settings = '{}'] = process.argv.slice(2);
-  const parsed = record(JSON.parse(settings));
-  const manifest = await readNuxt(root, buildDir, {
-    disabledModules: list(parsed['disabledModules']).map((m) => text(m)),
-  });
+  const manifest = await readNuxt(root, buildDir, readJson(SettingsModel, settings) ?? {});
   await Bun.write(join(buildDir, 'manifest.json'), JSON.stringify(manifest));
   // Modules may leave watchers or servers open
   // oxlint-disable-next-line unicorn/no-process-exit -- 上のとおり、待っても終わらないことがある

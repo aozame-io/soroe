@@ -30,6 +30,7 @@ npm view @soroe/soroe dist-tags
 - `env`、`define` 或配置列表中有一个值不符合要求时，其他值仍然有效
 - `--port` 只接受 0 到 65535 的整数；需要值的选项不再接受空值
 - [面向 AI 代理的工具](./ai/tools.md)会检查每个参数，并指出哪一处不符合要求以及原因。以前，`stories` 中无法确定故事的条目会被直接跳过
+- `soroeTest()` 的选项和 Next.js 预设读取的 `next.config` 中的值，如果无法使用，也会给出警告
 
 移除：
 
@@ -435,4 +436,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 5b28eb947913 -->
+<!-- translated from: b979816999b3 -->

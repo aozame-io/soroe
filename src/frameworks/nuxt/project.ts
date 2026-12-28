@@ -8,11 +8,12 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { packageDir } from '../../bundler/singleCopy';
-import { isRecord } from '../../guards';
 import { log } from '../../log';
+import { readJson } from '../../model/read';
 import { ownPath } from '../../ownPaths';
 import { POSTCSS_CONFIG_ENV } from '../../styles/postcssConfig';
 import { setStyleAliases } from '../../styles/resolve';
+import { ManifestModel } from './nuxtModel';
 
 export type NuxtSettings = {
   /** Modules of `nuxt.config` that the catalog leaves out. */
@@ -115,10 +116,9 @@ function fingerprint({ watched }: NuxtManifest): string {
 }
 
 function parse(file: string): NuxtManifest {
-  const value: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  if (!isRecord(value)) throw new Error(`${file} is not a manifest`);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 書くのは readNuxt.ts だけ
-  return value as NuxtManifest;
+  const manifest = readJson(ManifestModel, readFileSync(file, 'utf8'));
+  if (manifest === undefined) throw new Error(`${file} is not a manifest`);
+  return manifest;
 }
 
 const command = (root: string, settings: NuxtSettings): string[] => [

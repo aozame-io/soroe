@@ -36,6 +36,7 @@ npm view @soroe/soroe dist-tags
 - `--port` は 0 から 65535 までの整数だけを受け付けます。値の要るオプションに空の値を渡すとエラーになります
 - [AI エージェント向けのツール](./ai/tools.md)はすべての引数を検査し、合わない箇所とその理由を返します。これまでは `stories` に
   ストーリーを特定できない項目があると、その項目を無視していました
+- `soroeTest()` のオプションと、Next.js のプリセットが読む `next.config` の値も、使えないものは警告に出します
 
 次の機能を外しました。
 
@@ -543,4 +544,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 5b28eb947913 -->
+<!-- translated from: b979816999b3 -->

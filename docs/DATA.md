@@ -85,7 +85,7 @@ soroe.config.ts: refs.design.url was ignored: expected an address with https:// 
 
 ## まだモデルになっていない所
 
-前からある読み方は `oxlint-suppressions.json` の `outside-data/read-with-model` に数がある。**減らすだけで、増やさない。**
+`src/` には残っていない。`packages/` の分は `oxlint-suppressions.json` の `outside-data/read-with-model` に数がある。**減らすだけで、増やさない。**
 lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザーの側の入口は、次の所から読む … レビュー
 
 | 入口                                     | 読む所                                                               |
@@ -100,4 +100,6 @@ lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザー
 メッセージは、捨てると相手が待ち続ける。id やイベントの名前が合わないものだけを捨て、おまけの項目は落として先へ進む。
 
 設定ファイル・CLI の引数・`.env` と環境変数は `src/options/configModels.ts`・`src/cli/cliValues.ts`・`src/frameworks/env.ts`。
+`package.json` は `src/bundler/packageJson.ts`（読む項目だけのモデルを `packageFile` に渡す）。Soroe が自分で書いて読み直すもの（コンパイルのキャッシュ、
+別のプロセスへ渡す環境変数と引数）も、同じようにモデルで読む。キャッシュは、合わなければ作り直す。
 AI 向けの道具（`soroe tools`・`/mcp`）の引数は、`defineTool`（`src/tools/toolset.ts`）に渡す引数の `model`。

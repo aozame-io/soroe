@@ -114,6 +114,13 @@ describe('module mocks', () => {
     const decoded = decodeMocks(encodeMocks(entries, '/c'));
     expect(decoded.cacheDir).toBe('/c');
     expect(decoded.entries.map((e) => e.path)).toEqual(entries.map((e) => e.path));
+    // An entry that is none does not cost the others
+    const list = '{"entries":[5,{"spec":"a"},{"spec":"b","path":"/b","spy":1}],"cacheDir":2}';
+    expect(decodeMocks(list)).toEqual({
+      entries: [{ spec: 'b', path: '/b', replacement: undefined, spy: false }],
+      cacheDir: '',
+    });
+    expect(decodeMocks(undefined)).toEqual({ entries: [], cacheDir: '' });
     await expect(resolveMocks(root, ['./missing'], undefined)).rejects.toThrow('cannot resolve');
   });
 

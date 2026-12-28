@@ -10,9 +10,11 @@ import { dirname, join, resolve } from 'node:path';
 import { STORIES_ENV } from '../../bundler/devBunfig';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
+import { Table } from '../../model/lists';
+import { noting } from '../../model/notes';
+import { read, readJson } from '../../model/read';
 import { ownPath } from '../../ownPaths';
-
-export type NextConfig = Record<string, unknown>;
+import { NextConfigModel, type NextConfig } from './nextModel';
 
 /** Storybook's framework option `image`: which image imports become Next.js's image objects. */
 export type ImageFilter = {
@@ -70,10 +72,10 @@ function readInProcess(file: string): unknown {
   });
   if (!result.success) throw new Error(result.stderr.toString().trim());
   // The config may print on its own: the last line is ours
-  return JSON.parse(result.stdout.toString().trimEnd().split('\n').at(-1) ?? '{}');
+  return readJson(Table, result.stdout.toString().trimEnd().split('\n').at(-1) ?? '');
 }
 
-function read(file: string): unknown {
+function load(file: string): unknown {
   let config: unknown;
   try {
     config = callConfig(import.meta.require(file), phase());
@@ -103,8 +105,12 @@ export function nextConfig(root: string): NextConfig {
   if (known !== undefined) return known;
   let config: NextConfig = {};
   try {
-    const value = read(file);
-    if (isRecord(value)) config = value;
+    const value = load(file);
+    const { result, notes } = noting(() => read(NextConfigModel, value));
+    notes.forEach((note) => {
+      log.warn(`${file}: ${note}`);
+    });
+    config = result ?? {};
   } catch (error) {
     if (configPath !== undefined && !existsSync(file))
       throw new Error(`nextjs: nextConfigPath ${file} does not exist`, { cause: error });
@@ -115,8 +121,7 @@ export function nextConfig(root: string): NextConfig {
 }
 
 /** `env` of the config as bundler `define`s, as `next build` inlines it. */
-export function configEnv(config: NextConfig): Record<string, string> {
-  const env = isRecord(config['env']) ? config['env'] : {};
+export function configEnv({ env = {} }: NextConfig): Record<string, string> {
   return Object.fromEntries(
     Object.entries(env)
       .filter(([, value]) => value !== undefined && value !== null)

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
+import { getHumanReadableBody } from '../../../src/addons/reactRouter/utils/getHumanReadableBody';
 import type { StoryContext } from '../../../src/types';
 import { flush, setupDom } from '../../dom';
 
@@ -104,6 +105,21 @@ describe('route helpers', () => {
       a: ['1', '2', '3'],
       b: 'x',
     });
+  });
+});
+
+describe('the body of a request, for the panel', () => {
+  const shown = async (type: string, body: string): Promise<unknown> =>
+    getHumanReadableBody(
+      new Request('http://x/', { method: 'POST', headers: { 'content-type': type }, body }),
+    );
+  test('JSON of any kind is shown as its value, and what only claims to be JSON as its text', async () => {
+    expect(await shown('application/json', '{"a":[1]}')).toEqual({ a: [1] });
+    expect(await shown('application/json', 'null')).toBeNull();
+    expect(await shown('application/json', '{"a":')).toBe('{"a":');
+    expect(await shown('text/plain', 'hi')).toBe('hi');
+    expect(await shown('application/x-www-form-urlencoded', 'a=1')).toEqual({ a: '1' });
+    expect(await shown('image/png', 'x')).toBeUndefined();
   });
 });
 

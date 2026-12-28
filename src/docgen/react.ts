@@ -18,7 +18,7 @@ export type ComponentDoc = {
   info: DocgenInfo;
   jsDocTags?: Record<string, string[]> | undefined;
   /** The file that declares it, when it was found through an index file. */
-  file?: string;
+  file?: string | undefined;
 };
 
 /**

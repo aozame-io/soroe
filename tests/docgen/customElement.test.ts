@@ -10,7 +10,6 @@ import { dirname, join } from 'node:path';
 
 import { loadConfig } from '../../src/config/config';
 import { argTypesFromDocgen, docgenDescription } from '../../src/docgen/argTypes';
-import { manifestDeclaration } from '../../src/docgen/cem';
 import { cemApiDescription } from '../../src/docgen/cemApi';
 import { cemArgTypes } from '../../src/docgen/cemArgTypes';
 import { elementFinder, storyTags } from '../../src/docgen/elements';
@@ -140,12 +139,11 @@ describe('finding an element', () => {
     expect(rows['ro']?.control).toBe(false);
     expect(rows['default-slot']?.name).toBe('default');
     expect(cemApiDescription(one)).toContain('readonly ro: number;');
-    expect(manifestDeclaration(manifest, 'x-two')).toMatchObject({
+    expect(find('x-two', join(dir, 'x.stories.ts'))).toMatchObject({
       name: 'XTwo',
       deprecated: true,
     });
-    expect(manifestDeclaration(manifest, 'x-lost')).toBeUndefined();
-    expect(manifestDeclaration('no manifest', 'x-one')).toBeUndefined();
+    expect(find('x-lost', join(dir, 'x.stories.ts'))).toBeUndefined();
     // Storybook's `framework.options.customElementsManifest` names a manifest elsewhere
     await Bun.write(join(dir, 'package.json'), '{}');
     expect((await elementFinder(dir))('x-one', join(dir, 'x.stories.ts'))).toBeUndefined();

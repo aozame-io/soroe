@@ -9,13 +9,13 @@
  * resolve to the project's copy, with the browser export conditions.
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
-import { isRecord } from '../guards';
 import { PACKAGE_ROOT } from '../ownPaths';
+import { packageEntries, type Exports } from './packageJson';
 import { pluginRoot } from './pluginRoot';
 
 const FRAMEWORKS =
@@ -38,7 +38,10 @@ export function packageDir(name: string, from: string): string | undefined {
   }
 }
 
-function pickCondition(target: unknown, conditions: readonly string[]): string | undefined {
+function pickCondition(
+  target: Exports | undefined,
+  conditions: readonly string[],
+): string | undefined {
   if (typeof target === 'string') return target;
   if (Array.isArray(target)) {
     // oxlint-disable-next-line no-restricted-syntax -- Node takes the first target that resolves, and does not look at the rest
@@ -48,7 +51,7 @@ function pickCondition(target: unknown, conditions: readonly string[]): string |
     }
     return undefined;
   }
-  if (!isRecord(target)) return undefined;
+  if (target === null || target === undefined) return undefined;
   // oxlint-disable-next-line no-restricted-syntax -- as above
   for (const condition of conditions) {
     if (condition in target) {
@@ -64,13 +67,13 @@ function pickCondition(target: unknown, conditions: readonly string[]): string |
  * `conditions` default to the browser ones Bun's bundler uses.
  */
 export function resolveExports(
-  exports: unknown,
+  exports: Exports | undefined,
   subpath: string,
   conditions: readonly string[] = CONDITIONS,
 ): string | undefined {
   if (typeof exports === 'string' || Array.isArray(exports))
     return subpath === '.' ? pickCondition(exports, conditions) : undefined;
-  if (!isRecord(exports)) return undefined;
+  if (exports === null || exports === undefined) return undefined;
   if (!Object.keys(exports).some((k) => k.startsWith('.')))
     return subpath === '.' ? pickCondition(exports, conditions) : undefined;
   if (subpath in exports) return pickCondition(exports[subpath], conditions);
@@ -93,10 +96,9 @@ export function resolveExports(
 
 /** The file `sub` (`''` or `/x`) points at inside the package at `dir`. */
 function entryOf(dir: string, sub: string): string | undefined {
-  const manifest: unknown = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-  if (!isRecord(manifest)) return undefined;
-  if (manifest['exports'] !== undefined) {
-    const target = resolveExports(manifest['exports'], `.${sub}`);
+  const { exports } = packageEntries(dir);
+  if (exports !== undefined) {
+    const target = resolveExports(exports, `.${sub}`);
     return target === undefined ? undefined : join(dir, target);
   }
   try {
