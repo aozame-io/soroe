@@ -26,9 +26,9 @@
   "engines": {
     "bun": ">=1.5.0"
   },
-  "//dependencies": "satteri は Rust 製の MDX コンパイラー（OS 別のバイナリ 3〜4 MB）。0.x で管理者が 1 人。^0.11.7（0.x では 0.11 系だけ）にし、上げるときは MDX の比較をやり直す",
+  "//dependencies": "satteri は Rust 製の MDX コンパイラー（OS 別のバイナリ 3〜4 MB）。0.x で管理者が 1 人。^0.12.0（0.x では 0.12 系だけ）にし、上げるときは MDX の比較をやり直す",
   "dependencies": {
-    "satteri": "^0.11.7"
+    "satteri": "^0.12.0"
   },
   "//peerDependencies": "soroe は使う側が必ず入れている（この addon は soroe が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {

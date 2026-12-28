@@ -23,9 +23,9 @@ import { loadCatalog } from '../src/tools/load';
 import type { ToolContext } from '../src/tools/toolset';
 
 /** The Storybook release whose manifests Soroe writes (docs/STORYBOOK-PARITY.md). */
-const STORYBOOK_MCP = '@storybook/mcp@11.0.7';
+const STORYBOOK_MCP = '@storybook/mcp@11.1.0';
 /** The official MCP client, to check that `/mcp` speaks the protocol. */
-const MCP_SDK = '@modelcontextprotocol/sdk@1.25.1';
+const MCP_SDK = '@modelcontextprotocol/sdk@1.32.3';
 
 type Handler = (req: Request) => Promise<Response>;
 type CreateHandler = (options: {

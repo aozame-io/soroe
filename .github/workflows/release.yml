@@ -87,12 +87,12 @@ jobs:
           persist-credentials: false
       - &bun
         name: bun（scripts/release.ts を動かすだけ。依存は入れない）
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         env:
           # mise.toml の postinstall（bun install など）を飛ばす。scripts/release.ts は依存を使わない
           SKIP_DEPS: '1'
         with:
-          version: 2026.12.13
+          version: 2026.12.20
           install_args: bun
           # 公開の流れではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
           cache: false
@@ -123,9 +123,9 @@ jobs:
           ref: ${{ needs.version.outputs.sha }}
           persist-credentials: false
       - name: mise（bun と依存関係）
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
-          version: 2026.12.13
+          version: 2026.12.20
           # mise の postinstall が依存を入れ、同梱物（package.json の files にある生成物）を書き出す。
           # Node はランナーのもの、npm は scripts/releasePackages.ts の版を npx で使う
           install_args: bun

@@ -6,7 +6,7 @@
 
 # mise 本体の版の下限。古い mise だと [hooks] やタスクの書き方が通らないので、
 # 手元の mise が古ければここで止める。CI は mise-action の version で同じ版に固定している（上げるときは両方）。
-min_version = "2026.12.13"
+min_version = "2026.12.20"
 
 [settings]
 # [hooks] が experimental 扱いなので、このリポジトリ限定で有効にする。
@@ -20,9 +20,9 @@ bun = "1.5.0"
 # コミットに鍵が混ざるのを止める（secrets* タスク）
 gitleaks = "8.30.1"
 # 依存の既知の脆弱性を調べる（audit タスク）
-osv-scanner = "2.8.0"
+osv-scanner = "2.8.1"
 # TOML の整形と検査（mise.toml・bunfig.toml など。Bun の fmt/lint は TOML を読まない）
-tombi = "1.12.1"
+tombi = "1.12.9"
 # シェルの検査と整形。スクリプトは Bun の TypeScript で書くので（CLAUDE.md）、残るのは bun より先に動く
 # .claude/hooks/session-start.sh だけ。字下げなどは .editorconfig に従う
 shellcheck = "0.12.0"
@@ -463,7 +463,7 @@ run = "bun scripts/prRisk.ts"
 [tasks."test:install"]
 description = "公開するのと同じ形の tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる。パソコンに入っている Node と npm を使う"
 depends = ["setup"]
-# 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
+# 版を指定して試すなら `mise run test:install -- pnpm@12.31.0`。既定の顔ぶれはスクリプトの先頭
 run = "bun tests/install.ts"
 
 [tasks."test:os"]
