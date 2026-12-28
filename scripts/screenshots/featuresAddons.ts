@@ -1,5 +1,5 @@
 /** 同梱のアドオンの画面（features.ts が並べる）。 */
-import { story, TOOL_STARTS, type Feature } from './feature';
+import { story, TOOL_STARTS, WIDE, type Feature } from './feature';
 
 /** メモの例。画面の言葉と同じ言語で書く */
 const NOTE = {
@@ -19,7 +19,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'inspect',
-    query: story('components-coffeecard--default'),
+    query: story('components-projectcard--default'),
     region: 'main',
     async act({ page, preview, tool, pointIn }) {
       await tool('Inspect on hover').click();
@@ -30,7 +30,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'rendering',
-    query: story('components-brewtimer--brewing'),
+    query: story('components-focustimer--running'),
     region: 'main',
     async act({ tool }) {
       await tool('Rendering').click();
@@ -38,7 +38,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'console',
-    query: story('components-brewtimer--ready'),
+    query: story('components-focustimer--ready'),
     region: 'main',
     async act({ preview, openPanel }) {
       await openPanel('soroe/devtools/panel');
@@ -47,6 +47,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'draw',
+    viewport: WIDE,
     query: story('components-statcard--down'),
     region: 'main',
     async act({ page, preview, tool, pointIn }) {
@@ -67,6 +68,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'pin-notes',
+    viewport: WIDE,
     query: story('components-statcard--up'),
     region: 'main',
     async act({ page, preview, tool, button, pointIn, openPanel, panelBody, locale }) {
@@ -81,8 +83,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'export',
-    // 道具が多い showcase でも、ボタンが「ほかのツール」に畳まれない幅
-    viewport: { width: 1600, height: 800 },
+    viewport: WIDE,
     query: story('components-statcard--up', '&panel=false'),
     region: 'main',
     async act({ tool }) {
@@ -99,7 +100,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'react-router',
-    query: story('pages-order--items'),
+    query: story('pages-task--details'),
     region: 'main',
     async act({ openPanel }) {
       await openPanel('storybook/react-router-v6/panel');
@@ -107,7 +108,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'locales',
-    query: story('pages-storefront--default'),
+    query: story('pages-projects--default'),
     region: 'main',
     async act({ tool }) {
       await tool('Locale').click();
@@ -115,11 +116,11 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'dark-mode',
-    query: story('pages-storefront--default', '&panel=false'),
+    query: story('pages-projects--default', '&panel=false'),
     region: 'main',
     async act({ tool }) {
       await tool('Change theme to dark mode').click();
     },
   },
-  { name: 'rtl', query: story('pages-storefront--arabic-right-to-left'), region: 'main' },
+  { name: 'rtl', query: story('pages-projects--arabic-right-to-left'), region: 'main' },
 ];

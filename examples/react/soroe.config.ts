@@ -1,7 +1,7 @@
 import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
-  title: 'Acme UI',
+  title: 'Sample UI',
   renderer: 'react',
   stories: ['src/**/*.stories.{ts,tsx}'],
   // Optional addons, like Storybook's addon packages

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-export type SalesChartProps = {
-  /** Sales of each week, oldest first */
-  sales: number[];
+export type ProgressChartProps = {
+  /** Tasks done each week, oldest first */
+  done: number[];
   /** How many of the latest weeks to draw */
   weeks?: number;
   kind?: 'bars' | 'line';
@@ -14,16 +14,16 @@ export type SalesChartProps = {
 const WIDTH = 520;
 const HEIGHT = 220;
 
-/** Weekly sales, drawn in plain SVG. */
-export function SalesChart({
-  sales,
+/** Tasks done each week, drawn in plain SVG. */
+export function ProgressChart({
+  done,
   weeks = 12,
   kind = 'bars',
   color = 'var(--brand)',
   showAverage = true,
-}: SalesChartProps) {
+}: ProgressChartProps) {
   const { t } = useTranslation();
-  const shown = sales.slice(-weeks);
+  const shown = done.slice(-weeks);
   const top = Math.max(...shown, 1);
   const average = shown.reduce((sum, n) => sum + n, 0) / Math.max(shown.length, 1);
   const step = WIDTH / Math.max(shown.length, 1);
@@ -32,13 +32,13 @@ export function SalesChart({
   return (
     <figure className="chart">
       <figcaption>
-        <span>{t('weeklySales')}</span>
+        <span>{t('weeklyDone')}</span>
         <strong>{t('onAverage', { average: Math.round(average) })}</strong>
       </figcaption>
       <svg
         viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
         role="img"
-        aria-label={t('salesOfWeeks', { weeks: shown.length })}
+        aria-label={t('doneOfWeeks', { weeks: shown.length })}
       >
         {kind === 'bars' ? (
           shown.map((n, i) => (

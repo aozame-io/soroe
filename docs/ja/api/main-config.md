@@ -7,7 +7,7 @@
 import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
-  title: 'Acme UI',
+  title: 'Sample UI',
   stories: ['src/**/*.stories.{ts,tsx}'],
   docs: ['src/**/*.mdx', 'docs/**/*.md'],
   renderer: 'react',
@@ -166,4 +166,4 @@ export default labelsPlugin;
 **未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 53fc52ec6e50 -->
+<!-- translated from: 6529fa179a83 -->

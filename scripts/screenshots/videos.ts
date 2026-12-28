@@ -28,7 +28,7 @@ const CENTER = { x: SIZE.width / 2, y: SIZE.height / 2 };
 const story = (id: string, more = ''): string => `path=/story/${id}${more}`;
 
 /** コントロールに打ち込むラベル。画面の言葉と同じ言語で書く */
-const LABEL = { en: 'Buy two bags', ja: '2 袋まとめて買う', zh: '一次买两袋' } as const;
+const LABEL = { en: 'Add a subtask', ja: 'サブタスクを足す', zh: '添加子任务' } as const;
 
 export const VIDEOS: Video[] = [
   {
@@ -72,7 +72,7 @@ export const VIDEOS: Video[] = [
   },
   {
     name: 'viewport',
-    query: story('pages-storefront--default', '&panel=false'),
+    query: story('pages-projects--default', '&panel=false'),
     async act({ page, tool, button }, hand) {
       await hand.click(tool('Viewport'));
       await hand.click(page.locator('[role="option"][data-value="phone"]'));
@@ -88,7 +88,7 @@ export const VIDEOS: Video[] = [
     query: story('pages-dashboard--default'),
     async act({ page, preview, t }, hand) {
       await hand.click(page.getByPlaceholder(t('Find components')));
-      await hand.type('roast');
+      await hand.type('milestone');
       const result = page.locator('aside section[aria-labelledby="soroe-text-results"] a').last();
       await hand.pause(700);
       await hand.click(result);
@@ -98,7 +98,8 @@ export const VIDEOS: Video[] = [
   },
   {
     name: 'draw',
-    query: story('components-statcard--down', '&panel=false'),
+    // サイドバーを閉じないと、道具がツールバーに入りきらない
+    query: story('components-statcard--down', '&panel=false&nav=false'),
     async act({ preview, tool, button, pointIn }, hand) {
       await hand.click(tool('Draw'));
       const { x, y } = await pointIn(preview.locator('.stat__value').first());
@@ -118,7 +119,7 @@ export const VIDEOS: Video[] = [
   },
   {
     name: 'interactions',
-    query: story('pages-checkout--from-cart-to-order'),
+    query: story('pages-newproject--from-name-to-invite'),
     async act({ openPanel, button }, hand) {
       await openPanel('interactions');
       await hand.pause(600);
@@ -138,7 +139,7 @@ export async function record(
 ): Promise<string> {
   const context = await browser.newContext({ viewport: SIZE, locale: LOCALES[locale].browser });
   try {
-    await context.addInitScript(drawPointer);
+    await context.addInitScript(drawPointer, 20);
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
     const ui = createUi(page, locale);

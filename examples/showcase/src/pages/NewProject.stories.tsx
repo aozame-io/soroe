@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 
-import { Checkout } from './Checkout';
+import { NewProject } from './NewProject';
 
 const meta = {
-  title: 'Pages/Checkout',
-  component: Checkout,
-  args: { onOrder: fn() },
+  title: 'Pages/NewProject',
+  component: NewProject,
+  args: { onCreate: fn() },
   parameters: {
     tryThis: {
       feature: 'Interaction tests',
@@ -21,7 +21,7 @@ const meta = {
       docs: 'writing-tests/interaction-testing',
     },
   },
-} satisfies Meta<typeof Checkout>;
+} satisfies Meta<typeof NewProject>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -32,30 +32,32 @@ export const WrongEmail: Story = {
   // The test looks for English words
   globals: { locale: 'en' },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText('Email'), 'ada');
+    await userEvent.type(canvas.getByLabelText('Project name'), 'Summer event');
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
+    await userEvent.type(canvas.getByLabelText('Email'), 'ada');
+    await userEvent.click(canvas.getByRole('button', { name: 'Create project' }));
     await expect(canvas.getByRole('alert')).toHaveTextContent('Enter an email address');
   },
 };
 
-export const FromCartToOrder: Story = {
+export const FromNameToInvite: Story = {
   // The test looks for English words
   globals: { locale: 'en' },
   play: async ({ args, canvas, step, userEvent }) => {
-    await step('Contact', async () => {
-      await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+    await step('Basics', async () => {
+      await userEvent.type(canvas.getByLabelText('Project name'), 'Summer event');
       await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     });
-    await step('Delivery', async () => {
-      await userEvent.type(canvas.getByLabelText('Address'), '12 Harbor Street');
-      await userEvent.click(canvas.getByRole('button', { name: 'Place order' }));
+    await step('Invite', async () => {
+      await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+      await userEvent.click(canvas.getByRole('button', { name: 'Create project' }));
     });
-    await step('The order is sent', async () => {
-      await expect(args.onOrder).toHaveBeenCalledWith({
+    await step('The project is created', async () => {
+      await expect(args.onCreate).toHaveBeenCalledWith({
+        name: 'Summer event',
         email: 'ada@example.com',
-        address: '12 Harbor Street',
       });
-      await expect(canvas.getByRole('heading')).toHaveTextContent('Thank you!');
+      await expect(canvas.getByRole('heading')).toHaveTextContent('Your project is ready.');
     });
   },
 };

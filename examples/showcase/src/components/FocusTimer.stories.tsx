@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
 
-import { BrewTimer } from './BrewTimer';
+import { FocusTimer } from './FocusTimer';
 
 const meta = {
-  title: 'Components/BrewTimer',
-  component: BrewTimer,
+  title: 'Components/FocusTimer',
+  component: FocusTimer,
   parameters: {
     tryThis: {
       feature: 'Slow motion, media features and the console',
@@ -18,12 +18,12 @@ const meta = {
       docs: 'addons/bundled/devtools',
     },
   },
-} satisfies Meta<typeof BrewTimer>;
+} satisfies Meta<typeof FocusTimer>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Brewing: Story = { args: { running: true } };
+export const Running: Story = { args: { running: true } };
 export const Ready: Story = {};
 /** The story fixes the setting itself. */
 export const ReducedMotion: Story = {

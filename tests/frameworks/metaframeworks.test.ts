@@ -38,7 +38,7 @@ describe('presets', () => {
     );
     expect(config.define).toEqual({
       'process.env': '{}',
-      'process.env.NEXT_PUBLIC_SITE_NAME': '"Acme Store"',
+      'process.env.NEXT_PUBLIC_SITE_NAME': '"Sample Store"',
     });
   });
 
@@ -108,7 +108,7 @@ describe('next.js', () => {
     Reflect.deleteProperty(process.env, 'SOROE_GOOGLE_FONTS');
     const files = await Promise.all(res.files.map(async (f) => Bun.file(join(outDir, f)).text()));
     const all = files.join('\n');
-    expect(all).toContain('Acme Store');
+    expect(all).toContain('Sample Store');
     expect(all).toContain('.bg-brand');
     expect(all).toMatch(/\.header_[\w-]+/u);
     expect(all).not.toMatch(/from\s*["']next\/navigation["']/u); // the import was swapped for the mock

@@ -3,43 +3,54 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '../components/Button';
 
-type Order = { email: string; address: string };
-export type CheckoutProps = { onOrder?: (order: Order) => void };
+type Draft = { name: string; email: string };
+export type NewProjectProps = { onCreate?: (project: Draft) => void };
 
-const STEPS = ['contact', 'delivery', 'done'] as const;
+const STEPS = ['basics', 'invite', 'ready'] as const;
 
-/** Three steps from the cart to the order. */
-export function Checkout({ onOrder }: CheckoutProps) {
+/** Three steps to a new project: name it, invite someone, done. */
+export function NewProject({ onCreate }: NewProjectProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [address, setAddress] = useState('');
   const [error, setError] = useState('');
 
   const next = () => {
-    if (step === 0 && !email.includes('@')) {
+    if (step === 0 && name.trim() === '') {
+      setError(t('needName'));
+      return;
+    }
+    if (step === 1 && !email.includes('@')) {
       setError(t('needEmail'));
       return;
     }
-    if (step === 1 && address.trim() === '') {
-      setError(t('needAddress'));
-      return;
-    }
     setError('');
-    if (step === 1) onOrder?.({ email, address });
+    if (step === 1) onCreate?.({ name, email });
     setStep(step + 1);
   };
 
   return (
-    <section className="checkout" aria-label={t('checkout')}>
+    <section className="wizard" aria-label={t('newProject')}>
       <ol>
-        {STEPS.map((name, i) => (
-          <li key={name} aria-current={i === step ? 'step' : undefined}>
-            {t(name)}
+        {STEPS.map((title, i) => (
+          <li key={title} aria-current={i === step ? 'step' : undefined}>
+            {t(title)}
           </li>
         ))}
       </ol>
       {step === 0 ? (
+        <label className="field">
+          {t('projectName')}
+          <input
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+            }}
+          />
+        </label>
+      ) : null}
+      {step === 1 ? (
         <label className="field">
           {t('email')}
           <input
@@ -47,17 +58,6 @@ export function Checkout({ onOrder }: CheckoutProps) {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-            }}
-          />
-        </label>
-      ) : null}
-      {step === 1 ? (
-        <label className="field">
-          {t('address')}
-          <input
-            value={address}
-            onChange={(e) => {
-              setAddress(e.target.value);
             }}
           />
         </label>
@@ -71,7 +71,7 @@ export function Checkout({ onOrder }: CheckoutProps) {
         <h2>{t('thanks')}</h2>
       ) : (
         <Button
-          label={step === 1 ? t('placeOrder') : t('continue')}
+          label={step === 1 ? t('createProject') : t('continue')}
           variant="primary"
           onClick={next}
         />

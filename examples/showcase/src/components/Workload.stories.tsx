@@ -2,18 +2,18 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, mocked } from '@soroe/soroe/test';
 import { delay, http, HttpResponse } from 'msw';
 
+import { workload } from '../lib/projects';
 import { currentRole } from '../lib/session';
-import { stock } from '../lib/shop';
-import { StockList } from './StockList';
+import { Workload } from './Workload';
 
 const meta = {
-  title: 'Components/StockList',
-  component: StockList,
+  title: 'Components/Workload',
+  component: Workload,
   beforeEach: () => {
     mocked(currentRole).mockReturnValue('staff');
   },
   parameters: {
-    msw: { handlers: [http.get('/api/stock', () => HttpResponse.json(stock))] },
+    msw: { handlers: [http.get('/api/workload', () => HttpResponse.json(workload))] },
     tryThis: {
       feature: 'Mocked requests and modules',
       steps: [
@@ -24,7 +24,7 @@ const meta = {
       docs: 'writing-stories/mocking-data-and-modules/mocking-network-requests',
     },
   },
-} satisfies Meta<typeof StockList>;
+} satisfies Meta<typeof Workload>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -34,7 +34,7 @@ export const Loading: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('/api/stock', async () => {
+        http.get('/api/workload', async () => {
           await delay('infinite');
           return HttpResponse.json([]);
         }),
@@ -44,11 +44,11 @@ export const Loading: Story = {
 };
 export const ServerError: Story = {
   parameters: {
-    msw: { handlers: [http.get('/api/stock', () => new HttpResponse(null, { status: 503 }))] },
+    msw: { handlers: [http.get('/api/workload', () => new HttpResponse(null, { status: 503 }))] },
   },
 };
 export const Empty: Story = {
-  parameters: { msw: { handlers: [http.get('/api/stock', () => HttpResponse.json([]))] } },
+  parameters: { msw: { handlers: [http.get('/api/workload', () => HttpResponse.json([]))] } },
 };
 export const AsManager: Story = {
   // The test looks for English words
@@ -59,21 +59,21 @@ export const AsManager: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('/api/stock', () => HttpResponse.json(stock)),
-        http.post('/api/stock', () =>
-          HttpResponse.json(stock.map(({ id, name, left }) => ({ id, name, left: left + 40 }))),
+        http.get('/api/workload', () => HttpResponse.json(workload)),
+        http.post('/api/workload', () =>
+          HttpResponse.json(workload.map(({ id, name, left }) => ({ id, name, left: left + 8 }))),
         ),
       ],
     },
   },
   play: async ({ canvas, step, userEvent }) => {
-    await step('The meadow decaf is sold out', async () => {
-      await expect(await canvas.findByText('Sold out')).toBeVisible();
+    await step('Daniel has no time left', async () => {
+      await expect(await canvas.findByText('Fully booked')).toBeVisible();
     });
-    await step('Restocking fills the shelves', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: 'Restock' }));
-      await expect(await canvas.findByText('64 left')).toBeVisible();
-      await expect(canvas.queryByText('Sold out')).toBeNull();
+    await step('Sharing the work gives everyone some time', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Share the work' }));
+      await expect(await canvas.findByText('20 h free')).toBeVisible();
+      await expect(canvas.queryByText('Fully booked')).toBeNull();
     });
   },
 };

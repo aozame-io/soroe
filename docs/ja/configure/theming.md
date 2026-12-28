@@ -11,7 +11,7 @@ import { create } from '@soroe/soroe/theming';
 addons.setConfig({
   theme: create({
     base: 'light',
-    brandTitle: 'Acme UI',
+    brandTitle: 'Sample UI',
     brandUrl: 'https://example.com',
     brandImage: '/logo.svg',
     brandTarget: '_self',
@@ -188,8 +188,8 @@ import { create } from '@soroe/soroe/theming';
 
 addons.setConfig({
   theme: {
-    light: create({ base: 'light', brandTitle: 'Acme UI', colorSecondary: '#3d4fd6' }),
-    dark: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#9aa5ff' }),
+    light: create({ base: 'light', brandTitle: 'Sample UI', colorSecondary: '#3d4fd6' }),
+    dark: create({ base: 'dark', brandTitle: 'Sample UI', colorSecondary: '#9aa5ff' }),
   },
 });
 ```
@@ -205,4 +205,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: df9de0eb66fe -->
+<!-- translated from: 551b4f1a96ec -->

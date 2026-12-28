@@ -5,7 +5,7 @@
 
 ## まずはショーケースから {#start-here-the-showcase}
 
-**[ショーケースを開く](https://aozame-io.github.io/soroe/demo/showcase/)**。React で使える[アドオン](./addons/index.md)を有効にした、小さなコーヒー店のカタログです。
+**[ショーケースを開く](https://aozame-io.github.io/soroe/demo/showcase/)**。React で使える[アドオン](./addons/index.md)を有効にした、小さなタスク管理アプリのカタログです。
 ストーリーごとに、何を試すとよいかが **Try this** パネルに出ます。
 
 - いろいろな種類の[コントロール](./essentials/controls.md)、[アクション](./essentials/actions.md)、[ビューポート](./essentials/viewport.md)
@@ -66,4 +66,4 @@ React の店の管理画面を 10 通りの見た目で用意しました。ど�
 | [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 暖かい焦げ茶、オレンジのアクセント、ロゴ画像                           |
 | [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | ドットのウェブフォント、紺と黄色、大きめの文字、角丸なし               |
 
-<!-- translated from: 0dbaabb78c62 -->
+<!-- translated from: 7b9129bfab72 -->

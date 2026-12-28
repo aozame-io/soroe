@@ -71,7 +71,7 @@ test.describe('addon-docs', () => {
   test('should render a Markdown page', async ({ catalog }) => {
     await catalog.open('react', 'path=/docs/introduction--welcome');
     await expect(catalog.docsRoot().getByRole('heading', { level: 1 })).toHaveText(
-      'Welcome to Acme UI',
+      'Welcome to Sample UI',
     );
   });
 

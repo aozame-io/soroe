@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from './Button';
 
-export type BrewTimerProps = { running?: boolean };
+export type FocusTimerProps = { running?: boolean };
 
-/** Turns while the coffee brews, and writes what happens to the console. */
-export function BrewTimer({ running: initial = false }: BrewTimerProps) {
+/** Turns while someone works without a break, and writes what happens to the console. */
+export function FocusTimer({ running: initial = false }: FocusTimerProps) {
   const { t } = useTranslation();
   const [running, setRunning] = useState(initial);
   return (
     <div className="timer">
-      <div className={running ? 'timer__cup timer__cup--running' : 'timer__cup'} />
-      <p role="status">{running ? t('brewing') : t('readyToBrew')}</p>
+      <div className={running ? 'timer__ring timer__ring--running' : 'timer__ring'} />
+      <p role="status">{running ? t('focusing') : t('readyToFocus')}</p>
       <div className="timer__buttons">
         <Button
           label={running ? t('stop') : t('start')}
@@ -20,7 +20,7 @@ export function BrewTimer({ running: initial = false }: BrewTimerProps) {
           onClick={() => {
             // oxlint-disable-next-line no-console -- what the Console panel shows
             console.info(running ? 'timer stopped' : 'timer started', { at: new Date() });
-            if (!running) console.warn(t('coldKettle'));
+            if (!running) console.warn(t('notificationsOn'));
             setRunning(!running);
           }}
         />

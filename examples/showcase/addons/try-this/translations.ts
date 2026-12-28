@@ -8,8 +8,8 @@ export const translations: Record<string, Record<string, string>> = {
       '特別な仕掛けはありません。コントロールを開いて、自由に触ってみてください。',
     'Objects as controls, and generated docs':
       'オブジェクトのコントロールと、自動で作られるドキュメント',
-    'Controls: edit the coffee as a tree, for example its price or color. The pencil shows it as JSON.':
-      'コントロール: コーヒーを木の形のまま編集できます。値段や色を変えてみてください。鉛筆のボタンで JSON に切り替わります。',
+    'Controls: edit the project as a tree, for example its phase or color. The pencil shows it as JSON.':
+      'コントロール: プロジェクトを木の形のまま編集できます。段階や色を変えてみてください。鉛筆のボタンで JSON に切り替わります。',
     'Press I, then hover the card: fonts, colors and contrast of each element.':
       'I キーを押してカードにポインターを重ねると、要素ごとの書体・色・コントラストが出ます。',
     'Docs, above the stories: the page is made from the types and comments in the code.':
@@ -25,7 +25,7 @@ export const translations: Record<string, Record<string, string>> = {
       'ツールバーの視覚フィルター: 色覚の違う人にどう見えるかを確かめられます。',
     'Every kind of control': 'あらゆる種類のコントロール',
     'Drag the discount, pick a color, check another audience, change the date.':
-      '割引率をドラッグし、色を選び、対象の客層を足し、日付を変えてみてください。',
+      '割引率をドラッグし、色を選び、対象のプランを足し、日付を変えてみてください。',
     'Turn showDeadline off: the date control goes away with it.':
       'showDeadline をオフにすると、日付のコントロールも一緒に消えます。',
     'Copy the link from the toolbar: your values are in it, so a colleague sees the same banner.':
@@ -40,15 +40,13 @@ export const translations: Record<string, Record<string, string>> = {
     'Vision simulator in the toolbar: the words still tell the states apart.':
       'ツールバーの視覚フィルター: 色が見分けにくくても、言葉で状態がわかります。',
     'Pages that need a router': 'ルーターが必要なページ',
-    'Click Delivery: the page navigates, inside the story.':
-      'Delivery を押すと、ストーリーの中でページが移動します。',
+    'Click Activity: the page navigates, inside the story.':
+      'Activity を押すと、ストーリーの中でページが移動します。',
     'Open the React Router panel: the loader call and each navigation are listed.':
       'React Router のパネルを開くと、loader の呼び出しと移動の記録が並びます。',
     'Themes, languages and screen sizes': 'テーマ・言語・画面の大きさ',
     'Theme menu: Indigo, Forest or Sunset.':
       'テーマのメニュー: Indigo・Forest・Sunset から選べます。',
-    'Sun / moon button: the catalog and the shop turn dark together.':
-      '太陽・月のボタン: カタログと店の画面が一緒に暗くなります。',
     'Locale menu: Japanese, Chinese, or Arabic, which also turns the page right to left.':
       'ロケールのメニュー: 日本語・中国語・アラビア語に変えられます。アラビア語ではページが右から左になります。',
     'Accessibility checks': 'アクセシビリティのチェック',
@@ -61,16 +59,16 @@ export const translations: Record<string, Record<string, string>> = {
     'Vision simulator in the toolbar: blur, color blindness, grayscale.':
       'ツールバーの視覚フィルター: かすみ目・色覚の違い・グレースケールを試せます。',
     'A whole page in the catalog': 'カタログの中の、まるごと 1 ページ',
-    'Controls: rename the shop, look at the last 7 days, or hide the team.':
-      'コントロール: 店の名前を変えたり、直近 7 日間に切り替えたり、チームを隠したりできます。',
+    'Controls: rename the app, look at the last 7 days, or hide the team.':
+      'コントロール: アプリの名前を変えたり、直近 7 日間に切り替えたり、チームを隠したりできます。',
     'Sun / moon button: the catalog and the page turn dark together.':
       '太陽・月のボタン: カタログとページが一緒に暗くなります。',
     'Locale menu: the same page in Japanese, Chinese or Arabic.':
       'ロケールのメニュー: 同じページを、英語・中国語・アラビア語でも見られます。',
     'Viewport menu: the same page on a phone.':
       'ビューポートのメニュー: 同じページをスマートフォンの大きさで見られます。',
-    'The stock at the end of the page comes from a mocked server.':
-      'ページの最後にある在庫は、モックのサーバーから届いています。',
+    'The workload at the end of the page comes from a mocked server.':
+      'ページの最後にある空き時間は、モックのサーバーから届いています。',
     'Interaction tests': 'インタラクションテスト',
     'Open Interactions: every click and check of the play function is listed, in steps.':
       'インタラクションを開くと、play 関数のクリックと確認が、ステップごとに並びます。',
@@ -116,8 +114,8 @@ export const translations: Record<string, Record<string, string>> = {
     'Switch Theme to Sunset, then the catalog to dark: all states follow.':
       'テーマを Sunset に、カタログをダークに切り替えると、すべての状態が付いてきます。',
     'Links between stories': 'ストーリーどうしのリンク',
-    'Click the button: it opens the Checkout page, like a click-through prototype.':
-      'ボタンを押すと、クリックで進むプロトタイプのように Checkout のページが開きます。',
+    'Click the button: it opens the New project page, like a click-through prototype.':
+      'ボタンを押すと、クリックで進むプロトタイプのように New project のページが開きます。',
     'With M on, drag across the table to measure any distance, or click a ruler to leave a guide line.':
       'M をオンにしたまま表の上をドラッグすると、好きな距離を測れます。定規をクリックすると、ガイド線が残ります。',
     'Still with M: point at one cell, hold Alt and move to another. You see the gap between them.':
@@ -134,10 +132,10 @@ export const translations: Record<string, Record<string, string>> = {
     'Viewport menu: look at it on a phone, or choose Custom size and drag the edges.':
       'ビューポートのメニュー: スマートフォンの大きさで見たり、「自由なサイズ」を選んで端をドラッグしたりできます。',
     'In a device, from any side': '端末の枠に入れて、好きな角度から',
-    'Device button above the canvas: puts the shop in a phone.':
-      'キャンバスの上にある「端末の枠」のボタンを押すと、店の画面がスマートフォンに入ります。',
-    'With the frame on, turn the device by dragging, or pick an angle. The shop keeps working.':
-      '枠を付けたまま、ドラッグするか角度を選ぶと、端末の向きが変わります。店の画面はそのまま操作できます。',
+    'Device button above the canvas: puts the page in a phone.':
+      'キャンバスの上にある「端末の枠」のボタンを押すと、ページがスマートフォンに入ります。',
+    'With the frame on, turn the device by dragging, or pick an angle. The page keeps working.':
+      '枠を付けたまま、ドラッグするか角度を選ぶと、端末の向きが変わります。ページはそのまま操作できます。',
     'Open Default to choose real devices, from phones to monitors, in the Viewport menu.':
       'Default を開くと、ビューポートのメニューから、スマートフォンやモニターなど実在の端末を選べます。',
     'More to try: Guide, Everything to try, at the end of the sidebar.':
@@ -186,8 +184,8 @@ export const translations: Record<string, Record<string, string>> = {
     'Read the docs': '阅读文档',
     'Nothing special here: open Controls and play.': '这里没有特别之处：打开“控件”随意试试吧。',
     'Objects as controls, and generated docs': '对象类型的控件，以及自动生成的文档',
-    'Controls: edit the coffee as a tree, for example its price or color. The pencil shows it as JSON.':
-      '控件：以树形编辑咖啡数据，例如价格或颜色。点击铅笔按钮可切换为 JSON。',
+    'Controls: edit the project as a tree, for example its phase or color. The pencil shows it as JSON.':
+      '控件：以树形编辑项目数据，例如阶段或颜色。点击铅笔按钮可切换为 JSON。',
     'Press I, then hover the card: fonts, colors and contrast of each element.':
       '按 I 键后将指针移到卡片上：查看每个元素的字体、颜色和对比度。',
     'Docs, above the stories: the page is made from the types and comments in the code.':
@@ -218,13 +216,11 @@ export const translations: Record<string, Record<string, string>> = {
     'Vision simulator in the toolbar: the words still tell the states apart.':
       '工具栏中的视觉滤镜：即使颜色难以分辨，文字仍能区分各个状态。',
     'Pages that need a router': '需要路由的页面',
-    'Click Delivery: the page navigates, inside the story.': '点击 Delivery：页面在故事内部导航。',
+    'Click Activity: the page navigates, inside the story.': '点击 Activity：页面在故事内部导航。',
     'Open the React Router panel: the loader call and each navigation are listed.':
       '打开 React Router 面板：列出 loader 调用和每次导航。',
     'Themes, languages and screen sizes': '主题、语言与屏幕尺寸',
     'Theme menu: Indigo, Forest or Sunset.': '主题菜单：Indigo、Forest 或 Sunset。',
-    'Sun / moon button: the catalog and the shop turn dark together.':
-      '太阳 / 月亮按钮：目录和店铺页面会一起变暗。',
     'Locale menu: Japanese, Chinese, or Arabic, which also turns the page right to left.':
       '区域设置菜单：日语、中文或阿拉伯语，其中阿拉伯语会让页面从右到左排列。',
     'Accessibility checks': '无障碍检查',
@@ -236,15 +232,15 @@ export const translations: Record<string, Record<string, string>> = {
     'Vision simulator in the toolbar: blur, color blindness, grayscale.':
       '工具栏中的视觉滤镜：模糊、色觉障碍、灰度。',
     'A whole page in the catalog': '目录中的完整页面',
-    'Controls: rename the shop, look at the last 7 days, or hide the team.':
-      '控件：修改店名、查看最近 7 天，或隐藏团队。',
+    'Controls: rename the app, look at the last 7 days, or hide the team.':
+      '控件：修改应用名称、查看最近 7 天，或隐藏团队。',
     'Sun / moon button: the catalog and the page turn dark together.':
       '太阳 / 月亮按钮：目录和页面会一起变暗。',
     'Locale menu: the same page in Japanese, Chinese or Arabic.':
       '区域设置菜单：同一页面的英语、日语或阿拉伯语版本。',
     'Viewport menu: the same page on a phone.': '视口菜单：在手机尺寸下查看同一页面。',
-    'The stock at the end of the page comes from a mocked server.':
-      '页面末尾的库存数据来自模拟服务器。',
+    'The workload at the end of the page comes from a mocked server.':
+      '页面末尾的空闲时间数据来自模拟服务器。',
     'Interaction tests': '交互测试',
     'Open Interactions: every click and check of the play function is listed, in steps.':
       '打开“交互”：play 函数的每次点击和检查都按步骤列出。',
@@ -288,8 +284,8 @@ export const translations: Record<string, Record<string, string>> = {
     'Switch Theme to Sunset, then the catalog to dark: all states follow.':
       '将主题切换为 Sunset，再把目录切换为深色：所有状态都会随之变化。',
     'Links between stories': '故事之间的链接',
-    'Click the button: it opens the Checkout page, like a click-through prototype.':
-      '点击按钮：像可点击的原型一样打开 Checkout 页面。',
+    'Click the button: it opens the New project page, like a click-through prototype.':
+      '点击按钮：像可点击的原型一样打开 New project 页面。',
     'With M on, drag across the table to measure any distance, or click a ruler to leave a guide line.':
       '开启 M 后，在表格上拖动即可测量任意距离；点击标尺可留下参考线。',
     'Still with M: point at one cell, hold Alt and move to another. You see the gap between them.':
@@ -306,10 +302,10 @@ export const translations: Record<string, Record<string, string>> = {
     'Viewport menu: look at it on a phone, or choose Custom size and drag the edges.':
       '视口菜单：以手机尺寸查看，或选择“自定义尺寸”并拖动边缘。',
     'In a device, from any side': '放进设备，从任意角度查看',
-    'Device button above the canvas: puts the shop in a phone.':
-      '画布上方的“设备边框”按钮：把店铺放进手机里。',
-    'With the frame on, turn the device by dragging, or pick an angle. The shop keeps working.':
-      '显示边框时，可以拖动来转动设备，或选择一个角度。店铺仍可操作。',
+    'Device button above the canvas: puts the page in a phone.':
+      '画布上方的“设备边框”按钮：把页面放进手机里。',
+    'With the frame on, turn the device by dragging, or pick an angle. The page keeps working.':
+      '显示边框时，可以拖动来转动设备，或选择一个角度。页面仍可操作。',
     'Open Default to choose real devices, from phones to monitors, in the Viewport menu.':
       '打开 Default，可在视口菜单中选择从手机到显示器的真实设备。',
     'More to try: Guide, Everything to try, at the end of the sidebar.':

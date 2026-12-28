@@ -5,7 +5,7 @@ import { StatusBadge } from './StatusBadge';
 const meta = {
   title: 'Components/StatusBadge',
   component: StatusBadge,
-  args: { status: 'paid' },
+  args: { status: 'done' },
   parameters: {
     tryThis: {
       feature: 'Colors, contrast and backgrounds',
@@ -22,6 +22,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Paid: Story = {};
-export const Pending: Story = { args: { status: 'pending' } };
-export const Refunded: Story = { args: { status: 'refunded' } };
+export const Done: Story = {};
+export const InReview: Story = { args: { status: 'review' } };
+export const Blocked: Story = { args: { status: 'blocked' } };

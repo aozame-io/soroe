@@ -3,7 +3,7 @@
  * light / dark setting. To brand it:
  *
  *   import { create } from '@soroe/soroe/theming';
- *   addons.setConfig({ theme: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#3fb950' }) });
+ *   addons.setConfig({ theme: create({ base: 'dark', brandTitle: 'Sample UI', colorSecondary: '#3fb950' }) });
  */
 import { addons } from '@soroe/soroe/manager';
 

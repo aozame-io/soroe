@@ -14,7 +14,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## 要素を検査する（Inspect） {#inspect}
 
-![商品カードを検査しているところ。ポインターの下の要素に印が付き、大きさ、フォント、色、CSS 変数が箱に出ている](../../../images/ja/inspect.webp)
+![プロジェクトのカードを検査しているところ。ポインターの下の要素に印が付き、大きさ、フォント、色、CSS 変数が箱に出ている](../../../images/ja/inspect.webp)
 
 ツールバーの**検査**ボタン（ショートカット `I`）を押して、要素にポインターを重ねます。大きさと margin・border・padding の
 隣に、次のものが表示されます。
@@ -143,4 +143,4 @@ CPU やネットワークを遅くするには、DevTools そのものが必要�
 
 `parameters: { devtools: { disable: true } }` で、2 つのツールとパネルを隠します。
 
-<!-- translated from: 4d4901c54c02 -->
+<!-- translated from: 21132cd359e9 -->

@@ -6,14 +6,14 @@ const meta = {
   title: 'Components/PromoBanner',
   component: PromoBanner,
   args: {
-    title: 'Winter roast is here',
+    title: 'The yearly plan is here',
     discount: 25,
     backgroundColor: '#23262f',
     align: 'start',
-    audience: ['Members', 'New customers'],
+    audience: ['Free plan', 'Team plan'],
     showDeadline: true,
     endsAt: new Date('2027-01-31T00:00:00Z'),
-    action: { label: 'Shop the roast', href: '#shop' },
+    action: { label: 'See the plans', href: '#plans' },
   },
   argTypes: {
     title: { table: { category: 'Content' } },
@@ -24,7 +24,7 @@ const meta = {
     action: { table: { category: 'Content' } },
     audience: {
       control: 'inline-check',
-      options: ['Members', 'New customers', 'Wholesale'],
+      options: ['Free plan', 'Team plan', 'Enterprise'],
       table: { category: 'Content' },
     },
     backgroundColor: { control: 'color', table: { category: 'Look' } },
@@ -56,17 +56,17 @@ export const Playground: Story = {};
 export const Centered: Story = {
   args: {
     align: 'center',
-    title: 'Free shipping week',
+    title: 'Bring your whole company',
     discount: 10,
     backgroundColor: '#4646b8',
-    audience: ['Wholesale'],
+    audience: ['Enterprise'],
     showDeadline: false,
   },
 };
 /** The `experimental` tag keeps it out of the sidebar until the filter asks for it. */
 export const SplitTest: Story = {
   tags: ['experimental'],
-  args: { title: 'Two bags, one price', discount: 50, backgroundColor: '#1f7a4d' },
+  args: { title: 'Two years, one price', discount: 50, backgroundColor: '#1f7a4d' },
 };
 /** Fixed on the phone viewport, whatever the toolbar says. */
 export const OnPhone: Story = {

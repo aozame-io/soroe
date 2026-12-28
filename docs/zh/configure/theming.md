@@ -9,7 +9,7 @@ import { create } from '@soroe/soroe/theming';
 addons.setConfig({
   theme: create({
     base: 'light',
-    brandTitle: 'Acme UI',
+    brandTitle: 'Sample UI',
     brandUrl: 'https://example.com',
     brandImage: '/logo.svg',
     brandTarget: '_self',
@@ -173,8 +173,8 @@ import { create } from '@soroe/soroe/theming';
 
 addons.setConfig({
   theme: {
-    light: create({ base: 'light', brandTitle: 'Acme UI', colorSecondary: '#3d4fd6' }),
-    dark: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#9aa5ff' }),
+    light: create({ base: 'light', brandTitle: 'Sample UI', colorSecondary: '#3d4fd6' }),
+    dark: create({ base: 'dark', brandTitle: 'Sample UI', colorSecondary: '#9aa5ff' }),
   },
 });
 ```
@@ -189,4 +189,4 @@ addons.setConfig({
 [十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: df9de0eb66fe -->
+<!-- translated from: 551b4f1a96ec -->

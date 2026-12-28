@@ -6,7 +6,7 @@ Nuxt 项目的 Vue 组件会在带有 Nuxt 自动导入和模拟应用上下文�
 import { defineConfig } from '@soroe/soroe';
 import { nuxt } from '@soroe/soroe/nuxt';
 
-export default defineConfig({ ...nuxt(), title: 'Acme Shop' });
+export default defineConfig({ ...nuxt(), title: 'Sample Shop' });
 ```
 
 ```toml file=bunfig.toml
@@ -127,4 +127,4 @@ play 函数可能会在组件拿到数据之前开始运行。检查之前，请
 - 忽略 `app.head` 的 `title`、`meta` 和 `script`。
 - `import.meta.dev` 为 `false`，在 `soroe dev` 中也是如此。
 
-<!-- translated from: 3ea77342ae40 -->
+<!-- translated from: cfebfa028c71 -->

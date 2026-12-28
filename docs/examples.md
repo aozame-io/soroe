@@ -5,7 +5,7 @@ These catalogs are built with `soroe build` from the [`examples/`](../examples) 
 ## Start here: the showcase
 
 **[Open the showcase](https://aozame-io.github.io/soroe/demo/showcase/)**: the catalog of a small
-coffee shop with the React [addons](./addons/index.md) turned on. A **Try this** panel says what to look at in each story:
+task app with the React [addons](./addons/index.md) turned on. A **Try this** panel says what to look at in each story:
 
 - every kind of [control](./essentials/controls.md), [actions](./essentials/actions.md) and
   [viewports](./essentials/viewport.md)

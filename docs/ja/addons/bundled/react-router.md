@@ -87,7 +87,7 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## パネル {#the-panel}
 
-![React Router パネル。注文のページの 3 つのイベント（ローダーの呼び出し、ローダーの完了、ストーリーの描画）が並んでいる](../../../images/ja/react-router.webp)
+![React Router パネル。タスクのページの 3 つのイベント（ローダーの呼び出し、ローダーの完了、ストーリーの描画）が並んでいる](../../../images/ja/react-router.webp)
 
 **React Router** パネルには、ストーリーの描画、画面遷移、より深いルートへの新しいマッチ、action や loader の
 呼び出しと結果が、起きた順に並びます。タブの見出しには件数が出ます。**クリア**で一覧を空にでき、別のストーリーを選ぶと
@@ -99,4 +99,4 @@ export const Default: StoryObj<typeof meta> = {};
 - `withRouter` は普通のデコレーターなので、Storybook のパッケージが無いプロジェクトでも動きます。
 - 画面を移ったあと、パネルには実際の URL（`/users/42?tab=about`）が出ます。元のアドオンでは `?` と `#` が 2 つずつ付きます。
 
-<!-- translated from: 6bd8e7528769 -->
+<!-- translated from: af7d20d634aa -->

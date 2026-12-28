@@ -39,9 +39,9 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
 ## Search in docs and descriptions
 
-![The sidebar after typing "roast": two results from docs pages, with the word marked in the text around it](../images/search.webp)
+![The sidebar after typing "milestone": two results from docs pages, with the word marked in the text around it](../images/search.webp)
 
-<video src="../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing &quot;roast&quot; in the search field and opening a result: the docs page opens at that place with the word marked"></video>
+<video src="../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing &quot;milestone&quot; in the search field and opening a result: the docs page opens at that place with the word marked"></video>
 
 Added after 0.0.3. Below the stories whose names match, the search lists what it found in:
 

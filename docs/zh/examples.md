@@ -5,7 +5,7 @@
 
 ## 从展示目录开始 {#start-here-the-showcase}
 
-**[打开展示目录](https://aozame-io.github.io/soroe/demo/showcase/)**：一家小咖啡店的组件目录，启用了可用于 React 的[插件](./addons/index.md)。**Try this** 面板会说明每个故事值得试用的地方：
+**[打开展示目录](https://aozame-io.github.io/soroe/demo/showcase/)**：一个小型任务管理应用的组件目录，启用了可用于 React 的[插件](./addons/index.md)。**Try this** 面板会说明每个故事值得试用的地方：
 
 - 各种类型的[控件](./essentials/controls.md)、[操作](./essentials/actions.md)和[视口](./essentials/viewport.md)
 - [品牌主题](./essentials/themes.md)、[深色模式](./addons/bundled/dark-mode.md)和[三种语言](./addons/bundled/react-i18next.md)，其中一种从右向左书写
@@ -64,4 +64,4 @@
 | [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 温暖的深棕色，橙色强调色，带徽标图片                         |
 | [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | 像素网络字体，藏青加黄色，更大的文字，没有圆角               |
 
-<!-- translated from: 0dbaabb78c62 -->
+<!-- translated from: 7b9129bfab72 -->

@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
 
-import { orders } from '../lib/orders';
-import { OrdersTable } from './OrdersTable';
+import { tasks } from '../lib/tasks';
+import { TasksTable } from './TasksTable';
 
 const meta = {
-  title: 'Components/OrdersTable',
-  component: OrdersTable,
-  args: { orders: orders.slice(0, 12), pageSize: 5 },
+  title: 'Components/TasksTable',
+  component: TasksTable,
+  args: { tasks: tasks.slice(0, 12), pageSize: 5 },
   argTypes: { pageSize: { control: { type: 'range', min: 1, max: 12 } } },
   parameters: {
     layout: 'padded',
@@ -23,11 +23,11 @@ const meta = {
       docs: 'essentials/measure-and-outline',
     },
   },
-} satisfies Meta<typeof OrdersTable>;
+} satisfies Meta<typeof TasksTable>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Compact: Story = { globals: { density: 'compact' } };
-export const Empty: Story = { args: { orders: [] } };
+export const Empty: Story = { args: { tasks: [] } };

@@ -6,7 +6,7 @@
 import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
-  title: 'Acme UI',
+  title: 'Sample UI',
   stories: ['src/**/*.stories.{ts,tsx}'],
   docs: ['src/**/*.mdx', 'docs/**/*.md'],
   renderer: 'react',
@@ -154,4 +154,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 53fc52ec6e50 -->
+<!-- translated from: 6529fa179a83 -->

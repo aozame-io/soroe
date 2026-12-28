@@ -89,9 +89,9 @@ export type SampleCatalog = {
 export const SAMPLES: SampleCatalog[] = [
   {
     id: 'showcase',
-    name: 'Coffee shop',
+    name: 'Team Board',
     renderer: 'React',
-    shot: 'path=/story/pages-storefront--default',
+    shot: 'path=/story/pages-projects--default',
   },
   {
     id: 'react',
@@ -101,25 +101,25 @@ export const SAMPLES: SampleCatalog[] = [
   },
   {
     id: 'nextjs',
-    name: 'Acme Store',
+    name: 'Sample Store',
     renderer: 'Next.js',
     shot: 'path=/story/layout-siteheader--on-products',
   },
   {
     id: 'nuxt',
-    name: 'Acme Shop',
+    name: 'Sample Shop',
     renderer: 'Nuxt',
     shot: 'path=/story/shop-productlist--default',
   },
   {
     id: 'sveltekit',
-    name: 'Acme Blog',
+    name: 'Sample Blog',
     renderer: 'SvelteKit',
     shot: 'path=/story/components-postcard--default',
   },
   {
     id: 'astro',
-    name: 'Acme Docs',
+    name: 'Sample Docs',
     renderer: 'Astro',
     shot: 'path=/story/content-callout--with-footer',
   },

@@ -83,7 +83,7 @@ import { Meta } from '@soroe/soroe/blocks';
 
 <Meta title="Introduction" />
 
-# Acme UI
+# Sample UI
 
 Components for Acme's products. Start with the **Components** section in the sidebar.
 ```
@@ -132,7 +132,7 @@ export const translations = { ja: Ja, zh: Zh };
 
 <Meta title="Introduction" />
 
-# Acme UI
+# Sample UI
 ```
 
 译文页面不需要 `<Meta>`。请将它们排除在 [`docs` 的 glob](../configure/index.md) 之外，例如写成 `docs: ['docs/*.mdx']`，否则它们会作为单独的页面出现在侧边栏中。
@@ -166,4 +166,4 @@ satteri 无法运行其他插件，也无法运行带选项的 `remark-gfm`。�
 - 写明语言的代码块（` ```tsx `）会像 `<Source>` 一样高亮，并带有复制按钮。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: 886299932e50 -->
+<!-- translated from: e64201e69fad -->

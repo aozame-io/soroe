@@ -2,7 +2,7 @@
 
 viewport 工具以设备尺寸，或以你拖动、输入的任意尺寸显示故事，以便检查响应式布局。设置的格式与 Storybook 相同。
 
-![以 390 像素宽度显示的商店页面，上方是尺寸以及旋转和设备边框按钮](../../images/zh/viewport.webp)
+![以 390 像素宽度显示的项目页面，上方是尺寸以及旋转和设备边框按钮](../../images/zh/viewport.webp)
 
 <video src="../../images/zh/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="在视口菜单中选择 Phone、打开设备边框并旋转的视频"></video>
 
@@ -113,4 +113,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: f7d564af8f6a -->
+<!-- translated from: ec9c5a5a9017 -->

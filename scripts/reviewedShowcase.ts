@@ -8,6 +8,8 @@
 import { cp, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { copyFolder } from './screenshots/copyFolder';
+
 /** 「前」のファイル。書いてある `now` を `before` に戻す */
 const CHANGES = [
   {
@@ -61,7 +63,7 @@ export async function buildReviewedShowcase(
   url = '',
 ): Promise<string[]> {
   // examples/ の中に置く。`../apps/shared` と、リポジトリの node_modules が同じ書き方で届く
-  const dir = join(root, 'examples/.showcase-review');
+  const dir = await copyFolder(root, 'review');
   const from = join(root, 'examples/showcase');
   const beside = `${out}-before`;
   const beforeOut = join(out, 'before');

@@ -3,7 +3,7 @@
 ビューポートツールは、端末の大きさや、ドラッグか数値で決めた好きな大きさでストーリーを表示します。レスポンシブな
 レイアウトを確かめるのに使います。設定の形は Storybook と同じです。
 
-![幅 390 ピクセルで表示したショップのページ。上に大きさと、回転と端末の枠のボタンがある](../../images/ja/viewport.webp)
+![幅 390 ピクセルで表示したプロジェクトのページ。上に大きさと、回転と端末の枠のボタンがある](../../images/ja/viewport.webp)
 
 <video src="../../images/ja/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="ビューポートのメニューで Phone を選び、端末の枠を付けて回転させる動画"></video>
 
@@ -127,4 +127,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: f7d564af8f6a -->
+<!-- translated from: ec9c5a5a9017 -->

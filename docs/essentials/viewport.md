@@ -3,7 +3,7 @@
 The viewport tool shows a story at the size of a device, or at any size you drag or type, so you can
 check responsive layouts. The settings follow Storybook's shape.
 
-![A shop page shown 390 pixels wide, with the size and the rotate and device frame buttons above it](../images/viewport.webp)
+![A page of projects shown 390 pixels wide, with the size and the rotate and device frame buttons above it](../images/viewport.webp)
 
 <video src="../images/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="Choosing Phone in the viewport menu, turning the device frame on and rotating it"></video>
 

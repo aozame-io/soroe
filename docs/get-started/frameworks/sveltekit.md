@@ -6,7 +6,7 @@ Svelte components from a SvelteKit project render with mocked `$app/*` modules.
 import { defineConfig } from '@soroe/soroe';
 import { sveltekit } from '@soroe/soroe/sveltekit';
 
-export default defineConfig({ ...sveltekit(), title: 'Acme Blog' });
+export default defineConfig({ ...sveltekit(), title: 'Sample Blog' });
 ```
 
 ```toml file=bunfig.toml

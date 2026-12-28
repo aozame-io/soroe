@@ -5,7 +5,7 @@ themes アドオンは、コンポーネントを描画するテーマの切り�
 テーマを切り替える方法に合ったデコレーターを選びます。`dark` という名前のテーマを選んでいる間は、スタイルで背景色を付けていなければ、ストーリーの後ろの
 ページもダークになります。
 
-![ツールバーのテーマのメニュー。Indigo、Forest、Sunset が並び、下にショップのページがある](../../images/ja/themes.webp)
+![ツールバーのテーマのメニュー。Indigo、Forest、Sunset が並び、下にプロジェクトのページがある](../../images/ja/themes.webp)
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -92,4 +92,4 @@ export const NoTheme: Story = { parameters: { themes: { disable: true } } };
 themes アドオンが変えるのは、コンポーネントの見た目です。カタログ自体の UI のテーマは[テーマ](../configure/theming.md)を
 見てください。
 
-<!-- translated from: c7787d94584c -->
+<!-- translated from: 0551756ff3e4 -->

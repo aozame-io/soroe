@@ -14,7 +14,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## Inspect
 
-![Inspect on a product card: the element under the pointer is marked, and a box lists its size, font, colors and CSS variables](../../images/inspect.webp)
+![Inspect on a project card: the element under the pointer is marked, and a box lists its size, font, colors and CSS variables](../../images/inspect.webp)
 
 Press the **Inspect** button (shortcut `I`) and hover an element. Next to its size and its margin,
 border and padding, you see:

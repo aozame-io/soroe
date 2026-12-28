@@ -1,48 +1,48 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Order } from '../lib/orders';
-import { money } from '../lib/shop';
+import { hours as inHours } from '../lib/projects';
+import type { Task } from '../lib/tasks';
 import { Button } from './Button';
 import { StatusBadge } from './StatusBadge';
 
-export type OrdersTableProps = {
-  orders: Order[];
-  /** Orders on one page */
+export type TasksTableProps = {
+  tasks: Task[];
+  /** Tasks on one page */
   pageSize?: number;
 };
 
-/** Orders, newest first, a page at a time. */
-export function OrdersTable({ orders, pageSize = 5 }: OrdersTableProps) {
+/** Tasks, newest first, a page at a time. */
+export function TasksTable({ tasks, pageSize = 5 }: TasksTableProps) {
   const { t, i18n } = useTranslation();
   const [page, setPage] = useState(0);
-  if (orders.length === 0) return <p className="empty">{t('noOrders')}</p>;
+  if (tasks.length === 0) return <p className="empty">{t('noTasks')}</p>;
   const day = new Intl.DateTimeFormat(i18n.language, {
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
   });
   const start = page * pageSize;
-  const end = Math.min(start + pageSize, orders.length);
+  const end = Math.min(start + pageSize, tasks.length);
   return (
-    <div className="orders">
+    <div className="tasks">
       <table>
         <thead>
           <tr>
-            <th>{t('order')}</th>
-            <th>{t('customer')}</th>
+            <th>{t('task')}</th>
+            <th>{t('assignee')}</th>
             <th>{t('date')}</th>
-            <th className="number">{t('total')}</th>
+            <th className="number">{t('hours')}</th>
             <th>{t('status')}</th>
           </tr>
         </thead>
         <tbody>
-          {orders.slice(start, end).map(({ id, customer, date, total, status }) => (
+          {tasks.slice(start, end).map(({ id, title, assignee, date, hours, status }) => (
             <tr key={id}>
-              <td>{id}</td>
-              <td>{customer}</td>
+              <td>{t(title)}</td>
+              <td>{assignee}</td>
               <td>{day.format(new Date(date))}</td>
-              <td className="number">{money(total, i18n.language)}</td>
+              <td className="number">{inHours(hours, i18n.language)}</td>
               <td>
                 <StatusBadge status={status} />
               </td>
@@ -50,8 +50,8 @@ export function OrdersTable({ orders, pageSize = 5 }: OrdersTableProps) {
           ))}
         </tbody>
       </table>
-      <div className="orders__pages">
-        <span role="status">{t('range', { start: start + 1, end, total: orders.length })}</span>
+      <div className="tasks__pages">
+        <span role="status">{t('range', { start: start + 1, end, total: tasks.length })}</span>
         <Button
           label={t('previous')}
           size="small"
@@ -63,7 +63,7 @@ export function OrdersTable({ orders, pageSize = 5 }: OrdersTableProps) {
         <Button
           label={t('next')}
           size="small"
-          disabled={end === orders.length}
+          disabled={end === tasks.length}
           onClick={() => {
             setPage(page + 1);
           }}

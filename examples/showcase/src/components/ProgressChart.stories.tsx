@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
 
-import { weeklySales } from '../lib/shop';
-import { SalesChart } from './SalesChart';
+import { weeklyDone } from '../lib/projects';
+import { ProgressChart } from './ProgressChart';
 
 const meta = {
-  title: 'Components/SalesChart',
-  component: SalesChart,
-  args: { sales: weeklySales, weeks: 12, kind: 'bars', showAverage: true },
+  title: 'Components/ProgressChart',
+  component: ProgressChart,
+  args: { done: weeklyDone, weeks: 12, kind: 'bars', showAverage: true },
   argTypes: {
     weeks: { control: { type: 'range', min: 4, max: 24, step: 1 } },
     color: { control: 'color' },
@@ -22,7 +22,7 @@ const meta = {
       docs: 'writing-stories/args',
     },
   },
-} satisfies Meta<typeof SalesChart>;
+} satisfies Meta<typeof ProgressChart>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -31,9 +31,9 @@ export const Bars: Story = {};
 export const Line: Story = { args: { kind: 'line', weeks: 24 } };
 /** A loader fetches the numbers before the story renders. */
 export const FromLoader: Story = {
-  loaders: [async () => ({ sales: await Promise.resolve(weeklySales.toReversed()) })],
+  loaders: [async () => ({ done: await Promise.resolve(weeklyDone.toReversed()) })],
   render: (args, { loaded }) => {
-    const given: unknown = loaded?.['sales'];
-    return <SalesChart {...args} sales={Array.isArray(given) ? given.map(Number) : []} />;
+    const given: unknown = loaded?.['done'];
+    return <ProgressChart {...args} done={Array.isArray(given) ? given.map(Number) : []} />;
   },
 };

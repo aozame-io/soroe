@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { FreeTime } from '../lib/projects';
 import { currentRole } from '../lib/session';
-import type { StockItem } from '../lib/shop';
 import { Button } from './Button';
 
-type State = 'loading' | { error: number } | StockItem[];
+type State = 'loading' | { error: number } | FreeTime[];
 
 async function load(init?: RequestInit): Promise<State> {
-  const res = await fetch('/api/stock', init);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shop's own API
-  return res.ok ? ((await res.json()) as StockItem[]) : { error: res.status };
+  const res = await fetch('/api/workload', init);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the app's own API
+  return res.ok ? ((await res.json()) as FreeTime[]) : { error: res.status };
 }
 
-/** What is left in the store room, from `GET /api/stock`. Managers can restock. */
-export function StockList() {
+/** Who still has time this week, from `GET /api/workload`. Managers can share the work out again. */
+export function Workload() {
   const { t } = useTranslation();
   const [state, setState] = useState<State>('loading');
   useEffect(() => {
@@ -30,7 +30,7 @@ export function StockList() {
 
   if (state === 'loading') {
     return (
-      <div className="stock" aria-busy="true" role="status" aria-label={t('loadingStock')}>
+      <div className="workload" aria-busy="true" role="status" aria-label={t('loadingWorkload')}>
         <div className="skeleton" />
         <div className="skeleton" />
         <div className="skeleton" />
@@ -39,27 +39,27 @@ export function StockList() {
   }
   if ('error' in state) {
     return (
-      <p className="stock notice" role="alert">
-        {t('stockOffline', { error: state.error })}
+      <p className="workload notice" role="alert">
+        {t('serverOffline', { error: state.error })}
       </p>
     );
   }
-  if (state.length === 0) return <p className="stock">{t('noStock')}</p>;
+  if (state.length === 0) return <p className="workload">{t('nobody')}</p>;
   return (
-    <div className="stock">
+    <div className="workload">
       <ul>
         {state.map(({ id, name, left }) => (
           <li key={id}>
-            <span>{t(id, name)}</span>
-            <strong className={left < 10 ? 'low' : undefined}>
-              {left === 0 ? t('soldOut') : t('left', { left })}
+            <span>{name}</span>
+            <strong className={left < 8 ? 'low' : undefined}>
+              {left === 0 ? t('booked') : t('free', { left })}
             </strong>
           </li>
         ))}
       </ul>
       {currentRole() === 'manager' ? (
         <Button
-          label={t('restock')}
+          label={t('rebalance')}
           variant="primary"
           onClick={() => {
             void (async () => {

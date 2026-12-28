@@ -6,7 +6,7 @@ Nuxt プロジェクトの Vue コンポーネントを、Nuxt の自動イン�
 import { defineConfig } from '@soroe/soroe';
 import { nuxt } from '@soroe/soroe/nuxt';
 
-export default defineConfig({ ...nuxt(), title: 'Acme Shop' });
+export default defineConfig({ ...nuxt(), title: 'Sample Shop' });
 ```
 
 ```toml file=bunfig.toml
@@ -140,4 +140,4 @@ play 関数は、コンポーネントのデータが届く前に始まること
 - `app.head` の `title`、`meta`、`script` は使いません。
 - `import.meta.dev` は、`soroe dev` でも `false` です。
 
-<!-- translated from: 3ea77342ae40 -->
+<!-- translated from: cfebfa028c71 -->

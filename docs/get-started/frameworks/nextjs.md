@@ -8,7 +8,7 @@ variables; a Bun plugin swaps Next.js modules for mocks you can control from par
 import { defineConfig } from '@soroe/soroe';
 import { nextjs } from '@soroe/soroe/nextjs';
 
-export default defineConfig({ ...nextjs({ root: import.meta.dir }), title: 'Acme Store' });
+export default defineConfig({ ...nextjs({ root: import.meta.dir }), title: 'Sample Store' });
 ```
 
 ```toml file=bunfig.toml

@@ -4,7 +4,7 @@ The RTL addon adds a toolbar button that switches stories between left-to-right 
 does what the community addon `storybook-addon-rtl` does, with the same global, and lists under that
 name too.
 
-![A shop page in Arabic, laid out from right to left](../../images/rtl.webp)
+![A page of projects in Arabic, laid out from right to left](../../images/rtl.webp)
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
