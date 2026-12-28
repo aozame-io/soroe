@@ -284,6 +284,9 @@ description = "main から変えたファイルが関わる試験だけ回す（
 depends = ["setup"]
 # 比べる先を書かないと「まだコミットしていない変更」だけを見る。push の前は全部コミット済みなので main と比べる
 # 時間の上限は test・test:coverage と同じにする（既定の 5 秒だと、CI では通る Chrome を使う試験が時間切れになる）
+# git のフックは、どのリポジトリかを GIT_DIR などで渡す。残すと、試験が一時フォルダで回す `git init` が、
+# このリポジトリの設定（ワークツリーと共有）を書き換える。Bun は起動したときの環境を子に渡すので、起こす前に外す
+env = { GIT_DIR = false, GIT_WORK_TREE = false, GIT_INDEX_FILE = false, GIT_PREFIX = false, GIT_COMMON_DIR = false }
 run = "bun test --isolate --timeout 20000 --changed=origin/main"
 
 [tasks."test:rust"]
