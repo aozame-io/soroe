@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { ProjectCard } from '../components/ProjectCard';
+import { PHASES, type Phase, type Project } from '../lib/projects';
+
+export type ProjectsProps = { projects: Project[]; onPin?: (id: Project['id']) => void };
+
+/** All projects of the team: filter them by phase, pin the ones you follow. */
+export function Projects({ projects, onPin }: ProjectsProps) {
+  const { t } = useTranslation();
+  const [phase, setPhase] = useState<Phase | 'all'>('all');
+  const [pinned, setPinned] = useState<Project['id'][]>([]);
+  const shown = projects.filter((project) => phase === 'all' || project.phase === phase);
+  const isPinned = ({ id }: Project): boolean => pinned.includes(id);
+  return (
+    <div className="projects">
+      <header className="projects__bar">
+        <strong>{t('app')}</strong>
+        <span role="status">{`${t('pinned')} (${String(pinned.length)})`}</span>
+      </header>
+      <main>
+        <div className="projects__hero">
+          <h1>{t('headline')}</h1>
+          <div>
+            <p>{t('lead')}</p>
+            <div className="projects__filter" role="group" aria-label={t('filter')}>
+              {(['all', ...PHASES] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="button button--small"
+                  aria-pressed={phase === value}
+                  onClick={() => {
+                    setPhase(value);
+                  }}
+                >
+                  {t(value)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="projects__grid">
+          {[...shown.filter(isPinned), ...shown.filter((project) => !isPinned(project))].map(
+            (project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onPin={(id) => {
+                  setPinned((ids) => (ids.includes(id) ? ids : [...ids, id]));
+                  onPin?.(id);
+                }}
+              />
+            ),
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

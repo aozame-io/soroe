@@ -89,7 +89,7 @@ an optional first argument.
 
 ## The panel
 
-![The React Router panel with three events of an order page: the loader invoked, the loader settled and the story rendered](../../images/react-router.webp)
+![The React Router panel with three events of a task page: the loader invoked, the loader settled and the story rendered](../../images/react-router.webp)
 
 The **React Router** panel lists, in order: when the story rendered, each navigation, new deeper
 route matches, and each call and result of an action or loader. The tab title counts them. **Clear**

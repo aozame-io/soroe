@@ -26,6 +26,7 @@ import { buildReviewedShowcase } from './reviewedShowcase';
 import { createCapture, type Capture } from './screenshots/capture';
 import { SHOWCASE_EXAMPLE, type Feature } from './screenshots/feature';
 import { FEATURES } from './screenshots/features';
+import { serveFolder } from './screenshots/serveFolder';
 import { LOCALES, type Locale } from './screenshots/ui';
 import { record, VIDEOS, type Video } from './screenshots/videos';
 
@@ -43,8 +44,6 @@ type Shot = {
   panel?: string;
   /** 撮る前に出そろうのを待つ文字（パネルの中） */
   waitFor?: string;
-  /** ドキュメントのページで、上端に合わせる見出し。その節の iframe が出そろうまで待つ */
-  heading?: string;
 };
 
 /** 撮るカタログ（実アプリ風の例） */
@@ -84,31 +83,6 @@ const SHOTS: Shot[] = [
     query: 'path=/story/components-textfield--default&args=label:;placeholder:',
     panel: 'Accessibility',
     waitFor: 'Form elements must have labels',
-  },
-  {
-    name: 'baseline',
-    example: 'examples/vanilla',
-    query: 'path=/story/html-tip--default',
-    panel: 'Baseline',
-    waitFor: 'text-wrap: pretty',
-  },
-  {
-    name: 'screen-flow',
-    example: 'examples/showcase',
-    query: 'path=/docs/pages-order-flow--docs',
-  },
-  {
-    name: 'interaction-flow',
-    example: 'examples/showcase',
-    query: 'path=/docs/pages-checkout--docs',
-    heading: 'Interaction flow',
-  },
-  {
-    name: 'compose-screens',
-    example: 'examples/showcase',
-    query: 'path=/story/pages-overview--screen',
-    panel: 'Compose',
-    waitFor: 'On the screen',
   },
   { name: 'autodocs', query: 'path=/docs/components-statusbadge--docs' },
   ...[...SAMPLES, ...THEMED].map(({ id, shot }) => ({
@@ -171,19 +145,6 @@ async function settle(page: Page, shot: Shot): Promise<void> {
     if (activeElement instanceof HTMLElement) activeElement.blur();
     body.ownerDocument.defaultView?.scrollTo(0, 0);
   });
-  if (shot.heading === undefined) return;
-  const heading = preview.getByRole('heading', { name: shot.heading });
-  await heading.evaluate((el) => {
-    el.scrollIntoView();
-  });
-  const section = preview.locator('section', { has: heading });
-  await section.getByRole('status').waitFor({ state: 'detached' });
-  await heading.evaluate((el) => {
-    el.scrollIntoView();
-  });
-  // 図の箱は 1 つずつ順に動く
-  await section.locator('iframe:not([src])').first().waitFor({ state: 'detached' });
-  await page.waitForLoadState('networkidle');
 }
 
 const folderOf = ({ built, example = EXAMPLE }: Shot): string => basename(built ?? example);
@@ -207,18 +168,6 @@ async function take(browser: Browser, base: string, shot: Shot): Promise<void> {
   });
   await page.close();
   console.log(file);
-}
-
-/** ビルドしたカタログを空いているポートで配る。 */
-function serve(dir: string): Bun.Server<undefined> {
-  return Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const { pathname } = new URL(request.url);
-      const file = Bun.file(join(dir, pathname.endsWith('/') ? `${pathname}index.html` : pathname));
-      return (await file.exists()) ? new Response(file) : new Response(null, { status: 404 });
-    },
-  });
 }
 
 const failed: string[] = [];
@@ -270,7 +219,7 @@ try {
       mkdir(join(root, 'docs/images', locale === 'en' ? '' : locale), { recursive: true }),
     ),
   );
-  const server = serve(work);
+  const server = serveFolder(work);
   const base = served ?? `http://localhost:${String(server.port)}`;
   const capturing = createCapture(browser, base, root);
   capture = capturing;

@@ -32,5 +32,8 @@ export const story = (id: string, more = ''): string => `path=/story/${id}${more
 
 export const docs = (id: string): string => `path=/docs/${id}`;
 
+/** 道具が多いショーケースでも、ボタンが「ほかのツール」に畳まれない幅 */
+export const WIDE = { width: 1600, height: 800 };
+
 /** ツールを入れてから、プレビューの中がそのツールの動きになるまでの待ち（ミリ秒）。外から見える印が無い */
 export const TOOL_STARTS = 300;

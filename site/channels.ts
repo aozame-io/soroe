@@ -2,7 +2,7 @@
  * サイトのチャンネル。npm に出した版ごとに、そのタグのドキュメントと例のカタログを出す。
  *
  * - サイトの直下: 一番新しい正式版。まだ無いうちは、一番新しいプレリリースを断り書きつきで出す
- * - /alpha/・/beta/・/rc/: そのチャンネルの一番新しい版。正式版のほうが新しくなったら出さない
+ * - /alpha/・/beta/・/rc/: そのチャンネルの一番新しい版。正式版のほうが新しくなったら出さず、直下へ送る（site/moved.ts）
  * - /main/: まだ npm に出ていない main
  *
  * npm ではなく git のタグを見る。タグは全パッケージが npm に出そろってから打たれる（scripts/release.ts）ので、
@@ -41,6 +41,14 @@ export function channels(versions: string[]): Channel[] {
     ...prereleases,
     { path: 'main/', version: undefined },
   ];
+}
+
+/** 前に出していたが、正式版のほうが新しくなって出さなくなったプレリリースのチャンネルのパス */
+export function retiredChannels(versions: string[]): string[] {
+  const live = new Set(channels(versions).map(({ path }) => path));
+  return PRERELEASES.filter((name) => versions.some((version) => channelOf(version) === name))
+    .map((name) => `${name}/`)
+    .filter((path) => !live.has(path));
 }
 
 const label = ({ version }: Channel): string => (version === undefined ? 'main' : `v${version}`);

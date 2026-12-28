@@ -121,17 +121,17 @@ describe('framework examples build', () => {
       );
       await Bun.write(join(dir, 'soroe.config.ts'), "export default { renderer: 'react' };\n");
       const outDir = join(dir, 'out');
-      // As the CLI runs: Bun's bundler also reads the tsconfig of the working folder
-      const cwd = process.cwd();
-      process.chdir(dir);
-      const res = await buildStatic({ cwd: dir, outDir, quiet: true }).finally(() => {
-        process.chdir(cwd);
+      // By the CLI, in the project's folder: Bun's bundler also reads the tsconfig of the folder the
+      // process works in, and keeps the one from before when an earlier test has built something
+      const cli = join(import.meta.dir, '../../src/cli.ts');
+      const build = Bun.spawn([process.execPath, cli, 'build', '-o', outDir], {
+        cwd: dir,
+        stdout: 'ignore',
+        stderr: 'inherit',
       });
-      const js = await Promise.all(
-        res.files
-          .filter((f) => f.endsWith('.js'))
-          .map(async (f) => Bun.file(join(outDir, f)).text()),
-      );
+      expect(await build.exited).toBe(0);
+      const files = await Array.fromAsync(new Bun.Glob('**/*.js').scan({ cwd: outDir }));
+      const js = await Promise.all(files.map(async (f) => Bun.file(join(outDir, f)).text()));
       const story = js.find((code) => code.includes('no React import')) ?? '';
       expect(story).not.toContain('React.createElement');
     } finally {

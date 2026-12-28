@@ -35,9 +35,9 @@
 
 ## ドキュメントと説明の中を検索 {#search-in-docs-and-descriptions}
 
-![「roast」と入力したサイドバー。ドキュメントのページから 2 件が見つかり、前後の文の中で語に印が付いている](../../images/ja/search.webp)
+![「milestone」と入力したサイドバー。ドキュメントのページから 2 件が見つかり、前後の文の中で語に印が付いている](../../images/ja/search.webp)
 
-<video src="../../images/ja/search.mp4" controls muted loop playsinline preload="metadata" aria-label="検索欄に「roast」と入力して結果を開く動画。ドキュメントのページがその場所で開き、語に印が付く"></video>
+<video src="../../images/ja/search.mp4" controls muted loop playsinline preload="metadata" aria-label="検索欄に「milestone」と入力して結果を開く動画。ドキュメントのページがその場所で開き、語に印が付く"></video>
 
 0.0.3 より後に追加。名前が一致したストーリーの下に、次の中から見つかった結果が並びます。
 
@@ -190,4 +190,4 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 カタログは OS のライト／ダークの設定に従います。ブランドに合わせたり、どちらかに固定したりするには、
 [テーマ](../configure/theming.md)を見てください。
 
-<!-- translated from: 50a5b609e4af -->
+<!-- translated from: 6c83307dc252 -->

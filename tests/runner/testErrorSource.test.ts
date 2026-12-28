@@ -3,7 +3,7 @@
  * stories wrote to the console. In a real headless Chrome, as in tests/tools/testRunTool.test.ts.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -11,8 +11,10 @@ import { errorSource } from '../../src/runner/errorSource';
 import { runTests, type TestSummary } from '../../src/runner/runner';
 import { runTools } from '../../src/tools/cli';
 
-const work = await mkdtemp(join(tmpdir(), 'soroe-error-source-'));
+const work = await realpath(await mkdtemp(join(tmpdir(), 'soroe-error-source-')));
 const root = join(work, 'app');
+// Bun names the sources by their real path: a project reached through a link has to say the same
+const linkedRoot = join(work, 'link', 'app');
 afterAll(() => rm(work, { recursive: true, force: true }));
 
 const FILES = {
@@ -82,11 +84,11 @@ beforeAll(async () => {
   await Promise.all(Object.entries(FILES).map(([f, text]) => Bun.write(join(work, f), text)));
   await mkdir(join(root, 'node_modules/@soroe'), { recursive: true });
   await symlink(join(import.meta.dir, '../..'), join(root, 'node_modules/@soroe/soroe'));
+  await symlink(work, join(work, 'link'));
   production = await runTests({ cwd: root, quiet: true });
   const output = join(work, 'out.txt');
-  expect(await runTools(['test', 'run', '--files', 'src/Card', '--cwd', root, '-o', output])).toBe(
-    1,
-  );
+  const args = ['test', 'run', '--files', 'src/Card', '--cwd', linkedRoot, '-o', output];
+  expect(await runTools(args)).toBe(1);
   printed = await Bun.file(output).text();
 }, 60_000);
 
@@ -110,7 +112,7 @@ test('soroe test: the lines of the project, from the minified build', () => {
   expect(handler?.error).not.toContain('http://');
 });
 
-test('test run: the same, after the message of each failing story', () => {
+test('test run, in a project behind a link: the same, after the message of each failing story', () => {
   expect(printed).toContain(`(reading 'name')\n\n${CARD}\n`);
   expect(printed).toContain(`no label\n\n${LABEL}\n`);
   expect(printed).toContain(HANDLER);

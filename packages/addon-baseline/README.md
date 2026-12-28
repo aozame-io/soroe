@@ -18,7 +18,7 @@ export default defineConfig({
 ```
 
 The data is read only while the panel is open, or for stories with `test: 'error'`. Settings and limits
-are in the [Baseline docs](https://github.com/aozame-io/soroe/blob/main/docs/writing-tests/baseline.md).
+are in the [Baseline docs](https://github.com/aozame-io/soroe/blob/8c2b5452377debd57382e57698995cf79d3c0e20f67462650128148d7366c1f6/docs/writing-tests/baseline.md).
 
 ## License
 

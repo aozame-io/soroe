@@ -39,7 +39,6 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
   [网络请求](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、
   [模块](./writing-stories/mocking-data-and-modules/mocking-modules.md)、
   [provider](./writing-stories/mocking-data-and-modules/mocking-providers.md)
-- [搭建页面（Compose screens）](./writing-stories/compose-screens.md)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 
@@ -51,8 +50,6 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [Markdown 页面](./writing-docs/markdown.md)
 - [文档块](./writing-docs/doc-blocks.md)
 - [“代码”面板](./writing-docs/code-panel.md)
-- [页面流程图](./writing-docs/screen-flows.md)
-- [幻灯片](./writing-docs/slides.md)
 
 ## 测试
 
@@ -60,7 +57,6 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [交互测试](./writing-tests/interaction-testing.md)
 - [无障碍测试](./writing-tests/accessibility-testing.md)
 - [视觉测试](./writing-tests/visual-testing.md)
-- [Baseline 检查](./writing-tests/baseline.md)
 - [测试覆盖率](./writing-tests/test-coverage.md)
 - [在 CI 中测试](./writing-tests/in-ci.md)
 - [Vitest 和 bun test](./writing-tests/integrations/vitest.md)
@@ -164,4 +160,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: 537a81a6e907 -->
+<!-- translated from: fa02d4d62d2c -->

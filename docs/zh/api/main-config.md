@@ -6,7 +6,7 @@
 import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
-  title: 'Acme UI',
+  title: 'Sample UI',
   stories: ['src/**/*.stories.{ts,tsx}'],
   docs: ['src/**/*.mdx', 'docs/**/*.md'],
   renderer: 'react',
@@ -64,12 +64,12 @@ export default defineConfig({
 与 Storybook 一样，只有开发服务器自己的页面和 `localhost` 上的页面才能在 frame 中显示它，这样你访问的网站就无法在隐藏的 frame 中打开你的本地目录。如果需要让其他
 地方的页面嵌入它，请设置 `security: { insecureRemoteIframeEmbed: true }`。构建后的目录没有任何限制。
 
-开发服务器会读取源码、运行测试并写入故事文件，因此它只响应自己的页面：
+开发服务器会读取源码并运行测试，因此它只响应自己的页面：
 
 - 请求必须用 `localhost`、`127.0.0.1` 这样的地址，或传给 `--host` 的名称来指向服务器。其他名称会得到 `403`。这样网站就无法把自己的域名指向你的
   机器（DNS 重绑定）。如果要用其他名称访问服务器，例如放在反向代理之后，请把它列出来：`core: { allowedHosts: ['catalog.example.com'] }`。
   `.example.com` 也包含所有子域名。`allowedHosts: true` 会关闭这项检查，这并不安全。
-- 会改动内容的请求（保存故事、在编辑器中打开、评审）和开发用的 socket，如果来自其他网站的页面，就会被拒绝。
+- 会改动内容的请求（在编辑器中打开、评审）和开发用的 socket，如果来自其他网站的页面，就会被拒绝。
 - `index.json`、清单和搜索文本可以被本机的页面读取，这样本机的另一个目录就能[组合](../sharing/composition.md)它；允许的主机上的页面也可以读取。
   其他网站无法读取。
 
@@ -154,4 +154,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 53fc52ec6e50 -->
+<!-- translated from: 75f3784facc9 -->

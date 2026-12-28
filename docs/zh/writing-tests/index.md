@@ -9,7 +9,6 @@
 | [交互测试](./interaction-testing.md)     | 通过故事的 play 函数和 `.test()` 检查行为 |
 | [无障碍测试](./accessibility-testing.md) | 对渲染后的故事应用 axe-core 规则          |
 | [视觉测试](./visual-testing.md)          | 将截图与已批准的基准图逐像素比较          |
-| [Baseline 检查](./baseline.md)           | 浏览器尚未广泛支持的 HTML 和 CSS 功能     |
 
 [测试覆盖率](./test-coverage.md)显示故事运行了你的哪些代码。
 
@@ -46,4 +45,4 @@
 
 如果测试根本无法运行，例如构建失败或缺少 Chrome，小组件会给出提示，**查看完整错误**会显示原因。找不到 Chrome 时，请设置 `BUN_CHROME_PATH`（[在 CI 中测试](./in-ci.md)）。
 
-<!-- translated from: d6aabccb6b61 -->
+<!-- translated from: 9b73f7998e4a -->

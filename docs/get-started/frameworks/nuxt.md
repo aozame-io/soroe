@@ -6,7 +6,7 @@ Vue components from a Nuxt project render with Nuxt's auto-imports and a mocked 
 import { defineConfig } from '@soroe/soroe';
 import { nuxt } from '@soroe/soroe/nuxt';
 
-export default defineConfig({ ...nuxt(), title: 'Acme Shop' });
+export default defineConfig({ ...nuxt(), title: 'Sample Shop' });
 ```
 
 ```toml file=bunfig.toml

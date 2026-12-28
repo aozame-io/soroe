@@ -2,6 +2,7 @@
  * Where an error of `soroe test` comes from: the page's stacks name the built scripts
  * (`http://127.0.0.1:1234/assets/iframe-1a2b.js:1:9876`); their source maps lead back to the project's files.
  */
+import { realpath } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 
 import type { StoryResult } from '../client/preview/recorder';
@@ -21,8 +22,11 @@ type Script = { code: string; starts: number[]; map: DecodedMap };
 /** soroe's own code, which is in every stack. */
 const OWN = [join(PACKAGE_ROOT, 'src'), join(PACKAGE_ROOT, 'vendor')];
 
-/** `src/Button.tsx` for a source of a map, unless it is of an installed package or soroe itself. */
-function projectFile(root: string, source: string): string | undefined {
+/**
+ * `src/Button.tsx` for a source of a map, unless it is of an installed package or soroe itself.
+ * Bun names files by their real path, so `roots` is the project's folder and where it really is.
+ */
+function projectFile(roots: readonly string[], source: string): string | undefined {
   // Bun writes the sources relative to the working directory of the build (this process)
   const path = resolve(source);
   const foreign =
@@ -30,7 +34,10 @@ function projectFile(root: string, source: string): string | undefined {
     /[/\\](?:node_modules|\.soroe)[/\\]/u.test(path) ||
     OWN.some((dir) => path.startsWith(dir + sep));
   // (a component of another package of the workspace is `../ui/Button.tsx`)
-  return foreign ? undefined : relative(root, path).replaceAll('\\', '/');
+  if (foreign) return undefined;
+  // The way from the root that is spelled like the file is the shorter one
+  const [file] = roots.map((root) => relative(root, path)).toSorted((a, b) => a.length - b.length);
+  return file?.replaceAll('\\', '/');
 }
 
 export type ErrorSource = {
@@ -74,7 +81,8 @@ export function errorSource(outDir: string, root: string): ErrorSource {
     const added = script.code.slice(start, start + column).match(ASSET_URL)?.length ?? 0;
     const offset = start + column - added * ASSET_URL_ADDS;
     const point = script.map.points.findLast((p) => p.offset <= offset);
-    const file = point && projectFile(root, script.map.sources[point.source] ?? '');
+    const roots = [root, await realpath(root)];
+    const file = point && projectFile(roots, script.map.sources[point.source] ?? '');
     return file === undefined ? undefined : `${file}:${String(point?.line)}`;
   };
 

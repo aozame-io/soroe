@@ -21,10 +21,21 @@ npm view @soroe/soroe dist-tags
 
 已在源代码中，但尚未发布到 npm。
 
+变更：
+
+- `soroe test` 不再跟随操作系统的深色外观：除非设置了 [`prefersColorScheme`](./writing-tests/visual-testing.md)，否则故事都以 `prefers-color-scheme: light` 进行测试和截图
+
+移除：
+
+- 控件下方把值写入故事文件的栏（“更新故事”和“新建故事”）。目录界面不会再改动你的故事文件。要保留某个值，请把它写进故事的 `args`。“重置所有控件”仍在表格上方。
+  `parameters.controls.disableSaveFromUI` 不再起作用，可以删除
+
 修复：
 
+- 为 0.0.5 编写的插件（例如用 `soroe init addon` 创建的插件）会重新显示其工具栏按钮，`toolMenu` 的 `footer` 也会显示
+- `soroe dev` 会拒绝其他网站到 [`server.proxy`](./configure/vite.md) 目标的 WebSocket 连接。它会把客户端的 `Origin`、Cookie 和子协议传给目标，并遵循规则中的 `headers`、`changeOrigin` 和 `secure`
+- 通过符号链接访问项目时，`soroe test --coverage` 不再遗漏文件，失败故事的出错位置也会显示为相对于项目的路径
 - 将含有很长代码的文档页面[保存为 PNG 或 WebP](./addons/bundled/export.md) 时，页面会失去响应数分钟。现在几秒到十几秒即可完成
-- 使用控件下方的“更新故事”“新建故事”或“重置”后，键盘焦点会跳到页面开头。现在焦点会移到“控件”标签
 
 ## 0.1.0-alpha.10 {#010-alpha10}
 
@@ -48,8 +59,6 @@ npm view @soroe/soroe dist-tags
 - 将滚动后的页面保存为 PNG 或 WebP 时，打开的对话框以及固定在窗口中的部分（例如文档页面的目录）会出现在滚动之前的位置
 - 在只安装了 TypeScript 7 的项目中，props 使用包中类型的 Vue 组件会因为看不出原因的错误而失败。现在错误信息会说明[需要安装什么](./get-started/frameworks/vue.md)
 - 不再有故事使用任何画框时，[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) 仍会留下以前保存的画框。现在会将其删除
-
-以下插件已在源代码中，但尚未发布到 npm：[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.1.0-alpha.9 {#010-alpha9}
 
@@ -364,7 +373,7 @@ npm view @soroe/soroe dist-tags
 
 ### 目录 {#in-the-catalog}
 
-- [保存“控件”面板中的值](./essentials/controls.md#saving-changes-to-the-story-file)：写入故事文件，或据此新建故事
+- 保存“控件”面板中的值：写入故事文件，或据此新建故事（已在 [0.1.0-alpha.10 之后](#after-010-alpha10)移除）
 - 根据 git diff 在[你改动过的故事上显示标记](./get-started/browse-stories.md#sidebar)，以及
   [侧边栏每一行的菜单](./get-started/browse-stories.md#the-row-menu)
 - 用 [`docs.story`](./writing-docs/autodocs.md#customizing-the-page) 在文档页中以独立的 iframe 显示故事，用
@@ -404,4 +413,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 85c78651a4b0 -->
+<!-- translated from: a51ce332f584 -->

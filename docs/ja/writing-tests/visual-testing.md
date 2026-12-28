@@ -88,23 +88,23 @@ export const WithClock: Story = {
 export const Animated: Story = { parameters: { visual: { disable: true } } };
 ```
 
-| キー                      | 意味                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------ |
-| `modes`                   | モードごとに、その globals で 1 枚ずつ撮る（[モード](#modes)）                             |
-| `viewports`               | ビューポートごとに 1 枚ずつ撮る。指定できるのは、幅、`{ width, height }`、`'375x667'`      |
-| `threshold`               | ピクセルごとの色の許容差。0（完全一致）から 1。既定 `0.1`（広い面の変化にはより厳しい）    |
-| `maxDiffPixels`           | 違うピクセルがいくつまでなら合格とするか                                                   |
-| `maxDiffPixelRatio`       | 違うピクセルの割合がどこまでなら合格とするか。0 から 1                                     |
-| `diffIncludeAntiAliasing` | アンチエイリアスのピクセルも違いとして数える。既定 `false`                                 |
-| `mask`                    | 撮影の前に塗りつぶす CSS セレクター                                                        |
-| `ignoreSelectors`         | 比較から領域を外す CSS セレクター（画像には写る）                                          |
-| `delay`                   | 撮影の前に追加で待つミリ秒                                                                 |
-| `cropToViewport`          | ストーリーの内容ではなく、ビューポートを撮る                                               |
-| `prefersColorScheme`      | `prefers-color-scheme` をエミュレートする: `'light'` か `'dark'`。モードごとにも指定できる |
-| `prefersReducedMotion`    | `prefers-reduced-motion` をエミュレートする: `'reduce'` か `'no-preference'`               |
-| `forcedColors`            | `forced-colors` をエミュレートする: `'active'` か `'none'`                                 |
-| `media`                   | CSS のメディアタイプをエミュレートする: `'print'` か `'screen'`                            |
-| `disable`                 | `true` で撮影を飛ばす（描画、play、アクセシビリティ検査は行う）                            |
+| キー                      | 意味                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `modes`                   | モードごとに、その globals で 1 枚ずつ撮る（[モード](#modes)）                                    |
+| `viewports`               | ビューポートごとに 1 枚ずつ撮る。指定できるのは、幅、`{ width, height }`、`'375x667'`             |
+| `threshold`               | ピクセルごとの色の許容差。0（完全一致）から 1。既定 `0.1`（広い面の変化にはより厳しい）           |
+| `maxDiffPixels`           | 違うピクセルがいくつまでなら合格とするか                                                          |
+| `maxDiffPixelRatio`       | 違うピクセルの割合がどこまでなら合格とするか。0 から 1                                            |
+| `diffIncludeAntiAliasing` | アンチエイリアスのピクセルも違いとして数える。既定 `false`                                        |
+| `mask`                    | 撮影の前に塗りつぶす CSS セレクター                                                               |
+| `ignoreSelectors`         | 比較から領域を外す CSS セレクター（画像には写る）                                                 |
+| `delay`                   | 撮影の前に追加で待つミリ秒                                                                        |
+| `cropToViewport`          | ストーリーの内容ではなく、ビューポートを撮る                                                      |
+| `prefersColorScheme`      | `prefers-color-scheme` をエミュレートする: `'light'`（既定）か `'dark'`。モードごとにも指定できる |
+| `prefersReducedMotion`    | `prefers-reduced-motion` をエミュレートする: `'reduce'` か `'no-preference'`                      |
+| `forcedColors`            | `forced-colors` をエミュレートする: `'active'` か `'none'`                                        |
+| `media`                   | CSS のメディアタイプをエミュレートする: `'print'` か `'screen'`                                   |
+| `disable`                 | `true` で撮影を飛ばす（描画、play、アクセシビリティ検査は行う）                                   |
 
 `prefersColorScheme`、`prefersReducedMotion`、`forcedColors`、`media` は、ストーリーの描画後、撮影の前に適用します。CSS には反映されますが、描画中に
 `matchMedia` を読んだコードには反映されません。[モード](#modes)では描画の前に適用するので、どちらにも反映されます。
@@ -210,4 +210,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 635e0473f2a0 -->
+<!-- translated from: f00b683cf9c1 -->

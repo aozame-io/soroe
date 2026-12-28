@@ -18,14 +18,14 @@ const meta = {
   title: 'Components/Button',
   component: Button,
   tags: ['version:2.1.0', 'status:ready'],
-  args: { label: 'Add to cart', variant: 'primary', size: 'medium', onClick: fn() },
+  args: { label: 'Add a task', variant: 'primary', size: 'medium', onClick: fn() },
   argTypes: {
     icon: {
-      options: ['none', 'bag', 'cup', 'heart', 'bin'],
+      options: ['none', 'plus', 'folder', 'heart', 'bin'],
       mapping: {
         none: undefined,
-        bag: <Icon name="bag" />,
-        cup: <Icon name="cup" />,
+        plus: <Icon name="plus" />,
+        folder: <Icon name="folder" />,
         heart: <Icon name="heart" />,
         bin: <Icon name="bin" />,
       },
@@ -73,11 +73,13 @@ export const Overview: Story = {
   render: (args) => <ButtonSheet {...args} />,
 };
 export const Primary: Story = {};
-export const Secondary: Story = { args: { variant: 'secondary', label: 'Keep browsing' } };
+export const Secondary: Story = { args: { variant: 'secondary', label: 'Not now' } };
 /** For what cannot be undone. Ask before doing it. */
-export const Danger: Story = { args: { variant: 'danger', icon: 'bin', label: 'Empty the cart' } };
-export const WithIcon: Story = { args: { icon: 'cup', label: 'Brew guide' } };
-export const Disabled: Story = { args: { disabled: true, label: 'Sold out' } };
+export const Danger: Story = {
+  args: { variant: 'danger', icon: 'bin', label: 'Delete the project' },
+};
+export const WithIcon: Story = { args: { icon: 'folder', label: 'Open the project' } };
+export const Disabled: Story = { args: { disabled: true, label: 'Archived' } };
 
 /** Hover, focus and pressed, side by side: no pointer needed. */
 export const EveryState: Story = {
@@ -106,11 +108,11 @@ export const ClickIsTested: Story = {
 };
 
 export const OpensAnotherStory: Story = {
-  args: { label: 'Go to checkout', onClick: linkTo('Pages/Checkout', 'Empty') },
+  args: { label: 'Start a project', onClick: linkTo('Pages/NewProject', 'Empty') },
   parameters: {
     tryThis: {
       feature: 'Links between stories',
-      steps: ['Click the button: it opens the Checkout page, like a click-through prototype.'],
+      steps: ['Click the button: it opens the New project page, like a click-through prototype.'],
       docs: 'addons/bundled/links',
     },
   },

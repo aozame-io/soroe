@@ -88,13 +88,10 @@ describe('manager in Japanese', () => {
 describe('t', () => {
   test('fills the placeholders and places elements where the language wants them', async () => {
     const { t, tNodes } = await import('../../../src/client/i18n');
-    expect(t('Failed to save story — {error}', { error: 'x' })).toBe(
-      'ストーリーを保存できませんでした: x',
-    );
-    const [name, source] = [document.createElement('b'), document.createElement('i')];
-    expect(
-      tNodes('Story created — Added story {name} based on {source}.', { name, source }),
-    ).toEqual(['ストーリーを作成しました。', source, ' をもとに ', name, ' を追加しました。']);
+    expect(t('Failed to open in editor — {error}', { error: 'x' })).toContain('x');
+    const name = document.createElement('b');
+    const nodes = tNodes('Reset {name}', { name });
+    expect(nodes).toEqual([name, ' をリセット']);
   });
 
   test('can change to another language', async () => {

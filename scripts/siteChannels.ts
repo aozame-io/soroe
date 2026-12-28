@@ -9,9 +9,9 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { channelEnv, channels } from '../site/channels';
+import { channelEnv, channels, retiredChannels } from '../site/channels';
 import { CATALOG_DIR, OPEN_SOURCE } from '../site/gallery';
-import { NAJIMU } from '../site/meta';
+import { forwardMoved, forwardRetired } from '../site/moved';
 
 const root = resolve(import.meta.dir, '..');
 const out = join(root, 'site/.vitepress/channels');
@@ -44,7 +44,8 @@ if (built.includes(false)) {
   process.exit(1);
 }
 
-const plan = channels(await buildableVersions());
+const versions = await buildableVersions();
+const plan = channels(versions);
 const work = await mkdtemp(join(tmpdir(), 'soroe-site-'));
 const trees = new Map<string, string>();
 // bun は mise の shims から起こす。別に作った作業ツリーの mise.toml も読めるように（中身はこのリポジトリのタグ）
@@ -75,18 +76,15 @@ try {
     await Bun.$`bun scripts/site.ts`.cwd(dir).env({ ...env, ...channelEnv(channel, plan) });
     await cp(join(dir, DIST), join(out, channel.path), { recursive: true });
   }
-  // 出した版のガイドは、版の切り替えから main/ui/ へリンクする（タグから作るので直せない）。main にはもう無いので Najimu へ送る。
-  // ui/ のある版がどのチャンネルからも無くなったら消す
-  const released = plan.filter(({ version }) => version !== undefined);
-  const guides = await Promise.all(
-    released.map(({ path }) => Bun.file(join(out, path, 'ui/index.html')).exists()),
+  const paths = plan.map(({ path }) => path);
+  const retired = retiredChannels(versions);
+  // 先に置く。後だと、直下に置いた Najimu へ送るページまで写す
+  await forwardRetired(out, retired, paths);
+  const moved = await forwardMoved(out, paths);
+  console.log(`\n直下へ送るチャンネル: ${retired.map((path) => `/${path}`).join(' ') || 'なし'}`);
+  console.log(
+    `Soroe UI のガイドを Najimu へ送るチャンネル: ${moved.map((path) => `/${path}`).join(' ')}`,
   );
-  if (guides.includes(true)) {
-    await Bun.write(
-      join(out, 'main/ui/index.html'),
-      `<!doctype html><meta charset="utf-8"><title>Najimu</title><meta http-equiv="refresh" content="0; url=${NAJIMU}"><a href="${NAJIMU}">Najimu</a>\n`,
-    );
-  }
   if (OPEN_SOURCE.length > 0) await cp(catalogs, join(out, CATALOG_DIR), { recursive: true });
 } finally {
   // oxlint-disable-next-line no-restricted-syntax -- `git worktree remove` は同じリポジトリの一覧を書き換えるので、並べない

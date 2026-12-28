@@ -8,14 +8,14 @@ import { isRecord } from '../guards';
 import { log } from '../log';
 import type { ReviewMessage } from '../review/routes';
 import type { TestWidgetMessage } from '../status/testWidgetState';
-import type { DevProxy } from '../vite/devProxy';
+import type { DevProxy, ProxiedSocket } from '../vite/devProxy';
 import type { ChangesMessage } from './changeDetection';
 
 /** A page's socket. Only pages this server made (they know the token) may send to it. */
 export type SocketData = {
   trusted: boolean;
-  /** The address a proxied socket is joined to (devProxy.ts). */
-  proxy?: string | undefined;
+  /** The other server's socket that a proxied one is joined to (devProxy.ts). */
+  proxy?: ProxiedSocket | undefined;
 };
 /** Tells `Bun.serve` the type (the value is not used). */
 const SOCKET_DATA: SocketData = { trusted: false };

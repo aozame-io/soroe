@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export type ButtonProps = {
-  /** What happens on click, as a verb: "Add to cart" */
+  /** What happens on click, as a verb: "Add a task" */
   label: string;
   /** One primary per view */
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';

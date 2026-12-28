@@ -12,7 +12,7 @@
 import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
-  title: 'Acme UI',
+  title: 'Sample UI',
   stories: ['src/**/*.stories.{ts,tsx}'],
   docs: ['src/**/*.mdx', 'docs/**/*.md'],
   renderer: 'react',
@@ -52,4 +52,4 @@ plugins = ["bun-plugin-tailwind"]
 - [機能と動作](./features-and-behavior.md)
 - [テーマ](./theming.md)
 
-<!-- translated from: e22c7f2f6870 -->
+<!-- translated from: 085015ec4e3a -->

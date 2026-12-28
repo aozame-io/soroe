@@ -13,7 +13,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## 检查元素（Inspect） {#inspect}
 
-![正在检查商品卡片：指针下的元素被标出，方框中列出其尺寸、字体、颜色和 CSS 变量](../../../images/zh/inspect.webp)
+![正在检查项目卡片：指针下的元素被标出，方框中列出其尺寸、字体、颜色和 CSS 变量](../../../images/zh/inspect.webp)
 
 按下工具栏中的**检查**按钮（快捷键 `I`），再将鼠标悬停在元素上。除了尺寸以及外边距、边框和内边距，还会显示：
 
@@ -135,4 +135,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: 4d4901c54c02 -->
+<!-- translated from: 21132cd359e9 -->

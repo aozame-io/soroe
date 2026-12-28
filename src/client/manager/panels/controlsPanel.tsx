@@ -8,10 +8,8 @@ import { Dom } from '../canvas/view';
 import { state } from '../state';
 import { Awaited } from './awaited';
 import { isAwaited } from './isAwaited';
-import { SaveBar } from './saveBar';
-import { canSave } from './saveStory';
 
-import s from './saveStory.module.css';
+import s from './controlsPanel.module.css';
 
 /** The table on the page. It is plain DOM, since the docs pages of the preview show the same one. */
 let table: HTMLElement | undefined;
@@ -42,7 +40,6 @@ export function ControlsPanel({ app }: { app: App }) {
   return (
     <div class={s['controls-view']}>
       <Dom node={controls(app)} />
-      {canSave() ? <SaveBar key={state.selectedId} app={app} /> : null}
     </div>
   );
 }

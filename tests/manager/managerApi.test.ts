@@ -24,6 +24,9 @@ import {
 } from '../../src/manager';
 import { ctx, fake } from '../managerFake';
 
+/** Labels and the main modifier follow the OS that runs the tests. */
+const mac = process.platform === 'darwin';
+
 const key = (
   k: string,
   mods: Partial<Record<'alt' | 'meta' | 'shift', boolean>> = {},
@@ -61,7 +64,7 @@ describe('shortcuts (Storybook key collections)', () => {
   });
 
   test('labels', () => {
-    expect(shortcutLabel(['alt', 'F'])).toBe('alt F');
+    expect(shortcutLabel(['alt', 'F'])).toBe(mac ? '⌥ F' : 'alt F');
   });
 });
 
@@ -231,6 +234,6 @@ describe('addons.register / addons.add (Storybook shape)', () => {
       if (before === undefined) Reflect.deleteProperty(globalThis, 'navigator');
       else Object.defineProperty(globalThis, 'navigator', before);
     }
-    expect(controlOrMetaKey()).toBe('control');
+    expect(controlOrMetaKey()).toBe(mac ? 'meta' : 'control');
   });
 });

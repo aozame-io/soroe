@@ -25,12 +25,27 @@ npm view @soroe/soroe dist-tags
 
 ソースには入っていますが、npm にはまだありません。
 
+次の動作が変わりました。
+
+- `soroe test` は OS のダークモードに従わなくなりました。[`prefersColorScheme`](./writing-tests/visual-testing.md) を設定しないかぎり、
+  `prefers-color-scheme: light` でストーリーを検査し、撮影します
+
+次の機能を外しました。
+
+- コントロールの下に出ていた、値をストーリーのファイルに書き込むバー（「ストーリーを更新」「新しいストーリーを作成」）。
+  カタログの画面からストーリーのファイルが書き換わることはなくなりました。値を残すときは、ストーリーの `args` に書きます。
+  「すべてのコントロールをリセット」は、これまでどおり表の上にあります。`parameters.controls.disableSaveFromUI` は
+  効果がなくなったので、消してかまいません
+
 次の不具合を直しました。
 
+- 0.0.5 向けに書いたアドオン（`soroe init addon` で作ったものなど）のボタンが、ツールバーに出なかった。`toolMenu` の `footer` も出なかった
+- `soroe dev` が、ほかの Web サイトから [`server.proxy`](./configure/vite.md) の転送先への WebSocket 接続を受け付けていた。クライアントの `Origin`・Cookie・
+  サブプロトコルは転送先に渡らず、設定の `headers`・`changeOrigin`・`secure` も WebSocket では使われていなかった
+- プロジェクトをシンボリックリンク経由で開くと、`soroe test --coverage` の結果から抜けるファイルがあった。失敗したストーリーの
+  エラーの場所も、プロジェクトからの相対パスではなく長いパスで表示されていた
 - 長いコードのあるドキュメントページを [PNG や WebP で保存する](./addons/bundled/export.md)と、ページが数分のあいだ固まっていた。
   数秒から十数秒で保存できるようにした
-- コントロールの下の「ストーリーを更新」「新しいストーリーを作成」「リセット」を使うと、キーボードのフォーカスがページの先頭に移っていた。
-  「コントロール」のタブに移るようにした
 
 ## 0.1.0-alpha.10 {#010-alpha10}
 
@@ -57,10 +72,6 @@ npm view @soroe/soroe dist-tags
 - TypeScript 7 だけを入れたプロジェクトで、パッケージの型を props に使う Vue のコンポーネントが、原因の分からないエラーで止まっていた。
   [何を入れればよいか](./get-started/frameworks/vue.md)がエラーに出るようにした
 - フレームを使うストーリーが 1 つもなくなっても、[`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) が前に保存したフレームを残していた
-
-次のものはソースにはありますが、まだ npm にはありません。アドオンの[スライド](./writing-docs/slides.md)、
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)です。
 
 ## 0.1.0-alpha.9 {#010-alpha9}
 
@@ -465,8 +476,8 @@ npm view @soroe/soroe dist-tags
 
 ### カタログ {#in-the-catalog}
 
-- [コントロールパネルの値を保存する](./essentials/controls.md#saving-changes-to-the-story-file): ストーリーファイルに書き込むか、
-  新しいストーリーを作る
+- コントロールパネルの値を保存する: ストーリーファイルに書き込むか、新しいストーリーを作る
+  （[0.1.0-alpha.10 より後](#after-010-alpha10)に外しました）
 - git の差分から[変更したストーリーに付く印](./get-started/browse-stories.md#sidebar)と、
   [サイドバーの行のメニュー](./get-started/browse-stories.md#the-row-menu)
 - パネルを右側へ移す・隠す、[アドオンパネルのボタン](./get-started/browse-stories.md#addon-panel)
@@ -506,4 +517,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 85c78651a4b0 -->
+<!-- translated from: a51ce332f584 -->

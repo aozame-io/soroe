@@ -79,23 +79,23 @@ export const WithClock: Story = {
 export const Animated: Story = { parameters: { visual: { disable: true } } };
 ```
 
-| 键                        | 含义                                                                       |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `modes`                   | 每个模式用其 globals 截一张图（参见[模式](#modes)）                        |
-| `viewports`               | 每个视口截一张图：宽度、`{ width, height }` 或 `'375x667'`                 |
-| `threshold`               | 每个像素的颜色容差，0（完全一致）到 1。默认 `0.1`（对整片区域更严格）      |
-| `maxDiffPixels`           | 仍算通过的差异像素数上限                                                   |
-| `maxDiffPixelRatio`       | 仍算通过的差异像素比例上限，0 到 1                                         |
-| `diffIncludeAntiAliasing` | 将抗锯齿像素计为差异。默认 `false`                                         |
-| `mask`                    | 截图前要涂盖的 CSS 选择器                                                  |
-| `ignoreSelectors`         | 比较时要排除其区域的 CSS 选择器（在图片中仍然可见）                        |
-| `delay`                   | 截图前额外等待的毫秒数                                                     |
-| `cropToViewport`          | 截取视口，而不是故事的内容                                                 |
-| `prefersColorScheme`      | 模拟 `prefers-color-scheme`：`'light'` 或 `'dark'`。每个模式也可以单独设置 |
-| `prefersReducedMotion`    | 模拟 `prefers-reduced-motion`：`'reduce'` 或 `'no-preference'`             |
-| `forcedColors`            | 模拟 `forced-colors`：`'active'` 或 `'none'`                               |
-| `media`                   | 模拟 CSS 媒体类型：`'print'` 或 `'screen'`                                 |
-| `disable`                 | `true` 跳过截图（故事仍会渲染、运行 play 并检查无障碍）                    |
+| 键                        | 含义                                                                              |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `modes`                   | 每个模式用其 globals 截一张图（参见[模式](#modes)）                               |
+| `viewports`               | 每个视口截一张图：宽度、`{ width, height }` 或 `'375x667'`                        |
+| `threshold`               | 每个像素的颜色容差，0（完全一致）到 1。默认 `0.1`（对整片区域更严格）             |
+| `maxDiffPixels`           | 仍算通过的差异像素数上限                                                          |
+| `maxDiffPixelRatio`       | 仍算通过的差异像素比例上限，0 到 1                                                |
+| `diffIncludeAntiAliasing` | 将抗锯齿像素计为差异。默认 `false`                                                |
+| `mask`                    | 截图前要涂盖的 CSS 选择器                                                         |
+| `ignoreSelectors`         | 比较时要排除其区域的 CSS 选择器（在图片中仍然可见）                               |
+| `delay`                   | 截图前额外等待的毫秒数                                                            |
+| `cropToViewport`          | 截取视口，而不是故事的内容                                                        |
+| `prefersColorScheme`      | 模拟 `prefers-color-scheme`：`'light'`（默认）或 `'dark'`。每个模式也可以单独设置 |
+| `prefersReducedMotion`    | 模拟 `prefers-reduced-motion`：`'reduce'` 或 `'no-preference'`                    |
+| `forcedColors`            | 模拟 `forced-colors`：`'active'` 或 `'none'`                                      |
+| `media`                   | 模拟 CSS 媒体类型：`'print'` 或 `'screen'`                                        |
+| `disable`                 | `true` 跳过截图（故事仍会渲染、运行 play 并检查无障碍）                           |
 
 `prefersColorScheme`、`prefersReducedMotion`、`forcedColors` 和 `media` 在故事渲染之后、截图之前应用：CSS 会随之变化，但渲染时读取 `matchMedia` 的代码不会。
 在[模式](#modes)中，它们在故事渲染之前应用，因此两者都会随之变化。
@@ -193,4 +193,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 635e0473f2a0 -->
+<!-- translated from: f00b683cf9c1 -->

@@ -10,11 +10,11 @@ export type QuantityPickerProps = {
   onChange?: (value: number) => void;
 };
 
-/** How many bags to buy. The page around it keeps the number. */
+/** How many seats the team needs. The page around it keeps the number. */
 export function QuantityPicker({ value, min = 1, max = 9, onChange }: QuantityPickerProps) {
   const { t } = useTranslation();
   return (
-    <div className="quantity" role="group" aria-label={t('quantity')}>
+    <div className="quantity" role="group" aria-label={t('seats')}>
       <Button
         label={t('oneLess')}
         size="small"

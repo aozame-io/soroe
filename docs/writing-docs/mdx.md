@@ -86,7 +86,7 @@ import { Meta } from '@soroe/soroe/blocks';
 
 <Meta title="Introduction" />
 
-# Acme UI
+# Sample UI
 
 Components for Acme's products. Start with the **Components** section in the sidebar.
 ```
@@ -138,7 +138,7 @@ export const translations = { ja: Ja, zh: Zh };
 
 <Meta title="Introduction" />
 
-# Acme UI
+# Sample UI
 ```
 
 The translations need no `<Meta>`. Keep them out of the [`docs` globs](../configure/index.md), for example with

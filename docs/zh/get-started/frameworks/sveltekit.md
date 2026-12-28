@@ -6,7 +6,7 @@ SvelteKit 项目的 Svelte 组件会在带有模拟 `$app/*` 模块的环境中�
 import { defineConfig } from '@soroe/soroe';
 import { sveltekit } from '@soroe/soroe/sveltekit';
 
-export default defineConfig({ ...sveltekit(), title: 'Acme Blog' });
+export default defineConfig({ ...sveltekit(), title: 'Sample Blog' });
 ```
 
 ```toml file=bunfig.toml
@@ -127,4 +127,4 @@ export const Newsletter: StoryObj<typeof meta> = {
 - `beforeNavigate`、`onNavigate` 和 `snapshot` 接受回调，但从不调用它们。
 - 有意拒绝 `$env/*/private`。
 
-<!-- translated from: d6193ac198a4 -->
+<!-- translated from: 19108ad5d6e0 -->

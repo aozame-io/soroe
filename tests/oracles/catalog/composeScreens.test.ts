@@ -45,7 +45,7 @@ import type { ScreenNode } from '../../../packages/addon-compose/src/tree';
 import { range } from '../../range';
 import { oracle } from '../oracle';
 
-const AUTHORITY = 'docs/writing-stories/compose-screens.md ("The file", "Steps back")';
+const AUTHORITY = 'docs/writing-stories/compose-screens.md at 8c2b5452 ("The file", "Steps back")';
 
 const propValue = oneof(string({ maxLength: 4 }), integer(), constantFrom(true, false, null));
 const props = record({ gap: propValue, text: propValue }, { requiredKeys: [] });

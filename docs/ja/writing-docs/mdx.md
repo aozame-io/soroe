@@ -84,7 +84,7 @@ import { Meta } from '@soroe/soroe/blocks';
 
 <Meta title="Introduction" />
 
-# Acme UI
+# Sample UI
 
 Components for Acme's products. Start with the **Components** section in the sidebar.
 ```
@@ -135,7 +135,7 @@ export const translations = { ja: Ja, zh: Zh };
 
 <Meta title="Introduction" />
 
-# Acme UI
+# Sample UI
 ```
 
 訳のページに `<Meta>` は要りません。`docs: ['docs/*.mdx']` のように書いて、訳を [`docs` の glob](../configure/index.md) から外して
@@ -170,4 +170,4 @@ export default defineConfig({
 - 言語を書いたコードブロック（` ```tsx `）は、`<Source>` と同じく色分けされ、コピーのボタンが付きます。
 - MDX のページはどのレンダラーでも使えます。ページ自体は Soroe が描画し、その中のストーリーはプロジェクトのレンダラーが描画します。
 
-<!-- translated from: 886299932e50 -->
+<!-- translated from: e64201e69fad -->

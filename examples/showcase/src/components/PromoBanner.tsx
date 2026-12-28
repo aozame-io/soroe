@@ -6,7 +6,7 @@ export type PromoBannerProps = {
   backgroundColor: string;
   align: 'start' | 'center';
   /** Who sees the banner */
-  audience: ('Members' | 'New customers' | 'Wholesale')[];
+  audience: ('Free plan' | 'Team plan' | 'Enterprise')[];
   showDeadline: boolean;
   /** Last day of the offer */
   endsAt?: Date | number;
@@ -14,7 +14,7 @@ export type PromoBannerProps = {
   action: { label: string; href: string };
 };
 
-/** Announces an offer at the top of the shop. */
+/** Announces an offer at the top of the app. */
 export function PromoBanner({
   title,
   discount,

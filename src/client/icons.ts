@@ -101,17 +101,61 @@ export const icon = (ref: IconRef, size?: IconSize): SVGSVGElement =>
 /** What a part of Najimu takes, with an icon that may be called by its name. */
 type Named<Options> = Omit<Options, 'icon'> & { icon: IconRef };
 
-/** A toolbar button with only an icon. Leave `pressed` out for one that is not on or off. */
-export const toolButton = ({
-  icon: ref,
-  ...options
-}: Named<Parameters<typeof drawToolButton>[0]>): HTMLButtonElement =>
-  drawToolButton({ ...options, icon: drawingOf(ref) });
+type ButtonOptions = Named<Parameters<typeof drawToolButton>[0]>;
+type MenuOptions = Named<Parameters<typeof drawToolMenu>[0]> & {
+  /** @deprecated Since 0.1.0, pass it after the object: `toolMenu({ icon, label, items, onToggle }, footer)`. */
+  footer?: Node | null | undefined;
+};
 
-export type MenuItem = Parameters<typeof drawToolMenu>[0]['items'][number];
+const warned = new Set<string>();
+/** Tells once how to rewrite a call from before 0.1.0: a toolbar is drawn again and again. */
+function warnOldCall(message: string): void {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.warn(`[soroe] ${message}`);
+}
+
+// The deprecated form comes first: TypeScript reports the errors of a call against the last one.
+/** @deprecated Since 0.1.0, pass one object: `toolButton({ icon, label, onClick, pressed, disabled })`. */
+export function toolButton(
+  icon: IconRef,
+  title: string,
+  onClick: () => void,
+  pressed?: boolean,
+  disabled?: boolean,
+): HTMLButtonElement;
+/** A toolbar button with only an icon. Leave `pressed` out for one that is not on or off. */
+export function toolButton(options: ButtonOptions): HTMLButtonElement;
+export function toolButton(
+  first: IconRef | ButtonOptions,
+  label = '',
+  onClick?: () => void,
+  pressed = false,
+  disabled = false,
+): HTMLButtonElement {
+  if (typeof first === 'string' || 'svg' in first) {
+    warnOldCall(
+      'toolButton(icon, title, onClick, pressed, disabled) is deprecated. Pass one object: toolButton({ icon, label, onClick, pressed, disabled })',
+    );
+    const run = (): void => {
+      onClick?.();
+    };
+    return drawToolButton({ icon: drawingOf(first), label, onClick: run, pressed, disabled });
+  }
+  return drawToolButton({ ...first, icon: drawingOf(first.icon) });
+}
+
+export type MenuItem = MenuOptions['items'][number];
 
 /** A toolbar button that opens a list of checkboxes. `children` come below them. */
-export const toolMenu = (
-  { icon: ref, ...options }: Named<Parameters<typeof drawToolMenu>[0]>,
+export function toolMenu(
+  // oxlint-disable-next-line typescript/no-deprecated -- 0.0.5 の書き方も受けるため
+  { icon: ref, footer, ...options }: MenuOptions,
   ...children: Child[]
-): HTMLElement => drawToolMenu({ ...options, icon: drawingOf(ref) }, ...children);
+): HTMLElement {
+  if (footer !== undefined)
+    warnOldCall(
+      'The footer option of toolMenu is deprecated. Pass it after the object: toolMenu({ icon, label, items, onToggle }, footer)',
+    );
+  return drawToolMenu({ ...options, icon: drawingOf(ref) }, footer, ...children);
+}

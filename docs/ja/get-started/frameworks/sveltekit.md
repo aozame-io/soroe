@@ -6,7 +6,7 @@ SvelteKit プロジェクトの Svelte コンポーネントを、モックし�
 import { defineConfig } from '@soroe/soroe';
 import { sveltekit } from '@soroe/soroe/sveltekit';
 
-export default defineConfig({ ...sveltekit(), title: 'Acme Blog' });
+export default defineConfig({ ...sveltekit(), title: 'Sample Blog' });
 ```
 
 ```toml file=bunfig.toml
@@ -135,4 +135,4 @@ export const Newsletter: StoryObj<typeof meta> = {
 - `beforeNavigate`、`onNavigate`、`snapshot` はコールバックを受け取りますが、呼び出しません。
 - `$env/*/private` は意図的に使えないようにしています。
 
-<!-- translated from: d6193ac198a4 -->
+<!-- translated from: 19108ad5d6e0 -->

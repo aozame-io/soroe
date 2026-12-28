@@ -40,7 +40,6 @@ It reads Component Story Format files, so stories written for Storybook work wit
   [network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md),
   [modules](./writing-stories/mocking-data-and-modules/mocking-modules.md),
   [providers](./writing-stories/mocking-data-and-modules/mocking-providers.md)
-- [Compose screens](./writing-stories/compose-screens.md)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 
@@ -52,8 +51,6 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Markdown pages](./writing-docs/markdown.md)
 - [Doc blocks](./writing-docs/doc-blocks.md)
 - [Code panel](./writing-docs/code-panel.md)
-- [Screen flows](./writing-docs/screen-flows.md)
-- [Slides](./writing-docs/slides.md)
 
 ## Testing
 
@@ -61,7 +58,6 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Interaction tests](./writing-tests/interaction-testing.md)
 - [Accessibility tests](./writing-tests/accessibility-testing.md)
 - [Visual tests](./writing-tests/visual-testing.md)
-- [Baseline checks](./writing-tests/baseline.md)
 - [Test coverage](./writing-tests/test-coverage.md)
 - [Testing in CI](./writing-tests/in-ci.md)
 - [Vitest and bun test](./writing-tests/integrations/vitest.md)

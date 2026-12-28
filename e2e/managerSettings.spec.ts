@@ -2,6 +2,9 @@
 import { expect, test } from './fixtures';
 import { part } from './part';
 
+/** Alt の表示。この OS のもの（macOS は ⌥）だけを通す。 */
+const ALT = process.platform === 'darwin' ? '⌥' : 'Alt';
+
 test.describe('settings', () => {
   test.beforeEach(async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-button--primary');
@@ -19,7 +22,7 @@ test.describe('settings', () => {
     const field = page.getByRole('textbox', { name: 'Toggle sidebar' });
     await field.click();
     await field.press('Alt+b');
-    await expect(field).toHaveValue('Alt B');
+    await expect(field).toHaveValue(`${ALT} B`);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
 
     await page.getByRole('button', { name: 'Close settings page' }).click();
@@ -33,9 +36,9 @@ test.describe('settings', () => {
     await page.reload();
     await catalog.waitUntilLoaded();
     await page.locator('body').press('Control+Shift+Comma');
-    await expect(page.getByRole('textbox', { name: 'Toggle sidebar' })).toHaveValue('Alt B');
+    await expect(page.getByRole('textbox', { name: 'Toggle sidebar' })).toHaveValue(`${ALT} B`);
     await page.getByRole('button', { name: 'Restore defaults' }).click();
-    await expect(page.getByRole('textbox', { name: 'Toggle sidebar' })).toHaveValue('Alt S');
+    await expect(page.getByRole('textbox', { name: 'Toggle sidebar' })).toHaveValue(`${ALT} S`);
   });
 
   test('should show the about page with Ctrl+Comma and close it with Escape', async ({

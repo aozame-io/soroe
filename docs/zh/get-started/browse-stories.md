@@ -24,9 +24,9 @@
 
 ## 在文档和说明中搜索 {#search-in-docs-and-descriptions}
 
-![输入“roast”后的侧边栏：在文档页面中找到两条结果，并在上下文中标出该词](../../images/zh/search.webp)
+![输入“milestone”后的侧边栏：在文档页面中找到两条结果，并在上下文中标出该词](../../images/zh/search.webp)
 
-<video src="../../images/zh/search.mp4" controls muted loop playsinline preload="metadata" aria-label="在搜索框中输入“roast”并打开一条结果的视频：文档页面在对应位置打开，并标出该词"></video>
+<video src="../../images/zh/search.mp4" controls muted loop playsinline preload="metadata" aria-label="在搜索框中输入“milestone”并打开一条结果的视频：文档页面在对应位置打开，并标出该词"></video>
 
 0.0.3 之后新增。在名称匹配的故事下方，会列出在以下内容中找到的结果：
 
@@ -154,4 +154,4 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 目录跟随操作系统的浅色或深色设置。要配合自己的品牌或固定使用一种配色，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: 50a5b609e4af -->
+<!-- translated from: 6c83307dc252 -->

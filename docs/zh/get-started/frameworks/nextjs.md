@@ -7,7 +7,7 @@ parameters 控制的模拟模块。
 import { defineConfig } from '@soroe/soroe';
 import { nextjs } from '@soroe/soroe/nextjs';
 
-export default defineConfig({ ...nextjs({ root: import.meta.dir }), title: 'Acme Store' });
+export default defineConfig({ ...nextjs({ root: import.meta.dir }), title: 'Sample Store' });
 ```
 
 ```toml file=bunfig.toml
@@ -227,4 +227,4 @@ export function Logo() {
 
 使用 TypeScript 时，请安装 `next` 以使用它自己的类型，或在 `tsconfig.json` 中用 `paths` 让 `next/*` 模块指向模拟模块。
 
-<!-- translated from: 59643b139516 -->
+<!-- translated from: b6a7ff7b1aee -->

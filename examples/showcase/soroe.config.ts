@@ -15,12 +15,6 @@ export default defineConfig({
       name: '@soroe/addon-mdx',
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
-    '@soroe/addon-flow',
-    // Talks: a page named *.slides.mdx is shown one slide at a time
-    '@soroe/addon-slides',
-    // Screens put together from the stories (src/pages/*.screen.json)
-    '@soroe/addon-compose',
-    '@soroe/addon-baseline',
     '@soroe/soroe/addons/themes',
     '@soroe/soroe/addons/dark-mode',
     '@soroe/soroe/addons/react-i18next',

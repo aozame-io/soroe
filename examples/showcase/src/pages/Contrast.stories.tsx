@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 function Hint({ faint = false }: { faint?: boolean }) {
   return (
     <p className={faint ? 'hint hint--faint' : 'hint'}>
-      Grind the beans just before you brew. They keep for six weeks in a closed bag.
+      Write down what you finish each day. The weekly report is made from these notes.
     </p>
   );
 }

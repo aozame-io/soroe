@@ -19,7 +19,7 @@ const decks = array(integer({ min: 0, max: 4 }), { minLength: 1, maxLength: 8 })
 
 oracle({
   law: 'For every deck, Next shows each step of each slide once, in order, and then stops at the end',
-  authority: 'docs/writing-docs/slides.md, "Show a list one item at a time"',
+  authority: 'docs/writing-docs/slides.md at 8c2b5452, "Show a list one item at a time"',
   inputs: decks,
   edges: [[0], [3], [0, 0], [2, 0, 1], [0, 4]],
   check: async (steps) => {
@@ -59,7 +59,7 @@ const places = record({
 
 oracle({
   law: 'For every place but the end of a deck, Previous after Next leads back to it',
-  authority: 'docs/writing-docs/slides.md, "Show a list one item at a time"',
+  authority: 'docs/writing-docs/slides.md at 8c2b5452, "Show a list one item at a time"',
   inputs: places,
   edges: [
     { steps: [2, 0], at: { slide: 0, step: 2 } },

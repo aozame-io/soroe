@@ -1,6 +1,6 @@
 /** How an Angular project is recognised and what the rest of Soroe does for it. */
 import { describe, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -148,7 +148,10 @@ describe('one copy of Angular', () => {
         path: '@angular/core',
         importer: RENDERER,
       } as Parameters<OnResolveCallback>[0];
-      expect(await single?.run(args)).toEqual({ path: join(pkg, 'index.mjs') });
+      expect(await single?.run(args)).toEqual({
+        // Resolving follows symlinks (the temporary folder is one on macOS)
+        path: await realpath(join(pkg, 'index.mjs')),
+      });
     } finally {
       await rm(root, { recursive: true, force: true });
     }

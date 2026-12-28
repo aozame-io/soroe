@@ -5,7 +5,7 @@
  *   // .soroe/manager.ts
  *   import { addons } from '@soroe/soroe/manager';
  *   import { create } from '@soroe/soroe/theming';
- *   addons.setConfig({ theme: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#3fb950' }) });
+ *   addons.setConfig({ theme: create({ base: 'dark', brandTitle: 'Sample UI', colorSecondary: '#3fb950' }) });
  *
  * Without a theme the UI follows the OS (`prefers-color-scheme`), like Storybook's "normal" theme.
  * The palettes are this project's own. Browser-safe and DOM-free.

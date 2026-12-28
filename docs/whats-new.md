@@ -24,12 +24,27 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
+Changed:
+
+- `soroe test` no longer follows the dark appearance of your OS: stories are tested and captured with
+  `prefers-color-scheme: light`, unless you set [`prefersColorScheme`](./writing-tests/visual-testing.md)
+
+Removed:
+
+- The bar under the controls with "Update story" and "Create new story", which wrote the values to your story file. The
+  catalog no longer changes your stories. To keep a value, write it in the story's `args`; "Reset all controls" is still at the
+  top of the table. `parameters.controls.disableSaveFromUI` has no effect any more and can be deleted
+
 Fixed:
 
+- Addons written for 0.0.5, such as those made by `soroe init addon`, show their toolbar buttons again, and the `footer` of
+  `toolMenu` is drawn
+- `soroe dev` refuses WebSocket connections from other websites to the targets of [`server.proxy`](./configure/vite.md). It passes the
+  client's `Origin`, cookies and subprotocols on to the target, and follows the rule's `headers`, `changeOrigin` and `secure`
+- When the project was reached through a symlink, `soroe test --coverage` left files out, and the lines of a failing story had
+  a long path instead of the one in the project
 - Saving a docs page with long code as [PNG or WebP](./addons/bundled/export.md) took minutes, and the page did not respond meanwhile.
   It now takes seconds, up to about 15 for thousands of lines
-- After "Update story", "Create new story" or "Reset" under the controls, the keyboard focus jumped to the top of the page.
-  It now goes to the Controls tab
 
 ## 0.1.0-alpha.10
 
@@ -56,9 +71,6 @@ Fixed:
 - With TypeScript 7 alone, a Vue component whose props are a type from a package failed with an error that did not help.
   It now says [what to install](./get-started/frameworks/vue.md)
 - [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) removes the saved frames when no story names one any more
-
-Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md).
 
 ## 0.1.0-alpha.9
 
@@ -482,8 +494,8 @@ Added since 0.0.2:
 
 ### In the catalog
 
-- [Save a value from the Controls panel](./essentials/controls.md#saving-changes-to-the-story-file) to
-  the story file, or make a new story from it
+- Save a value from the Controls panel to the story file, or make a new story from it (removed
+  [after 0.1.0-alpha.10](#after-010-alpha10))
 - [Marks on the stories you changed](./get-started/browse-stories.md#sidebar), from the git diff, and a
   [menu on each sidebar row](./get-started/browse-stories.md#the-row-menu)
 - Stories in an iframe of their own on docs pages, with

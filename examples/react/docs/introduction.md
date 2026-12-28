@@ -3,7 +3,7 @@ title: Introduction
 name: Welcome
 ---
 
-# Welcome to Acme UI
+# Welcome to Sample UI
 
 This catalog is powered by **Soroe**, a Bun-native alternative to Storybook.
 

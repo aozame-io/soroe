@@ -1,14 +1,16 @@
 /**
- * dev サーバーでしか出ない画面（サイドバーのテスト、編集中のファイルの印、ストーリーへの保存）を撮るための、
+ * dev サーバーでしか出ない画面（サイドバーのテスト、編集中のファイルの印）を撮るための、
  * ショーケースの dev サーバー。
  *
  * 編集中の印は git の状態で決まるので、ショーケースの写しに小さな git リポジトリを作り、「コミット済み」と
- * 「いま」の差を決めておく。本物の作業ツリーで起こすと、手元の変更しだいで印が変わり、テストの結果や
- * 保存したストーリーも作業ツリーに残る。
+ * 「いま」の差を決めておく。本物の作業ツリーで起こすと、手元の変更しだいで印が変わり、テストの結果も
+ * 作業ツリーに残る。
  */
 import { cp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+
+import { copyFolder } from './copyFolder';
 
 /** コミットの後で手を入れるファイル。サイドバーでは、このコンポーネントのストーリーに「変更」の印が付く */
 const EDITED = 'src/components/StatCard.tsx';
@@ -28,11 +30,16 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-export type DevShowcase = { url: string; stop: () => Promise<void> };
+export type DevShowcase = {
+  url: string;
+  /** 写しのフォルダ。ここのファイルを書き換えると、画面が追いつく */
+  dir: string;
+  stop: () => Promise<void>;
+};
 
 export async function startDevShowcase(root: string): Promise<DevShowcase> {
   // examples/ の中に置く。`../apps/shared` と、リポジトリの node_modules が同じ書き方で届く
-  const dir = join(root, 'examples/.showcase-dev');
+  const dir = await copyFolder(root, 'dev');
   const from = join(root, 'examples/showcase');
   const git = async (...args: string[]): Promise<void> => {
     await Bun.$`git -c user.name=soroe -c user.email=soroe@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null ${args}`
@@ -76,7 +83,7 @@ export async function startDevShowcase(root: string): Promise<DevShowcase> {
   // oxlint-disable-next-line no-restricted-syntax -- 起きるまで順に確かめる
   while (Date.now() < deadline) {
     const answer = await fetch(`${url}/index.json`).catch(() => undefined);
-    if (answer?.ok === true) return { url, stop };
+    if (answer?.ok === true) return { url, dir, stop };
     await Bun.sleep(200);
   }
   /* oxlint-enable no-await-in-loop */

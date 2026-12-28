@@ -11,7 +11,7 @@ import { create } from '@soroe/soroe/theming';
 addons.setConfig({
   theme: create({
     base: 'light',
-    brandTitle: 'Acme UI',
+    brandTitle: 'Sample UI',
     brandUrl: 'https://example.com',
     brandImage: '/logo.svg',
     brandTarget: '_self',
@@ -194,8 +194,8 @@ import { create } from '@soroe/soroe/theming';
 
 addons.setConfig({
   theme: {
-    light: create({ base: 'light', brandTitle: 'Acme UI', colorSecondary: '#3d4fd6' }),
-    dark: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#9aa5ff' }),
+    light: create({ base: 'light', brandTitle: 'Sample UI', colorSecondary: '#3d4fd6' }),
+    dark: create({ base: 'dark', brandTitle: 'Sample UI', colorSecondary: '#9aa5ff' }),
   },
 });
 ```

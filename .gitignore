@@ -10,8 +10,8 @@ visual-report
 examples/*/__visual__
 lefthook-local.yml
 # scripts/reviewedShowcase.ts がビルドのあいだだけ作る写し
-examples/.showcase-review
-examples/.showcase-dev
+examples/.showcase-review*
+examples/.showcase-dev*
 e2e/.hmr
 e2e/.idle
 e2e/.compose
@@ -19,6 +19,7 @@ e2e/.out
 test-results
 playwright-report
 e2e-recording
+demo-videos
 /vendor
 /dist
 # cargo の出力
@@ -43,3 +44,6 @@ bench/*/results*/
 .sodatsu
 .sodatsu-cache
 site/.vitepress/dev-report
+
+# 試験が例の中に一時的に作るプロジェクト。並んで走る knip・lint が拾わないように
+examples/*/.tmp-*/

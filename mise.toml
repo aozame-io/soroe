@@ -287,6 +287,9 @@ description = "main から変えたファイルが関わる試験だけ回す（
 depends = ["setup"]
 # 比べる先を書かないと「まだコミットしていない変更」だけを見る。push の前は全部コミット済みなので main と比べる
 # 時間の上限は test・test:coverage と同じにする（既定の 5 秒だと、CI では通る Chrome を使う試験が時間切れになる）
+# git のフックは、どのリポジトリかを GIT_DIR などで渡す。残すと、試験が一時フォルダで回す `git init` が、
+# このリポジトリの設定（ワークツリーと共有）を書き換える。Bun は起動したときの環境を子に渡すので、起こす前に外す
+env = { GIT_DIR = false, GIT_WORK_TREE = false, GIT_INDEX_FILE = false, GIT_PREFIX = false, GIT_COMMON_DIR = false }
 run = "bun test --isolate --timeout 20000 --changed=origin/main"
 
 [tasks."test:rust"]
@@ -398,8 +401,18 @@ run = "bun scripts/japaneseDocs.ts"
 
 [tasks."docs:screenshots"]
 description = "README と docs/ の画面と動画（docs/images/）を撮り直す（scripts/screenshots.ts。UI の見た目を変えたら回してコミットする。機能の画面は 3 つの言語で撮る。動画には ffmpeg が要る）。`-- features`・`-- videos`・画像の名前で絞れる"
-depends = ["setup"]
+depends = ["setup", "e2e:chromium"]
 run = "bun scripts/screenshots.ts"
+
+[tasks.demo]
+description = "機能を、マウスと字幕つきで順に見せるデモ。Chrome の窓が開いて動く（試験ではない）。言語は窓の右下でも選べる。はじめに（軽さと速さ）、基本の使い方、使う場面の順に見せる。`-- intro`・`-- basics`・`-- designer`（デザインを確認する人）・`-- reviewer`（レビューする人）・`-- developer`（実装する人）で場面を、`-- controls draw` で章を選び、`-- --list` で一覧、`-- --locale en` で言語、`-- --speed 1` で速さを変える（既定は 0.7。大きいほど速い）。日本語は字幕を声で読み上げる（初めに声のモデル 約 10 MB を取る。`-- --voice yamato` で声を変え、`-- --voice none` で消す）"
+depends = ["setup", "e2e:chromium"]
+run = "bun scripts/demo.ts"
+
+[tasks."demo:record"]
+description = "同じデモを、説明用の動画（demo-videos/<言語>/ の MP4）にする。窓は開かない。日本語には読み上げの声も入る。選び方は demo と同じ"
+depends = ["setup", "e2e:chromium"]
+run = "bun scripts/demo.ts --record"
 
 [tasks."site:dev"]
 description = "ドキュメントサイト（site/。docs/ を VitePress で表示）を開く。例のカタログは入らない"
@@ -489,26 +502,26 @@ run = "bun tests/budget.ts"
 
 [tasks."test:e2e"]
 description = "ツール自体の画面の E2E（Playwright）。例のカタログを dev とビルドの両方で立てて回す"
-depends = ["setup"]
+depends = ["setup", "e2e:chromium"]
 # サーバーは e2e/playwright.config.ts の webServer が立てる。片方だけは test:e2e:dev / test:e2e:build。
 # 引数はそのまま Playwright に渡る（例: `mise run test:e2e -- addon-controls --headed`）
 run = "bunx --bun playwright test -c e2e"
 
 [tasks."test:e2e:dev"]
 description = "E2E を dev サーバーにだけ回す（HMR の試験を含む）"
-depends = ["setup"]
+depends = ["setup", "e2e:chromium"]
 env = { E2E_MODE = "dev" }
 run = "bunx --bun playwright test -c e2e"
 
 [tasks."test:e2e:build"]
 description = "E2E を静的ビルドの配信にだけ回す"
-depends = ["setup"]
+depends = ["setup", "e2e:chromium"]
 env = { E2E_MODE = "build" }
 run = "bunx --bun playwright test -c e2e"
 
 [tasks."test:e2e:watch"]
 description = "E2E が動いているところを目で見る。ブラウザの窓を出し、1 本ずつ（並列にせず）ゆっくり回す"
-depends = ["setup"]
+depends = ["setup", "e2e:chromium"]
 # 見たい試験だけなら `mise run test:e2e:watch -- addonControls`。速さは E2E_SLOW_MO（1 手ごとに待つミリ秒。既定 300）。
 # 相手は dev サーバー（dev に無い試験だけビルド）。全部を静的ビルドで見るなら E2E_MODE=build を付ける
 env = { E2E_WATCH = "headed" }
@@ -516,26 +529,32 @@ run = "bunx --bun playwright test -c e2e --headed --workers 1"
 
 [tasks."test:e2e:ui"]
 description = "E2E を Playwright の UI モードで開く。試験を選んで回し、1 手ごとの画面をあとから見返せる"
-depends = ["setup"]
+depends = ["setup", "e2e:chromium"]
 # 相手の選び方は test:e2e:watch と同じ。ビルドの試験は、開いた画面の Projects で build に印を付けると出る
 env = { E2E_WATCH = "ui" }
 run = "bunx --bun playwright test -c e2e --ui --workers 1"
 
 [tasks."test:e2e:record"]
 description = "E2E を全部録画し、続けて再生できる 1 枚のページ（e2e-recording/index.html）にまとめる"
-depends = ["setup"]
+depends = ["setup", "e2e:chromium"]
 # 窓は出さない。1 本だけ撮るなら `mise run test:e2e:record -- addonControls`。相手と速さの選び方は test:e2e:watch と同じ
 env = { E2E_WATCH = "record" }
 run = "bunx --bun playwright test -c e2e"
 
+# 自分の Chromium を使う（BUN_CHROME_PATH）ときは、Playwright のものを取りにいかない
+[tasks."e2e:chromium"]
+hide = true
+depends = ["setup"]
+run = "{% if env.BUN_CHROME_PATH | default(value='') != '' %}true{% else %}bunx --bun playwright install chromium{% endif %}"
+
 [tasks."test:e2e:install"]
-description = "E2E が使う Chromium を入れる（初回と @playwright/test を上げたとき）。CI は --with-deps で OS のライブラリも入れる"
+description = "E2E が使う Chromium を入れる（E2E のタスクから自動で呼ばれる。要る版がもうあれば何もしない）。CI は --with-deps で OS のライブラリも入れる"
 depends = ["setup"]
 run = "bunx --bun playwright install chromium"
 
 [tasks."test:e2e:webkit"]
 description = "E2E を Safari のエンジン（Playwright の WebKit）で回す。ビルドの全部と、dev にしか無いもの（HMR など）"
-depends = ["setup"]
+depends = ["setup", "test:e2e:webkit:install"]
 env = { E2E_BROWSER = "webkit" }
 run = "bunx --bun playwright test -c e2e"
 
@@ -546,18 +565,18 @@ env = { E2E_BROWSER = "webkit", E2E_PICKED = "true" }
 run = "bunx --bun playwright test -c e2e"
 
 [tasks."test:e2e:webkit:install"]
-description = "test:e2e:webkit が使う WebKit を入れる（初回と @playwright/test を上げたとき）。Linux では --with-deps で OS のライブラリも入れる"
+description = "test:e2e:webkit が使う WebKit を入れる（test:e2e:webkit から自動で呼ばれる。要る版がもうあれば何もしない）。Linux では --with-deps で OS のライブラリも入れる"
 depends = ["setup"]
 run = "bunx --bun playwright install webkit"
 
 [tasks."test:e2e:firefox"]
 description = "E2E を Firefox で回す。ビルドの全部と、dev にしか無いもの（HMR など）。PR の CI では回さず、毎日の実行（.github/workflows/extended.yml）が回す"
-depends = ["setup"]
+depends = ["setup", "test:e2e:firefox:install"]
 env = { E2E_BROWSER = "firefox" }
 run = "bunx --bun playwright test -c e2e"
 
 [tasks."test:e2e:firefox:install"]
-description = "test:e2e:firefox が使う Firefox を入れる。Linux では --with-deps で OS のライブラリも入れる"
+description = "test:e2e:firefox が使う Firefox を入れる（test:e2e:firefox から自動で呼ばれる。要る版がもうあれば何もしない）。Linux では --with-deps で OS のライブラリも入れる"
 depends = ["setup"]
 run = "bunx --bun playwright install firefox"
 
@@ -579,7 +598,7 @@ run = "bun tests/installAll.ts"
 
 [tasks."test:idle"]
 description = "dev サーバーを開いたまま置いたあとを確かめる（tests/devIdle.ts）。何百回もの保存でメモリとファイルが増えないか、置いたあと・閉じたあと・起こし直したあとの保存が画面に届くか。置く時間は IDLE_MINUTES（既定 1 分）"
-depends = ["setup"]
+depends = ["setup", "e2e:chromium"]
 # 段を選ぶなら `mise run test:idle -- saves restart`
 run = "bun tests/devIdle.ts"
 

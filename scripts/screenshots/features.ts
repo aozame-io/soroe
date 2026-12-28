@@ -18,7 +18,7 @@ export const FEATURES: Feature[] = [
     name: 'search',
     query: story('pages-dashboard--default'),
     async act({ page, t }) {
-      await page.getByPlaceholder(t('Find components')).fill('roast');
+      await page.getByPlaceholder(t('Find components')).fill('milestone');
       await page.locator('aside section[aria-labelledby="soroe-text-results"]').waitFor();
     },
   },
@@ -47,7 +47,7 @@ export const FEATURES: Feature[] = [
   { name: 'shortcuts', query: 'path=/settings/shortcuts', preview: false },
   {
     name: 'mobile',
-    query: story('pages-storefront--default'),
+    query: story('pages-projects--default'),
     viewport: { width: 390, height: 780 },
   },
   {
@@ -123,15 +123,6 @@ export const FEATURES: Feature[] = [
     dev: true,
     async act({ page }) {
       await page.locator(`aside ${part('changes-toggle')}`).click();
-    },
-  },
-  {
-    name: 'save-story',
-    query: story('components-button--primary'),
-    dev: true,
-    region: 'main',
-    async act({ panelBody }) {
-      await panelBody.getByRole('textbox').first().fill('Buy now');
     },
   },
   ...OLDER,
