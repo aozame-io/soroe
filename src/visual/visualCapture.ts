@@ -40,12 +40,16 @@ export async function setViewport(view: Bun.WebView, v: Viewport): Promise<void>
   });
 }
 
-/** `prefers-color-scheme`, `prefers-reduced-motion`, `forced-colors` and the media type; empty values reset them. */
+/**
+ * `prefers-color-scheme`, `prefers-reduced-motion`, `forced-colors` and the media type; empty values
+ * reset them. The color scheme is light unless set (as Playwright's), not the one of the OS: headless
+ * Chrome on a dark desktop would test and draw every story dark.
+ */
 export async function setMedia(view: Bun.WebView, s: VisualSettings): Promise<void> {
   await view.cdp('Emulation.setEmulatedMedia', {
     media: s.media ?? '',
     features: [
-      { name: 'prefers-color-scheme', value: s.prefersColorScheme ?? '' },
+      { name: 'prefers-color-scheme', value: s.prefersColorScheme ?? 'light' },
       { name: 'prefers-reduced-motion', value: s.prefersReducedMotion ?? '' },
       { name: 'forced-colors', value: s.forcedColors ?? '' },
     ],

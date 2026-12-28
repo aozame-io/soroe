@@ -27,7 +27,26 @@ async function project(): Promise<Set<string>> {
       seen.add(f);
     },
   );
+  await settled(seen);
   return seen;
+}
+
+/**
+ * Waits until the watcher reports new files. macOS still tells it about the folders made just before it
+ * started, and writes that come in the same batch can get lost: once a later file is reported, that is over.
+ */
+async function settled(seen: Set<string>): Promise<void> {
+  const reported = (folder: string): boolean =>
+    [...seen].some((path) => path.startsWith(join(folder, 'probe-')));
+  const probe = (name: string): Promise<unknown> =>
+    Promise.all([writeFile(join(root, name), ''), writeFile(join(root, 'src', name), '')]);
+  // oxlint-disable-next-line no-restricted-syntax -- ポーリングなので順番に待つ
+  for (let i = 0; i < 100 && !(reported('') && reported('src')); i += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await probe(`probe-${String(i)}`);
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await Bun.sleep(20);
+  }
 }
 
 /** Waits until `seen` has `path` (file events arrive asynchronously). */

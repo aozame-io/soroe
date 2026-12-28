@@ -3,7 +3,7 @@
  * changes in the mocks and the image imports, and Styled JSX compiled by the project's Next.js.
  */
 import { afterAll, afterEach, describe, expect, spyOn, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -185,7 +185,8 @@ describe('Styled JSX', () => {
     setupStyledJsx({ onResolve: add, onLoad: add } as unknown as PluginBuilder, root);
     const [resolve, load] = hooks;
     expect(resolve?.({ path: 'styled-jsx', importer: join(root, 'src/a.tsx') })).toEqual({
-      path: join(root, 'node_modules/next/node_modules/styled-jsx/index.js'),
+      // Resolving follows symlinks (the temporary folder is one on macOS)
+      path: await realpath(join(root, 'node_modules/next/node_modules/styled-jsx/index.js')),
     });
     const inNext = join(root, 'node_modules/next/x.js');
     expect(resolve?.({ path: 'styled-jsx', importer: inNext })).toBeUndefined();

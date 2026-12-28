@@ -6,6 +6,7 @@ import { SKIP_A11Y_FLAG } from '../story/a11y';
 import { VISUAL_TEST_FLAG } from '../testing/isVisualTest';
 import { timeoutMessage, withTimeout } from '../timeout';
 import type { IndexEntry } from '../types';
+import { setMedia } from '../visual/visualCapture';
 
 function isStoryResult(value: unknown): value is StoryResult {
   return (
@@ -233,11 +234,10 @@ export async function openView(
   coverage = false,
 ): Promise<Bun.WebView> {
   const view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
-  if (coverage) {
-    // Recording has to start before the catalog's scripts load.
-    await view.navigate('about:blank');
-    await startCoverage(view);
-  }
+  // The color scheme and the recording have to be there before the catalog's scripts load.
+  await view.navigate('about:blank');
+  await setMedia(view, {});
+  if (coverage) await startCoverage(view);
   homes.set(view, url);
   await view.navigate(url);
   await waitForRuntime(view, timeout);

@@ -1,6 +1,6 @@
 /** `test --coverage` pieces without a browser: source maps, V8 ranges, filters and reports. */
 import { expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -110,6 +110,23 @@ test('the filter keeps project files that are not stories, tests or dependencies
   const only = coverageFilter(process.cwd(), { include: ['lib/**'], exclude: [] });
   expect(only('lib/x.ts')).toBeDefined();
   expect(only('src/x.ts')).toBeUndefined();
+});
+
+test('a project reached through a symlink keeps its files, under the path it was given', async () => {
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'soroe-coverage-link-')));
+  try {
+    await mkdir(join(dir, 'real/src'), { recursive: true });
+    await symlink(join(dir, 'real'), join(dir, 'link'), 'junction');
+    const root = join(dir, 'link');
+    const pathOf = coverageFilter(root);
+    // The bundler names the files by their real path
+    expect(pathOf(join(dir, 'real/src/a.ts'))).toBe(join(root, 'src/a.ts'));
+    expect(pathOf(join(root, 'src/a.ts'))).toBe(join(root, 'src/a.ts'));
+    expect(pathOf(join(dir, 'real/src/a.stories.ts'))).toBeUndefined();
+    expect(pathOf(join(dir, 'other/a.ts'))).toBeUndefined();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("addon-coverage's istanbul options are read from the addons list", () => {

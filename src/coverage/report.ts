@@ -2,6 +2,7 @@
  * `soroe test --coverage`: which files count, and the reports (lcov, Istanbul JSON for
  * `nyc report` and other tools, and a table on the terminal).
  */
+import { realpathSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
@@ -44,27 +45,35 @@ const DEFAULT_EXCLUDE = [
  */
 const VIRTUAL = /^[a-z][\w.+-]+:/iu;
 
+/** `path` as seen from `root`, or undefined when it is not inside. */
+function inside(root: string, path: string): string | undefined {
+  const rel = relative(root, path);
+  return rel === '' || rel.startsWith('..') || isAbsolute(rel) ? undefined : rel;
+}
+
 /**
  * Turns a source of a chunk's map into a path to report, if it counts. Bun writes the sources
- * relative to the working directory of the build (this process), not to the project.
+ * relative to the working directory of the build (this process), not to the project, and by their
+ * real path: a project behind a symlink is matched by that too, and reported under `root`.
  */
 export function coverageFilter(
   root: string,
   filter: CoverageFilter = {},
 ): (source: string) => string | undefined {
+  const realRoot = realpathSync(root);
   const include = (filter.include ?? ['**']).map((g) => new Bun.Glob(g));
   const exclude = (filter.exclude ?? DEFAULT_EXCLUDE).map((g) => new Bun.Glob(g));
   return (source) => {
     if (VIRTUAL.test(source)) return undefined;
     const path = resolve(source);
-    const rel = relative(root, path);
-    if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) return undefined;
+    const rel = inside(root, path) ?? inside(realRoot, path);
+    if (rel === undefined) return undefined;
     // Globs see `/` on every OS, and a leading `**/` matches files at the top too.
     const posix = rel.replaceAll('\\', '/');
     const matches = (glob: Bun.Glob): boolean =>
       glob.match(posix) || glob.match(`./${posix}`) || glob.match(`x/${posix}`);
     if (!include.some((g) => matches(g)) || exclude.some((g) => matches(g))) return undefined;
-    return path;
+    return resolve(root, rel);
   };
 }
 
