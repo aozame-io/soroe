@@ -31,6 +31,8 @@ export type Chapter = {
   /** 変更前のカタログと、変わったストーリーの一覧が要る章。ビルドしたカタログで見せる */
   reviewed?: true;
   title: Text;
+  /** 題の上に、だれの場面かの代わりに出す言葉と、題の代わりに読み上げる文（声は日本語だけ） */
+  opening?: { over: Text; words: string };
   /** カタログの URL の `?` より後ろ */
   query: string;
   /** 始める前に開いておくアドオンパネル（タブの `data-panel`） */

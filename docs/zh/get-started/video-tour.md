@@ -1,14 +1,14 @@
 # 视频导览
 
-用短视频介绍 Soroe 的功能，录制于[展示目录](../examples.md#start-here-the-showcase)。请先看“什么是 Soroe？”，再选择你想做的事情。中文视频带有字幕，没有声音。
+用短视频介绍 Soroe 的功能，录制于[展示目录](../examples.md#start-here-the-showcase)。请先看“介绍 Soroe”，再选择你想做的事情。中文视频带有字幕，没有声音。
 
 ## 简介 {#introduction}
 
-### 什么是 Soroe？ {#what-is-soroe}
+### 介绍 Soroe {#introducing-soroe}
 
 介绍目录的用途，并与 Storybook 对比大小和速度。
 
-<video src="../../images/zh/demo/about.mp4" controls playsinline preload="metadata" aria-label="视频：什么是 Soroe？"></video>
+<video src="../../images/zh/demo/about.mp4" controls playsinline preload="metadata" aria-label="视频：介绍 Soroe"></video>
 
 大小是在空的 React 项目中安装后 `node_modules` 增加的部分：Soroe 为 0.1.0-beta.1，Storybook 为 11.1.0（含 `@storybook/react-vite`、Vite 和 TypeScript）。不含 Bun 和 Node.js。时间取自
 [README](../../../README.md#speed) 的测量结果。
@@ -87,4 +87,4 @@
 
 <video src="../../images/zh/demo/failing.mp4" controls playsinline preload="metadata" aria-label="视频：查找测试失败的原因"></video>
 
-<!-- translated from: a95797dfcde0 -->
+<!-- translated from: a16c37a8f915 -->

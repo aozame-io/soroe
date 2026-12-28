@@ -1,15 +1,15 @@
 # 動画で見る
 
 Soroe でできることを短い動画で紹介します。[ショーケース](../examples.md#start-here-the-showcase)の画面で録画しました。
-はじめに「Soroe とは」を見てから、やりたいことに合う動画を選んでください。日本語の動画には、字幕と読み上げの音声が付いています。
+はじめに「Soroe のご紹介」を見てから、やりたいことに合う動画を選んでください。日本語の動画には、字幕と読み上げの音声が付いています。
 
 ## はじめに {#introduction}
 
-### Soroe とは {#what-is-soroe}
+### Soroe のご紹介 {#introducing-soroe}
 
 カタログで何ができるかを説明し、大きさと速さを Storybook と比べます。
 
-<video src="../../images/ja/demo/about.mp4" controls playsinline preload="metadata" aria-label="「Soroe とは」の動画"></video>
+<video src="../../images/ja/demo/about.mp4" controls playsinline preload="metadata" aria-label="「Soroe のご紹介」の動画"></video>
 
 大きさは空の React プロジェクトに入れたときに `node_modules` に増える分です。Soroe は 0.1.0-beta.1、Storybook は 11.1.0 で、
 `@storybook/react-vite`・Vite・TypeScript を含みます。Bun と Node.js は含みません。時間は
@@ -89,4 +89,4 @@ Soroe でできることを短い動画で紹介します。[ショーケース]
 
 <video src="../../images/ja/demo/failing.mp4" controls playsinline preload="metadata" aria-label="「テストが落ちた理由を探す」の動画"></video>
 
-<!-- translated from: a95797dfcde0 -->
+<!-- translated from: a16c37a8f915 -->

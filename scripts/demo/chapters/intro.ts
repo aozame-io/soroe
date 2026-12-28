@@ -66,14 +66,17 @@ export const INTRO: Chapter[] = [
   {
     name: 'about',
     who: 'intro',
-    title: { en: 'What is Soroe?', ja: 'Soroe とは', zh: '什么是 Soroe？' },
+    title: { en: 'Introducing Soroe', ja: 'Soroe のご紹介', zh: '介绍 Soroe' },
+    opening: {
+      over: {
+        en: 'A component catalog tool for the web',
+        ja: 'Web コンポーネントカタログツール',
+        zh: 'Web 组件目录工具',
+      },
+      words: 'Web コンポーネントカタログツールの、Soroe をご紹介します。',
+    },
     query: story('pages-dashboard--default', '&panel=false'),
     async act({ page, preview, say, click, card, reveal, pause }) {
-      await say({
-        en: 'Let us introduce Soroe.',
-        ja: 'Soroe の説明をします。',
-        zh: '下面介绍一下 Soroe。',
-      });
       await say({
         en: 'Soroe is a catalog of the components and pages your team builds.',
         ja: 'Soroe は、作った部品やページを、一覧で見て確かめるカタログです。',

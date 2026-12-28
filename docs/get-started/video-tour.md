@@ -1,15 +1,15 @@
 # Video tour
 
-Short videos of what Soroe does, recorded in the [showcase](../examples.md#start-here-the-showcase). Start with **What is Soroe?**, then
+Short videos of what Soroe does, recorded in the [showcase](../examples.md#start-here-the-showcase). Start with **Introducing Soroe**, then
 pick what you want to do. The English videos have captions and no sound.
 
 ## Introduction
 
-### What is Soroe?
+### Introducing Soroe
 
 What the catalog is for, and its size and speed next to Storybook.
 
-<video src="../images/demo/about.mp4" controls playsinline preload="metadata" aria-label="Video: What is Soroe?"></video>
+<video src="../images/demo/about.mp4" controls playsinline preload="metadata" aria-label="Video: Introducing Soroe"></video>
 
 The size is what each tool adds to `node_modules` in an empty React project: Soroe 0.1.0-beta.1, and Storybook 11.1.0 with
 `@storybook/react-vite`, Vite and TypeScript. Bun and Node.js are not counted. The times are those of the

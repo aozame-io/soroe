@@ -203,14 +203,16 @@ async function play(screen: Screen, { url }: Catalog, chapter: Chapter): Promise
       await ui.openPanel(chapter.panel);
     }
     const stage = await createStage({ ui, start: CENTER, speed, speak });
-    const hideTitle = await showTitle(page, chapter.title[language], PEOPLE[chapter.who][language]);
+    const { title: heading, opening, who } = chapter;
+    const over = opening?.over ?? PEOPLE[who];
+    const hideTitle = await showTitle(page, heading[language], over[language]);
     // 地の色を書いていないカタログの画面が、暗くならないように戻す
     await setBlankColor(screen.session);
     if (!record) await addLocalePicker(page, language);
     await ui.settle();
     await page.mouse.move(CENTER.x, CENTER.y);
     film = record ? await startFilm(page) : undefined;
-    const title = await speak(chapter.title[language]);
+    const title = await speak(opening?.words ?? heading[language]);
     await page.waitForTimeout(Math.max(TITLE_TIME / speed, (title?.ends ?? 0) - Date.now()));
     await hideTitle();
     await chapter.act(stage);
