@@ -79,7 +79,6 @@ const Files = listOf(FilePath);
 /** The list of the stories that a branch changed. What is missing from the file is empty. */
 export const ChangedStories = object({
   since: shownText('GitRef', { max: 500 }),
-  head: shownText('Commit', { max: 100 }),
   new: StoryIds,
   modified: StoryIds,
   affected: StoryIds,
@@ -87,10 +86,3 @@ export const ChangedStories = object({
   unreachable: Files,
 });
 export type ChangedStories = InferOutput<typeof ChangedStories>;
-
-/** Which stories of a list this browser has opened. Marks from before there were several points name no point. */
-export const SeenStories = object({
-  head: shownText('Commit', { max: 100 }),
-  since: optional(shownText('GitRef', { max: 500 })),
-  ids: StoryIds,
-});

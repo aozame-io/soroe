@@ -22,10 +22,8 @@ import { syncUrl } from '../url';
 import {
   changesOf,
   loadChangedStories,
-  markSeen,
   NO_LIST,
   reviewOf,
-  seenStories,
   type ChosenList,
   type Review,
 } from './changedStories';
@@ -108,8 +106,6 @@ function openSlot(app: App, index: number): void {
   const target = slots()[index];
   if (target === undefined) return;
   slot = index;
-  const changed = changedNow();
-  if (changed !== undefined) markSeen(changed, target.storyId);
   app.select(target.storyId);
 }
 
@@ -183,7 +179,6 @@ function view(app: App): ReviewView {
         : {
             shared: changed.shared,
             unreachable: changed.unreachable,
-            seen: seenStories(changed),
           },
     loading: config.review && changed === undefined,
     pending: review.pending !== null,

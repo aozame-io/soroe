@@ -3,11 +3,11 @@
 /**
  * The review page (`?path=/review/`): the review's title and summary, its groups of stories as
  * live previews, and banners for a newer review and for files changed since this one was made. In a
- * catalog built with `--review` it lists the stories that a branch changed, and which were seen.
+ * catalog built with `--review` it lists the stories that a branch changed.
  */
 import { useEffect, useId, useState } from '#preact';
 import { cx } from '#ui';
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, WarningIcon } from '#ui/icons';
+import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, WarningIcon } from '#ui/icons';
 import { Button, Tool } from '#ui/jsx';
 
 import type { IndexEntry, StoryIndex } from '../../../types';
@@ -30,7 +30,6 @@ export type ReviewView = {
         shared: string[];
         /** Changed files that no story uses. */
         unreachable: string[];
-        seen: ReadonlySet<string>;
       }
     | undefined;
   /** Chooses the point in the past whose changes are listed, when the catalog has several. */
@@ -53,11 +52,10 @@ const REFRESH_PROMPT =
 type CardProps = {
   entry: IndexEntry | undefined;
   id: string;
-  seen: boolean;
   onOpen: () => void;
 };
 
-function Card({ entry, id, seen, onOpen }: CardProps) {
+function Card({ entry, id, onOpen }: CardProps) {
   const component = entry?.title.split('/').at(-1) ?? id;
   const name = entry === undefined ? id : `${component} / ${entry.name}`;
   const label = t('Review story {name}', { name });
@@ -84,12 +82,6 @@ function Card({ entry, id, seen, onOpen }: CardProps) {
       <span>
         <strong>{component}</strong>
         {entry === undefined ? null : ` / ${entry.name}`}
-        {seen ? (
-          <span class={s['review-seen']}>
-            <Icon name={CheckIcon} />
-            {t('Seen')}
-          </span>
-        ) : null}
       </span>
     </div>
   );
@@ -153,7 +145,6 @@ function Group({ view, group, first }: GroupProps) {
             key={place}
             entry={view.index.entries[storyId]}
             id={storyId}
-            seen={view.changed?.seen.has(storyId) === true}
             onOpen={() => view.open(place)}
           />
         ))}
@@ -211,7 +202,6 @@ function Review({ view, review }: { view: ReviewView; review: NonNullable<Review
   }));
   const when = ago(review.createdAt);
   const { changed } = view;
-  const ids = new Set(review.collections.flatMap((group) => group.storyIds));
   return (
     <div class={s['review']}>
       <header class={s['review-header']}>
@@ -225,14 +215,12 @@ function Review({ view, review }: { view: ReviewView; review: NonNullable<Review
         <div>
           <h1>{review.title}</h1>
           <p class={s['review-meta']}>
-            {changed === undefined
-              ? t(
-                  n === 1
-                    ? 'Showing {n} story for quick review'
-                    : 'Showing {n} stories for quick review',
-                  { n },
-                )
-              : t('{i} of {n} seen', { i: ids.intersection(changed.seen).size, n: ids.size })}
+            {t(
+              n === 1
+                ? 'Showing {n} story for quick review'
+                : 'Showing {n} stories for quick review',
+              { n },
+            )}
             {when === '' ? '' : ` • ${when}`}
           </p>
         </div>

@@ -67,14 +67,13 @@ beforeAll(async () => {
 });
 
 describe('soroe build --review', () => {
-  test('lists new, modified and related stories, with the commit that was built', async () => {
+  test('lists new, modified and related stories', async () => {
     const review = await reviewOf('component', {
       'src/card.ts': `${CARD}// changed\n`,
       'src/New.stories.ts': story('page'),
     });
     expect(review).toEqual({
       since: 'main',
-      head: await git('rev-parse', 'HEAD'),
       new: ['new--basic'],
       modified: ['card--basic'],
       affected: ['page--basic'],

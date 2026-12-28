@@ -37,6 +37,8 @@ Removed:
 
 - `soroe figma pull`, and the switch in the [Design panel](./addons/bundled/design.md) that laid a design over the story. The
   panel still shows designs next to the story. A `figspec` design needs an `accessToken`
+- The **Seen** marks in the [list of changed stories](./sharing/compare.md#the-stories-that-changed), and the count of the
+  stories you opened. They stayed in one browser, so nobody else could tell what was reviewed
 
 ## 0.1.0-beta.1
 
