@@ -1,8 +1,8 @@
 /** The files that catalogs give each other and the manager: `index.json` and the lists of changed stories. */
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 
 import { read } from '../../src/model/read';
-import { CatalogAnswer } from '../../src/options/catalogIndex';
+import { CatalogAnswer, readOwnIndex } from '../../src/options/catalogIndex';
 import { ChangedStories, ReviewState, SeenStories } from '../../src/options/reviews';
 
 const story = { id: 'a--b', title: 'A', name: 'B' };
@@ -30,6 +30,27 @@ describe("another catalog's index", () => {
     const titles = answer?.kind === 'index' ? answer.entries.map((e) => e.title.length) : [];
     expect(titles).toEqual([1, 500]);
   });
+});
+
+test("this catalog's index leaves out what does not fit, by its key or its contents, and names it", () => {
+  const entry = { ...story, importPath: './A.stories.tsx', type: 'story', tags: ['dev', 1] };
+  const tooLong = 'x'.repeat(1001);
+  const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    const found = readOwnIndex({
+      v: 5,
+      entries: { 'a--b': entry, 'no-title--b': { ...entry, title: '' }, [tooLong]: entry },
+    });
+    expect(Object.keys(found?.entries ?? {})).toEqual(['a--b']);
+    expect(found?.entries['a--b']?.tags).toEqual(['dev']);
+    const names = warn.mock.calls.map(
+      ([text]) => /"(?<id>[^"]*)"/u.exec(String(text))?.groups?.['id'],
+    );
+    expect(names).toEqual(['no-title--b', tooLong]);
+  } finally {
+    warn.mockRestore();
+  }
+  expect(readOwnIndex({ v: 5, entries: [entry] })).toBeUndefined();
 });
 
 test('a list of changed stories keeps what fits, and is empty where the file has nothing', () => {

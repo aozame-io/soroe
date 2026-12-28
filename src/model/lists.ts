@@ -16,21 +16,26 @@ import {
   type InferOutput,
 } from '#vendor/valibot.js';
 
-import { at, note, noting, pass, reasonOf } from './notes';
+import { at, isNoting, note, noting, pass, reasonOf } from './notes';
 
 /** The value at `part` in a list of its own, or an empty list with a note, for `flatMap`. */
-export const kept = <Item>(
+export function kept<Item>(
   model: GenericSchema<unknown, Item>,
   part: string | number,
   value: unknown,
-): Item[] =>
-  at(part, () => {
+): Item[] {
+  if (!isNoting()) {
+    const result = safeParse(model, value);
+    return result.success ? [result.output] : [];
+  }
+  return at(part, () => {
     const { result, notes } = noting(() => safeParse(model, value));
     notes.forEach(pass);
     if (result.success) return [result.output];
     note(`was ignored: ${reasonOf(result.issues[0])}`);
     return [];
   });
+}
 
 /** An object of any keys and values. To Valibot, a list is one too, with numbers for keys. */
 export const Table = pipe(

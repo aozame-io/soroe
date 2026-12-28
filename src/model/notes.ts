@@ -17,6 +17,9 @@ const written = (path: readonly Place[]): string =>
     return before === '' || part === '()' ? `${before}${part}` : `${before}.${part}`;
   }, '');
 
+/** Whether someone gathers the notes: where nobody does (`read`), there is no need to keep the place. */
+export const isNoting = (): boolean => notes !== undefined;
+
 /** Tells something about the value that is being checked. */
 export function note(problem: string): void {
   notes?.push(`${written(place)} ${problem}`.trim());
