@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 import type { TLSOptions } from 'bun';
 
-import { VERSION } from '../build/builder';
+import { VERSION } from '../build/version';
 import { UsageError } from '../bundler/buildError';
 import { isLogLevel, log, LOG_LEVELS, setLogLevel } from '../log';
 import type { Shard } from '../runner/runner';

@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from '../config/config';
 /** The manager page (`index.html`): the catalog UI around the preview iframe. */
-import { VERSION, type ManagerBundle } from './builder';
+import type { ManagerBundle } from './builder';
+import { VERSION } from './version';
 
 /**
  * Light or dark before the UI's script has run, or a dark catalog would flash white: the mode shown last

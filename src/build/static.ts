@@ -20,10 +20,11 @@ import { SEARCH_FILE } from '../search/parts';
 import type { StoryIndex } from '../types';
 import type { VisualSettings } from '../visual/visualSettings';
 import { withVite } from '../vite';
-import { buildManager, bundlePreview, VERSION, writePreviewHtml } from './builder';
+import { buildManager, bundlePreview, writePreviewHtml } from './builder';
 import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './edge';
 import { managerHtml } from './managerHtml';
 import { assertRemovable } from './removable';
+import { VERSION } from './version';
 
 export type BuildResult = {
   outDir: string;
