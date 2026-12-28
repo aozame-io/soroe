@@ -49,6 +49,7 @@
         "astro": "7.5.3",
         "bun-plugin-tailwind": "0.1.2",
         "chai": "6.3.0",
+        "chibi-runtime": "0.6.0",
         "fast-check": "5.0.1",
         "hono": "5.0.6",
         "i18next": "27.2.17",
@@ -1127,6 +1128,8 @@
     "character-entities-legacy": ["character-entities-legacy@3.0.0", "", {}, "sha512-RpPp0asT/6ufRm//AJVwpViZbGM/MkjQFxJccQRHmISF/22NBtsHqAWmL+/pmkPWoIUJdWyeVleTl1wydHATVQ=="],
 
     "character-reference-invalid": ["character-reference-invalid@2.0.1", "", {}, "sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw=="],
+
+    "chibi-runtime": ["chibi-runtime@0.6.0", "", {}, "sha512-Y7bPuyvwW4ReMxMNdWCyQKnn+fEHuL43Sl+W5zuDqS4ImLdBP82xIVmSVvuURmpD+TANBw1+ijMLc8T5NgClaQ=="],
 
     "chokidar": ["chokidar@5.0.0", "", { "dependencies": { "readdirp": "^5.0.0" } }, "sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw=="],
 

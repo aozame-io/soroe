@@ -347,6 +347,7 @@
     "astro": "7.5.3",
     "bun-plugin-tailwind": "0.1.2",
     "chai": "6.3.0",
+    "chibi-runtime": "0.6.0",
     "fast-check": "5.0.1",
     "hono": "5.0.6",
     "i18next": "27.2.17",

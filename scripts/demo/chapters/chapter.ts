@@ -3,10 +3,23 @@ import type { Stage, Text } from '../stage';
 
 /** だれの、どんな場面か。コマンドでは、この名前でまとめて選べる */
 export const PEOPLE = {
+  intro: { en: 'What Soroe is', ja: 'はじめに', zh: '简介' },
   basics: { en: 'The basics', ja: '基本の使い方', zh: '基本用法' },
-  designer: { en: 'Checking the design', ja: 'デザインを確認する人', zh: '确认设计的人' },
-  reviewer: { en: 'Reviewing a change', ja: '変更をレビューする人', zh: '评审变更的人' },
-  developer: { en: 'Building it', ja: '実装する人', zh: '负责实现的人' },
+  designer: {
+    en: 'Use case: checking the design',
+    ja: '使う場面：デザインを確認する',
+    zh: '使用场景：确认设计',
+  },
+  reviewer: {
+    en: 'Use case: reviewing a change',
+    ja: '使う場面：変更をレビューする',
+    zh: '使用场景：评审变更',
+  },
+  developer: {
+    en: 'Use case: fixing a failed test',
+    ja: '使う場面：落ちたテストを直す',
+    zh: '使用场景：修复失败的测试',
+  },
 } as const satisfies Record<string, Text>;
 
 export type Chapter = {
@@ -15,13 +28,13 @@ export type Chapter = {
   who: keyof typeof PEOPLE;
   /** 変更前のカタログと、変わったストーリーの一覧が要る章。ビルドしたカタログで見せる */
   reviewed?: true;
-  /** ストーリーやドキュメントの出ないページ（変更の一覧）なら false */
-  preview?: false;
   title: Text;
   /** カタログの URL の `?` より後ろ */
   query: string;
+  /** 始める前に開いておくアドオンパネル（タブの `data-panel`） */
+  panel?: string;
   act: (stage: Stage) => Promise<void>;
 };
 
 /** ボタンに打ち込むラベル。画面の言葉と同じ言語で書く */
-export const LABEL = { en: 'Buy two bags', ja: '2 袋まとめて買う', zh: '一次买两袋' } as const;
+export const LABEL = { en: 'Add a subtask', ja: 'サブタスクを足す', zh: '添加子任务' } as const;

@@ -8,8 +8,10 @@
 import { BASICS } from './basics';
 import { DESIGNER } from './designer';
 import { DEVELOPER } from './developer';
+import { INTRO } from './intro';
 import { REVIEWER } from './reviewer';
 
 export { PEOPLE, type Chapter } from './chapter';
 
-export const CHAPTERS = [...BASICS, ...DESIGNER, ...REVIEWER, ...DEVELOPER];
+/** はじめに、基本の使い方、使う場面の順。続けて見ると、基本を知ってから場面に入る */
+export const CHAPTERS = [...INTRO, ...BASICS, ...DESIGNER, ...REVIEWER, ...DEVELOPER];

@@ -10,6 +10,8 @@ import { cp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 
+import { copyFolder } from './copyFolder';
+
 /** コミットの後で手を入れるファイル。サイドバーでは、このコンポーネントのストーリーに「変更」の印が付く */
 const EDITED = 'src/components/StatCard.tsx';
 /** コミットの後で足すファイル。サイドバーでは「新規」の印が付く */
@@ -37,7 +39,7 @@ export type DevShowcase = {
 
 export async function startDevShowcase(root: string): Promise<DevShowcase> {
   // examples/ の中に置く。`../apps/shared` と、リポジトリの node_modules が同じ書き方で届く
-  const dir = join(root, 'examples/.showcase-dev');
+  const dir = await copyFolder(root, 'dev');
   const from = join(root, 'examples/showcase');
   const git = async (...args: string[]): Promise<void> => {
     await Bun.$`git -c user.name=soroe -c user.email=soroe@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null ${args}`

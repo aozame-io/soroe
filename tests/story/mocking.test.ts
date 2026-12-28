@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, mkdir, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -23,7 +23,8 @@ afterAll(async () => {
 });
 
 async function fixture(files: Record<string, string>): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'soroe-mocks-'));
+  // Mac の一時フォルダは /private/var へのリンクで、読み込む先を探すと本当のパスが返る
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'soroe-mocks-')));
   dirs.push(root);
   await Promise.all(Object.entries(files).map(([p, text]) => Bun.write(join(root, p), text)));
   await mkdir(join(root, 'node_modules'), { recursive: true });

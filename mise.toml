@@ -402,12 +402,12 @@ depends = ["setup", "e2e:chromium"]
 run = "bun scripts/screenshots.ts"
 
 [tasks.demo]
-description = "機能を、マウスと字幕つきで順に見せるデモ。Chrome の窓が開いて動く（試験ではない）。言語は窓の右下でも選べる。`-- designer`（デザインを確認する人）・`-- reviewer`（レビューする人）・`-- developer`（実装する人）で場面を、`-- controls draw` で章を選び、`-- --list` で一覧、`-- --locale en` で言語、`-- --speed 1` で速さを変える（既定は 0.7。大きいほど速い）"
+description = "機能を、マウスと字幕つきで順に見せるデモ。Chrome の窓が開いて動く（試験ではない）。言語は窓の右下でも選べる。はじめに（軽さと速さ）、基本の使い方、使う場面の順に見せる。`-- intro`・`-- basics`・`-- designer`（デザインを確認する人）・`-- reviewer`（レビューする人）・`-- developer`（実装する人）で場面を、`-- controls draw` で章を選び、`-- --list` で一覧、`-- --locale en` で言語、`-- --speed 1` で速さを変える（既定は 0.7。大きいほど速い）。日本語は字幕を声で読み上げる（初めに声のモデル 約 10 MB を取る。`-- --voice yamato` で声を変え、`-- --voice none` で消す）"
 depends = ["setup", "e2e:chromium"]
 run = "bun scripts/demo.ts"
 
 [tasks."demo:record"]
-description = "同じデモを、説明用の動画（demo-videos/<言語>/ の MP4）にする。窓は開かない。選び方は demo と同じ"
+description = "同じデモを、説明用の動画（demo-videos/<言語>/ の MP4）にする。窓は開かない。日本語には読み上げの声も入る。選び方は demo と同じ"
 depends = ["setup", "e2e:chromium"]
 run = "bun scripts/demo.ts --record"
 

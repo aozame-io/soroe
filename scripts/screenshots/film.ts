@@ -10,10 +10,10 @@ import { join, resolve } from 'node:path';
 
 import type { Page } from '@playwright/test';
 
+import { filmTime, LONGEST, mix, toWav, type Sound } from './sound';
+
 /** 最後のこまを見せておく長さ（秒）。止まっている間は、こまが来ない */
 const HOLD = 1.2;
-/** 1 こまを見せる長さの上限（秒）。撮っている途中で Mac がスリープしても、長い静止にしない */
-const LONGEST = 10;
 
 /** PATH の ffmpeg。無ければ、読み上げの試験（@guidepup）と一緒に node_modules に入るもの */
 export async function ffmpeg(): Promise<string> {
@@ -23,7 +23,11 @@ export async function ffmpeg(): Promise<string> {
   return found;
 }
 
-type Film = {
+type Frame = { data: string; at: number };
+
+export type Film = {
+  /** いまの所に音を入れる */
+  play: (sound: Sound) => void;
   /** 撮るのをやめて、`file` に MP4 を書く */
   save: (file: string) => Promise<void>;
 };
@@ -31,7 +35,9 @@ type Film = {
 export async function startFilm(page: Page): Promise<Film> {
   const program = await ffmpeg();
   /** こまの JPEG と、撮られた時刻（秒） */
-  const frames: { data: string; at: number }[] = [];
+  const frames: Frame[] = [];
+  /** 入れる音と、鳴らし始めた時刻（秒） */
+  const sounds: { sound: Sound; at: number }[] = [];
   const session = await page.context().newCDPSession(page);
   session.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
     frames.push({ data, at: metadata.timestamp ?? 0 });
@@ -39,6 +45,9 @@ export async function startFilm(page: Page): Promise<Film> {
   });
   await session.send('Page.startScreencast', { format: 'jpeg', quality: 92 });
   return {
+    play(sound) {
+      sounds.push({ sound, at: Date.now() / 1000 });
+    },
     async save(file) {
       await session.send('Page.stopScreencast');
       const work = await mkdtemp(join(tmpdir(), 'soroe-video-'));
@@ -59,7 +68,11 @@ export async function startFilm(page: Page): Promise<Film> {
         // concat は、最後のこまの長さを読まない。同じこまをもう 1 度置く
         list.push(`file '${String(frames.length - 1)}.jpg'`);
         await Bun.write(join(work, 'frames.txt'), list.join('\n'));
-        await Bun.$`${program} -y -loglevel error -f concat -safe 0 -i ${join(work, 'frames.txt')} -an -vf fps=25 -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart ${file}`;
+        const track = join(work, 'sound.wav');
+        const placed = sounds.map(({ sound, at }) => ({ sound, at: filmTime(frames, at) }));
+        if (placed.length > 0) await Bun.write(track, toWav(mix(placed)));
+        const audio = placed.length > 0 ? ['-i', track, '-c:a', 'aac', '-b:a', '96k'] : ['-an'];
+        await Bun.$`${program} -y -loglevel error -f concat -safe 0 -i ${join(work, 'frames.txt')} ${audio} -vf fps=25 -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart ${file}`;
       } finally {
         await rm(work, { recursive: true, force: true });
       }
