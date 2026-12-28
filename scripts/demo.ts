@@ -8,25 +8,31 @@
  *
  * 日本語のデモは、字幕を声でも読み上げる（demo/voice.ts）。
  *
- * 使い方: bun scripts/demo.ts [--record] [--locale ja|en|zh] [--speed 0.7] [--voice mio|yamato|none] [--list] [章か人の名前...]
+ * `--guide` は、ガイドのページ（docs/get-started/video-tour.md）に載せる動画を docs/images/ に撮る。
+ *
+ * 使い方: bun scripts/demo.ts [--record | --guide] [--locale ja|en|zh] [--speed 0.7] [--voice mio|yamato|none] [--list] [章か人の名前...]
  */
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { chromium, type Browser } from '@playwright/test';
+import { chromium, type Browser, type CDPSession, type Page } from '@playwright/test';
 
 import { CHAPTERS, PEOPLE, type Chapter } from './demo/chapters';
 import {
   addLocalePicker,
+  coverPage,
+  DARK,
   declineTranslation,
   drawClicks,
+  fadeOut,
   isLocale,
+  onLocaleChosen,
   playSound,
   showTitle,
 } from './demo/overlay';
-import { createStage, type Spoken, type Stage } from './demo/stage';
+import { createStage, type Spoken } from './demo/stage';
 import { isVoice, loadVoice } from './demo/voice';
 import { buildReviewedShowcase } from './reviewedShowcase';
 import { startDevShowcase } from './screenshots/devShowcase';
@@ -42,6 +48,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     record: { type: 'boolean', default: false },
+    guide: { type: 'boolean', default: false },
     locale: { type: 'string', default: 'ja' },
     // 1 だと、初めて見る人が字幕を読みながら目で追うには速い
     speed: { type: 'string', default: '0.7' },
@@ -56,7 +63,8 @@ function fail(message: string): never {
   process.exit(2);
 }
 
-const { locale, record } = values;
+const { locale, guide } = values;
+const record = values.record || guide;
 if (!isLocale(locale)) fail(`--locale は ${Object.keys(LOCALES).join(' | ')}`);
 const speed = Number(values.speed);
 if (!(speed > 0)) fail('--speed は 0 より大きい数（既定は 0.7。大きいほど速い）');
@@ -80,15 +88,17 @@ const chapters = CHAPTERS.filter(
   ({ name, who }) =>
     positionals.length === 0 || positionals.includes(name) || positionals.includes(who),
 );
-const out = join(root, 'demo-videos', locale);
+const out = guide
+  ? join(root, 'docs/images', locale === 'en' ? '' : locale, 'demo')
+  : join(root, 'demo-videos', locale);
 
 /** 動画は大きめに撮る。窓は、ノート PC の画面に収まる大きさにする */
 const SIZE = record ? { width: 1600, height: 900 } : { width: 1360, height: 800 };
 const CENTER = { x: SIZE.width / 2, y: SIZE.height / 2 };
 const TITLE_TIME = 1800;
 
-/** 見せるカタログ。`dir` のファイルを書き換えると、dev サーバーの画面が追いつく */
-type Catalog = { url: string; dir: string; stop: () => Promise<void> };
+/** 見せるカタログ */
+type Catalog = { url: string; stop: () => Promise<void> };
 
 /** 変更前のカタログと、変わったストーリーの一覧が付いたカタログ */
 async function startReviewedShowcase(): Promise<Catalog> {
@@ -98,7 +108,6 @@ async function startReviewedShowcase(): Promise<Catalog> {
   const server = serveFolder(dir);
   return {
     url: `http://localhost:${String(server.port)}`,
-    dir,
     async stop() {
       await server.stop(true);
       await rm(work, { recursive: true, force: true });
@@ -108,25 +117,62 @@ async function startReviewedShowcase(): Promise<Catalog> {
 
 const isReviewed = ({ reviewed }: Chapter): boolean => reviewed === true;
 
-/** 章を 1 つ見せる。途中で言語が選ばれたら、そこで止めて、選ばれた言語を返す */
-async function play(
-  browser: Browser,
-  { url, dir }: Catalog,
-  chapter: Chapter,
-  language: Locale,
-): Promise<Locale | undefined> {
+/** デモを映す窓。章ごとに開き直すと、窓が閉じて開くのがちらつきに見えるので、言語が変わるまで使い回す */
+type Screen = {
+  page: Page;
+  session: CDPSession;
+  language: Locale;
+  /** 途中で選ばれた言語。選ばれたら窓は閉じている */
+  picked: () => Locale | undefined;
+};
+
+/** ページがまだ描かれていない間の色。`undefined` で元の白に戻す */
+async function setBlankColor(session: CDPSession, color?: string): Promise<void> {
+  const part = (at: number): number => Number.parseInt((color ?? '').slice(at, at + 2), 16);
+  await session.send(
+    'Emulation.setDefaultBackgroundColorOverride',
+    color === undefined ? {} : { color: { r: part(1), g: part(3), b: part(5), a: 1 } },
+  );
+}
+
+async function openScreen(browser: Browser, language: Locale): Promise<Screen> {
   const context = await browser.newContext({
     viewport: SIZE,
     locale: LOCALES[language].browser,
     colorScheme: 'light',
   });
+  await context.addInitScript(coverPage, DARK);
   await context.addInitScript(drawPointer, 42);
   await context.addInitScript(drawClicks);
   await context.addInitScript(declineTranslation);
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
+  const session = await context.newCDPSession(page);
+  await setBlankColor(session, DARK);
+  let chosen: Locale | undefined;
+  await onLocaleChosen(page, (value) => {
+    if (value === language) return;
+    chosen = value;
+    void context.close();
+  });
+  return { page, session, language, picked: () => chosen };
+}
+
+/** 前の章で変えた設定（テーマ、パネルの幅など）を消す。窓を使い回しても、どの章も同じ画面から始まる */
+async function forget({ page, session }: Screen, url: string): Promise<void> {
+  await fadeOut(page);
+  await setBlankColor(session, DARK);
+  await page.goto('about:blank');
+  await session.send('Storage.clearDataForOrigin', {
+    origin: new URL(url).origin,
+    storageTypes: 'all',
+  });
+}
+
+/** 章を 1 つ見せる。途中で言語が選ばれたら、そこで止まる */
+async function play(screen: Screen, { url }: Catalog, chapter: Chapter): Promise<void> {
+  const { page, language } = screen;
   const ui = createUi(page, language);
-  let stage: Stage | undefined;
   let film: Film | undefined;
   /** 文を読み上げる。動画には音を入れ、窓ではその場で鳴らす */
   const speak = async (words: string): Promise<Spoken | undefined> => {
@@ -140,7 +186,6 @@ async function play(
       ends: began + secondsOf(sound) * 1000,
     };
   };
-  const picked: { locale?: Locale } = {};
   try {
     await page.goto(`${url}/?${chapter.query}`);
     await waitForPreview(ui);
@@ -157,14 +202,11 @@ async function play(
       }
       await ui.openPanel(chapter.panel);
     }
-    stage = await createStage({ ui, start: CENTER, speed, dir, speak });
+    const stage = await createStage({ ui, start: CENTER, speed, speak });
     const hideTitle = await showTitle(page, chapter.title[language], PEOPLE[chapter.who][language]);
-    if (!record) {
-      await addLocalePicker(page, language, (chosen) => {
-        picked.locale = chosen;
-        void context.close();
-      });
-    }
+    // 地の色を書いていないカタログの画面が、暗くならないように戻す
+    await setBlankColor(screen.session);
+    if (!record) await addLocalePicker(page, language);
     await ui.settle();
     await page.mouse.move(CENTER.x, CENTER.y);
     film = record ? await startFilm(page) : undefined;
@@ -174,27 +216,17 @@ async function play(
     await chapter.act(stage);
     await stage.quiet();
     const file = join(out, `${chapter.name}.mp4`);
-    await film?.save(file);
+    await film?.save(file, guide);
     console.log(film === undefined ? `✓ ${chapter.title[language]}` : file);
   } catch (error) {
     // 言語を選ぶと窓を閉じるので、動かしている途中の操作が落ちる
-    if (picked.locale === undefined) throw error;
+    if (screen.picked() === undefined) throw error;
   } finally {
-    await context.close();
-    await stage?.restore();
+    if (!page.isClosed()) {
+      await film?.stop();
+      await forget(screen, url);
+    }
   }
-  return picked.locale;
-}
-
-/** 言語が選ばれるたびに、同じ章を選ばれた言語で初めから見せる。返すのは、最後に見せた言語 */
-async function show(
-  browser: Browser,
-  showcase: Catalog,
-  chapter: Chapter,
-  language: Locale,
-): Promise<Locale> {
-  const chosen = await play(browser, showcase, chapter, language);
-  return chosen === undefined ? language : show(browser, showcase, chapter, chosen);
 }
 
 if (record) {
@@ -212,8 +244,6 @@ const browser = await chromium.launch({
   ...(chrome === undefined || chrome === '' ? {} : { executablePath: chrome }),
 });
 const started: Catalog[] = [];
-/** 窓で選んだ言語は、次の章にも続ける */
-let language: Locale = locale;
 try {
   /** 選んだ章に要るカタログだけを、始める前に用意する */
   const prepare = async (
@@ -229,13 +259,24 @@ try {
     prepare(!chapters.every(isReviewed), () => startDevShowcase(root)),
     prepare(chapters.some(isReviewed), startReviewedShowcase),
   ]);
+  /** 窓で選んだ言語は、次の章にも続ける */
+  let screen = await openScreen(browser, locale);
+  /** 言語が選ばれるたびに、同じ章を選ばれた言語で初めから見せる */
+  const show = async (catalog: Catalog, chapter: Chapter): Promise<void> => {
+    await play(screen, catalog, chapter);
+    const chosen = screen.picked();
+    if (chosen === undefined) return;
+    // つまずいても次の章がこの窓を使えるように、見せる前に入れ替える
+    screen = await openScreen(browser, chosen);
+    await show(catalog, chapter);
+  };
   // oxlint-disable-next-line no-restricted-syntax -- 1 章ずつ順に見せる。窓を閉じたら、そこで終わる
   for (const chapter of chapters) {
     const catalog = isReviewed(chapter) ? reviewed : dev;
     if (catalog === undefined) throw new Error(`${chapter.name} のカタログが無い`);
     try {
       // oxlint-disable-next-line no-await-in-loop -- 同上
-      language = await show(browser, catalog, chapter, language);
+      await show(catalog, chapter);
     } catch (error) {
       if (!browser.isConnected() || String(error).includes('has been closed')) {
         console.log('窓が閉じられたので終わる');

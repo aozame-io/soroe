@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@soroe/soroe)](https://www.npmjs.com/package/@soroe/soroe)
 [![license](https://img.shields.io/npm/l/@soroe/soroe)](LICENSE)
 
-**[Documentation](https://aozame-io.github.io/soroe/)** · **[Showcase](https://aozame-io.github.io/soroe/demo/showcase/)** · **[Live examples](https://aozame-io.github.io/soroe/examples)**
+**[Documentation](https://aozame-io.github.io/soroe/)** · **[Showcase](https://aozame-io.github.io/soroe/demo/showcase/)** · **[Live examples](https://aozame-io.github.io/soroe/examples)** · **[Video tour](https://aozame-io.github.io/soroe/main/get-started/video-tour)**
 
 A lightweight, fast UI component catalog that runs on Bun. Build, document and test components in
 isolation, with the stories you already write for Storybook.

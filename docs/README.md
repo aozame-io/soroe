@@ -13,6 +13,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [What's new](./whats-new.md): what 0.1.0-beta.1 changes since 0.1.0-alpha.10, and how to install it
 - [What's a story?](./get-started/whats-a-story.md)
 - [Browse stories](./get-started/browse-stories.md)
+- [Video tour](./get-started/video-tour.md)
 - [Live examples](./examples.md)
 - [Gallery](./gallery.md)
 - [Frameworks](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md),

@@ -414,6 +414,11 @@ description = "同じデモを、説明用の動画（demo-videos/<言語>/ の 
 depends = ["setup", "e2e:chromium"]
 run = "bun scripts/demo.ts --record"
 
+[tasks."docs:demo"]
+description = "ガイドの「動画で見る」のページに載せるデモの動画（docs/images/demo/ と、訳の docs/images/<言語>/demo/）を撮り直す。デモの台本か画面を変えたら回してコミットする。`-- controls` のように章で絞れる"
+depends = ["setup", "e2e:chromium"]
+run = "bun scripts/demoGuide.ts"
+
 [tasks."site:dev"]
 description = "ドキュメントサイト（site/。docs/ を VitePress で表示）を開く。例のカタログは入らない"
 depends = ["setup"]

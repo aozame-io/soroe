@@ -4,33 +4,6 @@ import type { Chapter } from './chapter';
 
 export const DESIGNER: Chapter[] = [
   {
-    name: 'design',
-    who: 'designer',
-    title: { en: 'Compare with the design', ja: 'デザインと重ねて比べる', zh: '与设计稿叠加对比' },
-    query: story('components-button--primary'),
-    panel: 'storybook/design/panel',
-    async act({ panelBody, t, say, click, pause }) {
-      await say({
-        en: 'The design is right below the button that was built.',
-        ja: '実装されたボタンのすぐ下に、デザインが出ます。',
-        zh: '设计稿就显示在已实现的按钮下方。',
-      });
-      await say({
-        en: 'Lay it over the button to compare the size and the position.',
-        ja: 'ボタンの上に重ねて|、大きさと位置を比べます。',
-        zh: '把它叠加到按钮上，对比大小和位置。',
-      });
-      await click(panelBody.getByLabel(t('Lay over the story')));
-      await say({
-        en: '“Difference” turns what matches black. What is left does not match.',
-        ja: '「差分」にすると|、同じ所は黒くなります。色が残る所が、違う所です。',
-        zh: '切换到“差异”后，一致的部分变黑，留下颜色的就是不同之处。',
-      });
-      await click(panelBody.getByLabel(t('Difference')));
-      await pause(1500);
-    },
-  },
-  {
     name: 'measure',
     who: 'designer',
     title: { en: 'Measure the spacing', ja: '余白を測る', zh: '测量间距' },

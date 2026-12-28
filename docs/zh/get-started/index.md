@@ -5,6 +5,8 @@ Soroe 是一个工作台，用于在你的应用之外单独构建和审查 UI �
 
 ![任务应用组件的目录，显示仪表盘页面及其控件](../../images/zh/overview-light.webp)
 
+想看实际操作，请观看[视频导览](./video-tour.md)。
+
 它在 [Bun](https://bun.sh) 上运行。打包、转译和提供服务都由 Bun 完成，因此小型目录的静态构建不到一秒，开发服务器也几乎能立即反映保存的文件。故事使用 Component Story Format（CSF），与 Storybook 的
 格式相同，因此大多数现有故事无需改动即可使用（参见[从 Storybook 迁移](../migration.md)）。
 
@@ -25,4 +27,4 @@ Soroe 是一个工作台，用于在你的应用之外单独构建和审查 UI �
 - 某个受支持的 UI 库，或者完全不使用库（也可以使用纯 HTML 字符串、DOM 节点和 Web Components）。
 - Chrome 或 Chromium，仅 `soroe test`（以无头方式渲染所有故事）需要。
 
-<!-- translated from: 6ca3c4a8763a -->
+<!-- translated from: 1aae07c4fda4 -->

@@ -1,12 +1,6 @@
 /** デモの台本: 基本の使い方。書き方は index.ts。 */
-import type { Locator, Page } from '@playwright/test';
-
 import { story } from '../../screenshots/feature';
-import { LABEL, type Chapter } from './chapter';
-
-/** サイドバーの部品の行。閉じているので、押して中のストーリーを出す */
-const branch = (page: Page, name: string): Locator =>
-  page.locator('aside').getByRole('treeitem').getByRole('button', { name, exact: true });
+import { branch, LABEL, type Chapter } from './chapter';
 
 export const BASICS: Chapter[] = [
   {
