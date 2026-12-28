@@ -3,12 +3,12 @@
  * `@soroe/soroe/preview-api`). It asks the manager for its statuses when first used, sends every
  * change to the manager, and takes the manager's changes.
  */
+import { toStatuses } from '../../status/statusModel';
 import {
   STATUS_REQUEST_EVENT,
   STATUS_STATE_EVENT,
   createSharedStatuses,
   createStatusStore,
-  toStatuses,
   type StatusStoreByTypeId,
   type StatusTypeId,
 } from '../../status/statusStore';

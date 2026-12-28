@@ -3,7 +3,6 @@
  * (./controller.ts) and sends it to every open catalog page; a page only sends commands back.
  */
 import type { StoryResult } from '../client/preview/recorder';
-import { isRecord, stringArray } from '../guards';
 import type { Status, StatusValue } from './statusStore';
 
 /** Storybook's status types of the Vitest addon, so that addons which read them work here too. */
@@ -73,25 +72,6 @@ export type TestCommand =
 /** The runs that test everything, the only ones with coverage. */
 export const isFullRun = (triggeredBy: string | undefined): boolean =>
   triggeredBy === 'global' || triggeredBy === 'run-all';
-
-export function toTestConfig(value: unknown): TestConfig {
-  const raw = isRecord(value) ? value : {};
-  return { coverage: raw['coverage'] === true, a11y: raw['a11y'] === true };
-}
-
-/** A command from a page's socket; `undefined` for anything else. */
-export function toTestCommand(value: unknown): TestCommand | undefined {
-  if (!isRecord(value)) return undefined;
-  const { action, triggeredBy, storyIds } = value;
-  if (action === 'cancel' || action === 'clear') return { action };
-  if (action === 'watch') return { action, to: value['to'] === true };
-  if (action === 'config') return { action, config: toTestConfig(value['config']) };
-  const ids = stringArray(storyIds);
-  if (action !== 'run' || typeof triggeredBy !== 'string') return undefined;
-  return storyIds !== undefined && ids === undefined
-    ? undefined
-    : { action, triggeredBy, storyIds: ids };
-}
 
 /** The story's test failed (accessibility violations are counted on their own). */
 export const testFailed = (r: StoryResult): boolean => r.error !== undefined || r.play === 'failed';

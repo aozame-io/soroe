@@ -108,6 +108,7 @@ const LAYERS: LayerRules = {
   nested: ['client'],
   order: [
     // 土台: Node も DOM も使わない
+    'model',
     'csf',
     'status',
     'request',

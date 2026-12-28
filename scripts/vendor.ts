@@ -14,6 +14,7 @@
  *   with a PostCSS config, as Vite does. soroe passes its own `resolve` and `load`, so the two
  *   packages postcss-import does that with are left out.
  * - vendor/preact.js + .d.ts: Preact, which draws the catalog's own screens (not the preview).
+ * - vendor/valibot.js + .d.ts: Valibot, which checks the data that comes from outside (docs/DATA.md).
  * - vendor/ui/: the parts of Najimu that Soroe's own screens are made of (scripts/vendor/najimu.ts).
  * - vendor/LICENSES.md: the license of every package bundled above.
  *
@@ -37,6 +38,7 @@ const SPY_ENTRY = 'scripts/vendor/spy.ts';
 const MARKDOWN_ENTRY = 'scripts/vendor/markdown.ts';
 const POSTCSS_ENTRY = 'scripts/vendor/postcssImport.ts';
 const PREACT_ENTRY = 'scripts/vendor/preact.ts';
+const VALIBOT_ENTRY = 'scripts/vendor/valibot.ts';
 // vendor/ の外に置く（公開物に入れない）。node_modules ごと消えれば作り直す
 const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
@@ -55,6 +57,7 @@ async function stamp(): Promise<string> {
     MARKDOWN_ENTRY,
     POSTCSS_ENTRY,
     PREACT_ENTRY,
+    VALIBOT_ENTRY,
   ];
   const texts = await Promise.all(files.map((file) => readFile(file)));
   texts.forEach((text) => {
@@ -228,6 +231,7 @@ async function write(): Promise<void> {
   const markdown = await bundle([MARKDOWN_ENTRY]);
   const postcss = await bundle([POSTCSS_ENTRY], { target: 'bun', plugins: [withoutDefaults] });
   const preact = await bundle([PREACT_ENTRY]);
+  const valibot = await bundle([VALIBOT_ENTRY]);
   await writeFile(join(OUT, 'testing.d.ts'), await types());
   // spy.js is a part of testing.js, so its types are those of testing.d.ts
   await writeFile(join(OUT, 'spy.d.ts'), SPY_TYPES);
@@ -250,8 +254,10 @@ export declare function postcssImport(options: {
     join(OUT, 'preact.d.ts'),
     "export * from 'preact';\nexport * from 'preact/hooks';\nexport * from 'preact/jsx-runtime';\n",
   );
+  // Also only for this repository: the types that users read are written out, without Valibot's
+  await writeFile(join(OUT, 'valibot.d.ts'), await readFile(VALIBOT_ENTRY));
   const najimu = await vendorNajimu(join(OUT, 'ui'));
-  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact, ...najimu]);
+  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact, ...valibot, ...najimu]);
   await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));
   await mkdir(dirname(STAMP), { recursive: true });
   await writeFile(STAMP, `${want}\n`);

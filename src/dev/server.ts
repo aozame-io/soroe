@@ -110,7 +110,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     runTests,
   }));
   // the channel and the statuses shared with the open pages (addons' `experimental_serverChannel`)
-  const link = serverLink(sockets, { tests: tests.receive });
+  const link = serverLink(sockets, tests.receive);
   await Promise.all(config.addons.flatMap((addon) => addon.serverChannel?.(link.channel) ?? []));
   // Which requests are answered at all (src/request/hosts.ts). Read anew: the config can change.
   const hosts = (): HostRules => ({ host, allowed: state.config.allowedHosts });

@@ -65,6 +65,8 @@ export default {
         'examples/**/__mocks__/*.{ts,tsx}',
         // mise の test:coverage タスクから直接実行する
         'scripts/*.ts',
+        // .oxlintrc.json の jsPlugins が読む、このリポジトリだけの lint の決まり
+        'scripts/lint/*.ts',
         // scripts/vendor.ts が vendor/ に束ねる入口（パスで渡す）。同梱するライブラリはここからだけ読む
         'scripts/vendor/**/*.ts',
         // 試験が一時プロジェクトの入口から絶対パスで読む

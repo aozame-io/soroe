@@ -5,7 +5,8 @@
   // 効いていない `oxlint-disable` コメントを検出する（ルールを直したあとの消し忘れを溜めない）。extends では引き継がれない
   "options": { "reportUnusedDisableDirectives": "error" },
   // 例とテストのストーリーを、このリポジトリの lint プラグイン（packages/eslint-plugin）で見る
-  "jsPlugins": ["./packages/eslint-plugin/src/index.js"],
+  // 外から来たデータの決まり（docs/DATA.md）は scripts/lint/outsideData.ts
+  "jsPlugins": ["./packages/eslint-plugin/src/index.js", "./scripts/lint/outsideData.ts"],
   "ignorePatterns": [
     "**/node_modules",
     "**/catalog-static",
@@ -38,6 +39,15 @@
     "bench"
   ],
   "overrides": [
+    {
+      // **外から来たデータは Valibot のモデルで確かめる**（docs/DATA.md）。前からある違反は oxlint-suppressions.json にあり、減らすだけ
+      "files": ["src/**", "packages/*/src/**"],
+      "excludeFiles": ["src/model/**", "**/*.stories.*", "packages/eslint-plugin/**"],
+      "rules": {
+        "outside-data/read-with-model": "error",
+        "outside-data/named-values": "error"
+      }
+    },
     {
       // **ストーリーの書き方の検査**（@soroe/eslint-plugin の recommended と同じルール）。
       // 使う人に勧めるルールを、自分の例・試験のストーリーにも当てる

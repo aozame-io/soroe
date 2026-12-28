@@ -3,22 +3,18 @@ import { join } from 'node:path';
 
 import type { ResolvedConfig } from '../config/config';
 import { log } from '../log';
-import { INITIAL_STATE, toTestConfig, type TestConfig } from '../status/testWidgetState';
+import { readBody } from '../model/read';
+import { TestConfigModel } from '../status/pageMessages';
+import { INITIAL_STATE, type TestConfig } from '../status/testWidgetState';
 
 const settingsFile = (config: ResolvedConfig): Bun.BunFile =>
   Bun.file(join(config.cacheDir, 'test-widget.json'));
 export const coverageDir = (config: ResolvedConfig): string => join(config.cacheDir, 'coverage');
 
 /** The checkboxes survive a restart of the server, as in Storybook. */
-export async function readSettings(config: ResolvedConfig): Promise<TestConfig> {
-  try {
-    const saved: unknown = await settingsFile(config).json();
-    return toTestConfig(saved);
-  } catch {
-    // never saved, or unreadable
-    return INITIAL_STATE.config;
-  }
-}
+export const readSettings = async (config: ResolvedConfig): Promise<TestConfig> =>
+  // never saved, or unreadable
+  (await readBody(TestConfigModel, settingsFile(config))) ?? INITIAL_STATE.config;
 
 export async function saveSettings(config: ResolvedConfig, settings: TestConfig): Promise<void> {
   try {

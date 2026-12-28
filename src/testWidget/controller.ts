@@ -17,7 +17,6 @@ import {
   isFullRun,
   statusesOf,
   testFailed,
-  toTestCommand,
   type TestCommand,
   type TestConfig,
   type TestWidgetMessage,
@@ -246,10 +245,7 @@ export function testWidget(o: {
     /** What a page that has just connected gets. */
     message: (): TestWidgetMessage => ({ type: 'tests', state }),
     /** A `tests` message of a page. */
-    receive: (msg: unknown): void => {
-      const cmd = toTestCommand(msg);
-      if (cmd !== undefined) command(cmd);
-    },
+    receive: command,
     /** A run of the MCP tools (all tests without `only`), shown in the widget like the others. */
     runForAgent: async (
       only: ReadonlySet<string> | undefined,

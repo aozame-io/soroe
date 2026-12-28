@@ -1,1 +1,362 @@
-{}
+{
+  "packages/addon-baseline/src/preview.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "packages/addon-compose/src/edit.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "packages/addon-compose/src/fields.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "packages/addon-compose/src/manager.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "packages/addon-compose/src/preset.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "packages/addon-compose/src/screen.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "packages/addon-flow/src/preset.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/addons/darkMode/shared.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/addons/design/manager.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/addons/design/saved.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/addons/devtools/manager.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/addons/export/catalog.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/addons/reactRouter/utils/getHumanReadableBody.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/addons/tagBadges/manager.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/angular/compodoc.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/angular/project.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/build/builder.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/bundler/compileCache.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/bundler/devBunfig.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/bundler/singleCopy.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/cli/initProject.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/client/controls/controlInputs.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/controls/objectPaths.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/devServer.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/openInEditor.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/review/changedStories.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/review/changes.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/review/compareSource.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/review/review.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/client/manager/search/textSearch.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/sidebar/refs.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/client/manager/state.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/store.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/manager/toolbar/globalPicker.tsx": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/client/preview/loader.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/config/autoRefs.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/config/bunfigPlugins.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/config/detectRenderer.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/config/userConfig.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/dev/changeBaseline.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/dev/openInEditor.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/docgen/argTypes.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/docgen/elements.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/docgen/packageCache.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/docgen/packageTypes.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/figma/frames.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/figma/pull.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/frameworks/astro/element.ts": {
+    "outside-data/read-with-model": {
+      "count": 3
+    }
+  },
+  "src/frameworks/astro/key.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/frameworks/astro/server.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/frameworks/nextjs/nextConfig.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/frameworks/nuxt/project.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/frameworks/nuxt/projectPlugin.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/frameworks/nuxt/readNuxt.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/frameworks/sveltekit/publicEnv.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/frameworks/tanstack/mocks/start.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/indexer/mdxImports.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/manifest/hook.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/mocking/modules.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/plugins/svelte.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/review/routes.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/styles/postcssConfig.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/styles/resolve.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/tools/cli.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/tools/load.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/tools/mcpProtocol.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/tools/publishedTools.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/tools/review.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/vite/project.ts": {
+    "outside-data/read-with-model": {
+      "count": 2
+    }
+  },
+  "src/vite/servePlugin.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/vite/workerBuild.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  },
+  "src/vitest.ts": {
+    "outside-data/read-with-model": {
+      "count": 1
+    }
+  }
+}

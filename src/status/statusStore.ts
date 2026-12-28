@@ -4,8 +4,6 @@
  * that the filter panel can filter by. The manager, the preview and the dev server each hold a copy
  * and send every change to the others, so any side can set statuses and read all of them.
  */
-import { isRecord } from '../guards';
-
 export type StatusValue =
   | 'status-value:pending'
   | 'status-value:success'
@@ -19,7 +17,7 @@ export type StatusValue =
 
 const PREFIX = 'status-value:';
 
-const STATUS_VALUES: StatusValue[] = [
+export const STATUS_VALUES = [
   'status-value:pending',
   'status-value:success',
   'status-value:new',
@@ -29,7 +27,7 @@ const STATUS_VALUES: StatusValue[] = [
   'status-value:warning',
   'status-value:error',
   'status-value:unknown',
-];
+] as const satisfies StatusValue[];
 
 const isStatusValue = (value: unknown): value is StatusValue =>
   STATUS_VALUES.some((v) => v === value);
@@ -243,20 +241,6 @@ export function createStatusStore(shared: SharedStatuses): {
 /** The most critical of the values (`unknown` when there is none). */
 export const mostCriticalStatus = (values: StatusValue[]): StatusValue =>
   STATUS_PRIORITY.findLast((v) => values.includes(v)) ?? 'status-value:unknown';
-
-/** Statuses arriving from the other side: anything that is not a status is dropped. */
-export function toStatuses(value: unknown): StatusesByStoryIdAndTypeId {
-  if (!isRecord(value)) return {};
-  const out: StatusesByStoryIdAndTypeId = {};
-  Object.entries(value).forEach(([storyId, byType]) => {
-    if (!isRecord(byType)) return;
-    const kept = Object.entries(byType).filter(
-      (entry): entry is [string, Status] => isRecord(entry[1]) && isStatusValue(entry[1]['value']),
-    );
-    out[storyId] = Object.fromEntries(kept);
-  });
-  return out;
-}
 
 /** Channel event that carries the whole state to the other side. */
 export const STATUS_STATE_EVENT = 'UNIVERSAL_STORE:storybook/status';

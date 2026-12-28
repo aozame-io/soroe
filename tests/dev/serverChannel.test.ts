@@ -9,7 +9,9 @@ import { join } from 'node:path';
 
 import { experimental_getStatusStore, internal_fullStatusStore } from '../../src/coreServer';
 import { startDevServer, type DevServer } from '../../src/dev/server';
-import { applyPatch, diffStatuses, toStatusPatch } from '../../src/status/statusPatch';
+import { read } from '../../src/model/read';
+import { StatusPatchModel } from '../../src/status/pageMessages';
+import { applyPatch, diffStatuses } from '../../src/status/statusPatch';
 import type { Status } from '../../src/status/statusStore';
 
 const TYPE = 'acme/lint';
@@ -44,11 +46,13 @@ describe('status patches', () => {
 
   test('anything else in a message is dropped', () => {
     const unset: unknown[] = [['a--b', TYPE], ['a--b'], 1];
-    expect(toStatusPatch({ set: [ERROR, { ...ERROR, value: 'nope' }, 1], unset })).toEqual({
+    expect(
+      read(StatusPatchModel, { set: [ERROR, { ...ERROR, value: 'nope' }, 1], unset }),
+    ).toEqual<unknown>({
       set: [ERROR],
       unset: [['a--b', TYPE]],
     });
-    expect(toStatusPatch(undefined)).toEqual({ set: [], unset: [] });
+    expect(read(StatusPatchModel, undefined)).toEqual({ set: [], unset: [] });
   });
 });
 

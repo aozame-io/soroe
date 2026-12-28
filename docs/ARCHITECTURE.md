@@ -65,7 +65,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
  4  コンパイル        vite  frameworks  plugins  styles
  3  画面            compat  addons  client/manager  client/preview  client/mdx
  2  ストーリーを動かす  indexer  project  search  renderers  angular  svelteCsf  story  docgen
- 1  土台            client  options  bundler  mocking  testing  request  status  csf
+ 1  土台            model  client  options  bundler  mocking  testing  request  status  csf
     どこからでも読める   src/ の直下（types・guards・log・timeout・ownPaths と公開の入口）
 ```
 
@@ -80,6 +80,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 
 | フォルダ                                      | 中身                                                                                                  |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `model`                                       | 外から来るデータを確かめるモデルの部品（docs/DATA.md）。Valibot はここと、話題ごとのモデルから読む    |
 | `csf`                                         | CSF の読み方（実行せずに文字として読む）、args と URL、並び順                                         |
 | `status`・`request`・`testing`・`mocking`     | 状態の入れ物、リクエストの検査、play の道具（spy・expect）、モジュールのモック                        |
 | `bundler`                                     | Bun のバンドラーまわりの部品（コンパイルのキャッシュ、dev 用の bunfig、プラグインの土台）             |
