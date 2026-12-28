@@ -7,7 +7,7 @@ Soroe 自身の画面が [WCAG 2.2](https://www.w3.org/TR/WCAG22/) のレベル 
   （docs ページ、Controls の表、エラーの画面、強調表示のメニュー、ルーラー）
 - **見ていない範囲**: 利用者のコンポーネントと MDX の本文、React 互換モードで動く Storybook のアドオン、`soroe test` が書き出す
   レポート、ドキュメントのサイト
-- 調べた日: 2026-12-22。Chromium で調べた。axe とキーの試験は、Safari のエンジン（Playwright の WebKit）でも CI で毎回動く
+- 調べた日: 2026-12-22。Chromium で調べた。Safari のエンジン（Playwright の WebKit）でも、キーの試験は CI で毎回、axe の試験は版を上げる PR で動く
 
 記号: ✅ 満たす / 🟡 一部を人がまだ確かめていない / ➖ 当てはまる内容が画面に無い
 
