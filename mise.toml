@@ -402,7 +402,7 @@ depends = ["setup", "e2e:chromium"]
 run = "bun scripts/screenshots.ts"
 
 [tasks.demo]
-description = "機能を、マウスと字幕つきで順に見せるデモ。Chrome の窓が開いて動く（試験ではない）。言語は窓の右下でも選べる。`-- controls draw` で章を選び、`-- --list` で章の一覧、`-- --locale en` で言語、`-- --speed 1.5` で速さを変える"
+description = "機能を、マウスと字幕つきで順に見せるデモ。Chrome の窓が開いて動く（試験ではない）。言語は窓の右下でも選べる。`-- designer`（デザインを確認する人）・`-- reviewer`（レビューする人）・`-- developer`（実装する人）で場面を、`-- controls draw` で章を選び、`-- --list` で一覧、`-- --locale en` で言語、`-- --speed 1` で速さを変える（既定は 0.7。大きいほど速い）"
 depends = ["setup", "e2e:chromium"]
 run = "bun scripts/demo.ts"
 

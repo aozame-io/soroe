@@ -15,6 +15,8 @@ export type Stage = Ui &
     say: (text: Text) => Promise<void>;
     /** ファイルを書き換える（dev サーバーが追いつくのを見せる）。直す行も画面に出す。パスはカタログから */
     edit: (file: string, from: string, to: string) => Promise<void>;
+    /** 画面の操作で書き換わるファイルを覚えておく。返す関数に渡した文字の入った行を、書き換わった行として画面に出す */
+    watchFile: (file: string) => Promise<(words: string) => Promise<void>>;
     /** 書き換えたファイルを元に戻す。章の途中で終わっても、次の章に残さない */
     restore: () => Promise<void>;
   };
@@ -134,16 +136,23 @@ async function showCode(page: Page, file: string, before: string, after: string)
   );
 }
 
-/** 章の題を、画面いっぱいに出す。返すのは消す関数 */
-export async function showTitle(page: Page, title: string): Promise<() => Promise<void>> {
-  await page.evaluate((big) => {
-    const card = document.createElement('div');
-    card.id = 'demo-title';
-    const under = document.createElement('small');
-    under.textContent = 'Soroe';
-    card.append(big, under);
-    document.body.append(card);
-  }, title);
+/** 章の題を、だれの話かと一緒に、画面いっぱいに出す。返すのは消す関数 */
+export async function showTitle(
+  page: Page,
+  title: string,
+  who: string,
+): Promise<() => Promise<void>> {
+  await page.evaluate(
+    ([big, small]) => {
+      const card = document.createElement('div');
+      card.id = 'demo-title';
+      const under = document.createElement('small');
+      under.textContent = small ?? '';
+      card.append(under, big ?? '');
+      document.body.append(card);
+    },
+    [title, who],
+  );
   return async () => {
     await page.locator('#demo-title').evaluate(async (card) => {
       await card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).finished;
@@ -222,6 +231,19 @@ export async function createStage({ ui, start, speed, dir }: StageOptions): Prom
         path,
         text.replace(from, () => to),
       );
+    },
+    async watchFile(file) {
+      const path = `${dir}/${file}`;
+      const before = await Bun.file(path).text();
+      if (!originals.has(path)) originals.set(path, before);
+      return async (words) => {
+        const [old, now] = [before, await Bun.file(path).text()].map((text) => text.split('\n'));
+        const removed = old?.find((line) => now?.includes(line) === false) ?? '';
+        const added = now?.find((line) => line.includes(words));
+        if (added === undefined) throw new Error(`${file} が書き換わっていない`);
+        await showCode(page, file, removed.trim(), added.trim());
+        await page.waitForTimeout(CODE_TIME / speed);
+      };
     },
     async restore() {
       await Promise.all([...originals].map(([path, text]) => Bun.write(path, text)));

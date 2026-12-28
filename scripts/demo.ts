@@ -1,19 +1,21 @@
 /**
  * Soroe の機能を、マウスと字幕つきで順に見せるデモ（`mise run demo`）。試験ではないので、合否は見ない。
  *
- * 窓を出してその場で動かすか、`--record` で説明用の動画（demo-videos/<言語>/ の MP4）にする。台本は demo/chapters.ts。
+ * 窓を出してその場で動かすか、`--record` で説明用の動画（demo-videos/<言語>/ の MP4）にする。台本は demo/chapters/。
  * 動画は窓を開かずに撮る。人が見る窓にだけ、言語の切り替えを足す。
- * 題材はショーケースの写しで立てる dev サーバーなので、手元のファイルは変わらない。
+ * 題材はショーケースの写しで立てる dev サーバーなので、手元のファイルは変わらない。変更前後を比べる章だけは、
+ * 変更前と変更後をビルドしたカタログで見せる。
  *
- * 使い方: bun scripts/demo.ts [--record] [--locale ja|en|zh] [--speed 1.5] [--list] [章の名前...]
+ * 使い方: bun scripts/demo.ts [--record] [--locale ja|en|zh] [--speed 0.7] [--list] [章か人の名前...]
  */
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { chromium, type Browser } from '@playwright/test';
 
-import { CHAPTERS, type Chapter } from './demo/chapters';
+import { CHAPTERS, PEOPLE, type Chapter } from './demo/chapters';
 import {
   addLocalePicker,
   createStage,
@@ -23,9 +25,11 @@ import {
   showTitle,
   type Stage,
 } from './demo/stage';
-import { startDevShowcase, type DevShowcase } from './screenshots/devShowcase';
+import { buildReviewedShowcase } from './reviewedShowcase';
+import { startDevShowcase } from './screenshots/devShowcase';
 import { ffmpeg, startFilm } from './screenshots/film';
 import { drawPointer } from './screenshots/hand';
+import { serveFolder } from './screenshots/serveFolder';
 import { createUi, LOCALES, waitForPreview, type Locale } from './screenshots/ui';
 
 const root = resolve(import.meta.dir, '..');
@@ -35,7 +39,8 @@ const { values, positionals } = parseArgs({
   options: {
     record: { type: 'boolean', default: false },
     locale: { type: 'string', default: 'ja' },
-    speed: { type: 'string', default: '1' },
+    // 1 だと、初めて見る人が字幕を読みながら目で追うには速い
+    speed: { type: 'string', default: '0.7' },
     list: { type: 'boolean', default: false },
   },
 });
@@ -49,16 +54,24 @@ function fail(message: string): never {
 const { locale, record } = values;
 if (!isLocale(locale)) fail(`--locale は ${Object.keys(LOCALES).join(' | ')}`);
 const speed = Number(values.speed);
-if (!(speed > 0)) fail('--speed は 0 より大きい数（2 で倍の速さ）');
-const names = CHAPTERS.map(({ name }) => name);
+if (!(speed > 0)) fail('--speed は 0 より大きい数（既定は 0.7。大きいほど速い）');
+const names = [...Object.keys(PEOPLE), ...CHAPTERS.map(({ name }) => name)];
 const unknown = positionals.filter((name) => !names.includes(name));
-if (unknown.length > 0) fail(`${unknown.join(', ')} という章は無い。ある章: ${names.join(', ')}`);
+if (unknown.length > 0)
+  fail(`${unknown.join(', ')} という章も人も無い。選べるもの: ${names.join(', ')}`);
+const line = (name: string, title: string): string => `${name.padEnd(16)}${title}`;
 if (values.list) {
-  console.log(CHAPTERS.map(({ name, title }) => `${name.padEnd(16)}${title[locale]}`).join('\n'));
+  // 台本は人ごとに並んでいるので、人が変わる所で見出しを出す
+  const lines = CHAPTERS.map(({ name, title, who }, at) => {
+    const head = CHAPTERS[at - 1]?.who === who ? '' : `${line(who, PEOPLE[who][locale])}\n`;
+    return `${head}${line(`  ${name}`, `  ${title[locale]}`)}`;
+  });
+  console.log(lines.join('\n'));
   process.exit(0);
 }
 const chapters = CHAPTERS.filter(
-  ({ name }) => positionals.length === 0 || positionals.includes(name),
+  ({ name, who }) =>
+    positionals.length === 0 || positionals.includes(name) || positionals.includes(who),
 );
 const out = join(root, 'demo-videos', locale);
 
@@ -67,10 +80,31 @@ const SIZE = record ? { width: 1600, height: 900 } : { width: 1360, height: 800 
 const CENTER = { x: SIZE.width / 2, y: SIZE.height / 2 };
 const TITLE_TIME = 1800;
 
+/** 見せるカタログ。`dir` のファイルを書き換えると、dev サーバーの画面が追いつく */
+type Catalog = { url: string; dir: string; stop: () => Promise<void> };
+
+/** 変更前のカタログと、変わったストーリーの一覧が付いたカタログ */
+async function startReviewedShowcase(): Promise<Catalog> {
+  const work = await mkdtemp(join(tmpdir(), 'soroe-demo-'));
+  const dir = join(work, 'showcase');
+  await buildReviewedShowcase(root, dir);
+  const server = serveFolder(dir);
+  return {
+    url: `http://localhost:${String(server.port)}`,
+    dir,
+    async stop() {
+      await server.stop(true);
+      await rm(work, { recursive: true, force: true });
+    },
+  };
+}
+
+const isReviewed = ({ reviewed }: Chapter): boolean => reviewed === true;
+
 /** 章を 1 つ見せる。途中で言語が選ばれたら、そこで止めて、選ばれた言語を返す */
 async function play(
   browser: Browser,
-  { url, dir }: DevShowcase,
+  { url, dir }: Catalog,
   chapter: Chapter,
   language: Locale,
 ): Promise<Locale | undefined> {
@@ -89,9 +123,9 @@ async function play(
   const picked: { locale?: Locale } = {};
   try {
     await page.goto(`${url}/?${chapter.query}`);
-    await waitForPreview(ui);
+    if (chapter.preview !== false) await waitForPreview(ui);
     stage = await createStage({ ui, start: CENTER, speed, dir });
-    const hideTitle = await showTitle(page, chapter.title[language]);
+    const hideTitle = await showTitle(page, chapter.title[language], PEOPLE[chapter.who][language]);
     if (!record) {
       await addLocalePicker(page, language, (chosen) => {
         picked.locale = chosen;
@@ -120,7 +154,7 @@ async function play(
 /** 言語が選ばれるたびに、同じ章を選ばれた言語で初めから見せる。返すのは、最後に見せた言語 */
 async function show(
   browser: Browser,
-  showcase: DevShowcase,
+  showcase: Catalog,
   chapter: Chapter,
   language: Locale,
 ): Promise<Locale> {
@@ -138,16 +172,31 @@ const browser = await chromium.launch({
   headless: record,
   ...(chrome === undefined || chrome === '' ? {} : { executablePath: chrome }),
 });
-let showcase: DevShowcase | undefined;
+const started: Catalog[] = [];
 /** 窓で選んだ言語は、次の章にも続ける */
 let language: Locale = locale;
 try {
-  showcase = await startDevShowcase(root);
+  /** 選んだ章に要るカタログだけを、始める前に用意する */
+  const prepare = async (
+    wanted: boolean,
+    start: () => Promise<Catalog>,
+  ): Promise<Catalog | undefined> => {
+    if (!wanted) return undefined;
+    const catalog = await start();
+    started.push(catalog);
+    return catalog;
+  };
+  const [dev, reviewed] = await Promise.all([
+    prepare(!chapters.every(isReviewed), () => startDevShowcase(root)),
+    prepare(chapters.some(isReviewed), startReviewedShowcase),
+  ]);
   // oxlint-disable-next-line no-restricted-syntax -- 1 章ずつ順に見せる。窓を閉じたら、そこで終わる
   for (const chapter of chapters) {
+    const catalog = isReviewed(chapter) ? reviewed : dev;
+    if (catalog === undefined) throw new Error(`${chapter.name} のカタログが無い`);
     try {
       // oxlint-disable-next-line no-await-in-loop -- 同上
-      language = await show(browser, showcase, chapter, language);
+      language = await show(browser, catalog, chapter, language);
     } catch (error) {
       if (!browser.isConnected() || String(error).includes('has been closed')) {
         console.log('窓が閉じられたので終わる');
@@ -160,5 +209,5 @@ try {
   }
 } finally {
   await browser.close();
-  await showcase?.stop();
+  await Promise.all(started.map(({ stop }) => stop()));
 }

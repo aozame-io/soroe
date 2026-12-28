@@ -64,42 +64,5 @@ export const OLDER: Feature[] = [
       await rest(ui);
     },
   }),
-  older({
-    name: 'baseline',
-    example: 'examples/vanilla',
-    query: story('html-tip--default'),
-    async act({ openPanel, panelBody }) {
-      await openPanel('soroe/baseline/panel');
-      await panelBody.getByText('text-wrap: pretty').first().waitFor();
-    },
-  }),
-  older({ name: 'screen-flow', query: docs('pages-order-flow--docs') }),
-  older({
-    name: 'interaction-flow',
-    query: docs('pages-checkout--docs'),
-    async act({ page, preview }) {
-      // 見出しを上端に合わせ、その節の図が出そろうまで待つ
-      const heading = preview.locator('#interaction-flow');
-      await heading.evaluate((el) => {
-        el.scrollIntoView();
-      });
-      const section = preview.locator('section', { has: heading });
-      await section.getByRole('status').waitFor({ state: 'detached' });
-      await heading.evaluate((el) => {
-        el.scrollIntoView();
-      });
-      // 図の箱は 1 つずつ順に動く
-      await section.locator('iframe:not([src])').first().waitFor({ state: 'detached' });
-      await page.waitForLoadState('networkidle');
-    },
-  }),
-  older({
-    name: 'compose-screens',
-    query: story('pages-overview--screen'),
-    async act({ openPanel, panelBody }) {
-      await openPanel('soroe/compose/panel');
-      await panelBody.getByRole('toolbar').first().waitFor();
-    },
-  }),
   older({ name: 'autodocs', example: APP, query: docs('components-statusbadge--docs') }),
 ];

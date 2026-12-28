@@ -1,32 +1,17 @@
-/**
- * デモの台本。1 章で 1 つの機能を、字幕と操作で見せる。題材はショーケース（examples/showcase）の dev サーバー。
- *
- * 章を足すときは、CHAPTERS に 1 つ書くだけでよい。字幕（`say`）は「これから何をするか」を先に言い、そのあとで手を動かす。
- * 画面の言葉は言語で変わるので、ボタンは英語の文言（`tool`・`button`）で指す（scripts/screenshots/ui.ts）。
- */
+/** デモの台本: 基本の使い方。書き方は index.ts。 */
 import type { Locator, Page } from '@playwright/test';
 
-import { story } from '../screenshots/feature';
-import type { Stage, Text } from './stage';
-
-export type Chapter = {
-  /** コマンドで選ぶ名前。動画のファイル名にもなる */
-  name: string;
-  title: Text;
-  /** カタログの URL の `?` より後ろ */
-  query: string;
-  act: (stage: Stage) => Promise<void>;
-};
-
-const LABEL = { en: 'Buy two bags', ja: '2 袋まとめて買う', zh: '一次买两袋' } as const;
+import { story } from '../../screenshots/feature';
+import { LABEL, type Chapter } from './chapter';
 
 /** サイドバーの部品の行。閉じているので、押して中のストーリーを出す */
 const branch = (page: Page, name: string): Locator =>
   page.locator('aside').getByRole('treeitem').getByRole('button', { name, exact: true });
 
-export const CHAPTERS: Chapter[] = [
+export const BASICS: Chapter[] = [
   {
     name: 'browse',
+    who: 'basics',
     title: { en: 'Find a component', ja: '部品を探す', zh: '查找组件' },
     query: story('pages-dashboard--default', '&panel=false'),
     async act({ page, preview, t, say, click, type, pause }) {
@@ -58,6 +43,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     name: 'controls',
+    who: 'basics',
     title: {
       en: 'Change it without code',
       ja: 'コードを書かずに変えてみる',
@@ -95,34 +81,8 @@ export const CHAPTERS: Chapter[] = [
     },
   },
   {
-    name: 'screens',
-    title: { en: 'Phones and dark mode', ja: 'スマホ幅とダークモード', zh: '手机尺寸与深色模式' },
-    query: story('pages-storefront--default', '&panel=false'),
-    async act({ page, tool, button, say, click, pause }) {
-      await say({
-        en: 'See the same page at the size of a phone.',
-        ja: '同じ画面を、スマートフォンの大きさで見てみます。',
-        zh: '以手机尺寸查看同一页面。',
-      });
-      await click(tool('Viewport'));
-      await click(page.locator('[role="option"][data-value="phone"]'));
-      await pause(900);
-      await click(button('Device frame'));
-      await pause(900);
-      await say({ en: 'Turn it on its side.', ja: '横向きにもできます。', zh: '也可以横过来。' });
-      await click(button('Rotate viewport'));
-      await pause(1200);
-      await say({
-        en: 'And in dark mode.',
-        ja: 'ダークモードにも、1 回で切り替わります。',
-        zh: '一键切换到深色模式。',
-      });
-      await click(tool('Change theme to dark mode'));
-      await pause(2000);
-    },
-  },
-  {
     name: 'interactions',
+    who: 'basics',
     title: { en: 'Watch a test, step by step', ja: 'テストを 1 手ずつ見る', zh: '逐步查看测试' },
     query: story('pages-checkout--from-cart-to-order'),
     async act({ openPanel, button, say, click, pause }) {
@@ -149,6 +109,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     name: 'accessibility',
+    who: 'basics',
     title: {
       en: 'Can everyone read it?',
       ja: 'だれにでも読めるか調べる',
@@ -175,6 +136,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     name: 'draw',
+    who: 'basics',
     title: { en: 'Point at what you mean', ja: '画面に描いて伝える', zh: '在画面上标注' },
     query: story('components-statcard--down', '&panel=false'),
     async act({ preview, tool, button, pointIn, say, click, drag, pause }) {
@@ -197,35 +159,6 @@ export const CHAPTERS: Chapter[] = [
         { x: x + 110, y: y - 30 },
       ]);
       await pause(1800);
-    },
-  },
-  {
-    name: 'edit',
-    title: {
-      en: 'Save, and it is on screen',
-      ja: '保存したら、すぐ画面に出る',
-      zh: '保存后立即显示',
-    },
-    query: story('components-statcard--up', '&panel=false'),
-    async act({ preview, edit, say, pause }) {
-      const file = 'src/components/StatCard.tsx';
-      const label = '<p className="stat__label">{label}</p>';
-      await say({
-        en: 'Now a change in the code: a star in front of the label.',
-        ja: '今度はコードを直します。見出しの前に星を付けて保存すると…',
-        zh: '现在修改代码：在标题前加一颗星。',
-      });
-      await edit(file, label, '<p className="stat__label">★ {label}</p>');
-      await preview.getByText('★').first().waitFor();
-      await say({
-        en: 'Saved. The screen follows without a reload.',
-        ja: '読み込み直さなくても、画面が変わりました。',
-        zh: '无需刷新，画面已经更新。',
-      });
-      await pause(1200);
-      await edit(file, '★ {label}', '{label}');
-      await preview.getByText('★').first().waitFor({ state: 'detached' });
-      await pause(1200);
     },
   },
 ];
