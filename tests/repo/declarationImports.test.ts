@@ -120,4 +120,27 @@ describe('宣言が宣言だけを読む', () => {
       `${join(dir, 'dts/src/ext/entry.d.ts')}: ./missing`,
     ]);
   });
+
+  test('開発にだけ要るパッケージの名前は、使う側に入らないので返す', async () => {
+    await put(
+      'package.json',
+      JSON.stringify({
+        name: 'made-up',
+        exports: { '.': './src/index.ts' },
+        peerDependencies: { react: '>=18' },
+        devDependencies: { react: '19.0.0', valibot: '1.0.0' },
+      }),
+    );
+    await rm(join(dir, 'dts/src'), { recursive: true });
+    await put(
+      'dts/src/index.d.ts',
+      [
+        "import type { ReactNode } from 'react';",
+        "import type { BunPlugin } from 'bun';",
+        "export declare const model: import('valibot').Schema<import('valibot').Brand>;",
+        '',
+      ].join('\n'),
+    );
+    expect(await unclosed(dir)).toEqual([`${join(dir, 'dts/src/index.d.ts')}: valibot`]);
+  });
 });

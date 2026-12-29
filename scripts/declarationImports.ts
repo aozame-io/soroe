@@ -2,6 +2,7 @@
  * 型の宣言（scripts/declarations.ts が書き出した `dts/`）の中の、ほかのファイルを読む所を確かめる。
  * - 読む先が宣言だけで、相対パスに拡張子まで書いてあるか（1 つでもソースに戻ると、使う側の tsc はそこからまたソースを
  *   検査する。拡張子が無いと、使う側の moduleResolution が node16・nodenext のとき、型が全部消える）
+ * - Soroe の開発にだけ要るパッケージ（束ねて配る Valibot など）の名前が出てこないか（使う側には入らないので、型が消える）
  * - 入口の型からたどれない宣言を消す
  */
 import { readdir, readFile, rm, rmdir } from 'node:fs/promises';
@@ -20,11 +21,26 @@ function withoutComments(text: string): string {
   return text.replaceAll(/\/\*[\s\S]*?\*\/|^\s*\/\/(?!\/\s*<reference).*$/gmu, '');
 }
 
+const allSpecifiers = (text: string): string[] =>
+  [...withoutComments(text).matchAll(SPECIFIER)].map(
+    (m) => m.groups?.['module'] ?? m.groups?.['path'] ?? '',
+  );
+
+const isInside = (specifier: string): boolean =>
+  specifier.startsWith('.') || specifier.startsWith('#');
+
 /** 宣言 1 つが読む先のうち、パッケージの中を指すもの（相対パスと `#…`） */
-function insideSpecifiers(text: string): string[] {
-  return [...withoutComments(text).matchAll(SPECIFIER)]
-    .map((m) => m.groups?.['module'] ?? m.groups?.['path'] ?? '')
-    .filter((s) => s.startsWith('.') || s.startsWith('#'));
+const insideSpecifiers = (text: string): string[] => allSpecifiers(text).filter(isInside);
+
+/** 宣言 1 つに名前が出てくるパッケージのうち、`devDependencies` にだけあって、使う側に入らないもの */
+function devOnly(text: string, published: Json): string[] {
+  const names = (key: string): string[] =>
+    isRecord(published[key]) ? Object.keys(published[key]) : [];
+  const given = new Set([...names('dependencies'), ...names('peerDependencies')]);
+  const missing = names('devDependencies').filter((name) => !given.has(name));
+  return allSpecifiers(text).filter((specifier) =>
+    missing.some((name) => specifier === name || specifier.startsWith(`${name}/`)),
+  );
 }
 
 /** 相対パス（`./a.js`）の先に、宣言（横の a.d.ts）があるか */
@@ -55,7 +71,7 @@ function aliasResolves(dir: string, published: Json, specifier: string): Promise
 
 /**
  * 宣言が、パッケージの中ではほかの宣言だけを、拡張子まで書いて読んでいるか。読む先が無い、拡張子が無い、
- * または `.ts` のソースに戻る所を返す。
+ * `.ts` のソースに戻る、または使う側に入らないパッケージを読む所を返す。
  * 1 つでもソースに戻ると、使う側の tsc はそこからまたソースを検査し始める
  */
 export async function unclosed(dir: string): Promise<string[]> {
@@ -65,7 +81,8 @@ export async function unclosed(dir: string): Promise<string[]> {
   const bad = await Promise.all(
     paths.map(async (path) => {
       const file = join(root, path);
-      const specifiers = insideSpecifiers(await readFile(file, 'utf8'));
+      const text = await readFile(file, 'utf8');
+      const specifiers = insideSpecifiers(text);
       const ok = await Promise.all(
         specifiers.map(async (specifier) => {
           if (specifier.startsWith('#')) return aliasResolves(dir, published, specifier);
@@ -74,9 +91,10 @@ export async function unclosed(dir: string): Promise<string[]> {
           return !relative(root, target).startsWith('..') && (await declared(file, specifier));
         }),
       );
-      return specifiers
-        .filter((_, i) => ok[i] !== true)
-        .map((specifier) => `${join(dir, TYPES_DIR, path)}: ${specifier}`);
+      return [
+        ...specifiers.filter((_, i) => ok[i] !== true),
+        ...new Set(devOnly(text, published)),
+      ].map((specifier) => `${join(dir, TYPES_DIR, path)}: ${specifier}`);
     }),
   );
   return bad.flat();

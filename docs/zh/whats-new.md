@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-beta.2 包含以上全部功能，以及标有“0.1.0-beta.1 之后新增”的功能，它是用 `@beta` 安装的预发布版本。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-beta.3 包含以上全部功能，以及标有“0.1.0-beta.1 之后新增”和“0.1.0-beta.2 之后新增”的功能，它是用 `@beta` 安装的预发布版本。普通安装得到的是 0.0.5：
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.2
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.3
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -17,11 +17,9 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-beta.2 之后 {#after-010-beta2}
+## 0.1.0-beta.3 {#010-beta3}
 
-已在源代码中，但尚未发布到 npm。
-
-新增：
+自 0.1.0-beta.2 以来新增：
 
 - 可以在[“代码”标签页](./writing-docs/code-panel.md#editing-the-code)中修改代码，故事的显示会随之更新。点击**撤销所有编辑**可以恢复原来的代码。编辑不会保存到文件，链接中也不包含代码
 - 可以在控件面板中为 `onClick` 等[函数编写 JavaScript](./essentials/controls.md#writing-javascript-for-a-function)，并立即运行。代码有语法颜色，按 Tab 插入两个空格，并有按钮可以恢复原样。写下的代码不会放进链接
@@ -69,6 +67,7 @@ npm view @soroe/soroe dist-tags
 - 打开目录时，第一个故事出现之前，画布有时会闪现一下淡蓝色，在深色模式下尤其明显。此外，加载期间的画布也不再先显示偏蓝的灰色再变成白色：`layout: 'fullscreen'` 的故事从白色开始，以前打开过的故事从该故事自己的背景色开始
 - 类型取自常量的属性（例如 `(typeof SIZES)[number]` 或 `keyof typeof tones`）以前在[控件](./essentials/controls.md#inferred-controls)中显示为文本框，而不是选项
 - 文档页面上属性表的标签页以前不能用方向键切换
+- 关闭 `skipLibCheck` 时，在导入 `@soroe/soroe/nextjs` 或 `@soroe/soroe/vitest` 的项目中，`tsc` 以前会报错“Cannot find module 'valibot'”
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -508,4 +507,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9e8e32314894 -->
+<!-- translated from: c6fabedfbab2 -->

@@ -1,5 +1,5 @@
 /** What Soroe reads of a `next.config`, with its functions called. The rest of it is left alone. */
-import { boolean, unknown, type InferOutput } from '#vendor/valibot.js';
+import { boolean, unknown } from '#vendor/valibot.js';
 
 import { fieldsOf, Table, tableOf } from '../../model/lists';
 import { Word } from '../../model/names';
@@ -18,4 +18,3 @@ export const NextConfigModel = fieldsOf({
   /** Becomes code: a value may be anything that JSON can write. */
   env: tableOf(Word, unknown()),
 });
-export type NextConfig = InferOutput<typeof NextConfigModel>;
