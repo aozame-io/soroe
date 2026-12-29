@@ -9,6 +9,7 @@ import { cp, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { copyFolder } from './screenshots/copyFolder';
+import { dropRefs } from './screenshots/dropRefs';
 
 /** 「前」のファイル。書いてある `now` を `before` に戻す */
 const CHANGES = [
@@ -89,11 +90,12 @@ async function listBefore(out: string): Promise<void> {
 /**
  * `out` にいまのショーケース、`out/before` に変更前のショーケースを作る。返すのは 2 つのフォルダ。
  * `url`（公開する場所）を渡すと、貼られたリンクのためのページと画像も「いま」に作る（ショーケースの `share`）。
+ * `refs` を false にすると、隣のカタログを外す。このカタログだけを立てるときに使う。
  */
 export async function buildReviewedShowcase(
   root: string,
   out: string,
-  url = '',
+  { url = '', refs = true }: { url?: string; refs?: boolean } = {},
 ): Promise<string[]> {
   // examples/ の中に置く。`../apps/shared` と、リポジトリの node_modules が同じ書き方で届く
   const dir = await copyFolder(root, 'review');
@@ -111,9 +113,14 @@ export async function buildReviewedShowcase(
       .env({ ...process.env, CATALOG_URL: address });
   };
 
+  const copy = async (): Promise<void> => {
+    await cp(from, dir, { recursive: true });
+    if (!refs) await dropRefs(dir);
+  };
+
   await rm(dir, { recursive: true, force: true });
   try {
-    await cp(from, dir, { recursive: true });
+    await copy();
     // oxlint-disable-next-line no-restricted-syntax -- 同じファイルを続けて書き換えることがあるので、順に読んで書く
     for (const { file, now, before } of CHANGES) {
       const source = Bun.file(join(dir, file));
@@ -132,7 +139,7 @@ export async function buildReviewedShowcase(
     // ビルドは出力先を空にするので、「前」は隣に作っておき、後から中に移す
     await build(beside, '');
     await git('switch', '--quiet', '--create=change');
-    await cp(from, dir, { recursive: true });
+    await copy();
     await git('add', '--all');
     await git('commit', '--quiet', '--message=now');
     await build(out, url, '--compare', './before/', '--review', BASE);
