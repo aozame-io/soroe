@@ -31,6 +31,8 @@ const PREFERENCES = {
   expanded: listOf(text('TreeKey', { min: 1, max: 1000 })),
   /** The closed sections of the grid page. `''`: the components without a group. */
   gridClosed: listOf(text('GridSection', { min: 0, max: 1000 })),
+  /** Of the previews in the list. `gridSize`: of the cards. */
+  gridListSize: picklist(['s', 'm', 'l']),
   gridOf: picklist(['components', 'stories']),
   gridSize: picklist(['s', 'm', 'l']),
   gridView: picklist(['cards', 'list']),

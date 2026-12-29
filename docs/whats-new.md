@@ -31,8 +31,8 @@ Added:
 - [Inspect](./addons/bundled/devtools.md#change-styles-and-html) of the devtools addon opens a panel on the right with the HTML of the
   story and the CSS of the element. Both can be changed there, properties can be added, and the story shows it at once. A sign in the
   toolbar leads to the differences, and **Clear** takes them back. Your files stay as they are
-- A list for the [page with all components](./get-started/browse-stories.md#see-components-side-by-side): one line for each, with its
-  name and group. It draws no component, which keeps it light in a large catalog
+- A list for the [page with all components](./get-started/browse-stories.md#see-components-side-by-side): one line for each, with a
+  small live preview, its name and its group. **Small**, **Medium** and **Large** change the size of the previews
 
 Changed:
 

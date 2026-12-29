@@ -95,15 +95,15 @@ At the top of the page, choose:
   open while you search;
 - one group of the sidebar, or all of them;
 - **Components**, or **Stories** to see every story under its component;
-- **Cards**, or **List** for one line per component with its name and group;
-- the size of the cards. The zoom buttons of the toolbar change it, too;
+- **Cards**, or **List** for one line per component with a small preview, its name and its group;
+- the size of the previews: **Small**, **Medium** or **Large**. The zoom buttons of the toolbar change it, too;
 - **Changed only**, when the catalog knows [what changed](../sharing/compare.md#the-stories-that-changed).
 
-![The same page as a list: a line for each component with its name and its group, and no previews](../images/grid-list.webp)
+![The same page as a list: a line for each component with a small preview, its name and its group](../images/grid-list.webp)
 
-The list (added after 0.1.0-beta.2) draws no component, so it stays light in a large catalog. The toolbar's theme, language and other choices
-do not show in it, but they are kept for the story you open. Groups, the filter by name and the tag filters work as with the cards. Your browser remembers
-which of the two you chose.
+The list (added after 0.1.0-beta.2) puts the names below each other, which makes them easier to look through. Its previews are live, too: they follow the toolbar's theme,
+language and other choices. Groups, the filter by name and the tag filters work as with the cards. Your browser remembers which of the two you chose,
+and a size for each of them.
 
 A component that does not fit into its cell is drawn smaller, and one that is much larger shows its top. The page shows
 what the [tag and status filters](#sidebar) of the sidebar leave, and its address (`?path=/grid/`, or
