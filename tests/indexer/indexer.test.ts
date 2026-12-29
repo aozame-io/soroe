@@ -247,6 +247,9 @@ test('docs pages come from the autodocs tag, as in Storybook (preview, meta or s
     for (const code of [
       "export default definePreview({ tags: ['autodocs'] });",
       "const preview = definePreview({ tags: ['autodocs'] });\nexport default preview;",
+      // 既定の export を持たず、名前で出すプレビュー（Storybook の昔からの書き方）
+      "export const parameters = {};\nexport const tags = ['autodocs'];",
+      "export const tags: string[] = [\n  'autodocs', // 全部に\n];",
     ]) {
       /* oxlint-disable no-await-in-loop -- 同じファイルを書き換えて読む */
       await Bun.write(join(root, '.soroe/preview.ts'), code);

@@ -50,6 +50,13 @@ npm view @soroe/soroe dist-tags
 - `soroe dev` 侧边栏中更改的故事的标记，以及 `stories changed` 工具，以前不会反映样式表的更改
 - 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
 - `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
+- [Angular](./get-started/frameworks/angular.md)：如果组件用与值相同的写法导入类型，或者某个文件导出了包中的类型，`soroe build` 会中断。通过构造函数注入的服务现在无需装饰器元数据也能工作
+- Angular：[`angular.json` 的设置](./get-started/frameworks/angular.md#workspace-settings)以前取自第一个应用，现在取自带有 Storybook 的项目，并会加载其 `polyfills` 中的文件
+- `.stories.ts` 文件中有 `<T>(value: T) => value` 这样的泛型箭头函数时，构建会因“Unexpected const”而中断
+- 使用 1.68 之前的 Sass 时，加载包中的样式表会失败
+- Sass 和 Less 中的 `url()` 现在能找到包中的文件（`~pkg/a.woff2`），以及写有该 `url()` 的局部文件旁边的文件
+- 预览文件中的 `export const tags = ['autodocs']` 以前不会生成文档页面
+- 故事文件中导出的类和枚举以前会被列为故事
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -445,4 +452,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 25ce013c4e86 -->
+<!-- translated from: 11fb7e186f4a -->

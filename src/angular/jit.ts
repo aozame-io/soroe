@@ -5,13 +5,15 @@
  *   says so (`@Input({ isSignal: true, … })`). At run time nothing else tells Angular that a field
  *   is an input; the same thing `@angular/compiler-cli`'s JIT transform adds for tests.
  * - `templateUrl` / `styleUrl` / `styleUrls` become `template` / `styles` holding imports, which
- *   the bundler plugin resolves to the files' text.
+ *   the bundler plugin resolves to the files' text;
+ * - the constructor's types are listed for dependency injection (ctorParameters.ts).
  *
  * Works on the text, with no TypeScript program: the file is compiled by Bun afterwards.
  */
 import { blank, closing } from '../docgen/blank';
 import { classMembers, type Raw } from '../docgen/classSource';
 import { splitAtCommas } from '../docgen/types';
+import { ctorWriter } from './ctorParameters';
 
 /** The module name a resource import gets; the plugin resolves it (plugins/angular.ts). */
 export const RESOURCE = 'soroe-angular-resource:';
@@ -249,10 +251,14 @@ export function jitSource(
   const edits: Edit[] = [];
   const used = new Set<string>();
   const resources: string[] = [];
+  const ctors = ctorWriter(src, code);
   classes.forEach((cls) => {
+    const [from, to] = cls.body;
+    const ctor = ctors.write(from, to);
+    if (ctor !== '') edits.push({ at: from, end: from, text: ` ${ctor}` });
     if (cls.kind === 'Component') edits.push(...resourceEdits(src, code, cls.meta, resources));
     if (cls.kind !== 'Component' && cls.kind !== 'Directive') return;
-    classMembers(src, code, cls.body[0], cls.body[1]).forEach((member) => {
+    classMembers(src, code, from, to).forEach((member) => {
       const text = decoratorsFor(member, used);
       if (text !== '') edits.push({ at: member.at, end: member.at, text });
     });
@@ -264,6 +270,7 @@ export function jitSource(
   const names = [...used].map((n) => `${n} as ɵsoroe${n}`).join(', ');
   const imports = [
     names === '' ? '' : `import { ${names} } from '@angular/core';`,
+    ...ctors.imports(),
     ...resources.map(
       (r, i) => `import ɵsoroeResource${String(i)} from ${JSON.stringify(specifier(r))};`,
     ),

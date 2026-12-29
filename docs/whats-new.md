@@ -64,6 +64,15 @@ Fixed:
 - In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
   lines. It is now below them
 - `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
+- [Angular](./get-started/frameworks/angular.md): `soroe build` stopped in projects where a component imports a type in the same way as a
+  value, or where a file exports a type of a package. Services injected through the constructor now work without decorator metadata
+- Angular: the [settings of `angular.json`](./get-started/frameworks/angular.md#workspace-settings) are those of the project that has the
+  Storybook, with the files in its `polyfills`. The first application was read before
+- A `.stories.ts` file with a generic arrow function, such as `<T>(value: T) => value`, stopped the build with "Unexpected const"
+- Sass older than 1.68 failed on a stylesheet of a package
+- `url()` in Sass and Less finds files of packages (`~pkg/a.woff2`), and files next to the partial that names them
+- `export const tags = ['autodocs']` in the preview file gives docs pages, as in Storybook
+- Exported classes and enums of a story file were listed as stories
 
 ## 0.1.0-beta.1
 

@@ -67,6 +67,16 @@ npm view @soroe/soroe dist-tags
 - 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
   下に出る
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
+- [Angular](./get-started/frameworks/angular.md) のプロジェクトで、型を値と同じ書き方でインポートするコンポーネントや、パッケージの型を
+  エクスポートするファイルがあると、`soroe build` が止まっていた。コンストラクターで注入するサービスは、デコレーターのメタデータが
+  なくても動くようになった
+- Angular で、[`angular.json` の設定](./get-started/frameworks/angular.md#workspace-settings)を最初のアプリケーションから読んでいた。
+  いまは Storybook のあるプロジェクトから読み、`polyfills` に書いたファイルも読み込む
+- `.stories.ts` に `<T>(value: T) => value` のようなジェネリックのアロー関数があると、「Unexpected const」でビルドが止まっていた
+- 1.68 より前の Sass で、パッケージのスタイルシートを読み込むと失敗していた
+- Sass と Less の `url()` で、パッケージのファイル（`~pkg/a.woff2`）と、`url()` を書いたパーシャルの隣のファイルが見つからなかった
+- preview ファイルに `export const tags = ['autodocs']` と書いても、ドキュメントページが作られなかった
+- ストーリーファイルからエクスポートしたクラスと enum が、ストーリーとして並んでいた
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -561,4 +571,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 25ce013c4e86 -->
+<!-- translated from: 11fb7e186f4a -->

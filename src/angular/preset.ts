@@ -26,12 +26,12 @@ function zoneModule({ root }: Options): string[] {
 }
 
 /**
- * zone.js (when the application loads it) and the global styles, loaded with the preview: one
+ * zone.js (when the application loads it), its polyfills and the global styles, loaded with the preview: one
  * generated module that imports them (a stylesheet has nothing to export as annotations).
  */
 export async function previewAnnotations(entries: string[], options: Options): Promise<string[]> {
-  const { zone, styles } = projectOf(options);
-  const imports = [...(zone ? zoneModule(options) : []), ...styles];
+  const { zone, polyfills, styles } = projectOf(options);
+  const imports = [...(zone ? zoneModule(options) : []), ...polyfills, ...styles];
   if (imports.length === 0) return entries;
   const root = typeof options.root === 'string' ? options.root : process.cwd();
   const file = join(root, 'node_modules', '.cache', 'soroe', 'angular-project.js');

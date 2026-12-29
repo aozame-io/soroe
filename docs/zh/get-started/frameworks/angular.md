@@ -18,7 +18,7 @@ export default defineConfig({ renderer: 'angular', stories: ['src/**/*.stories.t
 ```
 
 Soroe 使用项目中安装的 Angular 包：`@angular/core`、`@angular/common`、`@angular/compiler` 和 `@angular/platform-browser`，
-需要 20 或更高版本，并在 Angular 22 上做过测试。不使用 Angular CLI 及其构建器，因此无需安装其他东西。
+需要 20 或更高版本，并在 Angular 20、21 和 22 上做过测试。不使用 Angular CLI 及其构建器，因此无需安装其他东西。
 
 独立组件和在 NgModule 中声明的组件都能运行，信号 API（`input()`、`model()`、`output()`、`viewChild()` 等）、`templateUrl`、
 `styleUrl` 和 `styleUrls`（[安装编译器后](../../configure/styling-and-css.md)也可使用 Sass、Less 或 Stylus）、通过构造函数或
@@ -127,17 +127,22 @@ export default meta;
 
 ## 工作区设置 {#workspace-settings}
 
-项目中有 `angular.json` 时，会应用其应用构建选项中的以下各项：
+项目中有 `angular.json` 时，会应用构建选项中的以下各项：
 
 | 选项                                    | 在目录中                                                 |
 | --------------------------------------- | -------------------------------------------------------- |
 | `styles`                                | 在 preview 文件之前加载到画布上                          |
 | 含 `zone.js` 的 `polyfills`             | 加载 zone.js，并用它做变更检测                           |
+| `polyfills`（文件）                     | 在 `styles` 之前加载到画布上                             |
 | `assets`（文件夹）                      | 作为[静态文件](../../configure/images-and-assets.md)提供 |
 | `stylePreprocessorOptions.includePaths` | Sass 在这里查找 `@use` 和 `@import`                      |
 
-读取的是工作区中的第一个应用。要读取其他项目，请写
-`framework: { name: '@storybook/angular', options: { project: 'docs' } }`。页面上没有 zone.js 时，故事以无 zone 的变更检测运行。
+这些选项来自带有 `@storybook/angular` 目标（例如 `@storybook/angular:start-storybook`）的项目。该目标的选项会与其 `browserTarget`
+所指构建的选项合并，相同的选项以该目标为准。没有这种目标的工作区，则读取其中的第一个应用。要读取其他项目，请写
+`framework: { name: '@storybook/angular', options: { project: 'docs' } }`。
+
+页面上没有 zone.js 时，故事以无 zone 的变更检测运行。与 Storybook 一样，带有 `@storybook/angular` 目标的项目在 Angular 20 中，
+即使 `polyfills` 没有列出 zone.js 也会加载它；可以用 `experimentalZoneless` 更改是否加载。
 
 ## 参数表 {#args-table}
 
@@ -175,6 +180,10 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   而不是在构建目录时检查。
 - 组件内联 `styles` 中的 Sass 或 Less（`inlineStyleLanguage`）。请使用 `styleUrl`。
 - 带 `glob` 的 `assets` 条目。只提供整个文件夹。
+- `tsconfig.json` 中不带扩展名的 `extends`（`"extends": "../../tsconfig.base"`）。Bun 不会从中读取 `paths` 和 `experimentalDecorators`。
+  请写成 `../../tsconfig.base.json`。
+- 没有 PostCSS 配置的 Tailwind。Angular CLI 会自行查找 `tailwind.config.js`；在这里，请添加包含该插件的
+  [PostCSS 配置](../../configure/styling-and-css.md#postcss)。
 - Nx 工作区（`project.json`）。请把样式放到 [preview 文件](../../configure/index.md)中。
 - 替你运行 Compodoc（Storybook 构建器的 `compodoc: true`）。使用 Soroe 自己的 docgen，或你传给 `setCompodocJson` 的 JSON。
 - Compodoc JSON 中的组件说明。使用类的 JSDoc 注释。
@@ -186,4 +195,4 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   非可选成员都标为必填。
 - 私有和受保护的成员以及生命周期钩子（`ngOnInit` 等）不出现在参数表中。
 
-<!-- translated from: 06926268de30 -->
+<!-- translated from: 4c9845d2b3c4 -->

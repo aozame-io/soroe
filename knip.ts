@@ -28,7 +28,7 @@ export default {
         // `build --mcp cloudflare` が束ねる関数。src/build/edge.ts が作る入口からだけ読まれる
         'src/tools/edge/cloudflare.ts',
         // Angular: プリセット（設定がパスで渡す）と、プラグインが変換結果の末尾に足す import の先
-        'src/angular/{preset,reflect}.ts',
+        'src/angular/preset.ts',
         // Angular の例のスタイル。部品の styleUrl・angular.json の styles・Sass の includePaths から読まれる（import 文は無い）
         'examples/angular/src/**/*.{css,scss}',
         // *.stories.svelte を変換した結果（src/svelteCsf/compile.ts）から読まれる
