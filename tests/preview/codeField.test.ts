@@ -50,7 +50,9 @@ test('Tab writes two spaces, and leaves the field after Escape', () => {
   press('Escape');
   press('Shift');
   expect(press('Tab')).toBeTrue();
-  // Only the next one
+  // Coming back later is not leaving
+  press('Escape');
+  area.dispatchEvent(new FocusEvent('blur'));
   expect(press('Tab')).toBeFalse();
 });
 
