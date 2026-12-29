@@ -8,10 +8,9 @@ import { h } from '#ui';
 import { AppsIcon } from '#ui/icons';
 import { ToolButton } from '#ui/jsx';
 
-import { MEASURE_GLOBAL } from '../../../addons/measure/shared';
-import type { Globals, StoryIndex } from '../../../types';
+import type { StoryIndex } from '../../../types';
 import type { ToPreview } from '../../channel';
-import { currentLocale, t } from '../../i18n';
+import { t } from '../../i18n';
 import type { App } from '../app';
 import { debounce } from '../dom';
 import {
@@ -27,9 +26,8 @@ import { gridFrames, type GridFrames } from '../grid/gridFrames';
 import { GridPage, type GridSize } from '../grid/gridPage';
 import { backToStory } from '../settings/backToStory';
 import { addPage, renderPage, showPage } from '../settings/pages';
-import { lightShade, uiTheme } from '../settings/uiMode';
 import { closeNarrowSidebar } from '../sidebar/narrowSidebar';
-import { isShowingRef, refEntryOf, rootRules } from '../sidebar/refs';
+import { refEntryOf, rootRules } from '../sidebar/refs';
 import { sidebarData } from '../sidebar/sidebarData';
 import { leafOrder } from '../sidebar/sidebarTree';
 import { GRID_PATH, state, store } from '../state';
@@ -37,6 +35,7 @@ import { onGrid } from '../storyOnly';
 import { liveText, pageOverCanvas, sidebarHead } from '../ui';
 import { syncUrl } from '../url';
 import { previewSrc } from '../urlParams';
+import { globalsElsewhere, previewRequest } from './previewRequest';
 
 const SIZES: readonly GridSize[] = ['s', 'm', 'l'];
 
@@ -87,32 +86,13 @@ function closeGrid(app: App): void {
   closeNarrowSidebar(app);
 }
 
-/** The rulers belong to one story: in each cell they would hide it. */
-const globalsHere = (globals: Globals): Globals =>
-  Object.hasOwn(globals, MEASURE_GLOBAL) ? { ...globals, [MEASURE_GLOBAL]: false } : globals;
-
-const messageFor = (id: string): ToPreview | undefined =>
-  // Which theme and language to start with is known once the canvas is ready; a composed catalog never is
-  state.previewReady || isShowingRef()
-    ? {
-        type: 'selectStory',
-        id,
-        viewMode: 'story',
-        autoplay: false,
-        globals: globalsHere(state.globals),
-        locale: currentLocale(),
-        colorMode: uiTheme().mode,
-        colorShade: lightShade(),
-      }
-    : undefined;
-
 function onCells(cells: HTMLElement[], layer: HTMLElement): void {
   if (frames === undefined) {
     frames = gridFrames({
       root: pageOverCanvas,
       layer,
       src: previewSrc(location.search),
-      request: messageFor,
+      request: previewRequest,
       globals: () => state.globals,
     });
     if (left?.path === state.page) pageOverCanvas.scrollTop = left?.top ?? 0;
@@ -135,7 +115,9 @@ const PASSED_ON: ReadonlySet<ToPreview['type']> = new Set([
 /** What the canvas is told, for the previews of the grid. */
 export function postToGrid(msg: ToPreview): void {
   if (!PASSED_ON.has(msg.type)) return;
-  frames?.post(msg.type === 'setGlobals' ? { ...msg, globals: globalsHere(msg.globals) } : msg);
+  frames?.post(
+    msg.type === 'setGlobals' ? { ...msg, globals: globalsElsewhere(msg.globals) } : msg,
+  );
 }
 
 /** Shows the stories of the grid from the start: the toolbar's button, and once the globals are known. */

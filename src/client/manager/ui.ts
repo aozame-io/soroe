@@ -37,12 +37,13 @@ export function renderBrand(o: {
     h('a', { href: o.url ?? './', class: side['logo'], target: o.target ?? null }, ...content),
   );
 }
-export const search = h('input', {
+/** Leaves the components with these words in the sidebar (./sidebar/filterBox.ts). */
+export const filterBox = h('input', {
   class: side['search'],
   type: 'search',
 });
-/** Empties the search box. Shown in place of the shortcut once something is typed (sidebar.module.css). */
-export const clearSearch = h(
+/** Empties the box. Only there once something is typed (sidebar.module.css). */
+export const clearFilter = h(
   'button',
   { class: cx(button['icon-btn'], side['search-clear']), type: 'button' },
   icon('close'),
@@ -124,23 +125,26 @@ export const main = h(
 /** In a narrow window (./bottomBar.tsx draws it). */
 export const bottomBar = h('section', { class: s['bottom-bar'] });
 export const sidebarHead = h('div', { class: side['sidebar-head'] }, brand);
-/** Search box, and the tag filter button next to it. */
+const searchLabel = h('span');
+/** Opens the search (./search/searchWindow.tsx). A button, so that only one box here is typed in. */
+export const searchButton = h(
+  'button',
+  { class: side['open-search'], type: 'button', 'aria-haspopup': 'dialog' },
+  icon('search'),
+  searchLabel,
+  h('kbd', { 'aria-hidden': 'true' }, shortcutLabel('search')),
+);
+/** The filter by name, and the button of the tag filter next to it. */
 export const searchRow = h(
   'div',
   { class: side['search-row'] },
-  h(
-    'div',
-    { class: side['search-wrap'] },
-    icon('search'),
-    search,
-    h('kbd', null, shortcutLabel('search')),
-    clearSearch,
-  ),
+  h('div', { class: side['search-wrap'] }, filterBox, clearFilter),
 );
 export const sidebar = h(
   'aside',
   { class: s['sidebar'], tabindex: -1 },
   sidebarHead,
+  searchButton,
   searchRow,
   sidebarBody,
 );
@@ -152,10 +156,11 @@ export const showSidebarLabel = (): string =>
 
 /** The texts of these elements. They exist before the UI's language is known, so boot sets them. */
 export function labelUi(): void {
-  search.placeholder = t('Find components');
-  search.ariaLabel = t('Search stories');
-  clearSearch.title = t('Clear search');
-  clearSearch.ariaLabel = clearSearch.title;
+  searchLabel.textContent = t('Search');
+  filterBox.placeholder = t('Filter components');
+  filterBox.ariaLabel = filterBox.placeholder;
+  clearFilter.title = t('Clear filter');
+  clearFilter.ariaLabel = clearFilter.title;
   sidebarBody.ariaLabel = t('Stories');
   iframe.title = t('Story preview');
   compareBar.ariaLabel = t('Compare before and after');

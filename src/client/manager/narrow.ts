@@ -29,6 +29,13 @@ export function onNarrowChange(narrow: () => void, rest: () => void): void {
   matchMedia(SLIM).addEventListener('change', rest);
 }
 
+/** Calls when the window gets slim or wide, until what it returns is called. */
+export function watchSlim(changed: () => void): () => void {
+  const slim = matchMedia(SLIM);
+  slim.addEventListener('change', changed);
+  return () => slim.removeEventListener('change', changed);
+}
+
 /** The bar at the bottom is there: not in full screen, which keeps the canvas clear. */
 export const hasBottomBar = (): boolean => isNarrow() && !state.fullscreen;
 

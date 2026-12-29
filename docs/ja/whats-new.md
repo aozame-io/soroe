@@ -32,7 +32,10 @@ npm view @soroe/soroe dist-tags
   [テーマのページ](./configure/features-and-behavior.md#theme)の**明るい背景**で、どちらも白に戻せます。自分で決めた背景はそのままです
 - [変更前後の比較](./sharing/compare.md)が、通常の表示とは別のモードになりました。サイドバーの上の**比較モード**で切り替えます。
   変わったストーリーの一覧と絞り込みは、比較モードのときだけ出ます
-- 変わったストーリーだけを見るかどうかは、検索欄の下の**すべて**と**変わったものだけ**で切り替えます。これまでのボタンは押すと名前が
+- [検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)が専用の窓で開くようになりました。`⌘ K` / `Ctrl K` か、
+  サイドバーの上のボタンで開きます。結果は**もっと見る**を押さなくても 1 つの一覧に並び、選んだもののプレビューが隣に出ます。
+  サイドバーの欄はコンポーネントの絞り込みだけに使います
+- 変わったストーリーだけを見るかどうかは、絞り込みの欄の下の**すべて**と**変わったものだけ**で切り替えます。これまでのボタンは押すと名前が
   「表示」から「表示中」に変わり、今どちらなのかが分かりにくいものでした
 - 比較の**変更前**と**変更後**を、見方の切り替えと同じ並びに置きました。今の見方に必ず印が付きます
 - [変わったストーリーの一覧](./sharing/compare.md#the-stories-that-changed)は、ストーリーがインポートしている名前までたどります。
@@ -565,4 +568,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c2c693e55c8e -->
+<!-- translated from: afbd16d47b87 -->

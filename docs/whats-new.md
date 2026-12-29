@@ -30,7 +30,10 @@ Changed:
   [Theme page of the settings](./configure/features-and-behavior.md#theme) turns both white again. A background of your own stays as it is
 - [Comparing](./sharing/compare.md) is now a mode of its own. **Compare mode** at the top of the sidebar leads into it and back to the
   catalog as usual. The list of changed stories and its filter are only there in that mode
-- Under the search box, **All** and **Changed only** replace the button whose name changed from "Show" to "Showing"
+- [Search](./get-started/browse-stories.md#search-in-docs-and-descriptions) opens in a window of its own, with `⌘ K` / `Ctrl K` or the
+  button at the top of the sidebar. All results are in one list without **Show more**, next to a preview of the chosen one. The field
+  in the sidebar now filters the components only
+- Under the filter field, **All** and **Changed only** replace the button whose name changed from "Show" to "Showing"
 - **Before** and **After** stand in one row with the views of the comparison, so one of them is always marked
 - The [list of changed stories](./sharing/compare.md#the-stories-that-changed) follows the names that stories import. In a library with
   one entry, such as `components/index.ts`, a change to one component no longer lists the stories of all the others. The stories of the

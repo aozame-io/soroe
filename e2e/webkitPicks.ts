@@ -14,7 +14,7 @@ export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
   // スマホの画面。入力欄での拡大は Safari にしか無い（WebKit でだけ落ちたことがある）
   'phone.spec.ts': 'all',
   // 書かないとブラウザーの既定の色になる（Safari でだけ薄すぎた）
-  'accessibility.spec.ts': ['the hint in the search box should be readable'],
+  'accessibility.spec.ts': ['the hint in the filter box should be readable'],
   // クリップボード（WebKit でだけ落ちたことがある）
   'addonPinNotes.spec.ts': ['should copy the notes as Markdown'],
   // スクロールと重なり（スクロールのほうは WebKit でだけ落ちたことがある）

@@ -87,9 +87,9 @@ export const VIDEOS: Video[] = [
     name: 'search',
     query: story('pages-dashboard--default'),
     async act({ page, preview, t }, hand) {
-      await hand.click(page.getByPlaceholder(t('Find components')));
+      await hand.click(page.locator('aside button', { hasText: t('Search') }).first());
       await hand.type('milestone');
-      const result = page.locator('aside section[aria-labelledby="soroe-text-results"] a').last();
+      const result = page.locator('#soroe-search [role="option"]').last();
       await hand.pause(700);
       await hand.click(result);
       await preview.locator('#docs-root:not([hidden])').waitFor();

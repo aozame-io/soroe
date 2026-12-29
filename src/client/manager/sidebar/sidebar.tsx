@@ -2,7 +2,7 @@
 /** @jsxImportSource #preact */
 /** The sidebar tree (its data is made in sidebarData.ts, its rows in sidebarRow.tsx). */
 import type { ComponentChildren } from '#preact';
-import { Empty, Tree, type TreeRow } from '#ui/jsx';
+import { Button, Empty, Tree, type TreeRow } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import { openKeys, sidebarItems, type SidebarEntry } from './sidebarItems';
@@ -17,8 +17,8 @@ export type SidebarProps = SidebarRows & {
   plainGroups?: ReadonlySet<string> | undefined;
   selectedId: string | undefined;
   expanded: ReadonlySet<string>;
-  /** The search found something elsewhere, or still looks: no "No stories match". */
-  foundElsewhere?: boolean | undefined;
+  /** Nothing fits the filter: looks for its words everywhere (../search/searchWindow.tsx). */
+  onSearch: () => void;
   /** The index has not come yet: nothing can be said about the stories. */
   loading?: boolean | undefined;
 };
@@ -59,11 +59,12 @@ export function Sidebar({ p }: { p: SidebarProps }) {
   const { rows, items, drawRow } = drawnFrom(p);
   if (p.loading === true) return <SidebarWait />;
   if (items.length === 0)
-    return p.matches !== null && p.foundElsewhere === true ? null : (
+    return p.matches === null ? (
+      <Empty>{t('No stories found. Check the "stories" globs in your config.')}</Empty>
+    ) : (
       <Empty>
-        {p.matches === null
-          ? t('No stories found. Check the "stories" globs in your config.')
-          : t('No stories match your search.')}
+        <p>{t('No component has this name.')}</p>
+        <Button onClick={p.onSearch}>{t('Search everything')}</Button>
       </Empty>
     );
   return (
@@ -72,7 +73,7 @@ export function Sidebar({ p }: { p: SidebarProps }) {
       label={t('Stories')}
       items={items}
       expanded={openKeys(items, p)}
-      // While searching, all stays open
+      // While filtering, all stays open
       onExpand={
         p.matches === null
           ? (_, id) => rows.onToggle(items.some((i) => i.isRoot && i.id === id) ? `root:${id}` : id)

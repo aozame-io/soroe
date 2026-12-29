@@ -2,9 +2,11 @@
 import type { SidebarProps } from '../src/client/manager/sidebar/sidebar';
 import { drawSidebar } from '../src/client/manager/sidebar/sidebarDraw';
 
-export function drawnSidebar(props: SidebarProps): Element {
+type Shown = Omit<SidebarProps, 'onSearch'> & Partial<SidebarProps>;
+
+export function drawnSidebar(props: Shown): Element {
   const box = document.createElement('div');
-  drawSidebar(box, props);
+  drawSidebar(box, { onSearch: () => undefined, ...props });
   const [tree] = box.children;
   if (tree === undefined) throw new Error('the sidebar drew nothing');
   return tree;

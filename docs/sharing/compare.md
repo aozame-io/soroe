@@ -192,7 +192,7 @@ that the branch changed since it forked from that git ref. Link to the page from
   story steps through the others.
 - The page belongs to the compare mode. **Compare mode** at the top of the sidebar opens it, or, on a story that changed, compares
   that story right away. The same button leads back to the catalog as usual.
-- In the compare mode, the sidebar lists the changed stories only. Choose **All** under the search box to see the others too.
+- In the compare mode, the sidebar lists the changed stories only. Choose **All** under the filter field to see the others too.
 
 The list comes from the parts of the files that changed since the ref, and from what each story uses, style
 sheets included. It follows the names a story imports: a story that takes only `Button` from

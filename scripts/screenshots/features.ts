@@ -18,8 +18,12 @@ export const FEATURES: Feature[] = [
     name: 'search',
     query: story('pages-dashboard--default'),
     async act({ page, t }) {
-      await page.getByPlaceholder(t('Find components')).fill('milestone');
-      await page.locator('aside section[aria-labelledby="soroe-text-results"]').waitFor();
+      await page
+        .locator('aside button', { hasText: t('Search') })
+        .first()
+        .click();
+      await page.locator('#soroe-search input').fill('milestone');
+      await page.locator('#soroe-search [data-kind="page"]').first().waitFor();
     },
   },
   {

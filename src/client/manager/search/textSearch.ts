@@ -75,6 +75,9 @@ function pieces(text: string, words: readonly string[]): Piece[] {
   return out;
 }
 
+/** The text with the words of the query marked. */
+export const marked = (text: string, query: string): Piece[] => pieces(text, queryWords(query));
+
 /** Characters shown before the first word found, and in all. */
 const BEFORE = 24;
 const LENGTH = 140;
