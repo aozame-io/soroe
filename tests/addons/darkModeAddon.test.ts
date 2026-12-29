@@ -19,6 +19,7 @@ import {
 } from '../../src/client/manager/registry';
 import { docsColors } from '../../src/client/manager/settings/uiMode';
 import { loadAddons } from '../../src/client/manager/storybookApi';
+import { STORY_RENDERED } from '../../src/coreEvents';
 import type { API } from '../../src/manager';
 import type { StoryContext } from '../../src/types';
 
@@ -74,6 +75,20 @@ describe('manager', () => {
     localStorage.removeItem(STORAGE_KEY);
     await import('../../src/addons/darkMode/manager');
     loadAddons(api);
+  });
+
+  test('before a story is drawn, as on an MDX page, the toggle is for the canvas', () => {
+    expect(button().title).toBe('Change components to dark mode');
+    button().click();
+    expect([base(), docsColors().mode]).toEqual(['light', 'dark']);
+    // No story uses the hooks: the toggle switches everything, and the canvas follows again
+    dispatchEvent(STORY_RENDERED, ['a--b']);
+    expect(button().title).toBe('Change theme to dark mode');
+    button().click();
+    expect([base(), docsColors().mode]).toEqual(['dark', 'dark']);
+    button().click();
+    expect([base(), docsColors().mode]).toEqual(['light', 'light']);
+    localStorage.removeItem(STORAGE_KEY);
   });
 
   test('starts with the OS setting and follows it until someone chooses', () => {

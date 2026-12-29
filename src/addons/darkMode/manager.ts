@@ -7,7 +7,7 @@
 import { t } from '../../client/i18n';
 import { modeLabel } from '../../client/manager/modeLabel';
 import { addThemeSetting, registry } from '../../client/manager/registry';
-import { DOCS_RENDERED, STORY_CHANGED } from '../../coreEvents';
+import { DOCS_RENDERED, STORY_CHANGED, STORY_RENDERED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import { addons, type API, toolButton, types, useParameter } from '../../manager';
 import { themes, type ThemeVars } from '../../theming';
@@ -61,8 +61,11 @@ export function updateMode(api: API | undefined, mode?: Mode): Mode {
 let lastParams = '';
 /** `parameters.darkMode.current` of the last story. */
 let projectMode: Mode | undefined;
-/** The preview uses the addon's hooks. */
-let hasHooks = false;
+/**
+ * Whether stories use the addon's hooks. Their modules load with the stories, so it is unknown before the
+ * first one is drawn, as on an MDX page: the button is then for the canvas, whose docs pages follow it.
+ */
+let hasHooks: boolean | undefined;
 
 /** A story's `parameters.darkMode`: saves its themes and classes, and its `current` on a first visit. */
 export function syncParameters(api: API | undefined, params: DarkModeParameters): void {
@@ -86,7 +89,7 @@ function DarkModeTool(api: API): HTMLElement {
   const param = useParameter<unknown>('darkMode', {});
   const params: DarkModeParameters = isRecord(param) ? param : {};
   syncParameters(api, params);
-  if (hasHooks || params.stylePreview === true) {
+  if (hasHooks !== false || params.stylePreview === true) {
     const isDark = canvasMode() === 'dark';
     return toolButton({
       icon: isDark ? 'sun' : 'moon',
@@ -100,6 +103,8 @@ function DarkModeTool(api: API): HTMLElement {
     icon: dark ? 'sun' : 'moon',
     label: title,
     onClick: () => {
+      const { canvas: _, ...store } = readStore();
+      writeStore(store);
       updateMode(api);
       writeStore({ ...readStore(), userHasExplicitlySetTheTheme: true });
     },
@@ -157,11 +162,14 @@ addons.register(ADDON_ID, (api) => {
     value: readStore().canvas ?? '',
     choose: (value) => chooseCanvas(api, isMode(value) ? value : undefined),
   }));
-  api.on(FOLLOWS_EVENT, () => {
-    if (hasHooks) return;
-    hasHooks = true;
+  const learn = (value: boolean): void => {
+    if (hasHooks === value) return;
+    hasHooks = value;
     api.refresh();
-  });
+  };
+  api.on(FOLLOWS_EVENT, () => learn(true));
+  // The module of a story that uses them has announced itself before the story is drawn
+  api.on(STORY_RENDERED, () => learn(hasHooks ?? false));
   const rerender = (): void => {
     apply(api, currentMode());
   };

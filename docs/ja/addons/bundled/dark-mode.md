@@ -43,7 +43,7 @@ UI のモードは、ユーザーが設定ページで選んだもの、`current
 スタイルで背景色を付けていなければ、ストーリーの後ろのページも同じモードになります。
 
 ボタンでコンポーネントを切り替えるには、`stylePreview` を設定するか `useDarkMode()` を使います。どちらも使っていないカタログでは、
-ボタンはカタログの UI とドキュメントページを切り替えます。
+最初のストーリーを開いたあと、ボタンはカタログの UI とドキュメントページを切り替えます。それまではドキュメントページだけを切り替えます。
 
 **`storybook-dark-mode` との違い**: `storybook-dark-mode` のボタンは、いつも UI とストーリーを一緒に切り替えます。
 
@@ -85,4 +85,4 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 `UPDATE_DARK_MODE` を送ると、UI とストーリーのモードが切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も
 `DARK_MODE_EVENT_NAME` と `UPDATE_DARK_MODE_EVENT_NAME` としてエクスポートされています。
 
-<!-- translated from: a0c2afd84422 -->
+<!-- translated from: b54d73947e0f -->

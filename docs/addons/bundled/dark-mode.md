@@ -44,7 +44,8 @@ Docs pages have the colors of the theme you gave for their mode. The page behind
 `stylePreview` or `useDarkMode()` is light or dark with it, unless your styles color it.
 
 The button needs components that can change: set `stylePreview`, or use `useDarkMode()`. In a catalog
-with neither, it switches the catalog UI, and docs pages with it.
+with neither, it switches the catalog UI, and docs pages with it, from the first story you open. Until then it
+switches only docs pages.
 
 **Differs from `storybook-dark-mode`:** there, the button always switches the UI and the stories together.
 
