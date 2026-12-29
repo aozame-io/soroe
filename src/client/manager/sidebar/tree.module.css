@@ -1,6 +1,6 @@
 .tree {
   /* What a row really takes: rows out of view count as this high, and the list must not grow while it scrolls */
-  --row-h: 29px;
+  --row-h: 32px;
 }
 
 .node {
@@ -180,11 +180,11 @@
 
 /* room for the button left of the status icons */
 .node:has(> .status, > .statuses) + .row-menu-button {
-  right: calc(26px + var(--toggle-room));
+  right: calc(28px + var(--toggle-room));
 }
 
 .node:has(> .statuses) + .row-menu-button {
-  right: calc(42px + var(--toggle-room));
+  right: calc(46px + var(--toggle-room));
 }
 
 [role="treeitem"]:focus-visible > .row > .row-menu-button {

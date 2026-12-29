@@ -55,9 +55,9 @@ import { create } from '@soroe/soroe/theming';
 addons.setConfig({
   theme: create({
     base: 'light',
-    fontSize: 16,
+    fontSize: 18,
     spacing: 5,
-    controlHeight: 36,
+    controlHeight: 40,
     smallBorderRadius: 8,
     pillBorderRadius: 8,
   }),
@@ -66,13 +66,13 @@ addons.setConfig({
 
 | 変数                | 既定 | 使われる所                                                                                       |
 | ------------------- | ---- | ------------------------------------------------------------------------------------------------ |
-| `fontSize`          | 14   | ふつうの文字。小さい文字と大きい文字は、これとの比を保って変わります                             |
+| `fontSize`          | 16   | ふつうの文字。小さい文字と大きい文字は、これとの比を保って変わります                             |
 | `spacing`           | 4    | すき間と余白の単位。どのすき間も、この値の何倍かになっています                                   |
-| `controlHeight`     | 28   | ボタンと入力欄の高さ。書かないと `fontSize` に合わせて、文字 1 ピクセルにつき 2 ピクセル伸びます |
+| `controlHeight`     | 32   | ボタンと入力欄の高さ。書かないと `fontSize` に合わせて、文字 1 ピクセルにつき 2 ピクセル伸びます |
 | `smallBorderRadius` | 4    | 小さいものの角。メニューの行、タグ、コードなど                                                   |
 | `pillBorderRadius`  | 999  | ピル形のもの、スイッチ、バッジの角。`0` にすると四角になります                                   |
 
-スマートフォンとタブレットでは、テーマが無いときと同じく、ボタンと入力欄が 8 ピクセル高くなります。この 5 つが効くのはカタログの画面だけで、
+スマートフォンとタブレットでは、テーマが無いときと同じく、ボタンと入力欄が 4 ピクセル高くなります。この 5 つが効くのはカタログの画面だけで、
 ドキュメントページとストーリーの大きさは変わりません。
 
 **Storybook との違い**: Storybook のテーマには、大きさの変数がありません。この 5 つは Soroe だけのものです。
@@ -211,4 +211,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: 575623093252 -->
+<!-- translated from: abfc19b0244d -->

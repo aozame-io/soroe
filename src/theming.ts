@@ -52,13 +52,13 @@ export type ThemeVars = {
   gridCellSize?: number | undefined;
   /**
    * Sizes of the catalog UI, in px. Soroe's own (Storybook's theme has none); unset keeps the default.
-   * `fontSize` is the normal text (14): smaller and larger text keep their ratio to it, and controls
+   * `fontSize` is the normal text (16): smaller and larger text keep their ratio to it, and controls
    * grow with it unless `controlHeight` is set.
    */
   fontSize?: number | undefined;
   /** The step all gaps and paddings are multiples of (4). */
   spacing?: number | undefined;
-  /** Height of a button or field (28). The smaller and larger ones keep their distance to it. */
+  /** Height of a button or field (32). The smaller and larger ones keep their distance to it. */
   controlHeight?: number | undefined;
   /** Corners of small things: rows of menus, tags, code (4). */
   smallBorderRadius?: number | undefined;

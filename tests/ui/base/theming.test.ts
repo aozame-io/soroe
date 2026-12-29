@@ -99,9 +99,9 @@ describe('sizes of a theme', () => {
     const vars = themeSizeVars(
       create({
         base: 'light',
-        fontSize: 14,
+        fontSize: 16,
         spacing: 4,
-        controlHeight: 28,
+        controlHeight: 32,
         smallBorderRadius: 4,
         pillBorderRadius: 999,
       }),
@@ -113,11 +113,11 @@ describe('sizes of a theme', () => {
   });
 
   test('text keeps its ratios, and controls grow with it', () => {
-    const vars = themeSizeVars(create({ base: 'light', fontSize: 16 }));
-    expect(vars['--soroe-text-s']).toBe('14px');
-    expect(vars['--soroe-text-m']).toBe('16px');
-    expect(vars['--soroe-text-l']).toBe('18px');
-    expect(vars['--soroe-control-m']).toBe('32px');
+    const vars = themeSizeVars(create({ base: 'light', fontSize: 18 }));
+    expect(vars['--soroe-text-s']).toBe('16px');
+    expect(vars['--soroe-text-m']).toBe('18px');
+    expect(vars['--soroe-text-l']).toBe('20px');
+    expect(vars['--soroe-control-m']).toBe('36px');
     expect(vars['--soroe-space-m']).toBeUndefined();
   });
 
@@ -134,7 +134,7 @@ describe('sizes of a theme', () => {
 
   test('where the finger is the pointer, controls keep their extra height', () => {
     const touch = touchTokens();
-    const vars = themeSizeVars(create({ base: 'light', controlHeight: 28 }), true);
+    const vars = themeSizeVars(create({ base: 'light', controlHeight: 32 }), true);
     Object.entries(vars).forEach(([name, value]) => {
       expect([name, touch.get(name)]).toEqual([name, value]);
     });

@@ -84,13 +84,12 @@ test.describe('settings', () => {
   });
 
   test('should open the story file in the editor on the dev server only', async ({ catalog }) => {
-    const tool = catalog.page.getByRole('button', { name: /^Open in editor/u });
     if (catalog.mode !== 'dev') {
-      await expect(tool).toHaveCount(0);
+      await expect(catalog.tool('Open in editor')).toHaveCount(0);
       return;
     }
     const response = catalog.page.waitForResponse('**/__soroe/open-in-editor');
-    await tool.click();
+    await catalog.useTool('Open in editor');
     const res = await response;
     expect(res.request().postDataJSON()).toEqual({
       file: './src/components/Button.stories.tsx',

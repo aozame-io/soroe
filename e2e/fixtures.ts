@@ -142,7 +142,7 @@ export class CatalogPage {
 
   /** 入りきらない道具が入っている「…」のボタン。 */
   moreTools(): Locator {
-    return this.toolbar().getByRole('button', { name: 'More tools' });
+    return this.toolbar().locator('[data-more-tools]'); // 名前は画面の言語で変わる
   }
 
   /** ツールバーのボタンを押す。「…」の中にあれば、先に開く。 */

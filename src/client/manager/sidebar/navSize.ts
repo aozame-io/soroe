@@ -12,10 +12,10 @@ import s from '../shell.module.css';
 export const MIN_NAV = 240;
 const MIN_CONTENT = 100;
 /** In a slim window: the toolbar and the settings pages still fit (shell.module.css too). */
-const MIN_SLIM_CONTENT = 164;
+const MIN_SLIM_CONTENT = 180;
 const MIN_BOTTOM_PANEL = 360;
-/** Same as `--sidebar-w` in styles.css. */
-export const DEFAULT_NAV = 300;
+/** Same as `--sidebar-w` in shell.module.css. */
+export const DEFAULT_NAV = 330;
 
 let width = DEFAULT_NAV;
 

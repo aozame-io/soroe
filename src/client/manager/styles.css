@@ -47,7 +47,8 @@ kbd {
 /* Safari on phones and tablets zooms the page into a field with smaller text, and stays there */
 @media (pointer: coarse) {
   :root:root :is(input, select, textarea) {
-    font-size: var(--soroe-text-l);
+    /* stylelint-disable-next-line soroe/token-values -- 16px is the limit of Safari, whatever size a theme sets */
+    font-size: max(16px, var(--soroe-text-m));
   }
 }
 

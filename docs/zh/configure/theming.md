@@ -50,9 +50,9 @@ import { create } from '@soroe/soroe/theming';
 addons.setConfig({
   theme: create({
     base: 'light',
-    fontSize: 16,
+    fontSize: 18,
     spacing: 5,
-    controlHeight: 36,
+    controlHeight: 40,
     smallBorderRadius: 8,
     pillBorderRadius: 8,
   }),
@@ -61,13 +61,13 @@ addons.setConfig({
 
 | 变量                | 默认值 | 用途                                                                       |
 | ------------------- | ------ | -------------------------------------------------------------------------- |
-| `fontSize`          | 14     | 普通文字。较小和较大的文字按与它的比例变化                                 |
+| `fontSize`          | 16     | 普通文字。较小和较大的文字按与它的比例变化                                 |
 | `spacing`           | 4      | 间距的步长，所有间隙和内边距都是它的倍数                                   |
-| `controlHeight`     | 28     | 按钮和输入框的高度。不设置时随 `fontSize` 变化：文字每大 1 像素，高 2 像素 |
+| `controlHeight`     | 32     | 按钮和输入框的高度。不设置时随 `fontSize` 变化：文字每大 1 像素，高 2 像素 |
 | `smallBorderRadius` | 4      | 小部件的圆角：菜单的行、标签、代码                                         |
 | `pillBorderRadius`  | 999    | 胶囊形部件、开关和徽章的圆角。设为 `0` 则变成方角                          |
 
-在手机和平板上，按钮和输入框仍然高出 8 像素，与没有主题时一样。这些尺寸只用于目录界面：文档页面和你的故事保持各自的尺寸。
+在手机和平板上，按钮和输入框仍然高出 4 像素，与没有主题时一样。这些尺寸只用于目录界面：文档页面和你的故事保持各自的尺寸。
 
 **与 Storybook 的区别**：Storybook 的主题没有尺寸变量。这五个是 Soroe 自己的。
 
@@ -193,4 +193,4 @@ addons.setConfig({
 [十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: 575623093252 -->
+<!-- translated from: abfc19b0244d -->

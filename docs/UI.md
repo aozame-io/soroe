@@ -10,14 +10,15 @@ Soroe の画面（マネージャーとプレビュー）の部品・アイコ�
 3. Najimu に無い、または直したいときは Najimu に頼む。待つあいだの一時しのぎは Soroe 側に置き、直った版が出たら消す
 4. アイコンの絵は `#ui/drawings`。どの絵が「ストーリー」や「ドキュメント」かは `src/client/icons.ts` が決める
 
-束ねるときに変えることは 4 つある（理由は `scripts/vendor/najimu.ts`）。
+束ねるときに変えることは 5 つある（理由は `scripts/vendor/najimu.ts`）。
 
 - 名前の `najimu` を `soroe` に替える（`--soroe-*`・`.soroe-button`・`data-soroe-theme`）。ストーリーが別の版の Najimu を使っていても、
   プレビューの中でぶつからない
 - `@layer` を外す。レイヤーの中の CSS は、ストーリーの `button { … }` に必ず負ける
 - Preact は、Soroe が持つもの（`vendor/preact.js`）を使う
 - ライトの背景・枠・文字の色を、Soroe の灰色（`scripts/vendor/palette.css`）に替える。白いストーリーと、まわりの画面を見分けるため。
-  ダークと、ほかのトークンは Najimu のまま
+  ダークは Najimu のまま
+- 文字・アイコン・ボタンと入力欄の高さを、Soroe の大きさ（`scripts/vendor/sizes.css`。本文 16px、補足 14px）に替える
 
 ## 決まり
 
@@ -46,7 +47,7 @@ Soroe の画面（マネージャーとプレビュー）の部品・アイコ�
 - 読む文字と背景の明るさの比は 7:1 以上。`--soroe-accent` の文字だけは 4.5:1 以上。ライトとダークの両方で … **Najimu の試験**。
   Soroe の灰色の上では `tests/ui/base/palette.test.ts`
 - 入力欄の枠・スイッチ・フォーカスの線は、まわりと 3:1 以上の差を付ける … **Najimu の試験**
-- 12px より小さい文字を使わない … **Najimu の試験**
+- 12px より小さい文字を使わない（いちばん小さい `--soroe-text-s` は 14px） … **Najimu の試験**
 - 書体は `--soroe-font`・`--soroe-font-mono` で指定する。英字は同梱の Geist、日本語と中国語は端末のフォント … **Stylelint**
 - 太さは 400 と 600 の 2 つ。英字の 700 は漢字より重く見える … **レビュー**
 - 薄く見せたいときは `--soroe-text-muted`。`opacity` は使えない状態（disabled）だけ … **レビュー**
