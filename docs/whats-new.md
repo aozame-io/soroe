@@ -45,6 +45,7 @@ Fixed:
 - Angular: a published catalog leaves out Angular's checks for development (`ngDevMode`), as Storybook does. They stopped some stories
   that Storybook shows, such as one with `RouterModule.forRoot()` in its module metadata
 - Angular: `play` starts after the router has shown its first page
+- Angular with zone.js: what a component changes after an `await` is shown. The screen stayed as it was before
 
 ## 0.1.0-beta.2
 

@@ -177,19 +177,6 @@
   border-radius: var(--soroe-radius-m);
 }
 
-.review-files p {
-  margin: var(--soroe-space-m) 0 var(--soroe-space-xs);
-}
-
-.review-files ul {
-  padding-inline-start: var(--soroe-space-xl);
-  margin: 0;
-}
-
-.review-files code {
-  overflow-wrap: anywhere;
-}
-
 .review-collection {
   padding: var(--soroe-space-l);
   background: var(--soroe-surface);
@@ -233,7 +220,6 @@
 }
 
 .review-collection.is-collapsed .review-grid,
-.review-collection.is-collapsed .review-rows,
 .review-collection.is-collapsed .review-rationale {
   display: none;
 }

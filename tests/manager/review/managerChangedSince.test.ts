@@ -1,4 +1,4 @@
-/** The review page of a catalog with several points to compare with: the list is of the chosen one. */
+/** The changes in a catalog with several points to compare with: they are those since the chosen one. */
 import { beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../dom';
@@ -43,12 +43,26 @@ beforeAll(async () => {
       return Response.json(LISTS[file]);
     },
   });
-  await waitFor(() => $$('.soroe-review-card').length > 0);
+  await waitFor(() => $('.soroe-grid h1').textContent.startsWith('Changed'));
+  await chooseStories();
 });
 
-const texts = (sel: string): (string | null)[] => $$(sel).map((e) => e.textContent);
+/** A cell for each story, instead of one for each component. */
+async function chooseStories(): Promise<void> {
+  $$('.soroe-grid-choices label')
+    .find((l) => l.textContent === 'Stories')
+    ?.querySelector('input')
+    ?.click();
+  await flush();
+}
+const cells = (): string[] =>
+  $$('.soroe-grid-cell').map(
+    (cell) =>
+      `${cell.querySelector('a')?.textContent ?? ''}: ${cell.querySelector('.soroe-grid-change')?.textContent ?? ''}`,
+  );
+const since = (): string => $('.soroe-since').textContent;
 const points = (): HTMLElement => {
-  const found = $$('.soroe-review button').find(
+  const found = $$('.soroe-grid button').find(
     (b) => b.getAttribute('aria-label')?.startsWith('Compare with') === true,
   );
   if (found === undefined) throw new Error('no list of points');
@@ -62,57 +76,50 @@ const choose = async (value: string): Promise<void> => {
     ?.click();
   await flush();
 };
-/** The stories the sidebar marks as changed. */
-const marked = (): string => $('.soroe-review-entry').textContent.replace('List of changes · ', '');
 
 test('opens with the list of the first point, and loads no other', () => {
-  expect($('.soroe-review-summary').textContent).toContain('What changed since origin/main.');
-  expect(texts('.soroe-review-collection h2')).toEqual(['Modified stories']);
+  expect(since()).toContain('What changed since origin/main.');
+  expect(cells()).toEqual(['Primary: Modified']);
   expect(points().getAttribute('aria-label')).toBe('Compare with: main');
   expect(asked).toEqual(['review.json']);
-  expect(marked()).toBe('1');
 });
 
 test('another point shows what changed since it, and is named in the address', async () => {
   await choose('v1-0');
-  await waitFor(() => $('.soroe-review-summary').textContent.includes('v1.0'));
-  expect($('.soroe-review-summary').textContent).toContain('What changed since v1.0.');
-  expect(texts('.soroe-review-collection h2')).toEqual(['New stories', 'Modified stories']);
-  expect($$('.soroe-review-card')).toHaveLength(3);
+  await waitFor(() => since().includes('since v1.0'));
+  expect(cells()).toEqual(['Primary: Modified', 'Secondary: Modified', 'Basic: New']);
   expect(asked).toEqual(['review.json', 'review-v1-0.json']);
   expect(location.search).toContain('compareWith=v1-0');
-  expect(marked()).toBe('3');
 });
 
 test('going back from a story keeps the point, and another one can be chosen', async () => {
-  $$('.soroe-review-card')[0]?.click();
+  $('.soroe-grid-name').click();
   await flush();
   expect(location.search).toContain('compareWith=v1-0');
   expect(location.search).toContain('compare=');
   $('.soroe-review-back').click();
   await flush();
-  expect($('.soroe-review-meta').textContent).toBe('Showing 3 stories for quick review');
+  expect(cells()).toHaveLength(3);
   await choose('main');
-  await waitFor(() => $('.soroe-review-summary').textContent.includes('origin/main'));
-  expect($('.soroe-review-meta').textContent).toBe('Showing 1 story for quick review');
+  await waitFor(() => since().includes('since origin/main'));
+  expect(cells()).toHaveLength(1);
   expect(location.search).not.toContain('compareWith');
-  expect(marked()).toBe('1');
 });
 
 test('a point without a list says so and how to get one, instead of the changes since another point', async () => {
   await choose('old');
   await flush();
-  expect($('.soroe-review-summary').textContent).toBe(
+  expect(since()).toContain(
     'No list of changed stories was built for “old”. To get one, give the catalog the git ref it was built from: ref in compare, or one more --review.',
   );
-  expect($$('.soroe-review-card')).toHaveLength(0);
-  expect(marked()).toBe('List of changes');
+  expect(cells()).toEqual([]);
+  // What the page says is enough
+  expect($('.soroe-grid').textContent).not.toContain('No stories to show');
   expect(points().getAttribute('aria-label')).toBe('Compare with: old');
   // The other points are still a choice away
   await choose('v1-0');
   await flush();
-  expect($$('.soroe-review-card')).toHaveLength(3);
-  expect(marked()).toBe('3');
+  expect(cells()).toHaveLength(3);
   // Each file was asked for once
   expect(asked).toEqual(['review.json', 'review-v1-0.json']);
 });

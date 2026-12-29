@@ -18,6 +18,7 @@
  * - decorators are compiled the way Angular expects (`experimentalDecorators`), whatever the
  *   project's tsconfig says, and the types of constructor parameters are kept for dependency
  *   injection (angular/ctorParameters.ts);
+ * - with zone.js, `async` functions become ones it can follow (angular/zoneAsync.ts);
  * - components and directives get their docgen (angular/docgen.ts).
  *
  * Where the project's tsconfig sets `emitDecoratorMetadata`, the files with other decorators are
@@ -31,6 +32,7 @@ import { withoutBrandFields } from '../angular/brandFields';
 import { angularDocgen } from '../angular/docgen';
 import { jitSource, RESOURCE } from '../angular/jit';
 import { angularProject, emitsMetadata } from '../angular/project';
+import { asIs, hasAsync, lowerAsync } from '../angular/zoneAsync';
 import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
 import { setupSingleCopy } from '../bundler/singleCopy';
 import { hotStory } from '../indexer/storyHot';
@@ -87,7 +89,10 @@ export function compileAngular(
 export function setupAngular(build: PluginBuilder): void {
   const root = pluginRoot(build);
   const dev = isDevServer(build);
-  const { includePaths } = angularProject(root);
+  const { includePaths, zone, polyfills } = angularProject(root);
+  // A polyfill of the project is, as a rule, the file that imports zone.js
+  const zoned = zone || polyfills.length > 0;
+  const lowering = zoned ? lowerAsync(root) : Promise.resolve(asIs);
   const metadata = emitsMetadata(root);
   if (includePaths.length > 0) setSassOptions(root, { loadPaths: includePaths });
 
@@ -95,10 +100,12 @@ export function setupAngular(build: PluginBuilder): void {
     if (path.includes('/node_modules/')) return undefined;
     const written = await Bun.file(path).text();
     const source = withoutBrandFields(written);
+    const lower = await lowering;
+    const rewritten = source !== written || (zoned && hasAsync(source));
     if (!DECORATED.test(source)) {
-      if (source === written && (!metadata || !ANY_DECORATOR.test(source))) return undefined;
+      if (!rewritten && (!metadata || !ANY_DECORATOR.test(source))) return undefined;
       // oxlint-disable-next-line node/no-sync -- 型を外すだけ
-      const contents = hotStory(transpiler.transformSync(source), path, source);
+      const contents = hotStory(lower(transpiler.transformSync(source)), path, source);
       return { contents, loader: 'ts' };
     }
     // The dev server gets each template and style as a module of its own, which is written anew
@@ -113,7 +120,7 @@ export function setupAngular(build: PluginBuilder): void {
       );
     }
     return {
-      contents: hotStory(compileAngular(source, path, specifiers), path, source),
+      contents: hotStory(lower(compileAngular(source, path, specifiers)), path, source),
       // no types are left, but Bun lets `export { SomeInterface } from './a'` pass only in TypeScript
       loader: 'ts',
     };

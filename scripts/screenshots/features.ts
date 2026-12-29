@@ -38,6 +38,14 @@ export const FEATURES: Feature[] = [
   },
   { name: 'grid', query: 'path=/grid/', preview: false },
   {
+    name: 'grid-list',
+    query: 'path=/grid/',
+    preview: false,
+    async act({ page, t }) {
+      await page.getByRole('radio', { name: t('List') }).check({ force: true });
+    },
+  },
+  {
     name: 'composition',
     query: story('vue_components-button--primary'),
     async act({ page }) {

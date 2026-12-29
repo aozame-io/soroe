@@ -9,7 +9,7 @@ import type {
 import type { API } from '../../src/manager';
 import { flush, openList, setupDom, toolSelectOf, waitFor } from '../dom';
 
-setupDom();
+setupDom('<div id="app"></div>');
 
 let globals: Record<string, unknown> = {};
 let storyGlobals: Record<string, unknown> = {};
@@ -38,6 +38,13 @@ const api = {
   on: (event: string, fn: (value?: unknown) => void) => {
     listeners[event] = fn;
   },
+  emit: () => undefined,
+  refresh: () => undefined,
+  getIsPanelShown: () => true,
+  togglePanel: () => undefined,
+  getSelectedPanel: () => 'controls',
+  setSelectedPanel: () => undefined,
+  togglePanelPosition: () => undefined,
 } as unknown as API;
 
 let registry: { visiblePanels: typeof visiblePanels; visibleTools: typeof visibleTools };

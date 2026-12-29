@@ -1,10 +1,29 @@
 // oxlint-disable max-lines -- 1 行 1 文言の辞書
 /** Japanese texts of the catalog UI, by the English text. This is also the list of every message (`MessageKey`). */
 export const ja = {
+  Apply: '反映',
+  'Back to the element': '要素に戻る',
+  'Changes copied': '変更をコピーしました',
+  'Click to keep this element': 'クリックでこの要素に固定',
   'Compare before and after': '変更前後を比較',
   'Compare with': '比較元',
   Before: '変更前',
   After: '変更後',
+  'Copy the changes': '変更をコピー',
+  'Edit the HTML of {name}': '{name} の HTML を編集',
+  Editing: '編集中',
+  'Editing: {n} changes. Show them.': '編集中: 変更 {n} 件。クリックで表示',
+  Elements: '要素',
+  'HTML of the story': 'ストーリーの HTML',
+  'Inherited from {name}': '{name} から継承',
+  'Inherited styles': '継承したスタイル',
+  'Nothing is written to your files.': 'ファイルには書き込みません。',
+  'Point at an element': '要素を選ぶ',
+  'Point at an element in the story, or choose a line of the HTML, to see its styles.':
+    'ストーリーの要素を指すか HTML の行を選ぶと、スタイルが表示されます。',
+  'Point at another element': '別の要素を選ぶ',
+  Property: 'プロパティ',
+  'Show the changes': '変更を見る',
   Slider: 'スライダー',
   'Side by side': '並べる',
   Difference: '差分',
@@ -18,6 +37,9 @@ export const ja = {
   'The list of stories could not be loaded.': 'ストーリーの一覧を読み込めませんでした。',
   'Loading “{title}”…': '「{title}」を読み込み中…',
   'Could not load “{title}” from {url}.': '「{title}」を {url} から読み込めませんでした。',
+  'Undo the change of {name}': '{name} の変更を戻す',
+  '{n} change': '変更 {n} 件',
+  '{n} changes': '変更 {n} 件',
   '“{title}” was built with a newer Soroe than this catalog, so it may not follow everything you change here.':
     '「{title}」はこのカタログより新しい Soroe で作られています。ここでの変更の一部が反映されないことがあります。',
   '“{title}” may still show its own value of {args}: an address cannot carry every value to another site.':
@@ -546,8 +568,7 @@ export const ja = {
   'Changed only': '変わったものだけ',
   'Stories in the sidebar': 'サイドバーに出すストーリー',
   'Compare mode': '比較モード',
-  'List of changes': '変わったものの一覧',
-  'Back to the list': '一覧に戻る',
+  'See all changes': '変わったものを並べて見る',
   'Stop comparing': '比較をやめる',
   'Only the stories of this catalog can be compared. Choose one in the sidebar.':
     '比較できるのは、このカタログのストーリーだけです。サイドバーから選んでください。',
@@ -560,24 +581,15 @@ export const ja = {
   Deleted: '削除',
   'Open the page': 'ページを開く',
   'Docs pages': 'ドキュメントページ',
-  'Their text changed. Open one to see the lines that were added and removed.':
-    '文章が変わりました。開くと、追加した行と削除した行が見られます。',
+  'Changed components': '変わったコンポーネント',
   'Changed stories': '変わったストーリー',
   'Every story uses these changed files, so look through the others too:':
     '次のファイルはすべてのストーリーに関わります。ほかのストーリーも確認してください:',
-  'Look through the stories that changed': '変わったストーリーを順に見る',
-  'Modified stories': '変更されたストーリー',
-  'New stories': '新しいストーリー',
   'No list of changed stories was built for “{title}”. To get one, give the catalog the git ref it was built from: `ref` in `compare`, or one more `--review`.':
     '「{title}」には、変わったストーリーの一覧がビルドされていません。一覧を出すには、このカタログをビルドした git の ref を指定します。`compare` の `ref` に書くか、`--review` をもう 1 つ足してください。',
   'No story changed since `{ref}`.': '`{ref}` から変わったストーリーはありません。',
   'No story uses these changed files:':
     '変更された次のファイルは、どのストーリーでも使われていません:',
-  'Related stories': '関係するストーリー',
-  'Their component, its styles or the story file changed.':
-    'コンポーネントかそのスタイル、またはストーリーのファイルが変わりました。',
-  'Their story files were added.': 'ストーリーのファイルが追加されました。',
-  'They use something that changed.': '変わったものを使っています。',
   'What changed since `{ref}`.': '`{ref}` からの変更です。',
   'All components': 'すべてのコンポーネント',
   'All stories': 'すべてのストーリー',
@@ -586,6 +598,9 @@ export const ja = {
   'No group': 'グループなし',
   'Filter by name': '名前で絞り込み',
   Show: '表示するもの',
+  View: '並べ方',
+  Cards: 'カード',
+  List: 'リスト',
   Components: 'コンポーネント',
   Size: '大きさ',
   Small: '小',

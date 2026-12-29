@@ -154,6 +154,9 @@ Without zone.js on the page, stories run with zoneless change detection. As in S
 with a target of `@storybook/angular` gets zone.js in Angular 20 even when `polyfills` does not list
 it, and `experimentalZoneless` turns that on or off.
 
+zone.js cannot follow the `await` of the browser. As Angular's CLI does, Soroe rewrites the `async` functions of
+your project in that case, with the TypeScript installed there. Those of packages stay as they are.
+
 ## Args table
 
 The [args table](../../writing-docs/autodocs.md#docgen) and the controls are read from the

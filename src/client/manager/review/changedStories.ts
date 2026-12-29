@@ -1,29 +1,13 @@
 /**
  * The stories that a branch changed, in a catalog built with `soroe build --review <ref>`: the list the
- * build wrote (src/review/changed.ts) as a review.
+ * build wrote (src/review/changed.ts).
  */
 import { readBody } from '../../../model/read';
-import { ChangedStories, type ChangedDoc } from '../../../options/reviews';
+import { ChangedStories } from '../../../options/reviews';
 import { t } from '../../i18n';
 import { config } from '../state';
 import type { ChangeValues } from './changes';
 import { source, sources } from './compareSource';
-
-/** A review as the page shows it. */
-export type Review = {
-  title: string;
-  description: string;
-  collections: {
-    title: string;
-    rationale: string;
-    /** The pages of the catalog in it: stories, or docs pages when it has `docs`. */
-    storyIds: string[];
-    /** The group is of docs pages, also of deleted ones, which have no page to open. */
-    docs?: ChangedDoc[];
-  }[];
-  createdAt?: number | undefined;
-  stale?: boolean | undefined;
-};
 
 /** What a point to compare with shows when the build wrote no list for it: nothing, not another point's changes. */
 export const NO_LIST = {
@@ -48,8 +32,8 @@ async function loadChangedStories(file: string): Promise<ChangedStories | undefi
   }
 }
 
-/** The lists of a catalog built with `--review`, by their file. `null`: on its way, or missing. */
-const lists = new Map<string, ChangedStories | null>();
+/** The lists of a catalog built with `--review`, by their file. */
+const lists = new Map<string, ChangedStories | 'loading' | 'missing'>();
 
 /**
  * The list of the catalog that is chosen to compare with: `review.json` for the first one, and `null`
@@ -65,58 +49,35 @@ export function listFile(): string | null | undefined {
 export function changedNow(): ChosenList | undefined {
   const file = listFile();
   if (file === null) return NO_LIST;
-  return file === undefined ? undefined : (lists.get(file) ?? undefined);
+  const found = file === undefined ? undefined : lists.get(file);
+  return typeof found === 'object' ? found : undefined;
+}
+
+/** The chosen point has a list that is not here yet. */
+export function isListLoading(): boolean {
+  const file = listFile();
+  return typeof file === 'string' && (lists.get(file) ?? 'loading') === 'loading';
 }
 
 /** Loads a list when it is first asked for. */
 export async function loadList(file: string | null): Promise<void> {
   if (file === null || lists.has(file)) return;
-  lists.set(file, null);
-  lists.set(file, (await loadChangedStories(file)) ?? null);
+  lists.set(file, 'loading');
+  lists.set(file, (await loadChangedStories(file)) ?? 'missing');
 }
 
-/** The list in the UI's language, with the stories that changed the most first. `point` is what the UI calls the catalog it compares with. */
-export function reviewOf(list: ChosenList, point: string): Review {
-  const title = t('Changed stories');
-  if (list === NO_LIST) {
-    const description = t(
+/** What the list is of, or why there is none, in the UI's language. `point` is what the UI calls the catalog it compares with. */
+export function sinceWhen(list: ChosenList, point: string): string {
+  if (list === NO_LIST)
+    return t(
       'No list of changed stories was built for “{title}”. To get one, give the catalog the git ref it was built from: `ref` in `compare`, or one more `--review`.',
       { title: point },
     );
-    return { title, description, collections: [] };
-  }
-  const collections = [
-    {
-      title: t('New stories'),
-      rationale: t('Their story files were added.'),
-      storyIds: list.new,
-    },
-    {
-      title: t('Modified stories'),
-      rationale: t('Their component, its styles or the story file changed.'),
-      storyIds: list.modified,
-    },
-    {
-      title: t('Docs pages'),
-      rationale: t('Their text changed. Open one to see the lines that were added and removed.'),
-      storyIds: list.docs.flatMap((d) => (d.status === 'deleted' ? [] : [d.id])),
-      docs: list.docs,
-    },
-    {
-      title: t('Related stories'),
-      rationale: t('They use something that changed.'),
-      storyIds: list.affected,
-    },
-  ].filter((c) => (c.docs ?? c.storyIds).length > 0);
+  const count = list.new.length + list.modified.length + list.affected.length + list.docs.length;
   const since = { ref: list.since };
-  return {
-    title,
-    description:
-      collections.length === 0
-        ? t('No story changed since `{ref}`.', since)
-        : t('What changed since `{ref}`.', since),
-    collections,
-  };
+  return count === 0
+    ? t('No story changed since `{ref}`.', since)
+    : t('What changed since `{ref}`.', since);
 }
 
 const pagesOf = (list: ChosenList, status: 'modified' | 'new'): string[] =>
@@ -132,4 +93,14 @@ export function changesOf(list: ChosenList): ChangeValues {
     ...values('modified', [...list.modified, ...pagesOf(list, 'modified')]),
     ...values('new', [...list.new, ...pagesOf(list, 'new')]),
   };
+}
+
+/** `ids`, the order of the sidebar, without what did not change, and with what changed the most first. */
+export function inOrder(list: ChosenList, ids: readonly string[]): string[] {
+  const groups = [
+    [...list.modified, ...pagesOf(list, 'modified')],
+    [...list.new, ...pagesOf(list, 'new')],
+    list.affected,
+  ].map((group) => new Set<string>(group));
+  return groups.flatMap((group) => ids.filter((id) => group.has(id)));
 }

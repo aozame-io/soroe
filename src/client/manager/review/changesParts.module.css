@@ -1,0 +1,60 @@
+/* What changed, on the grid page (./changesParts.tsx) */
+.notes {
+  display: grid;
+  gap: var(--soroe-space-s);
+  padding: var(--soroe-space-m) var(--soroe-space-xl) 0;
+}
+
+.notes:empty {
+  display: none;
+}
+
+.since {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s) var(--soroe-space-m);
+  align-items: center;
+  margin: 0;
+  color: var(--soroe-text-muted);
+}
+
+.files {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  background: var(--soroe-accent-soft);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.files p {
+  margin: 0 0 var(--soroe-space-xs);
+}
+
+.files ul {
+  padding-inline-start: var(--soroe-space-xl);
+  margin: 0;
+}
+
+.files code {
+  overflow-wrap: anywhere;
+}
+
+.pages {
+  padding: 0 var(--soroe-space-xl) var(--soroe-space-3xl);
+}
+
+.pages h2 {
+  margin: 0 0 var(--soroe-space-s);
+  font-size: var(--soroe-text-m);
+}
+
+.pages h2 span {
+  font-weight: var(--soroe-weight-normal);
+  color: var(--soroe-text-muted);
+}
+
+@container (width < 600px) {
+  .notes,
+  .pages {
+    padding-inline: var(--soroe-space-m);
+  }
+}

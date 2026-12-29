@@ -144,6 +144,9 @@ export default meta;
 页面上没有 zone.js 时，故事以无 zone 的变更检测运行。与 Storybook 一样，带有 `@storybook/angular` 目标的项目在 Angular 20 中，
 即使 `polyfills` 没有列出 zone.js 也会加载它；可以用 `experimentalZoneless` 更改是否加载。
 
+zone.js 无法跟踪浏览器原生的 `await`。因此使用 zone.js 时，Soroe 会像 Angular CLI 一样，用项目中安装的 TypeScript 改写项目的 `async` 函数。
+包中的 `async` 函数保持不变。
+
 ## 参数表 {#args-table}
 
 [参数表](../../writing-docs/autodocs.md#docgen)和控件从组件的源码读取：输入、输出、属性、方法和查询，按 Storybook 显示的分区排列，
@@ -195,4 +198,4 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   非可选成员都标为必填。
 - 私有和受保护的成员以及生命周期钩子（`ngOnInit` 等）不出现在参数表中。
 
-<!-- translated from: 4c9845d2b3c4 -->
+<!-- translated from: df4e37308e0e -->

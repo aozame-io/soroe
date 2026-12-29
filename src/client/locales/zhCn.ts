@@ -3,6 +3,25 @@
 import type { Messages } from './ja';
 
 export const zhCn: Messages = {
+  Apply: '应用',
+  'Back to the element': '返回元素',
+  'Changes copied': '已复制更改',
+  'Click to keep this element': '点击以固定此元素',
+  'Copy the changes': '复制更改',
+  'Edit the HTML of {name}': '编辑 {name} 的 HTML',
+  Editing: '编辑中',
+  'Editing: {n} changes. Show them.': '编辑中：{n} 处更改。点击查看',
+  Elements: '元素',
+  'HTML of the story': '故事的 HTML',
+  'Inherited from {name}': '继承自 {name}',
+  'Inherited styles': '继承的样式',
+  'Nothing is written to your files.': '不会写入您的文件。',
+  'Point at an element': '选取元素',
+  'Point at an element in the story, or choose a line of the HTML, to see its styles.':
+    '指向故事中的元素，或选择一行 HTML，即可查看其样式。',
+  'Point at another element': '选取其他元素',
+  Property: '属性',
+  'Show the changes': '查看更改',
   'Compare before and after': '比较更改前后',
   'Compare with': '比较基准',
   Before: '更改前',
@@ -19,6 +38,9 @@ export const zhCn: Messages = {
   'The list of stories could not be loaded.': '无法加载故事列表。',
   'Loading “{title}”…': '正在加载“{title}”…',
   'Could not load “{title}” from {url}.': '无法从 {url} 加载“{title}”。',
+  'Undo the change of {name}': '撤销对 {name} 的更改',
+  '{n} change': '{n} 处更改',
+  '{n} changes': '{n} 处更改',
   '“{title}” was built with a newer Soroe than this catalog, so it may not follow everything you change here.':
     '“{title}”由比本目录更新的 Soroe 构建，此处的部分更改可能不会反映到其中。',
   '“{title}” may still show its own value of {args}: an address cannot carry every value to another site.':
@@ -534,8 +556,7 @@ export const zhCn: Messages = {
   'Changed only': '仅更改的',
   'Stories in the sidebar': '侧边栏中的故事',
   'Compare mode': '比较模式',
-  'List of changes': '更改列表',
-  'Back to the list': '返回列表',
+  'See all changes': '并排查看所有更改',
   'Stop comparing': '退出比较',
   'Only the stories of this catalog can be compared. Choose one in the sidebar.':
     '只能比较此目录中的故事。请在侧边栏中选择一个。',
@@ -548,23 +569,14 @@ export const zhCn: Messages = {
   Deleted: '已删除',
   'Open the page': '打开页面',
   'Docs pages': '文档页面',
-  'Their text changed. Open one to see the lines that were added and removed.':
-    '文本已更改。展开即可查看添加和删除的行。',
+  'Changed components': '更改的组件',
   'Changed stories': '更改的故事',
   'Every story uses these changed files, so look through the others too:':
     '所有故事都使用这些已更改的文件，请也查看其他故事：',
-  'Look through the stories that changed': '逐个查看更改的故事',
-  'Modified stories': '修改的故事',
-  'New stories': '新增的故事',
   'No list of changed stories was built for “{title}”. To get one, give the catalog the git ref it was built from: `ref` in `compare`, or one more `--review`.':
     '没有为“{title}”构建更改的故事列表。要得到列表，请指明构建该目录的 git ref：写在 `compare` 的 `ref` 中，或再加一个 `--review`。',
   'No story changed since `{ref}`.': '自 `{ref}` 以来没有故事发生更改。',
   'No story uses these changed files:': '没有故事使用这些已更改的文件：',
-  'Related stories': '相关的故事',
-  'Their component, its styles or the story file changed.':
-    '组件、组件的样式或故事文件发生了更改。',
-  'Their story files were added.': '新增了故事文件。',
-  'They use something that changed.': '它们使用了发生更改的内容。',
   'What changed since `{ref}`.': '自 `{ref}` 以来的更改。',
   'All components': '所有组件',
   'All stories': '所有故事',
@@ -573,6 +585,9 @@ export const zhCn: Messages = {
   'No group': '无分组',
   'Filter by name': '按名称筛选',
   Show: '显示内容',
+  View: '视图',
+  Cards: '卡片',
+  List: '列表',
   Components: '组件',
   Size: '大小',
   Small: '小',

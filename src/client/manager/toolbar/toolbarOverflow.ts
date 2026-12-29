@@ -9,6 +9,8 @@ import { kindOf } from './toolbarGroups';
 
 /** Which tools stay in the row longest. Those of the project and of addons not named here come at `null`. */
 const STAY = [
+  // Says that the story is not as the source has it
+  'soroe/devtools/edits',
   'storybook/viewport',
   'global:theme',
   'storybook/themes/tool',
