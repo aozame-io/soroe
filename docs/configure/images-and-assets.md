@@ -55,12 +55,33 @@ A plain entry is served from the root on the dev server and copied into the buil
 
 A `{ from, to }` entry is mounted under `to`, so `brand/logo.svg` is `/brand/logo.svg`:
 
-```svg file=brand/logo.svg
+```svg file=brand/logo.svg project=main,favicon
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" /></svg>
 ```
 
 When two folders have the same file, the one listed first wins. A listed folder that does not exist
 stops the build with an error.
+
+## The browser tab's icon
+
+A `favicon.svg` or `favicon.ico` in a folder served at the root, such as `public/`, is the icon of the catalog's
+browser tab, as in Storybook. To use another image, name it with `favicon`: the address of a file in `staticDirs`, or a
+`data:` or `https:` address.
+
+```ts file=soroe.config.ts project=favicon
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  staticDirs: [{ from: './brand', to: '/brand' }],
+  favicon: './brand/logo.svg',
+});
+```
+
+An icon in `managerHead` replaces both. Without any of them the tab shows Soroe's icon, or the
+[theme's](./theming.md) `brandImage` when that is about as wide as it is high.
+
+Set the icon in one of these ways rather than from a script in `.soroe/manager.ts`: the icon is then part of the page
+from the start. Safari looks for it only once, while the page loads.
 
 ## Adding tags to the canvas `<head>`
 
@@ -83,6 +104,6 @@ import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   previewBody: (body) => `${body}<div id="portal-root"></div>`,
-  managerHead: (head) => `${head}<link rel="icon" href="/favicon.svg" />`,
+  managerHead: (head) => `${head}<link rel="stylesheet" href="/fonts.css" />`,
 });
 ```

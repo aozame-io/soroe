@@ -33,6 +33,9 @@ addons.setConfig({
 | `inputBg`、`inputBorder`、`inputTextColor`、`inputBorderRadius`                            | 表单字段                         |
 | `brandTitle`、`brandUrl`、`brandImage`、`brandTarget`                                      | 侧边栏顶部的标题或徽标           |
 
+如果 `brandImage` 宽高大致相等，且项目没有自己的图标，它也会成为浏览器标签页的图标。
+使用横向的标志时，请同时[设置标签页的图标](./images-and-assets.md#the-browser-tabs-icon)。
+
 `@soroe/soroe/theming` 的 `themes.light` 和 `themes.dark` 是两个完整的基础主题，`themes.normal` 则跟随操作系统（默认）。
 
 `appBg` 是侧边栏的背景，`appContentBg` 是插件面板、设置页面、卡片和菜单的背景，`appPreviewBg` 是故事的背景。
@@ -193,4 +196,4 @@ addons.setConfig({
 [十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: abfc19b0244d -->
+<!-- translated from: 8e2d3729342d -->

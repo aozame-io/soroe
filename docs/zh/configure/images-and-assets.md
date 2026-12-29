@@ -53,11 +53,30 @@ export default defineConfig({
 
 `{ from, to }` 条目挂载在 `to` 之下，因此 `brand/logo.svg` 对应 `/brand/logo.svg`：
 
-```svg file=brand/logo.svg
+```svg file=brand/logo.svg project=main,favicon
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" /></svg>
 ```
 
 两个文件夹中有相同的文件时，先列出的优先。列出的文件夹不存在时，构建会报错并停止。
+
+## 浏览器标签页的图标 {#the-browser-tabs-icon}
+
+如果在根路径提供的文件夹（例如 `public/`）中有 `favicon.svg` 或 `favicon.ico`，它就是目录在浏览器标签页上的图标，与 Storybook
+相同。要使用其他图片，请用 `favicon` 指定：`staticDirs` 中文件的地址，或者 `data:`、`https:` 地址。
+
+```ts file=soroe.config.ts project=favicon
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  staticDirs: [{ from: './brand', to: '/brand' }],
+  favicon: './brand/logo.svg',
+});
+```
+
+`managerHead` 中的图标会取代以上两者。如果都没有，标签页显示 Soroe 的图标；若[主题](./theming.md)的 `brandImage`
+宽高大致相等，则显示该图片。
+
+请用以上方式设置图标，而不要在 `.soroe/manager.ts` 中用脚本设置：这样图标从一开始就包含在页面中。Safari 只在加载页面时查找一次图标。
 
 ## 向画布的 `<head>` 添加标签 {#adding-tags-to-the-canvas-head}
 
@@ -78,8 +97,8 @@ import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   previewBody: (body) => `${body}<div id="portal-root"></div>`,
-  managerHead: (head) => `${head}<link rel="icon" href="/favicon.svg" />`,
+  managerHead: (head) => `${head}<link rel="stylesheet" href="/fonts.css" />`,
 });
 ```
 
-<!-- translated from: 1829c6950d46 -->
+<!-- translated from: 09971cd77daa -->
