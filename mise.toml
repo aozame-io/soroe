@@ -429,6 +429,21 @@ description = "ドキュメントサイトと、載せる例のカタログ（si
 depends = ["setup"]
 run = "bun scripts/site.ts"
 
+[tasks."guide:dev"]
+description = "Najimu で作り直しているガイド（site/docs.config.ts）を開く。公開しているのは、まだ site:dev のほう"
+depends = ["setup"]
+run = "bunx --bun najimu-docs dev --config site/docs.config.ts"
+
+[tasks."guide:build"]
+description = "Najimu で作り直しているガイドと、載せる例のカタログを site/.guide/dist にビルドする。切れたリンクと、目次に無いページ、訳と原文の食い違いで落ちる。`-- --no-demos` で例のカタログを省く"
+depends = ["setup"]
+run = "bun scripts/guide.ts"
+
+[tasks."guide:preview"]
+description = "ビルド済みのガイドを配信する（http://localhost:4173/soroe/）"
+depends = ["setup"]
+run = "bunx --bun najimu-docs preview --config site/docs.config.ts"
+
 [tasks."site:catalogs"]
 description = "サイトのギャラリーに載せる公開プロジェクトのカタログ（site/gallery.ts）を site/.vitepress/catalogs にビルドする。ネットワークを使う"
 depends = ["setup"]

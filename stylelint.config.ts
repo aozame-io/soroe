@@ -42,6 +42,7 @@ export default {
     'coverage/**',
     'vendor/**',
     'site/.vitepress/{cache,dist}/**',
+    'site/.guide/**',
     // mise run docs:check などの出力（git にも入れない）
     'docs/.snippets/**',
     'dist/**',

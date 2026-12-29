@@ -5,19 +5,17 @@
  * 切れたリンクは VitePress が、見出しの無い `#…` のリンク、目次（docs/README.md）に無いページ、例のカタログの一覧（docs/examples.md）の
  * 食い違い、訳（docs/ja・docs/zh）と原文の食い違いはこのスクリプトが落とす。
  */
-import { cp, exists } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, readSidebar } from '../site/docs';
-import { CATALOG_DIR } from '../site/gallery';
-import { linkJapaneseFont, writeJapaneseFont } from '../site/japaneseFont';
+import { writeJapaneseFont } from '../site/japaneseFont';
 import { LLMS_FILE, llmsText, pageMarkdown } from '../site/llms';
 import { ENGLISH, LOCALES, translationOf } from '../site/locales';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
 import { writeMeaningSearch } from '../site/search/build';
 import { headingProblems, inspectTranslations } from './docsTranslations';
-import { buildReviewedShowcase } from './reviewedShowcase';
+import { buildDemos } from './siteDemos';
 
 const root = resolve(import.meta.dir, '..');
 const docs = join(root, 'docs');
@@ -78,7 +76,7 @@ translations.notices.forEach((notice) => {
   console.warn(notice);
 });
 
-// VitePress が dist を作り直すので、例のカタログは後から入れる
+// VitePress が dist を作り直すので、例のカタログは後から入れる（siteDemos.ts）
 const built = await Bun.$`bunx --bun vitepress build site`.cwd(root).nothrow();
 if (built.exitCode !== 0) process.exit(built.exitCode);
 const files = await Array.fromAsync(new Bun.Glob('**/*.html').scan({ cwd: dist }));
@@ -96,23 +94,4 @@ const pages = files
   // トップページは文章ではなく、404 には元の Markdown が無い
   .filter((page) => page !== '404.md' && (translationOf(page)?.source ?? page) !== 'index.md');
 await writeLlms(SITE + channel.path, channel.version, pages);
-// oxlint-disable-next-line no-restricted-syntax -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
-for (const [name, dir] of Object.entries(DEMOS)) {
-  const out = join(dist, DEMO_DIR, name);
-  let folders = [out];
-  /* oxlint-disable no-await-in-loop -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる */
-  if (name === 'showcase') {
-    // 画像を撮る時間がかかるので、公開するとき（siteChannels.ts）だけ
-    const isPublished = process.env['SITE_VERSION'] !== undefined;
-    const url = `${SITE}${channel.path}${DEMO_DIR}/${name}/`;
-    folders = await buildReviewedShowcase(root, out, { url: isPublished ? url : '' });
-  } else await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${out}`.cwd(root);
-  // oxlint-disable-next-line no-restricted-syntax -- 同上
-  for (const catalog of folders) await linkJapaneseFont(catalog, base);
-  /* oxlint-enable no-await-in-loop */
-}
-// ギャラリーの公開プロジェクトのカタログ。公開するときは siteChannels.ts がサイトの直下に 1 つだけ置くので、手元で見るときだけ入れる
-const catalogs = join(root, 'site/.vitepress', CATALOG_DIR);
-if (process.env['SITE_VERSION'] === undefined && (await exists(catalogs))) {
-  await cp(catalogs, join(dist, CATALOG_DIR), { recursive: true });
-}
+await buildDemos(root, dist, channel.path);

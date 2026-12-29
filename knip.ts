@@ -143,7 +143,9 @@ export default {
         '!tests/fixtures/typecheck/**',
       ],
     },
-    // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む
+    // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む。
+    // guide/ の部品は、docs.config.ts がパスで @najimu/docs に渡す
+    site: { entry: ['guide/*.tsx'] },
     // a11y アドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
     'packages/addon-a11y': {},
     // Baseline アドオン。preset・preview・manager は soroe が addons の名前から解決して読む（exports にある）

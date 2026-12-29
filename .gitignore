@@ -28,6 +28,7 @@ target
 /dts
 /packages/*/dts
 docs/.snippets
+site/.guide
 site/.vitepress/cache
 site/.vitepress/dist
 site/.vitepress/channels
