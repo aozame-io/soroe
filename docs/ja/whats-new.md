@@ -43,6 +43,7 @@ npm view @soroe/soroe dist-tags
 - Angular で、公開用のカタログに開発用の検査（`ngDevMode`）が残っていた。`moduleMetadata` で `RouterModule.forRoot()` を読み込むものなど、
   Storybook では表示できるストーリーの一部が止まっていた
 - Angular で、ルーターが最初のページを表示する前に `play` が始まることがあった
+- zone.js を使う Angular のプロジェクトで、コンポーネントが `await` のあとに変えた値が画面に反映されなかった
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -600,4 +601,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1ccc97219836 -->
+<!-- translated from: 07591c6c2cab -->

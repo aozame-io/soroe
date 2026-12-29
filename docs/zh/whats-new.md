@@ -35,6 +35,7 @@ npm view @soroe/soroe dist-tags
 - Angular：发布的目录不再包含 Angular 的开发检查（`ngDevMode`），与 Storybook 一致。以前这些检查会让部分在 Storybook 中能显示的故事停止，
   例如在模块元数据中使用 `RouterModule.forRoot()` 的故事
 - Angular：路由器显示首个页面之后，`play` 才会开始
+- 使用 zone.js 的 Angular 项目：组件在 `await` 之后更改的值现在会显示在画面上。以前画面保持不变
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -474,4 +475,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1ccc97219836 -->
+<!-- translated from: 07591c6c2cab -->
