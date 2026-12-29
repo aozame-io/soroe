@@ -88,7 +88,8 @@ At the top of the page, choose:
   open while you search;
 - one group of the sidebar, or all of them;
 - **Components**, or **Stories** to see every story under its component;
-- the size of the cells. The zoom buttons of the toolbar change it, too.
+- the size of the cells. The zoom buttons of the toolbar change it, too;
+- **Changed only**, when the catalog knows [what changed](../sharing/compare.md#the-stories-that-changed).
 
 A component that does not fit into its cell is drawn smaller, and one that is much larger shows its top. The page shows
 what the [tag and status filters](#sidebar) of the sidebar leave, and its address (`?path=/grid/`, or

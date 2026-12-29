@@ -8,6 +8,8 @@ import { Button, Empty, SearchField, Select, SegmentedControl } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import { Icon } from '../icon';
+import { ChangeMark } from '../review/changesParts';
+import type { GridChanges } from '../review/gridChanges';
 import type { GridOf, GridSection } from './gridEntries';
 
 import s from './componentGrid.module.css';
@@ -25,6 +27,8 @@ export type GridPageProps = {
   query: string;
   /** The titles of the closed sections. */
   closed: ReadonlySet<string>;
+  /** What changed since before, as far as the catalog knows. */
+  changes: GridChanges;
   onSearch: (typed: string) => void;
   onFold: (titles: readonly string[], close: boolean) => void;
   onOf: (of: GridOf) => void;
@@ -41,7 +45,7 @@ const spaced = (path: string): string => path.split('/').join(' / ');
 function Cells({ section, onOpen }: { section: GridSection; onOpen: (id: string) => void }) {
   return (
     <ul class={s['grid-cells']}>
-      {section.cells.map(({ id, name, label }) => (
+      {section.cells.map(({ id, name, label, change }) => (
         <li key={id} class={s['grid-cell']}>
           <div class={s['grid-picture']} data-story={id} />
           {/* oxlint-disable-next-line react/forbid-elements -- セル全体を押せるようにするリンクで、文字のリンクの見た目は要らない */}
@@ -57,6 +61,11 @@ function Cells({ section, onOpen }: { section: GridSection; onOpen: (id: string)
           >
             {name}
           </a>
+          {change === undefined ? null : (
+            <span class={s['grid-change']}>
+              <ChangeMark change={change} />
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -96,8 +105,13 @@ function Section({ section, open, onFold, onOpen }: SectionProps) {
   );
 }
 
+const TITLES = {
+  all: { components: 'All components', stories: 'All stories' },
+  changed: { components: 'Changed components', stories: 'Changed stories' },
+} as const;
+
 export function GridPage(p: GridPageProps) {
-  const { sections, of, size, groups, group, query, closed, onFold } = p;
+  const { sections, of, size, groups, group, query, closed, changes, onFold } = p;
   const { onOpen, onCells, onLeave } = p;
   const list = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -109,10 +123,12 @@ export function GridPage(p: GridPageProps) {
   const n = sections.reduce((sum, { cells }) => sum + cells.length, 0);
   const titles = sections.map(({ title }) => title);
   const isPlain = titles.length === 1 && titles[0] === '';
+  // Not away while searching: what is found would jump
+  const folds = titles.length > 1 || query !== '';
   return (
     <div class={s['grid']} data-size={size}>
       <header class={s['grid-head']}>
-        <h1>{t(of === 'components' ? 'All components' : 'All stories')}</h1>
+        <h1>{t(TITLES[changes.only ? 'changed' : 'all'][of])}</h1>
         <span class={s['grid-count']}>{n}</span>
         <span class={s['grid-choices']}>
           <span class={s['grid-search']}>
@@ -159,18 +175,23 @@ export function GridPage(p: GridPageProps) {
           />
         </span>
       </header>
-      {/* Not away while searching: what is found would jump */}
-      {titles.length < 2 && query === '' ? null : (
+      {folds || changes.choice !== undefined ? (
         <div class={s['grid-folds']}>
-          <Button size="s" onClick={() => onFold(titles, false)}>
-            {t('Expand all')}
-          </Button>
-          <Button size="s" onClick={() => onFold(titles, true)}>
-            {t('Collapse all')}
-          </Button>
+          {folds ? (
+            <>
+              <Button size="s" onClick={() => onFold(titles, false)}>
+                {t('Expand all')}
+              </Button>
+              <Button size="s" onClick={() => onFold(titles, true)}>
+                {t('Collapse all')}
+              </Button>
+            </>
+          ) : null}
+          <span class={s['grid-only']}>{changes.choice}</span>
         </div>
-      )}
-      {n === 0 ? (
+      ) : null}
+      {changes.notes}
+      {n === 0 && !changes.explained ? (
         <Empty>
           {query === ''
             ? t('No stories to show. Check the filters of the sidebar.')
@@ -191,6 +212,7 @@ export function GridPage(p: GridPageProps) {
         </div>
         <div ref={layer} class={s['grid-layer']} aria-hidden="true" inert />
       </div>
+      {changes.pages}
     </div>
   );
 }

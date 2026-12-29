@@ -15,6 +15,7 @@ import { currentLocale, t } from '../../i18n';
 import type { App } from '../app';
 import { debounce } from '../dom';
 import {
+  changesIn,
   type GridOf,
   gridEntries,
   gridGroups,
@@ -25,6 +26,8 @@ import {
 import { closedSections, foldSections } from '../grid/gridFolds';
 import { gridFrames, type GridFrames } from '../grid/gridFrames';
 import { GridPage, type GridSize } from '../grid/gridPage';
+import { changeOf } from '../review/changes';
+import { gridChanges } from '../review/gridChanges';
 import { backToStory } from '../settings/backToStory';
 import { addPage, renderPage, showPage } from '../settings/pages';
 import { docsColors, lightShade } from '../settings/uiMode';
@@ -55,9 +58,9 @@ type Shown = { groups: string[]; sections: GridSection[] };
 let last: { index: StoryIndex; key: string; shown: Shown } | undefined;
 
 /** Kept while it is the same: the page then leaves its cells alone. */
-function shownNow(of: GridOf, group: string): Shown {
+function shownNow(of: GridOf, group: string, marked: boolean): Shown {
   const { index } = sidebarData();
-  const key = JSON.stringify([of, group, query]);
+  const key = JSON.stringify([of, group, query, marked]);
   if (last?.index === index && last.key === key) return last.shown;
   // The stories of other catalogs are on other origins, where neither size nor globals can be reached
   const own = gridEntries(leafOrder(index, rootRules())).filter(
@@ -65,7 +68,12 @@ function shownNow(of: GridOf, group: string): Shown {
   );
   const shown = {
     groups: gridGroups(own),
-    sections: gridSections(searchedEntries(own, query), of, group),
+    sections: gridSections(
+      searchedEntries(own, query),
+      of,
+      group,
+      marked ? changesIn(gridEntries(Object.values(state.index.entries)), changeOf) : undefined,
+    ),
   };
   last = { index, key, shown };
   return shown;
@@ -204,8 +212,10 @@ export function registerGrid(app: App): void {
   addPage('grid', { url: GRID_PATH, title: t('All components'), overCanvas: true }, () => {
     const of = chosenOf();
     const group = state.page?.slice(GRID_PATH.length) ?? '';
+    const changes = gridChanges(app, query, group);
     return jsx(GridPage, {
-      ...shownNow(of, group),
+      ...shownNow(of, group, changes.marked),
+      changes,
       of,
       size: chosenSize(),
       group,

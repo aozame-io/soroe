@@ -45,6 +45,10 @@
   padding: var(--soroe-space-m) var(--soroe-space-xl) 0;
 }
 
+.grid-only {
+  margin-inline-start: auto;
+}
+
 .grid-body {
   position: relative;
   padding: var(--soroe-space-l) var(--soroe-space-xl) var(--soroe-space-3xl);
@@ -129,6 +133,21 @@
   outline: 0;
 }
 
+/* On the line of the name, which leaves it the room */
+.grid-cell:has(.grid-change) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.grid-cell:has(.grid-change) > .grid-picture {
+  grid-column: 1 / -1;
+}
+
+.grid-change {
+  padding-inline-end: var(--soroe-space-m);
+}
+
 .grid-layer {
   position: absolute;
   inset: 0;
@@ -152,6 +171,10 @@
 
 /* Phones: a fixed number of columns, as wide as the screen allows */
 @container (width < 600px) {
+  .grid-folds {
+    flex-wrap: wrap;
+  }
+
   .grid-head,
   .grid-folds,
   .grid-body {

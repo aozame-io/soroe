@@ -1,7 +1,7 @@
 /**
  * `soroe build --review <ref>`: the stories that a branch changed, written into the catalog as
  * `review.json`. A published catalog has no server and no git, so the list is made at build time;
- * the manager shows it on the review page (`?path=/review/`).
+ * the manager marks them, and shows them on the grid page (`?path=/review/` leads there).
  */
 import { sep } from 'node:path';
 
