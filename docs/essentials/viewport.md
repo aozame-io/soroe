@@ -7,6 +7,9 @@ check responsive layouts. The settings follow Storybook's shape.
 
 <video src="../images/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="Choosing Phone in the viewport menu, turning the device frame on and rotating it"></video>
 
+Press the phone icon in the toolbar to open the menu. The icon is highlighted while a size is chosen, and its tooltip has the
+name and the size.
+
 By default the menu offers small mobile (320×568), large mobile (414×896), tablet (834×1112) and desktop
 (1280×1024), and below them [real devices](#device-lists). Replace the list with
 `parameters.viewport.options`:

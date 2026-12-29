@@ -105,6 +105,12 @@ export const FEATURES: Feature[] = [
     query: story('components-promobanner--playground', '&compare=side'),
     region: 'main',
   },
+  {
+    name: 'compare-docs',
+    query: docs('guide-welcome--docs&compare=slider'),
+    region: 'main',
+    preview: false,
+  },
   // --- dev サーバーだけの画面 ---
   {
     name: 'test-widget',

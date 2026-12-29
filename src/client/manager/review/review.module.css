@@ -208,6 +208,7 @@
 }
 
 .review-collection.is-collapsed .review-grid,
+.review-collection.is-collapsed .review-rows,
 .review-collection.is-collapsed .review-rationale {
   display: none;
 }

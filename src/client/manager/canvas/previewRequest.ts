@@ -3,7 +3,7 @@ import { MEASURE_GLOBAL } from '../../../addons/measure/shared';
 import type { Globals } from '../../../types';
 import type { Reveal, ToPreview } from '../../channel';
 import { currentLocale } from '../../i18n';
-import { lightShade, uiTheme } from '../settings/uiMode';
+import { docsColors, lightShade } from '../settings/uiMode';
 import { isShowingRef } from '../sidebar/refs';
 import { state } from '../state';
 
@@ -22,7 +22,7 @@ export const previewRequest = (id: string, reveal?: Reveal): ToPreview | undefin
         autoplay: false,
         globals: globalsElsewhere(state.globals),
         locale: currentLocale(),
-        colorMode: uiTheme().mode,
+        colorMode: docsColors().mode,
         colorShade: lightShade(),
         reveal,
       }

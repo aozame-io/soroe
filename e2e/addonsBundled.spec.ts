@@ -35,12 +35,19 @@ test.describe('addon-themes', () => {
   });
 });
 
-test('dark mode: should switch the catalog and the story together', async ({ catalog }) => {
+test('dark mode: should switch the story and leave the catalog as it is', async ({ catalog }) => {
   await catalog.open('addons', PLAIN);
-  await catalog.tool('Change theme to dark mode').click();
+  await catalog.tool('Change components to dark mode').click();
   await expect(card(catalog)).toHaveCSS('background-color', 'rgb(20, 20, 30)');
-  await expect(catalog.page.locator('html')).toHaveCSS('color-scheme', 'dark');
-  await catalog.tool('Change theme to light mode').click();
+  await expect(catalog.page.locator('html')).toHaveCSS('color-scheme', 'light');
+  await catalog.open('addons', 'path=/docs/parts-card--docs');
+  await expect(catalog.docsRoot()).toHaveAttribute('data-soroe-theme', 'dark');
+  await catalog.tool('Change components to light mode').click();
+  await expect(catalog.docsRoot()).not.toHaveAttribute('data-soroe-theme', 'dark');
+  await catalog.tool('Change components to dark mode').click();
+  await expect(catalog.docsRoot()).toHaveAttribute('data-soroe-theme', 'dark');
+  await catalog.open('addons', PLAIN);
+  await catalog.tool('Change components to light mode').click();
   await expect(card(catalog)).not.toHaveCSS('background-color', 'rgb(20, 20, 30)');
   await expect(catalog.page.locator('html')).toHaveCSS('color-scheme', 'light');
 });
