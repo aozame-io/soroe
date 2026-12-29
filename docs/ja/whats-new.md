@@ -40,6 +40,9 @@ npm view @soroe/soroe dist-tags
 - ビューポートのメニューで端末を選ぶと、[ブラウザーもその端末だと名乗ります](./essentials/viewport.md#what-the-browser-says-it-is)。
   `navigator.userAgent` などの値と、タッチを調べる `matchMedia()` の答えが変わります。自分で書いた選択肢も、`device` を付ければ
   同じように名乗ります。大きさだけの選択肢の動作は変わりません
+- アドオンが独自の検索結果を検索の窓に足せるようになりました。使うファイルをプリセットの
+  [`experimental_searchFiles`](./addons/writing-presets.md#adding-files-for-the-search) で作り、結果を
+  [`experimental_setSearchSource`](./addons/addons-api.md#search) で表示します
 
 次の動作が変わりました。
 
@@ -640,4 +643,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 8aec22929381 -->
+<!-- translated from: 88de026cbecb -->

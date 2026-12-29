@@ -82,11 +82,11 @@ function storyParts(stories: IndexEntry[], files: Files): SearchPart[] {
 }
 
 /** `manifest`: what the build has already read for the manifests of the same index. */
-export async function buildSearch(
+export async function collectSearch(
   config: ResolvedConfig,
   index: StoryIndex,
   manifest?: Collected,
-): Promise<string> {
+): Promise<SearchFile> {
   const all = Object.values(index.entries);
   // The manifests leave out what has no `manifest` tag; the sidebar does not
   const isLeft = (e: IndexEntry): boolean => manifest === undefined || !isManifest(e);
@@ -111,5 +111,5 @@ export async function buildSearch(
       ...storyParts(own, files),
     );
   });
-  return JSON.stringify({ v: 1, parts } satisfies SearchFile);
+  return { v: 1, parts };
 }

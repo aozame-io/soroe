@@ -12,7 +12,8 @@ import { buildIndex } from '../indexer/indexer';
 import { log } from '../log';
 import { collectManifest } from '../manifest/build';
 import { buildManifests } from '../manifest/files';
-import { buildSearch } from '../manifest/searchBuild';
+import { collectSearch } from '../manifest/searchBuild';
+import { addonSearchFiles } from '../manifest/searchHook';
 import { publishedIndex } from '../options/catalogFormat';
 import type { ShareConfig } from '../options/share';
 import { SEARCH_FILE } from '../search/parts';
@@ -148,7 +149,14 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   const search =
     config.previewOnly || config.testBuild !== undefined
       ? undefined
-      : (async () => buildSearch(config, index, await collected))();
+      : (async () => collectSearch(config, index, await collected))();
+  const searchFiles =
+    search === undefined
+      ? undefined
+      : addonSearchFiles(config, index, async () => {
+          const { parts } = await search;
+          return parts;
+        });
   // Few builds make the lists, and reading every module of the project takes a parser
   const lists =
     config.previewOnly || review === undefined ? undefined : await import('../review/changed');
@@ -196,7 +204,10 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     ...(reviewed ?? []).map(
       (list, i) => [points[i]?.file ?? '', JSON.stringify(list)] as [string, string],
     ),
-    ...(search === undefined ? [] : [[SEARCH_FILE, await search] as [string, string]]),
+    ...(search === undefined
+      ? []
+      : [[SEARCH_FILE, JSON.stringify(await search)] as [string, string]]),
+    ...((await searchFiles) ?? []),
     ...mcpFiles,
     ...(share && shared ? shared.sharePages(share, config.title, index) : []),
   ];

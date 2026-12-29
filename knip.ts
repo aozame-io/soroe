@@ -155,6 +155,12 @@ export default {
     'packages/addon-compose': { entry: ['src/screen.ts'], ignoreDependencies: ['@soroe/soroe'] },
     // 画面遷移図のアドオン。page.ts は、preset が書くストーリーのファイルがパスで読む
     'packages/addon-flow': { entry: ['src/page.ts'], ignoreDependencies: ['@soroe/soroe'] },
+    // 意味で探すアドオン。preset・manager は soroe が addons の名前から解決して読む（exports にある）。
+    // embedWorker.ts と worker.ts は、ビルドのときにパスで読まれる
+    'packages/addon-semantic-search': {
+      entry: ['src/worker.ts', 'src/embedWorker.ts'],
+      ignoreDependencies: ['@soroe/soroe'],
+    },
     // スライドのアドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
     'packages/addon-slides': { ignoreDependencies: ['@soroe/soroe'] },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）

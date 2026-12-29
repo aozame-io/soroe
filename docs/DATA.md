@@ -105,5 +105,5 @@ lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザー
 AI 向けの道具（`soroe tools`・`/mcp`）の引数は、`defineTool`（`src/tools/toolset.ts`）に渡す引数の `model`。
 
 `packages/` のアドオンは Soroe の `src/` を読めないので、npm の `valibot` を自分の `dependencies` に入れ、モデルを `src/model/` に置く
-（`addon-baseline`・`addon-compose`・`addon-flow`）。`text`・`amount` も、そこの `values.ts` に要る分だけ書く。`*.screen.json` と `*.flow.json` は
+（`addon-baseline`・`addon-compose`・`addon-flow`・`addon-semantic-search`）。`text`・`amount` も、そこの `values.ts` に要る分だけ書く。`*.screen.json` と `*.flow.json` は
 人が書くファイルなので、モデルに文を書いて、どこがどう違うかをエラーに出す。

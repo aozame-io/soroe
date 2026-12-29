@@ -96,6 +96,47 @@ addons.register('acme/lint', () => {
 });
 ```
 
+### 搜索 {#search}
+
+_0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。_
+
+`experimental_setSearchSource(source)` 在[搜索窗口](../get-started/browse-stories.md#search-in-docs-and-descriptions)中加入一个显示插件自己的结果的分区。Storybook 没有这个函数。
+只能有一个来源，后一次调用会替换前一次。它所用的文件由插件预设的 [`experimental_searchFiles`](./writing-presets.md#adding-files-for-the-search) 生成：
+
+```ts file=addons/synonyms/manager.ts
+import { experimental_setSearchSource, type SearchFinding } from '@soroe/soroe/manager';
+
+const SYNONYMS = new Map([
+  ['modal', 'dialog'],
+  ['dropdown', 'select'],
+]);
+
+let components: Promise<SearchFinding[]> | undefined;
+async function load(): Promise<SearchFinding[]> {
+  const response = await fetch('./soroe-search/synonyms.json');
+  return response.json();
+}
+
+experimental_setSearchSource({
+  title: () => 'Synonyms',
+  loading: () => 'Getting ready…',
+  find: async (query) => {
+    const meant = SYNONYMS.get(query.toLowerCase());
+    if (meant === undefined) return [];
+    components ??= load();
+    return (await components).filter(({ name }) => name.toLowerCase().includes(meant));
+  },
+  isFirst: () => true,
+});
+```
+
+- `title()` 是分区的标题。在得到第一批结果之前，`loading()` 显示在标题旁边。
+- `find(query)` 返回结果，最匹配的在前，形式与预设的 `parts` 相同。它在输入停顿时被调用。如果它失败，该分区会消失，按文字搜索仍然可用。
+- `isFirst(query, titles)` 决定该分区是否排在按文字搜索的结果之上。`titles` 是那些结果中前几个的标题。排在下面的分区只在按文字搜索的结果少于五个时显示。
+- `refresh()` 可以省略。开发服务器中的源文件发生变化时会调用它。
+
+最多显示五个结果。
+
 ### 构建 UI {#building-ui}
 
 `render` 函数返回 DOM。`h(tag, attributes, ...children)` 创建元素；`toolButton`、`toolSelect`（打开取值列表的按钮）、`toolMenu`（复选框列表）、`toolSeparator` 和 `icon` 与
@@ -177,4 +218,4 @@ resetFrameArgs(frame, ['disabled']);
 - 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
 - 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
 
-<!-- translated from: dfa8c50abb4a -->
+<!-- translated from: 2f48d3c27cbd -->

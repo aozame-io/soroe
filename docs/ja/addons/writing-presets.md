@@ -159,6 +159,32 @@ export const experimental_manifests = async (
 
 足したデータは、アドオンのパネルやプレビューのファイルから `fetch` で読めます。関数が例外を投げると、エラーをログに出してビルドを続けます。
 
+## 検索で使うファイルを足す {#adding-files-for-the-search}
+
+_0.1.0-beta.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+`experimental_searchFiles(existing, options)` は、アドオン独自の検索で読むファイルを作ります。Storybook にはない関数です。それまでの
+ファイルを名前ごとに受け取り、足したものと合わせてすべて返します。中身は文字列、`Uint8Array`、`Blob` のどれかです。それぞれが
+`soroe-search/<name>` に書き出され、開発サーバーではリクエストがあったときに作ります。`options` には、`parts`（検索の対象になる名前、説明、
+ドキュメントの文章）、ストーリーの `index`、プロジェクトの `root` が入っています。
+
+```ts file=addons/synonyms/preset.ts
+type Options = {
+  parts: { kind: string; id: string; name: string; text: string }[];
+};
+
+export const experimental_searchFiles = (
+  existing: Record<string, unknown>,
+  { parts }: Options,
+) => ({
+  ...existing,
+  'synonyms.json': JSON.stringify(parts.filter(({ kind }) => kind === 'component')),
+});
+```
+
+書き出したファイルはアドオンのマネージャーのファイルで読み込み、[結果を検索に足します](./addons-api.md#search)。関数が例外を投げると、
+エラーをログに出してビルドを続けます。`soroe test` と `--preview-only` のビルドでは呼ばれません。
+
 ## MDX をコンパイルする {#compiling-mdx}
 
 プリセットは `mdxCompiler(options)` もエクスポートできます。`mdxCompiler` は、`.mdx` のページを JS モジュールに変える関数
@@ -166,4 +192,4 @@ export const experimental_manifests = async (
 してください。Soroe が `mdxCompiler` を呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` も、
 この仕組みを使ったプリセットです。
 
-<!-- translated from: 6992453d1bd9 -->
+<!-- translated from: d74c226ec668 -->

@@ -6,11 +6,12 @@
 import type { ResolvedConfig } from '../config/config';
 import { collectManifest, type Collected } from '../manifest/build';
 import { buildManifests, type ManifestFiles } from '../manifest/files';
-import { buildSearch } from '../manifest/searchBuild';
+import { collectSearch } from '../manifest/searchBuild';
+import { addonSearchFiles } from '../manifest/searchHook';
 import { readableBy } from '../request/hosts';
 import { refusal } from '../request/mcpHttp';
 import { openJson } from '../request/openJson';
-import { SEARCH_FILE } from '../search/parts';
+import { SEARCH_DIR, SEARCH_FILE, type SearchFile } from '../search/parts';
 import type { StoryIndex } from '../types';
 import { mcpResponse } from './mcp';
 import { toolSources } from './sources';
@@ -46,7 +47,8 @@ export function manifestRoutes(
   },
 ): ManifestRoutes {
   let collected: Promise<Collected> | undefined;
-  let search: Promise<string> | undefined;
+  let search: Promise<SearchFile> | undefined;
+  let searchFiles: ReturnType<typeof addonSearchFiles> | undefined;
   let files: Promise<ManifestFiles> | undefined;
   let sources: ReturnType<typeof toolSources> | undefined;
   const manifests = async (): Promise<ManifestFiles> => {
@@ -57,13 +59,22 @@ export function manifestRoutes(
     files ??= buildManifests(config, index, collected);
     return files;
   };
-  const texts = async (): Promise<string> => {
+  const texts = async (): Promise<SearchFile> => {
     await current().ready;
     const { config, index } = current();
     collected ??= collectManifest(config, index);
     const found = collected;
-    search ??= (async () => buildSearch(config, index, await found))();
+    search ??= (async () => collectSearch(config, index, await found))();
     return search;
+  };
+  const ofAddons = async (): ReturnType<typeof addonSearchFiles> => {
+    await current().ready;
+    const { config, index } = current();
+    searchFiles ??= addonSearchFiles(config, index, async () => {
+      const { parts } = await texts();
+      return parts;
+    });
+    return searchFiles;
   };
   return {
     async respond(req, pathname) {
@@ -79,7 +90,19 @@ export function manifestRoutes(
       }
       const { config, host } = current();
       const readable = readableBy(req, { host, allowed: config.allowedHosts });
-      if (pathname === `/${SEARCH_FILE}`) return openJson(await texts(), readable);
+      if (pathname === `/${SEARCH_FILE}`) return openJson(JSON.stringify(await texts()), readable);
+      if (pathname.startsWith(`/${SEARCH_DIR}/`)) {
+        const path = decoded(pathname).slice(1);
+        const made = await ofAddons();
+        const file = made.get(path);
+        // The type is that of the name: a worker is refused without one
+        return (
+          file &&
+          new Response(file, {
+            headers: { 'content-type': Bun.file(path).type, 'cache-control': 'no-store' },
+          })
+        );
+      }
       if (!pathname.startsWith('/manifests/') && !pathname.startsWith('/services/'))
         return undefined;
       const all = await manifests();
@@ -100,6 +123,7 @@ export function manifestRoutes(
     invalidate() {
       collected = undefined;
       search = undefined;
+      searchFiles = undefined;
       files = undefined;
       sources = undefined;
     },

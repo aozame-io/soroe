@@ -332,6 +332,7 @@
     "@soroe/addon-compose": "workspace:*",
     "@soroe/addon-flow": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
+    "@soroe/addon-semantic-search": "workspace:*",
     "@soroe/addon-slides": "workspace:*",
     "@tanstack/react-router": "1.172.1",
     "@tanstack/react-start": "1.170.3",

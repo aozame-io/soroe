@@ -110,6 +110,23 @@ function homes(entries: IndexEntry[]): Map<string, IndexEntry> {
   return found;
 }
 
+/** Where a part is shown: the entry it belongs to, and the one that a click opens. */
+export function placesIn(
+  index: StoryIndex,
+): (
+  part: Pick<SearchPart, 'kind' | 'id'>,
+) => { owner: IndexEntry; target: IndexEntry } | undefined {
+  const home = homes(Object.values(index.entries));
+  return ({ kind, id }) => {
+    const owner = kind === 'component' || kind === 'prop' ? home.get(id) : index.entries[id];
+    if (owner === undefined) return undefined;
+    // A story's description is on the docs page, when the page has the story
+    const page = kind === 'story' ? home.get(kindOf(id)) : undefined;
+    const onPage = page !== undefined && isAutodocs(page) && owner.tags.includes('autodocs');
+    return { owner, target: onPage ? page : owner };
+  };
+}
+
 /** One part for each tag of a component, at the first entry that has it. */
 function tagParts(entries: IndexEntry[], hidden: (tag: string) => boolean): Part[] {
   const seen = new Set<string>();
@@ -145,7 +162,7 @@ export function textSearch(
     const words = queryWords(query);
     if (words.length === 0) return [];
     const entries = Object.values(index.entries);
-    const home = homes(entries);
+    const placeOf = placesIn(index);
     const titles = new Map<string, string>();
     const titleOf = (e: IndexEntry): string => {
       const known = titles.get(e.id);
@@ -179,13 +196,8 @@ export function textSearch(
       });
     };
     prepared.forEach((p) => {
-      const { kind, id } = p.part;
-      const owner = kind === 'component' || kind === 'prop' ? home.get(id) : index.entries[id];
-      if (owner === undefined) return;
-      // A story's description is on the docs page, when the page has the story
-      const page = kind === 'story' ? home.get(kindOf(id)) : undefined;
-      const onPage = page !== undefined && isAutodocs(page) && owner.tags.includes('autodocs');
-      look(p, kind, owner, onPage ? page : owner);
+      const place = placeOf(p.part);
+      if (place !== undefined) look(p, p.part.kind, place.owner, place.target);
     });
     tagParts(entries, hiddenTag).forEach((p) => {
       const owner = index.entries[p.part.id];

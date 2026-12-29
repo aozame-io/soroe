@@ -10,10 +10,10 @@ import { focusSearch } from './searchSections';
 import { SearchWindow } from './searchWindow';
 
 /** Where the reader was, for the next result after they have looked at one. */
-let left = { query: '', at: 0 };
+let left: { query: string; row?: string | undefined } = { query: '' };
 
-function onMove(query: string, at: number): void {
-  left = { query, at };
+function onMove(query: string, row: string | undefined): void {
+  left = { query, row };
 }
 
 function openRow(app: App, { entry, kind, reveal }: SearchRow): void {

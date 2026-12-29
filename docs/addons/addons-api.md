@@ -104,6 +104,51 @@ addons.register('acme/lint', () => {
 });
 ```
 
+### Search
+
+_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._
+
+`experimental_setSearchSource(source)` adds a section with an addon's own results to the
+[search window](../get-started/browse-stories.md#search-in-docs-and-descriptions). Storybook has no such function. There is one source; a
+later call replaces it. Files for it come from [`experimental_searchFiles`](./writing-presets.md#adding-files-for-the-search) of the
+addon's preset:
+
+```ts file=addons/synonyms/manager.ts
+import { experimental_setSearchSource, type SearchFinding } from '@soroe/soroe/manager';
+
+const SYNONYMS = new Map([
+  ['modal', 'dialog'],
+  ['dropdown', 'select'],
+]);
+
+let components: Promise<SearchFinding[]> | undefined;
+async function load(): Promise<SearchFinding[]> {
+  const response = await fetch('./soroe-search/synonyms.json');
+  return response.json();
+}
+
+experimental_setSearchSource({
+  title: () => 'Synonyms',
+  loading: () => 'Getting ready…',
+  find: async (query) => {
+    const meant = SYNONYMS.get(query.toLowerCase());
+    if (meant === undefined) return [];
+    components ??= load();
+    return (await components).filter(({ name }) => name.toLowerCase().includes(meant));
+  },
+  isFirst: () => true,
+});
+```
+
+- `title()` is the heading of the section, and `loading()` stands next to it until the first results are there.
+- `find(query)` returns the results, best first, in the shape of the preset's `parts`. It is called when the typing pauses. When it
+  rejects, the section goes away and the search by words stays.
+- `isFirst(query, titles)` tells whether the section stands above the results by words. `titles` are the first of those. A section
+  below them is shown only when there are fewer than five.
+- `refresh()`, if there is one, is called when the sources change in the dev server.
+
+At most five results are shown.
+
 ### Building UI
 
 `render` functions return DOM. `h(tag, attributes, ...children)` creates elements; `toolButton`,

@@ -4,12 +4,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { createEncoder, DIMENSIONS } from '../../packages/addon-semantic-search/src/encoder';
+import { FileList } from '../../packages/addon-semantic-search/src/model/values';
+import { readModel } from '../../packages/addon-semantic-search/src/modelFiles';
+import { nearest } from '../../packages/addon-semantic-search/src/nearest';
+import { wordsComeFirst } from '../../packages/addon-semantic-search/src/order';
+import { FILE_LIST } from '../../packages/addon-semantic-search/src/pack';
 import { writeMeaningSearch } from '../../site/search/build';
-import { createEncoder, DIMENSIONS } from '../../site/search/encoder';
-import { INDEX, SEARCH_DIR, SEARCH_INDEX, SHOWN_SECTIONS } from '../../site/search/files';
-import { readModel } from '../../site/search/modelFiles';
-import { nearest } from '../../site/search/nearest';
-import { wordsComeFirst } from '../../site/search/order';
+import { SEARCH_DIR, SHOWN_SECTIONS } from '../../site/search/files';
 import { sectionsOf } from '../../site/search/sections';
 import { read, readJson } from '../../src/model/read';
 
@@ -73,14 +75,17 @@ describe('wordsComeFirst', () => {
   });
 });
 
-test('nearest は、近い順に 1 ページ 1 つずつ選ぶ', () => {
+test('nearest は、近い順に 1 組 1 つずつ選ぶ', () => {
   const sections =
     read(
       SHOWN_SECTIONS,
       ['a#1', 'a#2', 'b#1', 'c#1'].map((path) => ({ path, titles: [path] })),
     ) ?? [];
   const vectors = new Int8Array([1, 0, 9, 0, 5, 0, 0, 9]);
-  const found = nearest(new Float32Array([1, 0]), vectors, sections, 2);
+  const found = nearest(new Float32Array([1, 0]), vectors, sections, {
+    count: 2,
+    groupOf: ({ path }) => path.replace(/#.*$/u, ''),
+  });
   expect(found.map(({ path }) => String(path))).toEqual(['a#2', 'b#1']);
 });
 
@@ -123,7 +128,7 @@ test('writeMeaningSearch は、どの言語でも同じ節が同じ順に並ぶ�
       ['zh/mocks.html', page(heading(1, 'a', '模拟'))],
     ]);
     await writeMeaningSearch(html, dist);
-    const files = readJson(SEARCH_INDEX, await Bun.file(join(dist, SEARCH_DIR, INDEX)).text());
+    const files = readJson(FileList, await Bun.file(join(dist, SEARCH_DIR, FILE_LIST)).text());
     const kinds = new Map(Object.entries(files ?? {}));
     const unpacked = async (kind: string): Promise<Uint8Array> => {
       const body = Bun.file(join(dist, SEARCH_DIR, kinds.get(kind) ?? kind)).stream();

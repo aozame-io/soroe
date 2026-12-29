@@ -28,6 +28,7 @@ npm view @soroe/soroe dist-tags
 - devtools 插件的[检查](./addons/bundled/devtools.md#change-styles-and-html)会在右侧打开面板，显示故事的 HTML 和元素的 CSS。两者都可以当场修改，也可以添加 CSS 属性，故事会立即随之变化。通过工具栏中的**编辑中**可以查看更改前后的内容，**清除**会撤销所有更改。不会改动你的文件
 - [显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)新增列表视图：每行一个组件，显示小预览、名称和分组。预览的大小可以选择**小**、**中**或**大**
 - 在视口菜单中选择设备后，[浏览器会自称是该设备](./essentials/viewport.md#what-the-browser-says-it-is)：`navigator.userAgent` 等值以及 `matchMedia()` 对触摸的回答都会改变。您自己的选项带有 `device` 时也是如此，只有尺寸的选项与以前相同
+- 插件可以在搜索窗口中加入自己的结果：预设中的 [`experimental_searchFiles`](./addons/writing-presets.md#adding-files-for-the-search) 生成所需的文件，[`experimental_setSearchSource`](./addons/addons-api.md#search) 显示找到的内容
 
 变更：
 
@@ -498,4 +499,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 8aec22929381 -->
+<!-- translated from: 88de026cbecb -->

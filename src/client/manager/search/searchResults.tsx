@@ -39,7 +39,7 @@ type RowProps = {
   row: SearchRow;
   at: number;
   isChosen: boolean;
-  onChoose: (at: number) => void;
+  onChoose: (row: SearchRow) => void;
   onOpen: (row: SearchRow) => void;
 };
 
@@ -56,7 +56,7 @@ function Row({ row, at, isChosen, onChoose, onOpen }: RowProps) {
       data-kind={kind}
       // Not `mouseenter`: a list that scrolls under a resting pointer must not change the choice
       onMouseMove={() => {
-        if (!isChosen) onChoose(at);
+        if (!isChosen) onChoose(row);
       }}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -85,19 +85,20 @@ type ResultsProps = {
   /** How many rows are drawn, over all sections. */
   drawn: number;
   chosen: number;
-  onChoose: (at: number) => void;
+  onChoose: (row: SearchRow) => void;
   onOpen: (row: SearchRow) => void;
 };
 
 export function SearchResults({ sections, drawn, chosen, onChoose, onOpen }: ResultsProps) {
   return (
     <div id={LIST} role="listbox" aria-label={t('Search')}>
-      {sections.map(({ title, rows, start, isCounted }) =>
-        rows.length === 0 || start >= drawn ? null : (
+      {sections.map(({ title, rows, start, isCounted, note }) =>
+        (rows.length === 0 && note === undefined) || start >= drawn ? null : (
           <div key={title} role="group" aria-label={title}>
             <div class={s['heading']} aria-hidden="true">
               {title}
               {isCounted ? <span>{rows.length}</span> : null}
+              {note === undefined ? null : <span>{note}</span>}
             </div>
             {rows.slice(0, drawn - start).map((row, i) => (
               <Row

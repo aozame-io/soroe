@@ -1,13 +1,13 @@
-/** ビルドのとき、節の文をベクトルにする（site/search/build.ts が CPU の数だけ起こす） */
+/** Turns texts into vectors in a thread of its own (./embedAll.ts starts several). */
 import { createEncoder } from './encoder';
 import { readModel } from './modelFiles';
 
 async function embedAll(texts: readonly string[]): Promise<Float32Array[]> {
   const embed = await createEncoder(await readModel());
   const vectors: Float32Array[] = [];
-  // oxlint-disable-next-line no-restricted-syntax -- 1 つのモデルは 1 文ずつしか計算できない
+  // oxlint-disable-next-line no-restricted-syntax -- one model reads one text at a time
   for (const text of texts) {
-    // oxlint-disable-next-line no-await-in-loop -- 同上
+    // oxlint-disable-next-line no-await-in-loop -- as above
     vectors.push(await embed(text));
   }
   return vectors;

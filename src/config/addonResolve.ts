@@ -19,6 +19,7 @@ import { MDX_ADDON } from '../indexer/mdxAddon';
 import { type StoriesHook, toStoriesHook } from '../indexer/storiesSpec';
 import { log } from '../log';
 import { type ManifestsHook, manifestsHook } from '../manifest/hook';
+import { type SearchFilesHook, searchFilesHook } from '../manifest/searchHook';
 import type { AddonEntry } from '../options/define';
 import { ownPath, PACKAGE_ROOT } from '../ownPaths';
 import type { ServerChannel } from '../status/serverChannel';
@@ -44,6 +45,7 @@ export type ResolvedAddon = {
   serverChannel?: ((channel: ServerChannel) => Promise<unknown>) | undefined;
   indexers?: IndexerHook | undefined;
   manifests?: ManifestsHook | undefined;
+  searchFiles?: SearchFilesHook | undefined;
 };
 
 /**
@@ -206,6 +208,7 @@ async function applyPreset(
     staticDirs: toStaticDirsHook(preset['staticDirs'], options),
     indexers: toIndexerHook(preset['experimental_indexers'], options),
     ...manifestsHook(preset['experimental_manifests'], options),
+    ...searchFilesHook(preset['experimental_searchFiles'], options),
     ...(typeof mdx === 'function'
       ? {
           mdxCompiler: (): Promise<unknown> =>
