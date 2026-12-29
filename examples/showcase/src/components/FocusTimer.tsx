@@ -1,3 +1,4 @@
+import { ProgressCircle } from '@najimu/ui/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,7 +12,9 @@ export function FocusTimer({ running: initial = false }: FocusTimerProps) {
   const [running, setRunning] = useState(initial);
   return (
     <div className="timer">
-      <div className={running ? 'timer__ring timer__ring--running' : 'timer__ring'} />
+      <div className={running ? 'timer__ring timer__ring--running' : 'timer__ring'} aria-hidden>
+        <ProgressCircle size="l" label={t('focusing')} value={1} max={4} />
+      </div>
       <p role="status">{running ? t('focusing') : t('readyToFocus')}</p>
       <div className="timer__buttons">
         <Button

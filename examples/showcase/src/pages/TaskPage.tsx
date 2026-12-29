@@ -1,5 +1,6 @@
+import { Card, DataList, Stack, TabPanel, Tabs } from '@najimu/ui/react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLoaderData, useSearchParams } from 'react-router';
+import { useLoaderData, useSearchParams } from 'react-router';
 
 import { AppBar, type AppBarProps } from '../components/AppBar';
 import { StatusBadge } from '../components/StatusBadge';
@@ -8,19 +9,21 @@ import type { Task } from '../lib/tasks';
 
 export type TaskPageProps = { onOpen?: AppBarProps['onOpen'] };
 
+/** Ties the tabs to the view below them */
+const VIEW = 'task-view';
 const TABS = ['details', 'activity'] as const;
 
 /** `/tasks/:taskId`: the task comes from the route's loader, the open tab from the URL. */
 export function TaskPage({ onOpen }: TaskPageProps) {
   const { t, i18n } = useTranslation();
   const task = useLoaderData<Task>();
-  const [search] = useSearchParams();
-  const open = search.get('tab') ?? 'details';
+  const [search, setSearch] = useSearchParams();
+  const open = TABS.find((tab) => tab === search.get('tab')) ?? 'details';
   const day = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeZone: 'UTC' });
   const facts = [
-    { name: 'assignee', value: task.assignee },
-    { name: 'date', value: day.format(new Date(task.date)) },
-    { name: 'hours', value: hours(task.hours, i18n.language) },
+    { name: t('assignee'), value: task.assignee },
+    { name: t('date'), value: day.format(new Date(task.date)) },
+    { name: t('hours'), value: hours(task.hours, i18n.language) },
   ];
   return (
     <div className="admin">
@@ -33,30 +36,26 @@ export function TaskPage({ onOpen }: TaskPageProps) {
             <StatusBadge status={task.status} />
           </div>
         </div>
-        <nav className="task__tabs" aria-label={t('task')}>
-          {TABS.map((tab) => (
-            <Link
-              key={tab}
-              className="task__tab"
-              to={`?tab=${tab}`}
-              aria-current={open === tab ? 'page' : undefined}
-            >
-              {t(tab)}
-            </Link>
-          ))}
-        </nav>
-        {open === 'details' ? (
-          <dl className="task__facts">
-            {facts.map(({ name, value }) => (
-              <div key={name}>
-                <dt>{t(name)}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : (
-          <p>{t(`${task.status}Activity`, { name: task.assignee })}</p>
-        )}
+        <Card>
+          <Stack gap="l">
+            <Tabs
+              id={VIEW}
+              label={t('task')}
+              items={TABS.map((id) => ({ id, title: t(id) }))}
+              selected={open}
+              onSelect={(tab) => {
+                setSearch({ tab });
+              }}
+            />
+            <TabPanel tabs={VIEW} selected={open}>
+              {open === 'details' ? (
+                <DataList items={facts} />
+              ) : (
+                <p>{t(`${task.status}Activity`, { name: task.assignee })}</p>
+              )}
+            </TabPanel>
+          </Stack>
+        </Card>
       </main>
     </div>
   );

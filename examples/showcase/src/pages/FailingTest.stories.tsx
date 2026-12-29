@@ -28,6 +28,6 @@ export default meta;
 export const ForgetsTheNumber: StoryObj<typeof meta> = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'One more' }));
-    await expect(canvas.getByRole('status')).toHaveTextContent('3');
+    await expect(canvas.getByRole('spinbutton')).toHaveValue(3);
   },
 };

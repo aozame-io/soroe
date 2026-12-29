@@ -22,8 +22,8 @@ const PICTURES: Record<Project['id'], ReactNode> = {
 export function ProjectCover({ art, color }: ProjectCoverProps) {
   return (
     <svg className="cover" viewBox="0 0 200 130" aria-hidden="true">
-      <rect width="200" height="130" rx="8" fill={color} />
-      <rect x="54" y="19" width="92" height="92" rx="10" fill="#fff" />
+      <rect width="200" height="130" rx="4" fill={color} />
+      <rect x="54" y="19" width="92" height="92" rx="6" fill="#fff" />
       <g className="cover__picture" transform="translate(70 35)">
         {PICTURES[art]}
       </g>

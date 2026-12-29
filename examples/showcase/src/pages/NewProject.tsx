@@ -1,3 +1,4 @@
+import { Card, FormField, Stack, Steps, TextField } from '@najimu/ui/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,7 +15,7 @@ export function NewProject({ onCreate }: NewProjectProps) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string>();
 
   const next = () => {
     if (step === 0 && name.trim() === '') {
@@ -25,57 +26,56 @@ export function NewProject({ onCreate }: NewProjectProps) {
       setError(t('needEmail'));
       return;
     }
-    setError('');
+    setError(undefined);
     if (step === 1) onCreate?.({ name, email });
     setStep(step + 1);
   };
 
   return (
-    <section className="wizard" aria-label={t('newProject')}>
-      <ol>
-        {STEPS.map((title, i) => (
-          <li key={title} aria-current={i === step ? 'step' : undefined}>
-            {t(title)}
-          </li>
-        ))}
-      </ol>
-      {step === 0 ? (
-        <label className="field">
-          {t('projectName')}
-          <input
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-            }}
-          />
-        </label>
-      ) : null}
-      {step === 1 ? (
-        <label className="field">
-          {t('email')}
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-            }}
-          />
-        </label>
-      ) : null}
-      {error === '' ? null : (
-        <p className="notice" role="alert">
-          {error}
-        </p>
-      )}
-      {step === 2 ? (
-        <h2>{t('thanks')}</h2>
-      ) : (
-        <Button
-          label={step === 1 ? t('createProject') : t('continue')}
-          variant="primary"
-          onClick={next}
+    <Card role="region" className="wizard" aria-label={t('newProject')}>
+      <Stack gap="xl">
+        <Steps
+          label={t('newProject')}
+          items={STEPS.map((id) => ({ id, title: t(id) }))}
+          current={STEPS[step] ?? 'ready'}
         />
-      )}
-    </section>
+        {step === 0 ? (
+          <FormField key="name" label={t('projectName')} error={error}>
+            {(control) => (
+              <TextField
+                {...control}
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                }}
+              />
+            )}
+          </FormField>
+        ) : null}
+        {step === 1 ? (
+          <FormField key="email" label={t('email')} error={error}>
+            {(control) => (
+              <TextField
+                {...control}
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                }}
+              />
+            )}
+          </FormField>
+        ) : null}
+        {step === 2 ? (
+          <h2>{t('thanks')}</h2>
+        ) : (
+          <Button
+            label={step === 1 ? t('createProject') : t('continue')}
+            variant="primary"
+            onClick={next}
+          />
+        )}
+      </Stack>
+    </Card>
   );
 }

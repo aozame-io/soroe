@@ -143,8 +143,8 @@ export const translations: Record<string, Record<string, string>> = {
     'More to try: Guide, Everything to try, at the end of the sidebar.':
       'ほかの機能は、サイドバーの最後にある Guide の Everything to try にまとめてあります。',
     'Stories that change their own args': '自分の args を変えるストーリー',
-    'Press "One more" and look at Controls: value follows. Drag value there: the picker follows.':
-      '「1 つ増やす」を押すと、コントロールの value も変わります。value をドラッグすると、部品のほうも変わります。',
+    'Press "+" and look at Controls: value follows. Drag value there: the picker follows.':
+      '「+」を押すと、コントロールの value も変わります。value をドラッグすると、部品のほうも変わります。',
     'Open the arrow of Default in the sidebar: its tests are listed below it.':
       'サイドバーで Default の矢印を開くと、付いているテストが並びます。',
     'Click a test, then open Interactions to see what it did.':
@@ -314,8 +314,8 @@ export const translations: Record<string, Record<string, string>> = {
     'More to try: Guide, Everything to try, at the end of the sidebar.':
       '更多功能：见侧边栏末尾 Guide 中的 Everything to try。',
     'Stories that change their own args': '会修改自身 args 的故事',
-    'Press "One more" and look at Controls: value follows. Drag value there: the picker follows.':
-      '点击“增加一个”并查看控件：value 会随之变化。拖动 value，组件也会随之变化。',
+    'Press "+" and look at Controls: value follows. Drag value there: the picker follows.':
+      '点击“+”并查看控件：value 会随之变化。拖动 value，组件也会随之变化。',
     'Open the arrow of Default in the sidebar: its tests are listed below it.':
       '展开侧边栏中 Default 的箭头：其下列出了它的测试。',
     'Click a test, then open Interactions to see what it did.':
