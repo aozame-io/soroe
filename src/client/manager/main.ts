@@ -29,19 +29,20 @@ import { dispatchEvent, getConfig, onConfig } from './registry';
 import { applyChanges, loadChanges, renderChangesSwitch } from './review/changes';
 import { renderCompare } from './review/compare';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review/review';
+import { openSearch } from './search/openSearch';
 import { noteOpened } from './search/recent';
-import { listenToSearch } from './search/search';
-import { refreshTexts } from './search/textResults';
+import { redrawSearch, refreshSearch } from './search/searchSections';
 import type { OwnMessage } from './serverMessages';
 import { handleShortcut, installKeyboard } from './settings/keyboard';
 import { uiLocale } from './settings/locale';
 import { renderPage } from './settings/pages';
 import { registerSettings } from './settings/settings';
-import { belowTree } from './sidebar/belowTree';
+import { listenToFilter } from './sidebar/filterBox';
 import { firstEntryId, firstStoryId } from './sidebar/firstEntry';
 import { IndexErrors } from './sidebar/indexErrors';
 import { loadFirstIndex, loadIndex } from './sidebar/loadIndex';
 import { closeNarrowSidebar, listenToNarrow } from './sidebar/narrowSidebar';
+import { RefLogins } from './sidebar/refLogin';
 import { isShowingRef, loadRefs, pointCanvas, refTitles } from './sidebar/refs';
 import { revealSelected } from './sidebar/reveal';
 import { RowMenuButton } from './sidebar/rowMenuButton';
@@ -88,13 +89,12 @@ const app: App = {
     renderGrid(app);
     renderTestWidget(app);
     const data = sidebarData();
-    const below = belowTree(app, data.index, () => void onSignedIn());
     drawSidebar(
       sidebarBody,
       {
         ...data,
-        foundElsewhere: below.foundElsewhere,
         loading: !state.indexLoaded,
+        onSearch: () => openSearch(app, state.query),
         options: getConfig().sidebar,
         plainGroups: refTitles(),
         modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
@@ -111,8 +111,9 @@ const app: App = {
           app.renderSidebar();
         },
       },
-      below,
+      jsx(RefLogins, { onSignedIn: () => void onSignedIn() }),
     );
+    redrawSearch(); // it lists the same entries
   },
   renderPanel: () => {
     renderPanel(app);
@@ -158,10 +159,9 @@ function select(id: string, push: boolean): void {
 }
 
 let renderTagFilter = (): void => undefined;
-
 installKeyboard(app);
 listenToHistory(app);
-listenToSearch(app);
+listenToFilter(app);
 listenToResizer();
 listenToSidebarResizer(app);
 listenToViewport(app);
@@ -220,7 +220,7 @@ async function onDevMessage(msg: OwnMessage): Promise<void> {
     waitForCanvas(app);
     iframe.contentWindow?.location.reload();
   }
-  void refreshTexts(app);
+  void refreshSearch();
   // The canvas itself is hot-reloaded by Bun's dev server; only the sidebar needs refreshing here.
   if (!msg.indexChanged) return;
   await loadIndex(fetchIndex());

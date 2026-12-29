@@ -13,12 +13,12 @@ The sidebar lists every component and its stories, grouped by the slashes in the
 (`Components/Forms/TextField`). Top-level groups can be shown as section headings ("roots") or as
 folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
-- **Search** with `⌘ K` / `Ctrl K`. The search matches titles and story names: every
-  word you type must appear in them, in any order (`forms button`, `Forms/Button`). It also looks in
-  [the text of the catalog](#search-in-docs-and-descriptions). While the search field is focused and
-  empty, the sidebar lists what you opened recently, one row per component, as Storybook does. Pick a
-  row with the arrow keys and `Enter`, or click it. The bin button clears the list.
-- **Filter by tag** with the button next to the search field. Include or exclude tags, or use the
+- **Search** with `⌘ K` / `Ctrl K`, or with the button at the top of the sidebar. It opens
+  [a window](#search-in-docs-and-descriptions) that finds components, stories, docs pages and the text in them.
+- **Filter components** with the field below it. Only the components stay whose name, or the name of a
+  group above them, has every word you type, in any order (`forms button`, `Forms/Button`). It does not look at story names;
+  the search does. `Enter` opens the first story left, and `Escape` clears the field.
+- **Filter by tag** with the button next to that field. Include or exclude tags, or use the
   built-in filters for docs pages, stories with a play function and tests. The selection is kept in
   the URL (`tags=`), so you can share a filtered view.
 - **Docs pages** appear as the first entry of a component when it has one (see
@@ -28,7 +28,7 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
   [CSF Factories](../writing-stories/csf-factories.md#tests-attached-to-a-story)).
 - **Changed stories** (dev server in a git repository): stories of components you changed since the last
   commit get a mark, also when only a style sheet changed. A **+** marks a new story (a new story file, or a story that was not in the catalog when the dev server started or at the last commit), and **Changed only** under
-  the search shows only the new stories and those of the components you edited (marked with a dot while
+  the filter field shows only the new stories and those of the components you edited (marked with a dot while
   it is chosen). Stories that show a changed component inside something else count as related: the status filter lists
   them, without a mark in the tree. The marks follow your edits and commits as you work.
 - **Tests** run from the [testing widget](../writing-tests/index.md#the-testing-widget) at the bottom
@@ -39,20 +39,27 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
 ## Search in docs and descriptions
 
-![The sidebar after typing "milestone": two results from docs pages, with the word marked in the text around it](../images/search.webp)
+![The search window after typing "milestone": two results from docs pages on the left, and the page of the chosen one on the right, with the word marked](../images/search.webp)
 
-<video src="../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing &quot;milestone&quot; in the search field and opening a result: the docs page opens at that place with the word marked"></video>
+<video src="../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing &quot;milestone&quot; in the search window and opening a result: the docs page opens at that place with the word marked"></video>
 
-Added after 0.0.3. Below the stories whose names match, the search lists what it found in:
+Added after 0.0.3. The window with a preview was added after 0.1.0-beta.2 ([what's new](../whats-new.md)).
+
+The window first lists the components, stories and docs pages whose names have every word you type, in any
+order. Below them is what the search found in:
 
 - Markdown and MDX pages, section by section;
 - component names and descriptions;
 - the names and descriptions of props;
 - story descriptions, and your own tags.
 
-Each result shows the text around the words. Click it to open the docs page at that place, with the
-words marked. A component without a docs page opens its first story. `Enter` opens the first story
-that matches by name, or else the first of these results.
+Choose a result with the arrow keys, and the right side of the window shows its story or page. Play functions do not run
+there, and stories of a [composed catalog](../sharing/composition.md) have no preview. `Enter` or a click opens
+the result: a docs page at the place that was found, with the words marked. A component without a docs page opens its first
+story. `Escape` closes the window.
+
+Open the window again to go on with your last search. With nothing typed, it lists what you opened recently, one row
+per component, as Storybook does. The bin button clears that list. On a phone, the window fills the screen and has no preview.
 
 A result has every word you type, in the text or in the title: `button size` finds the `size` prop of
 Button. Upper and lower case, and full-width and normal letters (`Ａ` and `A`), are the same, and a word

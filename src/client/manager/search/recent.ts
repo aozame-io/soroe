@@ -1,22 +1,15 @@
 /**
  * The entries opened last, newest first, kept in localStorage. Storybook shows them under
- * "Recently opened" while its search box is focused and empty; so does Soroe (./recentList.tsx).
+ * "Recently opened" while its search box is empty; so does Soroe (./searchWindow.tsx).
  */
 import type { IndexEntry, StoryIndex } from '../../../types';
 import { store } from '../store';
-
-/** The id of the row or button the arrow keys are on (`aria-activedescendant` of the search box). */
-export const RECENT_ACTIVE = 'soroe-recent-active';
 
 const KEY = 'recentlyOpened';
 /** Storybook keeps every entry ever opened; a list this long is already more than is read. */
 const MOST = 50;
 
 let ids: string[] | undefined;
-let open = false;
-/** The row the arrow keys are on (the Clear button counts as the row after the last); -1 for none. */
-let active = -1;
-let shown = 0;
 
 const read = (): string[] => {
   ids ??= (store.get(KEY) ?? []).slice(0, MOST);
@@ -33,7 +26,6 @@ export function noteOpened(id: string): void {
 
 /** Forgets all but the one in front (the one on screen), as Storybook's "Clear" does. */
 export function clearRecent(): void {
-  active = -1;
   ids = read().slice(0, 1);
   store.set(KEY, ids);
 }
@@ -49,7 +41,8 @@ export type RecentItem = {
 
 const SEP = ' / ';
 
-function itemOf(e: IndexEntry): RecentItem & { key: string } {
+/** An entry as a row; rows with the same `key` stand for the same. */
+export function itemOf(e: IndexEntry): RecentItem & { key: string } {
   const parts = e.title.split('/').map((p) => p.trim());
   const last = parts.at(-1) ?? e.title;
   const parents = parts.slice(0, -1).join(SEP);
@@ -77,37 +70,5 @@ export function recentItems(index: StoryIndex, opened: readonly string[]): Recen
   return out;
 }
 
-/** The search box got the focus (true if that changes what the sidebar shows). */
-export function openRecent(): boolean {
-  const was = open;
-  open = true;
-  return !was;
-}
-
-/** The search box lost the focus, or an entry was picked. */
-export function closeRecent(): boolean {
-  const was = open;
-  open = false;
-  active = -1;
-  shown = 0;
-  return was;
-}
-
-/** What the sidebar shows in place of the tree: nothing while a search is typed or nothing was opened. */
-export function recentShown(
-  index: StoryIndex,
-  query: string,
-): { items: RecentItem[]; active: number } | undefined {
-  const items = open && query.trim() === '' ? recentItems(index, read()) : [];
-  shown = items.length;
-  if (shown === 0) active = -1;
-  return shown === 0 ? undefined : { items, active };
-}
-
-/** An arrow key in the search box: to the next or the previous row, around the ends. False if no list is shown. */
-export function stepRecent(by: 1 | -1): boolean {
-  if (shown === 0) return false;
-  const stops = shown + 1; // the rows and the Clear button
-  active = active === -1 && by === -1 ? stops - 1 : (active + by + stops) % stops;
-  return true;
-}
+/** What was opened last, for the search while nothing is typed. */
+export const recentlyOpened = (index: StoryIndex): RecentItem[] => recentItems(index, read());

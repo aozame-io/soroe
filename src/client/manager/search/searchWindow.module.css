@@ -1,0 +1,179 @@
+/* The search in the middle of the window (./searchWindow.tsx) */
+
+/* Stronger than Dialog's own class, whichever stylesheet comes first */
+dialog.window {
+  width: min(980px, calc(100vw - 2 * var(--soroe-space-xl)));
+  max-width: none;
+  height: min(640px, calc(100dvh - 2 * var(--soroe-space-xl)));
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The box says it, and a screen reader hears it */
+.window > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  padding: var(--soroe-space-m);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.head > :first-child {
+  flex: 1;
+  max-width: none;
+}
+
+.head input {
+  max-width: none;
+}
+
+.found {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  min-height: 0;
+}
+
+.list {
+  padding: var(--soroe-space-s);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.heading {
+  display: flex;
+  gap: var(--soroe-space-s);
+  padding: var(--soroe-space-s) var(--soroe-space-m) var(--soroe-space-xs);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+}
+
+.list .row {
+  display: flex;
+  gap: var(--soroe-space-m);
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  color: var(--soroe-text);
+  text-decoration: none;
+  border-radius: var(--soroe-radius-s);
+}
+
+.list .row.is-chosen {
+  background: var(--soroe-surface-hover);
+  box-shadow: inset 3px 0 var(--soroe-accent);
+}
+
+.row > svg {
+  flex: none;
+  margin-top: var(--soroe-space-2xs);
+  color: var(--soroe-text-muted);
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  gap: var(--soroe-space-2xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.path,
+.text {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.row mark {
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text);
+  background: var(--soroe-warning-soft);
+}
+
+.note {
+  padding: var(--soroe-space-m);
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+/* `clip`: what the page scrolls to must not scroll this box too */
+.preview {
+  position: relative;
+  overflow: clip;
+  border-left: 1px solid var(--soroe-border);
+}
+
+.preview > div:first-child {
+  position: absolute;
+  inset: 0;
+}
+
+.preview iframe {
+  width: calc(100% / 0.75);
+  height: calc(100% / 0.75);
+  border: 0;
+  transform: scale(0.75);
+  transform-origin: 0 0;
+}
+
+.foot {
+  display: flex;
+  gap: var(--soroe-space-l);
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--soroe-space-l);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  border-top: 1px solid var(--soroe-border);
+}
+
+.keys {
+  margin-left: auto;
+}
+
+.keys kbd {
+  padding: 0 var(--soroe-space-xs);
+  margin-left: var(--soroe-space-s);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+/* No room for the preview: the list has the whole window */
+dialog.window.is-slim {
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.is-slim .found {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* No keyboard to press them on */
+@media (hover: none) {
+  .keys {
+    visibility: hidden;
+  }
+}

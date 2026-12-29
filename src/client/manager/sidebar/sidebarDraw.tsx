@@ -6,20 +6,14 @@ import { render, type ComponentChildren } from '#preact';
 import { keepPlace } from './reveal';
 import { Sidebar, type SidebarProps } from './sidebar';
 
-/** Draws the tree in `body`, with `after` below it; or `instead`, where there is one. */
-export function drawSidebar(
-  body: HTMLElement,
-  p: SidebarProps,
-  { after, instead }: { after?: ComponentChildren; instead?: ComponentChildren } = {},
-): void {
-  keepPlace(body, instead === undefined && p.matches === null, () => {
+/** Draws the tree in `body`, with `after` below it while it is not filtered. */
+export function drawSidebar(body: HTMLElement, p: SidebarProps, after?: ComponentChildren): void {
+  keepPlace(body, p.matches === null, () => {
     render(
-      instead ?? (
-        <>
-          <Sidebar p={p} />
-          {after}
-        </>
-      ),
+      <>
+        <Sidebar p={p} />
+        {p.matches === null ? after : null}
+      </>,
       body,
     );
   });

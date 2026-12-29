@@ -56,9 +56,9 @@ export default preview;
 
 ## Filtering by tag
 
-![The tag filter open next to the search field: built-in filters and the project's tags, each with a count and an Exclude button](../images/tag-filter.webp)
+![The tag filter open next to the filter field: built-in filters and the project's tags, each with a count and an Exclude button](../images/tag-filter.webp)
 
-The button next to the sidebar search lists every tag. Click a tag to show only entries that have it,
+The button next to the sidebar's filter field lists every tag. Click a tag to show only entries that have it,
 or exclude it to hide them. The built-in filters "Documentation", "Play" and "Testing" select docs
 pages, stories with a play function and tests. The selection is written to the URL
 (`tags=stable;!experimental`).

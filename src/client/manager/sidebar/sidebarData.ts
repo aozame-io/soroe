@@ -1,6 +1,6 @@
 /**
  * What the sidebar is drawn from. Opening a branch or selecting a story changes none of it, so it
- * is made again only when the index, the filters, the statuses or the search text changed. The same
+ * is made again only when the index, the filters, the statuses or the text of the filter changed. The same
  * objects mean the same data (./sidebar.tsx then keeps the rows).
  */
 import type { Globals, StoryIndex } from '../../../types';
@@ -10,7 +10,7 @@ import { state } from '../state';
 import { internal_fullStatusStore as fullStatusStore } from '../statusApi';
 import { rootRules } from './refs';
 import { treeStatuses, type RowStatus } from './sidebarStatus';
-import { buildTree, filterEntries, type TreeNode } from './sidebarTree';
+import { buildTree, filterComponents, type TreeNode } from './sidebarTree';
 
 export type SidebarData = {
   /** The entries the tree is made of. */
@@ -45,7 +45,7 @@ const treeData = keepLast(
     return { index, tree, statuses: treeStatuses(tree, all) };
   },
 );
-const matchesOf = keepLast(filterEntries);
+const matchesOf = keepLast(filterComponents);
 
 export function sidebarData(): SidebarData {
   const { tagFilters, statusFilters, testFilters } = state;
