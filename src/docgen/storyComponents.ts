@@ -168,7 +168,9 @@ type StoryText = {
   main?: string | undefined;
 };
 
-const transpiler = new Bun.Transpiler({ loader: 'tsx' });
+/** `<T>(x: T) => x` and `<T>x` are TypeScript in a `.ts` file, and the start of a tag in a `.tsx` one. */
+const typescript = new Bun.Transpiler({ loader: 'ts' });
+const withTags = new Bun.Transpiler({ loader: 'tsx' });
 
 /** By file: a build asks twice, for the docgen modules and for the manifests. */
 const storyTexts = new Map<string, StoryText>();
@@ -180,6 +182,7 @@ export async function readStory(root: string, story: string): Promise<StoryText>
   if (known?.src === src) return known;
   const found = storyComponents(src);
   const rel = relative(root, story).replace(/(?:\.(?:story|stories))?\.[^.]+$/u, '');
+  const transpiler = /\.[cm]?ts$/u.test(story) ? typescript : withTags;
   const imports = [...new Set(transpiler.scanImports(src).map((i) => i.path))];
   const read = { src, imports, found, main: mainComponent(found, rel) };
   storyTexts.set(story, read);

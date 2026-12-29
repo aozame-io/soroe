@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-compose",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "//private": "npm に出すのはユーザーが決めてから（出すときは docs/RELEASE.md「パッケージを足すとき」）",
   "private": true,
   "description": "Screens put together from the stories of a Soroe catalog, by dragging or by keyboard, and saved as stories",
@@ -31,7 +31,7 @@
   },
   "//dependencies": "一覧の並べ替えに npm の @najimu/ui/drag を使う。valibot（MIT、依存なし）は外から来るデータを確かめる",
   "dependencies": {
-    "@najimu/ui": "^0.2.0-alpha.3",
+    "@najimu/ui": "^0.2.0-alpha.4",
     "valibot": "^1.6.0"
   },
   "//peerDependencies": "preview-api の loadStory と createElement があるのは 0.1.0-alpha.4 の次から（alpha.4 も入れているのは、リポジトリの版がまだそれなので）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
