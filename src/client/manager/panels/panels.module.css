@@ -86,8 +86,9 @@
   position: sticky;
   top: 0;
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs) var(--soroe-space-m);
   align-items: center;
-  justify-content: space-between;
   padding: var(--soroe-space-s) var(--soroe-space-l);
   background: var(--soroe-surface);
   border-bottom: 1px solid var(--soroe-border);
@@ -100,7 +101,17 @@
   letter-spacing: 0.04em;
 }
 
-.code pre {
+.code-tools {
+  display: flex;
+  gap: var(--soroe-space-s);
+  margin-left: auto;
+}
+
+.code-edit {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+}
+
+.code > pre {
   display: flex;
   gap: var(--soroe-space-xl);
   padding: var(--soroe-space-l) var(--soroe-space-xl);

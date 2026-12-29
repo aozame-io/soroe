@@ -56,6 +56,9 @@ const StepIndex = amount('StepIndex', { min: 0, max: 1_000_000, whole: true });
 const Key = text('Key', { min: 0, max: 100 });
 const shown = optional(ShownDescription);
 
+/** Code that is run is refused when it is too long, never cut. */
+const StoryCode = text('StoryCode', { min: 0, max: 1_000_000 });
+
 const Reveal = object({ id: StoryId, words: listOf(Word), under: ShownTitle });
 
 const AddonEvent = object({
@@ -81,6 +84,7 @@ export const ToPreviewModel = variant('type', [
     urlArgs: optional(Open),
     code: fallback(optional(tableOf(Word, Written)), undefined),
     autoplay: optional(boolean()),
+    storyCode: optional(StoryCode),
     globals: optional(Open),
     locale: fallback(optional(picklist(LOCALES)), undefined),
     colorMode: fallback(optional(Mode), undefined),
@@ -91,6 +95,7 @@ export const ToPreviewModel = variant('type', [
   object({ type: literal('updateArgs'), args: Open }),
   object({ type: literal('setCode'), arg: Word, code: Written }),
   object({ type: literal('resetArgs'), keys: optional(listOf(Word)) }),
+  object({ type: literal('editCode'), id: StoryId, code: optional(StoryCode) }),
   object({ type: literal('setGlobals'), globals: Open }),
   object({ type: literal('setColorMode'), mode: Mode, shade: Shade, theme: Theme }),
   object({ type: literal('rerun'), autoplay: optional(boolean()) }),
@@ -106,7 +111,16 @@ export const ToPreviewModel = variant('type', [
 
 /** The code of a story is shown and copied: longer than any file someone wrote, and never cut in use. */
 const Code = shownText('Code', { max: 10_000_000 });
-const Source = fallback(optional(object({ code: Code, language: ShownTitle })), undefined);
+const Source = fallback(
+  optional(
+    object({
+      code: Code,
+      language: ShownTitle,
+      editable: fallback(optional(boolean()), undefined),
+    }),
+  ),
+  undefined,
+);
 
 const PlayStep = object({
   label: ShownDescription,
@@ -145,6 +159,7 @@ export const ToManagerModel = variant('type', [
     storyGlobals: Values,
     source: Source,
   }),
+  object({ type: literal('codeChecked'), id: StoryId, error: shown }),
   object({ type: literal('storyRendered'), id: StoryId, ms: Milliseconds }),
   object({ type: literal('storyError'), id: StoryId, message: ShownDescription, stack: shown }),
   object({

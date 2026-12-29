@@ -8,9 +8,17 @@ import { on } from '../../story/hub';
 import type { ToPreview } from '../channel';
 import type { Controller } from './controller';
 
+/** Fire-and-forget for message handlers: failures are already shown in the canvas, log the rest. */
+export async function run(task: () => Promise<void>): Promise<void> {
+  try {
+    await task();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 export function followStoryUpdates(
   controller: Controller,
-  run: (task: () => Promise<void>) => Promise<void>,
   /** Gets the names of the globals that changed. */
   changed: Set<string>,
 ): void {

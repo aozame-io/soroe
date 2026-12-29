@@ -19,6 +19,8 @@ const VENDOR = [
   'vendor/testing.js',
   'vendor/acorn.d.ts',
   'vendor/acorn.js',
+  'vendor/sucrase.d.ts',
+  'vendor/sucrase.js',
   'vendor/valibot.d.ts',
   'vendor/valibot.js',
 ];

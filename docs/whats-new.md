@@ -26,6 +26,8 @@ In the source, but not on npm yet.
 
 Added:
 
+- The code in the [Code tab](./writing-docs/code-panel.md#editing-the-code) can be edited, and the story follows. **Undo all edits** brings
+  the story's own code back. Nothing is saved, and links do not carry the code
 - [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
   panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
 - [Inspect](./addons/bundled/devtools.md#change-styles-and-html) of the devtools addon opens a panel on the right with the HTML of the

@@ -28,6 +28,8 @@ npm view @soroe/soroe dist-tags
 
 次の機能を追加しました。
 
+- [コードタブ](./writing-docs/code-panel.md#editing-the-code)でコードを書き換えると、ストーリーの表示に反映されます。**編集前に戻す**で元のコードに
+  戻せます。ファイルには保存されず、リンクにもコードは含まれません
 - コントロールパネルで、`onClick` などの[関数の JavaScript](./essentials/controls.md#writing-javascript-for-a-function) を書いて、
   その場で動かせます。コードには色が付き、Tab で空白が 2 つ入り、ボタンで元に戻せます。書いたコードはリンクに入りません
 - devtools アドオンの[検査](./addons/bundled/devtools.md#change-styles-and-html)で右側にパネルが開き、ストーリーの HTML と要素の CSS を
@@ -628,4 +630,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b51e22acda81 -->
+<!-- translated from: 6b0d58d99044 -->

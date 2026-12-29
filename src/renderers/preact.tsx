@@ -7,12 +7,13 @@
 import {
   Component,
   createElement,
+  Fragment,
   isValidElement,
   render as preactRender,
   type ComponentChild,
   type ComponentChildren,
 } from 'preact';
-import { useEffect } from 'preact/hooks';
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import type { Args, RenderResult, RendererModule } from '../types';
@@ -100,6 +101,22 @@ export const unmount: RendererModule['unmount'] = (el) => {
 };
 
 export const jsx = true;
+
+export const written: RendererModule['written'] = {
+  createElement: (...parts): unknown => Reflect.apply(createElement, undefined, parts),
+  Fragment,
+  names: {
+    h: createElement,
+    Fragment,
+    useCallback,
+    useEffect,
+    useId,
+    useMemo,
+    useReducer,
+    useRef,
+    useState,
+  },
+};
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
   if (!isTag(component))

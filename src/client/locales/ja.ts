@@ -290,6 +290,17 @@ export const ja = {
   'No router events yet. Wrap the story with {withRouter} to log its navigations, route matches, actions and loaders here.':
     'ルーターのイベントはまだありません。ストーリーを {withRouter} で包むと、画面遷移・ルートの一致・アクション・ローダーがここに記録されます。',
   'No source available.': 'ソースがありません。',
+  'Code of the story': 'ストーリーのコード',
+  Edited: '編集中',
+  'Undo all edits': '編集前に戻す',
+  'Edited. Only this page shows it, until you reload.':
+    '編集中のコードです。この画面だけに出て、再読み込みすると消えます。',
+  'Controls do not change it.': 'コントロールを変えても反映されません。',
+  'Only the names that the story file uses can be used here.':
+    'ここで使えるのは、ストーリーのファイルで使っている名前だけです。',
+  'Line {line}, column {column}': '{line} 行目の {column} 文字目',
+  '{path} cannot be imported here. The names of the story file can be used.':
+    'ここでは {path} をインポートできません。ストーリーのファイルにある名前なら使えます。',
   'No stories found. Check the "stories" globs in your config.':
     'ストーリーが見つかりません。設定の "stories" の glob を確認してください。',
   'No stories match your search.': '検索に一致するストーリーはありません。',
