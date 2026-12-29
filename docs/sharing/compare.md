@@ -200,7 +200,11 @@ that the branch changed since it forked from that git ref. Link to the page from
 a pull request does: removed lines with **−**, added ones with **+**, in one column or side by side. **Page**
 above them shows the page itself. The review page has a row for each of them, with its lines inside, and also
 for the pages that were deleted. When a page imports others, such as its translations, their changes are
-part of it. These lines are written into the catalog as they are in the file, comments included.
+part of it.
+
+These lines are written into the catalog, so whoever can open it can read them. Comments are left out: `{/* … */}` and
+`<!-- … -->` become empty lines, and a page where nothing else changed is not listed. JavaScript comments in the
+`import` and `export` lines of a page stay.
 
 The list comes from the parts of the files that changed since the ref, and from what each story uses, style
 sheets included. It follows the names a story imports: a story that takes only `Button` from

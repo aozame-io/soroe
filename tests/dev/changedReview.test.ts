@@ -194,6 +194,30 @@ describe('the docs pages in the list', () => {
     expect(page).toMatch(/<link rel="stylesheet" href="\.\/assets\/manager-\w+\.css">/u);
   });
 
+  test('the words of comments stay out of the catalog', async () => {
+    await git('checkout', '-q', 'main');
+    await writeAll({
+      'docs/noted.md': '# Noted\n\n<!-- secret -->\n\nOld.\n',
+      'docs/quiet.md': '# Quiet\n\n<!-- secret -->\n',
+    });
+    await commit('notes');
+    await git('checkout', '-q', '-b', 'comments', 'main');
+    await writeAll({
+      'docs/noted.md': '# Noted\n\n<!-- secret,\nlonger -->\n\nNew. {/* secret */}\n',
+      'docs/quiet.md': '# Quiet\n\n<!-- another secret -->\n\n<!-- secret -->\n',
+      'docs/zero.md': '<!-- secret -->\n',
+    });
+    await commit('comments');
+    const outDir = join(root, 'out-comments');
+    await buildStatic({ cwd: root, outDir, quiet: true, review: 'main' });
+    const text = await Bun.file(join(outDir, 'review.json')).text();
+    expect(text).not.toContain('secret');
+    // Nothing that shows changed in the other page
+    const { docs } = parse(ChangedStories, JSON.parse(text));
+    expect(docs.map((d): string => d.file)).toEqual(['docs/noted.md', 'docs/zero.md']);
+    expect(docs[0]?.patch).toMatch(/^-Old\.\n(?:\+\n)*\+New\.$/mu);
+  });
+
   test('a page has the changes to the pages it imports, whatever the git settings', async () => {
     await git('checkout', '-q', '-b', 'imported', 'main');
     // They change what `git diff` writes

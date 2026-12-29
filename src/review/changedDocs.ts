@@ -2,16 +2,19 @@
  * The docs pages of the catalog (MDX and Markdown) that a branch changed, with what `git diff` says of
  * each. A page is text, so its changed lines tell more than two pictures of it.
  */
-import { dirname, relative, resolve } from 'node:path';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import type { ResolvedConfig } from '../config/config';
-import { changedPath, git, type ChangedFiles } from '../project/git';
+import { changedPath, git, textsBefore, type ChangedFiles } from '../project/git';
 import type { StoryIndex } from '../types';
+import { withoutComments } from './withoutComments';
 
 type DocsFile = {
   /** Relative to the repository root. */
   file: string;
-  /** What `git diff` writes for it, and for the changed pages it imports. */
+  /** What `git diff` writes for it without its comments, and for the changed pages it imports. */
   patch: string;
 };
 export type ChangedDoc =
@@ -24,13 +27,16 @@ const DIFF = [
   '-c',
   'core.quotePath=false',
   'diff',
+  '--no-index',
   '--no-color',
   '--no-ext-diff',
   '--no-textconv',
   '--no-renames',
+  '--no-prefix',
+  '--text',
   '--unified=3',
-  '--src-prefix=a/',
-  '--dst-prefix=b/',
+  // Those that a comment leaves behind
+  '--ignore-blank-lines',
 ];
 
 const IMPORT = /^(?:import|export)\b[^'";]*['"](?<path>\.[^'"\n]*\.mdx?)['"]/gmu;
@@ -48,23 +54,46 @@ async function withImports(page: string, seen = new Set<string>()): Promise<stri
   return [page, ...inner.flat()];
 }
 
-/** The patch of each file, by its name. */
+/**
+ * The patch of each file, by its name. git compares copies without the comments, so that not a word of
+ * them is in a patch. A file in which only comments changed has none.
+ */
 async function patchesOf(
-  { root, base }: ChangedFiles,
+  files: ChangedFiles,
   paths: readonly string[],
 ): Promise<Map<string, string>> {
-  // Without a name, git compares every file
   if (paths.length === 0) return new Map();
-  const { out } = await git(root, [...DIFF, base, '--', ...paths.map((p) => `:(top,literal)${p}`)]);
-  const patches = out.split(/^(?=diff --git )/mu);
-  const found = paths.map(async (path): Promise<[string, string]> => {
-    const known = patches.find((p) => p.startsWith(`diff --git a/${path} b/${path}\n`));
-    if (known !== undefined) return [path, known];
-    // git does not know a file that was never added
-    const added = await git(root, [...DIFF, '--no-index', '--', '/dev/null', path]);
-    return [path, added.out];
-  });
-  return new Map(await Promise.all(found));
+  const before = await textsBefore(files, paths);
+  const copies = await mkdtemp(join(tmpdir(), 'soroe-docs-'));
+  try {
+    const copy = (side: 'a' | 'b', path: string, text: string): Promise<number> =>
+      Bun.write(join(copies, side, path), withoutComments(text.replaceAll('\r\n', '\n')));
+    // git needs both, also when one stays empty
+    await Promise.all(['a', 'b'].map((side) => mkdir(join(copies, side))));
+    await Promise.all([
+      ...[...before].map(([path, text]) => copy('a', path, text)),
+      ...paths
+        .filter((path) => !files.deleted.has(path))
+        .map(async (path) => copy('b', path, await Bun.file(resolve(files.root, path)).text())),
+    ]);
+    const { out } = await git(copies, [...DIFF, 'a', 'b']);
+    const patches = out.split(/^(?=diff --git )/mu);
+    return new Map(
+      paths.flatMap((path): [string, string][] => {
+        // For a file on one side only, git writes that side twice
+        const heads = ['a a', 'a b', 'b b'].map(
+          (sides) => `diff --git ${sides.replace(' ', `/${path} `)}/${path}\n`,
+        );
+        const head = heads.find((h) => patches.some((p) => p.startsWith(h)));
+        const patch = patches.find((p) => head !== undefined && p.startsWith(head));
+        return head === undefined || patch === undefined
+          ? []
+          : [[path, `diff --git a/${path} b/${path}\n${patch.slice(head.length)}`]];
+      }),
+    );
+  } finally {
+    await rm(copies, { recursive: true, force: true });
+  }
 }
 
 /** The changed pages in the order of the sidebar, then the deleted ones. */
@@ -104,12 +133,14 @@ export async function changedDocs(
   const patchOf = (names: string[]): string =>
     names.map((name) => patches.get(name) ?? '').join('');
   return [
-    ...pages.map(({ id, file, parts }) => ({
-      status: files.new.has(file) ? ('new' as const) : ('modified' as const),
-      id,
-      file,
-      patch: patchOf(parts),
-    })),
+    ...pages
+      .map(({ id, file, parts }) => ({
+        status: files.new.has(file) ? ('new' as const) : ('modified' as const),
+        id,
+        file,
+        patch: patchOf(parts),
+      }))
+      .filter(({ status, patch }) => status === 'new' || patch !== ''),
     ...deleted
       .toSorted((a, b) => a.localeCompare(b))
       .map((file) => ({ status: 'deleted' as const, file, patch: patchOf([file]) })),
