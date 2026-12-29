@@ -34,21 +34,6 @@
   text-align: center;
 }
 
-.button {
-  min-width: 28px;
-  padding: var(--soroe-space-xs) var(--soroe-space-m);
-  font: inherit;
-  color: var(--soroe-text);
-  cursor: pointer;
-  background: var(--soroe-button-bg);
-  border: 1px solid var(--soroe-button-border);
-  border-radius: var(--soroe-radius-s);
-}
-
-.button:hover {
-  background: var(--soroe-surface-hover);
-}
-
 .button[aria-pressed="true"] {
   color: var(--soroe-accent);
   border-color: var(--soroe-accent);
@@ -113,37 +98,11 @@
   white-space: nowrap;
 }
 
-.pick {
-  position: relative;
-  display: grid;
+.head > .pick {
+  width: auto;
   max-width: 50%;
-}
-
-.pick > select {
-  min-width: 0;
+  min-height: var(--soroe-control-s);
   padding-block: 0;
-  padding-inline: var(--soroe-space-s) var(--soroe-space-2xl);
-  font: inherit;
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text);
-  appearance: none;
-  background: var(--soroe-button-bg);
-  border: 1px solid var(--soroe-button-border);
-  border-radius: var(--soroe-radius-s);
-}
-
-.pick > svg {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: var(--soroe-space-s);
-  width: 1em;
-  height: 1em;
-  margin-block: auto;
-  color: var(--soroe-text-muted);
-  pointer-events: none;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.5;
 }
 
 .body {

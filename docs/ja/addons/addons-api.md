@@ -113,6 +113,18 @@ addons.register('acme/lint', () => {
   ツールにだけ渡します。
 - `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`: `children` はチェックボックスの下に入ります。
 
+パネルやページの中身には、`@soroe/soroe/ui` の部品を使えます（_0.1.0-beta.2 より後に追加_）。Soroe 自身の画面と同じ部品で、
+カタログのテーマに合わせて色が変わり、プレビューでも動きます。あるのは、`button`、`tool`、`textField`、`textArea`、`selectField`、`switchField`、
+`choice` と `choices`（チェックボックスとラジオボタン）、`setInvalid`、`badge`、`icon` と `drawing`、`panelHeader`、`empty`、`muted`、`errorBox` です。
+どれも要素を返すので、ほかの子要素と同じように `h` に渡せます。
+
+```ts nocheck
+import { button, textField } from '@soroe/soroe/ui';
+
+const name = textField({ 'aria-label': 'Name' });
+h('div', {}, name, button({ onClick: () => save(name.value) }, 'Save'));
+```
+
 フレームワークを使いたいときは、要素を作り、その中に自分でマウントします。
 
 ## プレビュー {#preview}
@@ -194,4 +206,4 @@ resetFrameArgs(frame, ['disabled']);
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: dfa8c50abb4a -->
+<!-- translated from: 45da76b2260d -->
