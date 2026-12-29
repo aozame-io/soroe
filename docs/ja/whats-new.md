@@ -76,8 +76,8 @@ npm view @soroe/soroe dist-tags
 - [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) を使うカタログを読み込み直すと、ストーリーが表示されないままになることが
   あった。読み込み直したあとに最初のストーリーが出るまでの時間も、最大で約 1 秒短くなった
 - カタログを開くと、最初のストーリーが出る直前に、キャンバスが一瞬だけ青白く見えることがあった。ダークで特に目立っていた。
-  読み込み中のキャンバスが青みのある灰色から白に変わって見えることもなくなった。初めて開くストーリーは白で、前に開いたことのあるストーリーは
-  そのストーリーの背景の色で始まる
+  読み込み中のキャンバスが青みのある灰色から白に変わって見えることもなくなった。`layout: 'fullscreen'` のストーリーは白で、
+  前に開いたことのあるストーリーはそのストーリーの背景の色で始まる
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -635,4 +635,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: fd6a94f91dd9 -->
+<!-- translated from: 1609ab0e30d4 -->

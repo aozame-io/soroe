@@ -79,6 +79,20 @@ describe('the canvas as it was the last time', () => {
     expect(start('/?path=/settings/theme')).toEqual({ inset: '100% 0 0', ground: '' });
   });
 
+  test('on a first visit, white for a story that fills the canvas, also at the bare address', () => {
+    const { dataset } = document.documentElement;
+    dataset['soroeFirst'] = '/story/page--default';
+    dataset['soroeFull'] = 'other--one page--default';
+    const white = { inset: '', ground: 'var(--soroe-surface)' };
+    expect(start('/')).toEqual(white);
+    expect(start('/?path=/story/other--one')).toEqual(white);
+    expect(start('/?path=/story/page--other').ground).toBe('');
+    dataset['soroeFirst'] = '/docs/intro--docs';
+    expect(start('/').ground).toBe('var(--soroe-bg)');
+    delete dataset['soroeFirst'];
+    delete dataset['soroeFull'];
+  });
+
   test('on a first visit, or with what someone else wrote, only the gray of a docs page is known', () => {
     const check = (): void => {
       expect(start('/?path=/story/a--b')).toEqual({ inset: '', ground: '' });

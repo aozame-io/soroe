@@ -2,13 +2,15 @@ import type { ResolvedConfig } from '../config/config';
 /** The manager page (`index.html`): the catalog UI around the preview iframe. */
 import { LOGO_ICON } from '../options/logo';
 import type { ManagerBundle } from './builder';
+import type { FirstEntries } from './firstEntries';
 import { VERSION } from './version';
 
 /**
  * Light or dark before the UI's script has run, or a dark catalog would flash white: the mode shown last
  * (src/client/manager/layout.ts keeps it), on a first visit that of the OS. And white, where the user chose it.
  * Then the canvas, where and as it was the last time this entry was open (src/client/manager/canvas/firstCanvas.ts).
- * Light docs pages are known to be gray; what a story draws is not known on a first visit.
+ * On a first visit: docs pages are gray in the light, and a story that fills the canvas is likely white
+ * (./firstEntries.ts), others show the canvas behind them.
  */
 export const FIRST_PAINT = `(() => {
   let mode;
@@ -21,10 +23,12 @@ export const FIRST_PAINT = `(() => {
   dataset.soroeTheme = dark ? 'dark' : 'light';
   const first = (name, value) => style.setProperty('--first-' + name, value);
   const path = new URLSearchParams(location.search).get('path') ?? '/';
-  const isDocs = path.startsWith('/docs/');
+  const entry = path === '/' ? dataset.soroeFirst ?? path : path;
+  const isDocs = entry.startsWith('/docs/');
   if (!isDocs && path !== '/' && !path.startsWith('/story/')) return first('inset', '100% 0 0');
   if (isDocs) first('inset', '40px 0 0 300px');
   if (isDocs && !dark && !dataset.soroeLight) first('ground', 'var(--soroe-bg)');
+  if ((dataset.soroeFull ?? '').split(' ').includes(entry.slice(7))) first('ground', 'var(--soroe-surface)');
   try {
     const { look, inset, colors } = JSON.parse(localStorage.getItem('soroe:firstCanvas'));
     first('inset', ['top', 'right', 'bottom', 'left'].map((side) => inset[side] + 'px').join(' '));
@@ -51,6 +55,8 @@ export function managerHtml(
     reviews?: Record<string, string>;
     /** What other sites show with a link to the catalog (`share`). */
     tags?: string;
+    /** For the first paint. Only a build has it. */
+    entries?: FirstEntries;
   } = {},
 ): string {
   const cfg = JSON.stringify({
@@ -69,8 +75,13 @@ export function managerHtml(
     share: dev ? undefined : config.share,
     serverChannel: config.addons.some((a) => a.serverChannel !== undefined),
   }).replaceAll('<', String.raw`\u003c`);
+  const { first, full = [] } = more.entries ?? {};
+  const attributes = [
+    ...(first === undefined ? [] : [` data-soroe-first="${escapeHtml(first)}"`]),
+    ...(full.length === 0 ? [] : [` data-soroe-full="${escapeHtml(full.join(' '))}"`]),
+  ].join('');
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${attributes}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

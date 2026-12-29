@@ -370,13 +370,10 @@
   transform-origin: 0 0;
 }
 
-/* Nothing is drawn yet. In the light it stays as white as the browser began: a page with a white background
-   of its own would flash gray. In the dark no flash of a light page */
+/* Nothing is drawn yet: what is known to come (src/build/managerHtml.ts), and in the dark no flash of a
+   light page */
 .iframe.is-loading {
-  background: var(
-    --first-ground,
-    var(--soroe-surface)
-  ); /* the entry's own, where it was seen before */
+  background: var(--first-ground, var(--soroe-story-bg));
 }
 
 /* two stories side by side: the current one in the right half */

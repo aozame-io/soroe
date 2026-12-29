@@ -74,7 +74,7 @@ kbd {
   position: fixed;
   inset: var(--first-inset, 40px 0 280px 300px);
   content: "";
-  background: var(--first-ground, var(--soroe-surface));
+  background: var(--first-ground, var(--soroe-story-bg));
 }
 
 /* The same window as `SLIM` in narrow.ts */
