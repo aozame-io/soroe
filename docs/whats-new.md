@@ -72,6 +72,8 @@ Fixed:
 - In a narrow window, the bar at the bottom of a story in a review cut the name of the story
 - A catalog that uses [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) sometimes stayed empty after it was
   loaded again. It also draws its first story up to a second sooner after a reload
+- A canvas flashed pale blue for a moment, most visibly in the dark, just before its first story appeared. The wait for a story that
+  you opened before also starts in that story's own background color now
 
 ## 0.1.0-beta.2
 

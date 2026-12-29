@@ -62,11 +62,44 @@ export const iframe = h('iframe', {
   class: s['iframe'],
   src: previewSrc(location.search),
 });
-/** Until the canvas has drawn something, it has the color of a page in the UI's theme. */
-export function setCanvasLoading(loading: boolean): void {
-  toggleClass(iframe, s['is-loading'], loading);
+let isBlank = true;
+/** A frame of the canvas that never comes: it went to another page meanwhile, or is on another origin. */
+const PAINT_MS = 1000;
+
+/** Calls back once the page in the canvas is on the screen: it says that it is drawn before that. */
+function whenPainted(done: () => void): void {
+  setTimeout(done, PAINT_MS);
+  try {
+    // No frame runs while the preview holds its painting (../preview/steady.ts). The one after the first has it
+    const frame = iframe.contentWindow;
+    frame?.requestAnimationFrame(() => {
+      frame.requestAnimationFrame(done);
+    });
+  } catch {
+    done(); // a composed catalog's page on another origin
+  }
 }
-export const isCanvasBlank = (): boolean => hasClass(iframe, s['is-loading']);
+
+/**
+ * Until the canvas has drawn something, it has the color of a page in the UI's theme, or of this very
+ * entry (canvas/firstCanvas.ts). It keeps that until the first story is painted: the color behind the
+ * stories would flash in between.
+ */
+export function setCanvasLoading(loading: boolean): void {
+  isBlank = loading;
+  if (loading) {
+    toggleClass(iframe, s['is-loading'], true);
+    return;
+  }
+  if (!hasClass(iframe, s['is-loading'])) return;
+  whenPainted(() => {
+    if (isBlank) return;
+    toggleClass(iframe, s['is-loading'], false);
+    document.documentElement.style.removeProperty('--first-ground');
+  });
+}
+/** Nothing was drawn in the canvas yet. */
+export const isCanvasBlank = (): boolean => isBlank;
 setCanvasLoading(true);
 /** Over the canvas while comparing: the story before the change, and the slider (./compare.ts). */
 export const compareLayer = h('div', { class: c['layer'], hidden: true });

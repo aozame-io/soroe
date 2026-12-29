@@ -7,6 +7,7 @@ import { VERSION } from './version';
 /**
  * Light or dark before the UI's script has run, or a dark catalog would flash white: the mode shown last
  * (src/client/manager/layout.ts keeps it), on a first visit that of the OS. And white, where the user chose it.
+ * Then the canvas, where and as it was the last time this entry was open (src/client/manager/canvas/firstCanvas.ts).
  */
 export const FIRST_PAINT = `(() => {
   let mode;
@@ -15,7 +16,16 @@ export const FIRST_PAINT = `(() => {
     if (localStorage.getItem('soroe:lightShade') === '"white"') document.documentElement.dataset.soroeLight = 'white';
   } catch {}
   const dark = mode ? mode === '"dark"' : matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.soroeTheme = dark ? 'dark' : 'light';
+  const { dataset, style } = document.documentElement;
+  dataset.soroeTheme = dark ? 'dark' : 'light';
+  try {
+    const path = new URLSearchParams(location.search).get('path') ?? '/';
+    if (!/^\\/($|story\\/|docs\\/)/.test(path)) return;
+    const { look, inset, colors } = JSON.parse(localStorage.getItem('soroe:firstCanvas'));
+    style.setProperty('--first-inset', ['top', 'right', 'bottom', 'left'].map((side) => inset[side] + 'px').join(' '));
+    const color = look === dataset.soroeTheme + (dataset.soroeLight ? ' white' : ' off-white') && colors[path];
+    if (color) style.setProperty('--first-ground', color);
+  } catch {}
 })()`;
 
 /** When the UI's script does not come. In English: the UI's language comes with the script. */
