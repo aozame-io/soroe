@@ -1,4 +1,6 @@
 /** マウスを使わずに、Soroe の画面を一通り動かせるか（WCAG 2.1.1・2.1.2・2.4.3・2.4.11）。 */
+import { devices } from '@playwright/test';
+
 import { expect, test } from './fixtures';
 import { part } from './part';
 
@@ -132,7 +134,7 @@ test.describe('keyboard', () => {
   });
 
   test.describe('on a phone', () => {
-    test.use({ hasTouch: true, isMobile: true });
+    test.use({ userAgent: devices['iPhone 13'].userAgent });
 
     test('should keep the focus out of what the sidebar covers in a narrow window', async ({
       catalog,

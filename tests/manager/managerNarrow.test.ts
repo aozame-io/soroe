@@ -4,19 +4,21 @@ import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 import { flush, setupDom } from '../dom';
 import { $, bootManager, entry, key, managerConfigScript, path, type Boot } from '../managerBoot';
 
+const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
+const COMPUTER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+let userAgent = PHONE;
+
 setupDom(managerConfigScript());
 
 let booted: Boot;
 let narrow = true;
 let onItsSide = false;
-let slim = true;
 const listeners: (() => void)[] = [];
 const isHidden = (): boolean => $('#app').classList.contains('no-sidebar');
 const stored = (): string | null => localStorage.getItem('soroe:sidebarOpen');
 
 function resize(toNarrow: boolean): void {
   narrow = toNarrow;
-  slim = toNarrow;
   onItsSide = false;
   listeners.forEach((listener) => {
     listener();
@@ -24,16 +26,13 @@ function resize(toNarrow: boolean): void {
 }
 
 beforeAll(async () => {
+  Object.defineProperty(navigator, 'userAgent', { get: () => userAgent, configurable: true });
   const original = globalThis.matchMedia.bind(globalThis);
   spyOn(globalThis, 'matchMedia').mockImplementation((query) => {
     const list = original(query);
     if (!query.includes('760px') && !query.includes('560px')) return list;
     Object.defineProperty(list, 'matches', {
-      get: () => {
-        if (query.includes('560px')) return onItsSide;
-        // Without the kind of pointer it asks for any window of that width, a computer's too
-        return query.includes('pointer') ? narrow : slim;
-      },
+      get: () => (query.includes('760px') ? narrow : onItsSide),
     });
     spyOn(list, 'addEventListener').mockImplementation((_type: string, listener: unknown) => {
       if (typeof listener === 'function')
@@ -51,6 +50,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  userAgent = PHONE;
   resize(true);
 });
 
@@ -144,13 +144,11 @@ test('a wide window has no bar, and its panel is back', () => {
 });
 
 test('a slim window of a computer keeps the sidebar on the left, and the panel goes below', () => {
+  userAgent = COMPUTER;
   resize(false);
   if (!has('panel-right')) booted.api.togglePanelPosition('right');
   expect(has('panel-right')).toBe(true);
-  slim = true;
-  listeners.forEach((listener) => {
-    listener();
-  });
+  resize(true);
   expect(isHidden()).toBe(false);
   expect(has('is-narrow')).toBe(false);
   expect(bar()).toEqual([]);

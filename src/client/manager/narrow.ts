@@ -3,19 +3,22 @@
  * the bar at the bottom (./bottomBar.tsx) opens it and the addon panel. layout.ts tells the styles.
  * On a computer the sidebar stays on the left, however narrow the window is.
  */
+import { deviceOf } from '../device';
 import { state, store } from './state';
 
 /** A phone on its side is wide, but too low for a toolbar, a canvas and a panel on top of each other. */
-const NARROW =
-  '(max-width: 760px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse)';
-const ON_ITS_SIDE = '(max-height: 500px) and (min-width: 560px) and (pointer: coarse)';
+const NARROW = '(max-width: 760px), (max-height: 500px)';
+const ON_ITS_SIDE = '(max-height: 500px) and (min-width: 560px)';
 /** Any window without the room for a panel beside the canvas and the sidebar. */
 const SLIM = '(max-width: 760px)';
 
-export const isNarrow = (): boolean => matchMedia(NARROW).matches;
+/** A tablet too, where its window is as small as a phone's. */
+const isHandheld = (): boolean => deviceOf(navigator) !== 'desktop';
+
+export const isNarrow = (): boolean => isHandheld() && matchMedia(NARROW).matches;
 
 /** A phone on its side: the panel goes beside the canvas. */
-export const isOnItsSide = (): boolean => matchMedia(ON_ITS_SIDE).matches;
+export const isOnItsSide = (): boolean => isHandheld() && matchMedia(ON_ITS_SIDE).matches;
 
 /** The panel goes below the canvas, wherever the user put it. */
 export const isSlim = (): boolean => matchMedia(SLIM).matches;

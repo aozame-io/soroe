@@ -23,7 +23,7 @@ npm view @soroe/soroe dist-tags
 
 变更：
 
-- 在电脑上，无论窗口多窄，[侧边栏都会留在左侧](./get-started/browse-stories.md#phones-and-tablets)。底部的栏现在只在手机等触摸屏上显示
+- 在电脑上，无论窗口多窄，[侧边栏都会留在左侧](./get-started/browse-stories.md#phones-and-tablets)。底部的栏现在只在手机和平板电脑上显示
 - `soroe dev` 和 `soroe build` 会对[配置中无法使用的值](./api/main-config.md)发出警告，并说明文件、选项和原因。以前这些值会被直接忽略，
   没有任何提示。超过 500 个字符的标题会被截断
 - 故事和文档页面的标题与名称最多 500 个字符，描述最多 20,000 个字符。超出的部分会被截断，`soroe dev` 和 `soroe build` 会指出所在的文件和导出。
@@ -437,4 +437,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: adec705aafc9 -->
+<!-- translated from: 25002e44ebe3 -->

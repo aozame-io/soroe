@@ -149,7 +149,7 @@ _Added after 0.0.3 ([what's new](../whats-new.md))._
 
 ![The catalog on a phone: the story fills the screen, and a bar at the bottom opens the sidebar and the addon panel](../images/mobile.webp)
 
-On a phone, or in a window up to 760 pixels wide on another touch screen, the sidebar and the addon panel
+On a phone, or in a window up to 760 pixels wide on a tablet, the sidebar and the addon panel
 start closed so that you see the story first. A bar at the bottom shows the name of the story:
 
 - Tap the name to open the sidebar. It closes when you pick a story, tap beside it, or tap its close button.

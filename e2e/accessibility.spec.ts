@@ -4,7 +4,7 @@
  */
 import { readFile } from 'node:fs/promises';
 
-import type { Page } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 
 import { type CatalogPage, expect, test } from './fixtures';
 
@@ -181,7 +181,7 @@ const SCREENS: Record<string, Screen> = {
 });
 
 test.describe('on a phone', () => {
-  test.use({ hasTouch: true, isMobile: true });
+  test.use({ userAgent: devices['iPhone 13'].userAgent });
 
   test('the sidebar over a narrow window should have no WCAG 2.2 AA violation', async ({
     catalog,

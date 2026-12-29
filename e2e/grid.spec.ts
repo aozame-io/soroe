@@ -1,5 +1,5 @@
 /** コンポーネントを並べて見る画面: 全部が本物で、ツールバーの選択でまとめて変わる。 */
-import type { Page } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { part } from './part';
@@ -104,7 +104,7 @@ test.describe('grid of components', () => {
   });
 
   test.describe('on a phone', () => {
-    test.use({ hasTouch: true, isMobile: true });
+    test.use({ userAgent: devices['iPhone 13'].userAgent });
 
     test('should fit a phone without scrolling sideways', async ({ catalog }) => {
       const { page } = catalog;

@@ -1,5 +1,5 @@
 /** サイドバーの幅を、つまみのドラッグとキーボードで変える。長い一覧はスクロールできる。 */
-import type { Page } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { part } from './part';
@@ -196,7 +196,7 @@ test.describe('sidebar scrolling', () => {
 });
 
 test.describe('sidebar on a phone', () => {
-  test.use({ hasTouch: true, isMobile: true });
+  test.use({ userAgent: devices['iPhone 13'].userAgent });
 
   test('should lie over the canvas only while it is in use', async ({ catalog }) => {
     const { page } = catalog;
