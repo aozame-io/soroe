@@ -121,6 +121,6 @@ test('a row opens to its lines, and to the page', async () => {
   expect(row.textContent).toContain('New words');
   await press([...row.querySelectorAll('button')].find((b) => b.textContent === 'Open the page'));
   expect(path()).toBe('/docs/guide--docs');
-  expect($('.soroe-review-progress').textContent).toBe('2 of 2');
+  expect($('.soroe-review-bar-title').textContent).toContain('Guide');
   expect(layer().hidden).toBe(false);
 });
