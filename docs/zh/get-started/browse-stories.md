@@ -29,7 +29,7 @@
 
 <video src="../../images/zh/search.mp4" controls muted loop playsinline preload="metadata" aria-label="在搜索窗口中输入“milestone”并打开一条结果的视频：文档页面在对应位置打开，并标出该词"></video>
 
-0.0.3 之后新增。带预览的窗口在 0.1.0-beta.1 之后新增（[更新内容](../whats-new.md)）。
+0.0.3 之后新增。带预览的窗口在 0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。
 
 窗口首先列出名称中包含所有输入词的组件、故事和文档页，顺序不限。在它们下方，会列出在以下内容中找到的结果：
 
@@ -164,4 +164,4 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 目录跟随操作系统的浅色或深色设置。要配合自己的品牌或固定使用一种配色，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: 5a9b3ae8fe63 -->
+<!-- translated from: 90af72ee2731 -->

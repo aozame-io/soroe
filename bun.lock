@@ -168,7 +168,7 @@
     },
     "packages/addon-a11y": {
       "name": "@soroe/addon-a11y",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0-beta.2",
       "dependencies": {
         "axe-core": "^4.2.0",
       },
@@ -181,7 +181,7 @@
     },
     "packages/addon-baseline": {
       "name": "@soroe/addon-baseline",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0-beta.2",
       "dependencies": {
         "css-tree": "^3.2.1",
         "valibot": "^1.6.0",
@@ -196,7 +196,7 @@
     },
     "packages/addon-compose": {
       "name": "@soroe/addon-compose",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0-beta.2",
       "dependencies": {
         "@najimu/ui": "^0.2.0-alpha.3",
         "valibot": "^1.6.0",
@@ -210,7 +210,7 @@
     },
     "packages/addon-flow": {
       "name": "@soroe/addon-flow",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0-beta.2",
       "dependencies": {
         "@dagrejs/dagre": "^3.1.5",
         "valibot": "^1.6.0",
@@ -224,7 +224,7 @@
     },
     "packages/addon-mdx": {
       "name": "@soroe/addon-mdx",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0-beta.2",
       "dependencies": {
         "satteri": "^0.12.0",
       },
@@ -242,7 +242,7 @@
     },
     "packages/addon-slides": {
       "name": "@soroe/addon-slides",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0-beta.2",
       "peerDependencies": {
         "@soroe/soroe": ">=0.0.5",
       },
@@ -252,7 +252,7 @@
     },
     "packages/eslint-plugin": {
       "name": "@soroe/eslint-plugin",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0-beta.2",
       "devDependencies": {
         "@typescript-eslint/scope-manager": "8.77.0",
         "@typescript-eslint/types": "8.77.0",

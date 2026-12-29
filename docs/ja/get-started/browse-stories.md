@@ -40,7 +40,7 @@
 
 <video src="../../images/ja/search.mp4" controls muted loop playsinline preload="metadata" aria-label="検索の窓に「milestone」と入力して結果を開く動画。ドキュメントのページがその場所で開き、語に印が付く"></video>
 
-0.0.3 より後に追加。プレビューの付いた窓は 0.1.0-beta.1 より後に追加しました（[新着情報](../whats-new.md)）。
+0.0.3 より後に追加。プレビューの付いた窓は 0.1.0-beta.2 より後に追加しました（[新着情報](../whats-new.md)）。
 
 窓には、入力した単語をすべて名前に含むコンポーネント、ストーリー、ドキュメントページが先に並びます。単語の順番は問いません。
 その下に、次の中から見つかった結果が並びます。
@@ -208,4 +208,4 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 カタログは OS のライト／ダークの設定に従います。ブランドに合わせたり、どちらかに固定したりするには、
 [テーマ](../configure/theming.md)を見てください。
 
-<!-- translated from: 5a9b3ae8fe63 -->
+<!-- translated from: 90af72ee2731 -->

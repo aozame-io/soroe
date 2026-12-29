@@ -43,7 +43,7 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
 <video src="../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing &quot;milestone&quot; in the search window and opening a result: the docs page opens at that place with the word marked"></video>
 
-Added after 0.0.3. The window with a preview was added after 0.1.0-beta.1 ([what's new](../whats-new.md)).
+Added after 0.0.3. The window with a preview was added after 0.1.0-beta.2 ([what's new](../whats-new.md)).
 
 The window first lists the components, stories and docs pages whose names have every word you type, in any
 order. Below them is what the search found in:
