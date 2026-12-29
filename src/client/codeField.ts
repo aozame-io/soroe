@@ -50,7 +50,8 @@ function apply(area: HTMLTextAreaElement, { from, to, text, start, end }: Edit):
 }
 
 export function codeField(o: CodeFieldOptions): CodeField {
-  const code = h('code');
+  // No `<pre>` or `<code>`: a docs page has a look of its own for those
+  const code = h('div', { class: s['colors'], 'aria-hidden': 'true' });
   const numbers =
     o.lineNumbers === true ? h('span', { class: s['lines'], 'aria-hidden': 'true' }) : null;
   const error = h('div', { id: `${o.id}-error`, class: s['error'], role: 'alert' });
@@ -102,7 +103,7 @@ export function codeField(o: CodeFieldOptions): CodeField {
     'div',
     { class: cx(s['frame'], numbers !== null && s['is-numbered']) },
     numbers,
-    h('div', { class: s['stack'] }, h('pre', { 'aria-hidden': 'true' }, code), area),
+    h('div', { class: s['stack'] }, code, area),
   );
   const setError = (text = ''): void => {
     if (error.textContent !== text) error.textContent = text;

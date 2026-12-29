@@ -27,7 +27,7 @@ function make(over: Partial<CodeFieldOptions> = {}) {
   document.body.replaceChildren(field.element);
   const press = (key: string, init: KeyboardEventInit = {}): boolean =>
     field.area.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true, ...init }));
-  const colored = () => field.element.querySelector('pre')?.textContent;
+  const colored = () => field.element.querySelector('.soroe-colors')?.textContent;
   return { ...field, typed, press, colored };
 }
 
@@ -38,7 +38,7 @@ test('what is typed is colored and handed on', () => {
   area.dispatchEvent(new Event('input'));
   expect(typed).toEqual(['return 1']);
   expect(colored()).toBe('return 1\n');
-  expect(element.querySelector('pre span')?.textContent).toBe('return');
+  expect(element.querySelector('.soroe-colors span')?.textContent).toBe('return');
 });
 
 test('Tab writes two spaces, and leaves the field after Escape', () => {
