@@ -24,6 +24,8 @@ test.each([
   '<svg><path d="M0"/></svg>',
   '<!-- <b> --><P>a</p> after',
   '<my-part></my-part>',
+  // The comment stands between: no tag comes of what is around it
+  '<b>a</b><<!-- -->p>',
 ])('%p is whole', (html) => {
   expect(isWhole(html)).toBe(true);
 });
@@ -37,6 +39,7 @@ test.each([
   '<p><b>a</p></b>',
   '</p>',
   '<p a="></p>',
+  '<p>a</p><!-- b',
 ])('%p is not', (html) => {
   expect(isWhole(html)).toBe(false);
 });

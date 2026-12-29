@@ -61,23 +61,26 @@ export function changeOf(node: HtmlNode, part: Part, typed: string): ElementsAct
 
 const VOID = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
 
+/** A comment, a tag, or the start of one that is not finished. */
+const MARKUP =
+  /<!--[\s\S]*?-->|<(?<slash>\/?)(?<name>[a-z][^\s/>]*)(?<attrs>(?:[^>"']|"[^"]*"|'[^']*')*)>|(?<unfinished><[a-z/!])/giu;
+
 /** Whether every tag is finished and closed. Until then the browser would guess what is meant. */
 export function isWhole(html: string): boolean {
   const open: string[] = [];
-  let elements = 0;
-  const rest = html
-    .replaceAll(/<!--[\s\S]*?-->/gu, '')
-    .replaceAll(
-      /<(\/?)([a-z][^\s/>]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/giu,
-      (_, slash: string, name: string, attrs: string) => {
-        const tag = name.toLowerCase();
-        if (slash === '') {
-          elements += 1;
-          if (!VOID.has(tag) && !attrs.endsWith('/')) open.push(tag);
-        } else if (open.at(-1) === tag) open.pop();
-        else open.push(`/${tag}`);
-        return '';
-      },
-    );
-  return open.length === 0 && elements > 0 && !/<[a-z/!]/iu.test(rest);
+  const found = [...html.matchAll(MARKUP)].map(({ groups }) => groups ?? {});
+  const tags = found.flatMap(({ slash, name, attrs = '' }) =>
+    name === undefined ? [] : [{ closes: slash === '/', tag: name.toLowerCase(), attrs }],
+  );
+  tags.forEach(({ closes, tag, attrs }) => {
+    if (!closes) {
+      if (!VOID.has(tag) && !attrs.endsWith('/')) open.push(tag);
+    } else if (open.at(-1) === tag) open.pop();
+    else open.push(`/${tag}`);
+  });
+  return (
+    open.length === 0 &&
+    tags.some(({ closes }) => !closes) &&
+    found.every(({ unfinished }) => unfinished === undefined)
+  );
 }
