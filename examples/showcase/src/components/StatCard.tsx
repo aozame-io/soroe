@@ -1,14 +1,14 @@
 import { Card, Stat } from '@najimu/ui/react';
 import { useTranslation } from 'react-i18next';
 
+const trendOf = (percent: number) => (percent === 0 ? 'flat' : percent > 0 ? 'up' : 'down');
+
 export type StatCardProps = {
   label: string;
   value: string;
   /** Percent, compared with the period before */
   change?: number;
 };
-
-const trendOf = (percent: number) => (percent === 0 ? 'flat' : percent > 0 ? 'up' : 'down');
 
 /** One figure of the dashboard. */
 export function StatCard({ label, value, change }: StatCardProps) {
