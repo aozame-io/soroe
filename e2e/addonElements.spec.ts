@@ -111,19 +111,24 @@ test.describe('addon-devtools elements', () => {
 
   test('should show the description after a while, or never', async ({ catalog }) => {
     const description = catalog.preview().locator('[data-soroe-inspect] > :last-child');
+    const choose = async (name: string): Promise<void> => {
+      await catalog
+        .panelContent()
+        .getByRole('button', { name: /^Description at the pointer/u })
+        .click();
+      await catalog.page.getByText(name, { exact: true }).last().click();
+    };
+    // Long enough to look before it comes, also in a slow browser
+    await choose('After 2 s');
     await button(catalog).hover();
     await expect(description).toBeHidden();
     await expect(description).toBeVisible();
-    await catalog
-      .panelContent()
-      .getByRole('button', { name: /^Description at the pointer/u })
-      .click();
-    await catalog.page.getByText('Hidden', { exact: true }).click();
+    await choose('Hidden');
     await catalog.previewBody().hover({ position: { x: 5, y: 5 } });
     await button(catalog).hover();
     await expect(catalog.panelContent().locator('code').first()).toContainText('button');
     // Longer than it took before
-    await catalog.page.waitForTimeout(700);
+    await catalog.page.waitForTimeout(2200);
     await expect(description).toBeHidden();
   });
 
