@@ -160,7 +160,7 @@ function select(id: string, push: boolean): void {
 let renderTagFilter = (): void => undefined;
 
 installKeyboard(app);
-listenToHistory(app, renderPage);
+listenToHistory(app);
 listenToSearch(app);
 listenToResizer();
 listenToSidebarResizer(app);
