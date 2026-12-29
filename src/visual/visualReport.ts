@@ -9,7 +9,8 @@ import { escapeHtml } from '../request/escapeHtml';
 import {
   REPORT_BASE_CSS,
   reportBadge,
-  reportBadgeCss,
+  reportDisclosure,
+  reportPartsCss,
   type ReportTone,
 } from '../request/reportStyle';
 import type { VisualResult, VisualStatus } from './visual';
@@ -62,10 +63,12 @@ function zoomed({ area, images: { baseline, actual } }: VisualResult): string {
 /** Both images on top of each other, with a handle that moves the edge between them. */
 function slider({ images: { baseline, actual } }: VisualResult): string {
   if (baseline === undefined || actual === undefined) return '';
-  return `<details><summary>Slide between baseline and actual</summary>
-<p class="note">Baseline on the left of the line, actual on the right. Drag it, or use the arrow keys.</p>
+  return reportDisclosure(
+    'Slide between baseline and actual',
+    `<p class="note">Baseline on the left of the line, actual on the right. Drag it, or use the arrow keys.</p>
 <div class="stack"><div><img src="${escapeHtml(baseline)}" alt="baseline"></div><div><img src="${escapeHtml(actual)}" alt="actual"></div>
-<input type="range" value="50" aria-label="Edge between baseline and actual"></div></details>`;
+<input type="range" value="50" aria-label="Edge between baseline and actual"></div>`,
+  );
 }
 
 /** Without scripts the edge stays in the middle; everything else works. */
@@ -104,7 +107,6 @@ img{max-width:100%;border:1px solid var(--soroe-border);background:repeating-con
 .images>figure{min-width:0;overflow:auto}
 .crop{image-rendering:pixelated;outline:.5px solid var(--soroe-border);outline-offset:-.5px}
 details{margin-top:12px;overflow:auto}
-summary{cursor:pointer}
 .stack{position:relative;display:grid;width:max-content;margin-top:8px}
 .stack>div{grid-area:1/1;clip-path:inset(0 calc(100% - var(--at,50%)) 0 0)}
 .stack>div+div{clip-path:inset(0 0 0 var(--at,50%))}
@@ -137,7 +139,7 @@ export async function writeReport(reportDir: string, results: VisualResult[]): P
   const html = `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Visual test report</title><style>${REPORT_CSS}${await reportBadgeCss()}</style></head>
+<title>Visual test report</title><style>${REPORT_CSS}${await reportPartsCss('badge', 'text')}</style></head>
 <body><h1>Visual test report</h1><ul class="counts">${items}</ul>
 ${body}
 <script>${REPORT_JS}</script>

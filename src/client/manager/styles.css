@@ -38,8 +38,7 @@ textarea {
 }
 
 code,
-pre,
-kbd {
+pre {
   font-family: var(--soroe-font-mono);
   font-size: var(--soroe-text-s);
 }

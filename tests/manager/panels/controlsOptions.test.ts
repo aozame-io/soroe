@@ -76,7 +76,11 @@ describe('Controls panel', () => {
     },
     req: { name: 'req', control: { type: 'boolean' }, type: { name: 'boolean', required: true } },
   };
-  const render = async (options: unknown, types = argTypes): Promise<HTMLElement> => {
+  const render = async (
+    options: unknown,
+    types = argTypes,
+    onChange: (args: Record<string, unknown>) => void = () => undefined,
+  ): Promise<HTMLElement> => {
     const { renderControls } = await import('../../../src/client/controls/controls');
     return renderControls({
       options,
@@ -85,7 +89,7 @@ describe('Controls panel', () => {
       code: {},
       argTypes: types,
       globals: {},
-      onChange: () => undefined,
+      onChange,
       onCode: () => undefined,
       onReset: () => undefined,
     });
@@ -113,7 +117,7 @@ describe('Controls panel', () => {
 
   test('presetColors add swatches unless the control has its own', async () => {
     const table = await render({ presetColors: ['#000', { color: '#f00', title: 'Red' }] });
-    const swatches = [...table.querySelectorAll('.soroe-swatch')].map((b) =>
+    const swatches = [...table.querySelectorAll('[role="radio"]')].map((b) =>
       b.getAttribute('title'),
     );
     expect(swatches).toEqual(['#000', 'Red']);
@@ -121,8 +125,45 @@ describe('Controls panel', () => {
       { presetColors: ['#000'] },
       { c: { name: 'c', control: { type: 'color', presetColors: ['#abc'] } } },
     );
-    expect([...own.querySelectorAll('.soroe-swatch')].map((b) => b.getAttribute('title'))).toEqual([
-      '#abc',
+    expect([...own.querySelectorAll('[role="radio"]')].map((b) => b.getAttribute('title'))).toEqual(
+      ['#abc'],
+    );
+  });
+
+  test('a color stays as it is written: a name, a variable, a preset, or nothing', async () => {
+    const given: unknown[] = [];
+    const table = await render(
+      { presetColors: ['#f00', 'tomato'] },
+      { c: { name: 'c', control: { type: 'color' } } },
+      (change) => {
+        given.push(change['c']);
+      },
+    );
+    const field = table.querySelector<HTMLInputElement>('input:not([type="color"])');
+    if (field === null) throw new Error('no field');
+    const swatch = (at: number) => table.querySelectorAll<HTMLElement>('[role="radio"]')[at];
+    ['rgb(1 2 3)', 'var(--brand)', 'transparent', 'color-mix(in srgb, red, blue)', ''].forEach(
+      (text) => {
+        field.value = text;
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      },
+    );
+    swatch(0)?.click();
+    swatch(1)?.click();
+    // After typing another color, the swatch from before can be taken again
+    field.value = 'red';
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    swatch(1)?.click();
+    expect(given).toEqual([
+      'rgb(1 2 3)',
+      'var(--brand)',
+      'transparent',
+      'color-mix(in srgb, red, blue)',
+      '',
+      '#f00',
+      'tomato',
+      'red',
+      'tomato',
     ]);
   });
 });

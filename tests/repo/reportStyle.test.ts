@@ -5,7 +5,9 @@ import {
   REPORT_SIZES,
   REPORT_STATUS_COLORS,
   reportBadge,
-  reportBadgeCss,
+  reportDisclosure,
+  reportPartsCss,
+  reportTable,
 } from '../../src/request/reportStyle';
 import { resolveToken, tokensOf } from '../ui/readTokens';
 
@@ -17,19 +19,28 @@ describe('the look of the pages written to disk', () => {
     });
   });
 
-  test('the badge is Najimu’s, with every size it reads', async () => {
+  test('the parts are Najimu’s, with every size they read', async () => {
     Object.entries(REPORT_SIZES).forEach(([name, value]) => {
       expect([name, resolveToken(tokensOf('light'), name)]).toEqual([name, value]);
     });
-    const css = await reportBadgeCss();
+    const css = await reportPartsCss('badge', 'table', 'text');
     const read = [...css.matchAll(/var\((--soroe-[\w-]+)/gu)].map((m) => m[1] ?? '');
     expect(read.length).toBeGreaterThan(0);
     expect(read.filter((name) => !REPORT_BASE_CSS.includes(`${name}:`))).toEqual([]);
-    const classes = [...reportBadge('danger', 'changed').matchAll(/soroe-[\w-]+/gu)].map(
-      (m) => m[0],
+    const html = [
+      reportBadge('danger', 'changed'),
+      reportTable('Props', ''),
+      reportDisclosure('More', ''),
+    ].join('');
+    const classes = [...html.matchAll(/class="(?<names>[^"]+)"/gu)].flatMap(
+      (m) => m.groups?.['names']?.split(' ') ?? [],
     );
-    expect(classes).toHaveLength(2);
+    expect(classes).toHaveLength(5);
     expect(classes.filter((name) => !css.includes(`.${name}`))).toEqual([]);
+  });
+
+  test('the name of a table is text, not HTML', () => {
+    expect(reportTable('Props of <b>', '')).toContain('aria-label="Props of &lt;b&gt;"');
   });
 
   test('a page needs nothing from the network, and follows the system in dark', () => {

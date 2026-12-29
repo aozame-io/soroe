@@ -519,6 +519,7 @@ export const ja = {
   'Wide sidebar': 'サイドバーを広くする',
   'Large addons panel': 'アドオンパネルを大きくする',
   'Another command already has these keys.': 'このキーはほかのコマンドで使われています。',
+  'Preset colors for {name}': '{name} に選べる色',
   'Color picker for {name}': '{name} の色を選ぶ',
   'Tab indents. To leave the field, press Esc, then Tab.':
     'Tab で字下げします。欄の外へ出るには、Esc を押してから Tab を押します。',
@@ -628,6 +629,7 @@ export const ja = {
   View: '並べ方',
   Cards: 'カード',
   List: 'リスト',
+  Arguments: '引数',
   Components: 'コンポーネント',
   Size: '大きさ',
   Small: '小',

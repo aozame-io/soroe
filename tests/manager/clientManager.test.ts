@@ -309,9 +309,10 @@ describe('manager', () => {
       storyGlobals: {},
       source: { code: '<Button />', language: 'tsx' },
     });
-    expect($('.soroe-category').textContent).toBe('Numbers');
     // `table.subcategory` is a second heading inside its category
-    expect($('.soroe-subcategory').textContent).toBe('Files');
+    const sections = [...document.querySelectorAll('.soroe-category')].map((el) => el.textContent);
+    expect(sections).toContain('Numbers');
+    expect(sections).toContain('Files');
     const upload = row('upload').querySelector('input') as HTMLInputElement;
     expect([upload.type, upload.accept, upload.multiple]).toEqual(['file', '.png', true]);
     // `table.readonly` shows the control and keeps it from changing
@@ -366,7 +367,7 @@ describe('manager', () => {
     field.value = 'red';
     change(field);
     expect(updates()).toEqual({ color: 'red' });
-    (row('color').querySelector('.soroe-swatch') as HTMLElement).click();
+    (row('color').querySelector('[role="radio"]') as HTMLElement).click();
     expect(updates()).toEqual({ color: '#ff0000' });
 
     const date = row('date').querySelector('input') as HTMLInputElement;

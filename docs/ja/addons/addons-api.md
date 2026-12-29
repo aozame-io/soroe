@@ -158,9 +158,17 @@ experimental_setSearchSource({
 - `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`: `children` はチェックボックスの下に入ります。
 
 パネルやページの中身には、`@soroe/soroe/ui` の部品を使えます（_0.1.0-beta.2 より後に追加_）。Soroe 自身の画面と同じ部品で、
-カタログのテーマに合わせて色が変わり、プレビューでも動きます。あるのは、`button`、`tool`、`textField`、`textArea`、`selectField`、`switchField`、
-`choice` と `choices`（チェックボックスとラジオボタン）、`setInvalid`、`badge`、`icon` と `drawing`、`panelHeader`、`empty`、`muted`、`errorBox` です。
-どれも要素を返すので、ほかの子要素と同じように `h` に渡せます。
+カタログのテーマに合わせて色が変わり、プレビューでも動きます。
+
+- ボタンとリンク: `button`、`buttonLink`、`iconButton`、`tool`、`toolLink`
+- 入力欄: `textField`、`textArea`、`selectField`、`fileField`、`switchField`、`choice` と `choices`（チェックボックスとラジオボタン）、
+  `setInvalid`
+- タブ: `tabList`、`tab`、`selectTab`
+- 文字とデータ: `table`、`tableSection`、`disclosure`、`badge`、`kbd`、`muted`、`empty`、`errorBox`、`panelHeader`、`icon` と `drawing`
+
+リンクの 2 つ、`iconButton`、`fileField`、タブ、`table`、`tableSection`、`disclosure`、`kbd` は、0.1.0-beta.3 より後に追加しました。
+`button` に渡す `emphasis`（`strong` か `quiet`）、`tone: 'danger'`、`size`（`s` か `l`）も同じです。0.1.0-beta.3 では、`tone: 'primary'` と
+`quiet` でした。部品はどれも要素を返すので、ほかの子要素と同じように `h` に渡せます。
 
 ```ts nocheck
 import { button, textField } from '@soroe/soroe/ui';
@@ -250,4 +258,4 @@ resetFrameArgs(frame, ['disabled']);
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: 792773761c5f -->
+<!-- translated from: 3f0f6dcff1e2 -->

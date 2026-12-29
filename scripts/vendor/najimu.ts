@@ -30,6 +30,7 @@ const CLASSES = new Set([
   'field',
   'icons',
   'menu',
+  'table',
   'tabs',
   'toolSelect',
   'toolbar',

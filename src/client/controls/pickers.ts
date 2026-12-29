@@ -1,4 +1,4 @@
-import { textField, valueOf } from '#ui';
+import { fileField, textField, valueOf } from '#ui';
 
 /** The date and file controls, and what every control input is given. */
 import type { ControlConfig } from '../../types';
@@ -13,6 +13,12 @@ export type Input = {
   options: readonly unknown[];
   set: Set;
 };
+
+/** A value as the text of a field. */
+export function text(value: unknown): string {
+  if (value === undefined || value === null) return '';
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
 
 const two = (n: number): string => String(n).padStart(2, '0');
 
@@ -43,8 +49,7 @@ export function dateInput({ id, name, value, set }: Input): HTMLElement {
 /** The picked files as object URLs (an array, also for one file), as Storybook's `file` control. */
 export function fileInput({ id, name, config, set }: Input): HTMLElement {
   let urls: string[] = [];
-  return textField({
-    type: 'file',
+  return fileField({
     id,
     'aria-label': name,
     multiple: true,

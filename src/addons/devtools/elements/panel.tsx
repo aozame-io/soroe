@@ -75,7 +75,11 @@ function Changes({ view, act, copyDiff }: Props) {
           </pre>
           <div class={s['actions']}>
             {edits.map((edit) => (
-              <Button key={edit.id} quiet onClick={() => act({ type: 'undo', edit: edit.id })}>
+              <Button
+                key={edit.id}
+                emphasis="quiet"
+                onClick={() => act({ type: 'undo', edit: edit.id })}
+              >
                 <UndoIcon /> {t('Undo the change of {name}', { name: undoName(edit) })}
               </Button>
             ))}

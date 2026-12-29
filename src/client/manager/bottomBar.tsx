@@ -35,7 +35,7 @@ export function BottomBar({ app }: { app: App }) {
   return (
     <>
       <Button
-        quiet
+        emphasis="quiet"
         className={s['current-story']}
         aria-label={label}
         aria-expanded={state.sidebarOpen ? 'true' : 'false'}

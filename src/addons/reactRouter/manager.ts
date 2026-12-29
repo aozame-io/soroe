@@ -4,7 +4,7 @@
  * matches, and the calls and results of route actions and loaders. The tab title counts them,
  * Clear empties the log, and selecting another story starts a new one.
  */
-import { button, empty, logList, logName, muted, panelHeader } from '#ui';
+import { button, disclosure, empty, logList, logName, muted, panelHeader } from '#ui';
 
 import { t, tNodes } from '../../client/i18n';
 import { STORY_CHANGED } from '../../coreEvents';
@@ -40,22 +40,13 @@ function eventItem(event: LoggedEvent): HTMLElement {
   const oneLine = event.data === undefined ? 'undefined' : JSON.stringify(event.data);
   const preview =
     oneLine.length > PREVIEW_LENGTH ? `${oneLine.slice(0, PREVIEW_LENGTH)}…` : oneLine;
-  return h(
-    'li',
-    { 'data-event': event.type },
-    h(
-      'details',
-      null,
-      h(
-        'summary',
-        null,
-        logName(labels()[event.type] ?? event.type),
-        ' ',
-        h('code', null, preview),
-      ),
-      h('pre', null, json),
-    ),
-  );
+  const name = labels()[event.type] ?? event.type;
+  const details = disclosure({ title: name }, h('pre', null, json));
+  // Najimu's type takes only text for the title, up to 0.2.0-alpha.6
+  details
+    .querySelector('summary > span')
+    ?.replaceChildren(logName(name), ' ', h('code', null, preview));
+  return h('li', { 'data-event': event.type }, details);
 }
 
 function RouterPanel(api: API): HTMLElement {

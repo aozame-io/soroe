@@ -32,26 +32,25 @@
   border-radius: var(--soroe-radius-m);
 }
 
-.row > summary {
+.row > details > summary {
+  width: auto;
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+}
+
+.row > details > div {
+  padding: 0;
+}
+
+/* The words on the left, the counts at the end of the line */
+.row > details > summary > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.summary {
   display: flex;
   gap: var(--soroe-space-m);
   align-items: center;
-  padding: var(--soroe-space-s) var(--soroe-space-m);
-  cursor: pointer;
-}
-
-.row > summary::before {
-  flex: none;
-  width: 0.5em;
-  height: 0.5em;
-  content: "";
-  border: solid var(--soroe-text-muted);
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(-45deg);
-}
-
-.row[open] > summary::before {
-  transform: rotate(45deg);
 }
 
 .title {

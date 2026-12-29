@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="260" height="96" viewBox="0 0 260 96" font-family="system-ui, sans-serif" font-size="12">
   <!-- The button stands at the top left corner at its real size, so that the image fits the story when it is laid over it -->
-  <rect width="97" height="32" rx="4" fill="#5050c0"/>
-  <text x="48.5" y="21.5" fill="#fff" text-anchor="middle" font-size="16">Add a task</text>
-  <path d="M0 48h97M0 43v10M97 43v10M113 0v32M108 0h10M108 32h10" stroke="#7b8494"/>
-  <text x="124" y="20" fill="#7b8494">32</text>
-  <text x="0" y="70" fill="#7b8494">padding 2 8, radius 4</text>
+  <rect width="110" height="32" rx="4" fill="#5050c0"/>
+  <text x="55" y="21.5" fill="#fff" text-anchor="middle" font-size="16" font-weight="600">Add a task</text>
+  <path d="M0 48h110M0 43v10M110 43v10M126 0v32M121 0h10M121 32h10" stroke="#7b8494"/>
+  <text x="137" y="20" fill="#7b8494">32</text>
+  <text x="0" y="70" fill="#7b8494">padding 2 13, radius 4</text>
   <text x="0" y="87" fill="#7b8494">Button / primary / medium</text>
 </svg>

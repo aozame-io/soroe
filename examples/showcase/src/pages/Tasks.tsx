@@ -27,7 +27,7 @@ export function Tasks({ tasks, onOpen, onOpenTask }: TasksProps) {
               <Button
                 key={value}
                 size="s"
-                tone={status === value ? 'primary' : 'neutral'}
+                emphasis={status === value ? 'strong' : 'normal'}
                 aria-pressed={status === value}
                 onClick={() => {
                   setStatus(value);

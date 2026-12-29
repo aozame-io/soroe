@@ -1,44 +1,13 @@
 /* The args tables of docs pages: <ArgTypes>, and the frame of <Controls> (manager/controls.module.css) */
-.args-wrap {
+.args-table {
   margin: 0 0 var(--soroe-space-2xl);
-  container-type: inline-size;
   overflow-wrap: anywhere;
 }
 
-.args-table {
-  width: 100%;
-  font-size: var(--soroe-text-m);
-  border-collapse: collapse;
-}
-
-.args-table th {
-  padding: var(--soroe-space-m) var(--soroe-space-l);
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text-muted);
-  text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-bottom: 1px solid var(--soroe-border);
-}
-
-.args-table td {
-  padding: var(--soroe-space-m) var(--soroe-space-l);
+/* A description can have many lines: the name and the default stand next to its first */
+.args-table td,
+.args-table tbody th {
   vertical-align: top;
-  border-bottom: 1px solid var(--soroe-border);
-}
-
-.args-table .args-category td {
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
-  color: var(--soroe-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.args-table .args-subcategory td {
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
-  color: var(--soroe-text-muted);
 }
 
 .args-type {
@@ -60,40 +29,8 @@
   position: static;
 }
 
-/* No room for the columns: one below the other, instead of scrolling sideways */
-@container (width <= 640px) {
-  .args-table > thead {
-    display: none;
-  }
-
-  .args-table,
-  .args-table > tbody,
-  .args-table > tbody > tr {
-    display: block;
-  }
-
-  .args-table > tbody > tr {
-    padding: var(--soroe-space-m) 0;
-    border-bottom: 1px solid var(--soroe-border);
-  }
-
-  /* As strong as the lines that an MDX page draws around the cells of its tables */
-  .args-wrap > .args-table > tbody > tr > td {
-    display: block;
-    padding: var(--soroe-space-2xs) 0;
-    border: 0;
-  }
-
-  .args-table td[data-label]::before {
-    color: var(--soroe-text-muted);
-    content: attr(data-label) ": ";
-  }
-}
-
 .args-tabs {
-  padding: 0;
   margin-bottom: var(--soroe-space-m);
-  background: none;
 }
 
 .args-empty {

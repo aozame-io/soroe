@@ -2,7 +2,7 @@
 /** @jsxImportSource #preact */
 import type { Tone } from '#ui';
 import { EyeIcon, EyeOffIcon, MapPinIcon, ReloadIcon } from '#ui/icons';
-import { Badge, Button, Empty, Link, Muted, PanelHeader, Tabs } from '#ui/jsx';
+import { Badge, Button, Disclosure, Empty, Link, Muted, PanelHeader, Tabs } from '#ui/jsx';
 
 import type { A11yResults, A11yViolation } from '../../channel';
 /** Accessibility tab: what axe-core found, reported by the preview after each render. */
@@ -66,10 +66,9 @@ function Result({ result: v }: { result: A11yViolation }) {
       </div>
       {/* A rule passes for many elements: they are there to look up, not to read through */}
       {openList() === 'passes' ? (
-        <details>
-          <summary>{t(n === 1 ? '{n} element' : '{n} elements', { n })}</summary>
+        <Disclosure title={t(n === 1 ? '{n} element' : '{n} elements', { n })}>
           <Elements nodes={v.nodes} />
-        </details>
+        </Disclosure>
       ) : (
         <Elements nodes={v.nodes} />
       )}

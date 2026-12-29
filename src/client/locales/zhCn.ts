@@ -505,6 +505,7 @@ export const zhCn: Messages = {
   'Wide sidebar': '加宽侧边栏',
   'Large addons panel': '放大插件面板',
   'Another command already has these keys.': '其他命令已使用此按键组合。',
+  'Preset colors for {name}': '{name} 的预设颜色',
   'Color picker for {name}': '选择 {name} 的颜色',
   'Tab indents. To leave the field, press Esc, then Tab.':
     '按 Tab 缩进。要离开输入框，请先按 Esc，再按 Tab。',
@@ -612,6 +613,7 @@ export const zhCn: Messages = {
   View: '视图',
   Cards: '卡片',
   List: '列表',
+  Arguments: '参数',
   Components: '组件',
   Size: '大小',
   Small: '小',

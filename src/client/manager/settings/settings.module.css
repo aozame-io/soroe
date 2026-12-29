@@ -31,12 +31,26 @@
   margin: 0 auto;
 }
 
+/* Beside the open sidebar of a phone, the button to the documentation needs the room */
+@media (width <= 480px) {
+  .settings-body {
+    padding-inline: var(--soroe-space-m);
+  }
+
+  .about a > svg {
+    display: none;
+  }
+}
+
 .about {
   display: grid;
   gap: var(--soroe-space-m);
   justify-items: center;
   margin-top: var(--soroe-space-2xl);
   text-align: center;
+
+  /* The fonts of a device can be wider than the room beside an open sidebar */
+  overflow-wrap: anywhere;
 }
 
 .about-title {

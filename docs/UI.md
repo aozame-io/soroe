@@ -17,8 +17,8 @@ Soroe の画面（マネージャーとプレビュー）の部品・アイコ�
   プレビューの中でぶつからない
 - `@layer` を外す。レイヤーの中の CSS は、ストーリーの `button { … }` に必ず負ける
 - Preact は、Soroe が持つもの（`vendor/preact.js`）を使う
-- ライトの背景・枠・文字の色を、Soroe の灰色（`scripts/vendor/palette.css`）に替える。白いストーリーと、まわりの画面を見分けるため。
-  ダークは Najimu のまま
+- 主色を紫に、灰色を青みのある Soroe の灰色に替える（`scripts/vendor/palette.css`）。Najimu の主色は墨、灰色は黄み寄り。
+  オフホワイトのライトは、白いストーリーとまわりの画面を見分けるために、さらに濃い
 - 文字・アイコン・ボタンと入力欄の高さを、Soroe の大きさ（`scripts/vendor/sizes.css`。本文 16px、補足 14px）に替える
 
 ## 決まり

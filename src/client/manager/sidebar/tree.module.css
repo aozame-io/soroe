@@ -114,6 +114,8 @@
   position: absolute;
   top: 50%;
   right: 4px;
+  width: 24px;
+  height: 24px;
   translate: 0 -50%;
   transition: rotate var(--soroe-motion-fast);
 }
@@ -204,7 +206,8 @@
 
   .test-toggle {
     right: 0;
-    padding: var(--soroe-space-m);
+    width: 36px;
+    height: 36px;
   }
 
   .row:has(> .test-toggle) {

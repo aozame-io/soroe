@@ -34,14 +34,6 @@
   flex: 1;
 }
 
-.open-search > kbd {
-  padding: 0 var(--soroe-space-s);
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text-muted);
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
-}
-
 /* No keyboard to press them on */
 @media (hover: none) {
   .open-search > kbd {

@@ -154,10 +154,7 @@ dialog.window {
 }
 
 .keys kbd {
-  padding: 0 var(--soroe-space-xs);
-  margin-left: var(--soroe-space-s);
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
+  margin-inline-start: var(--soroe-space-s);
 }
 
 /* No room for the preview: the list has the whole window */

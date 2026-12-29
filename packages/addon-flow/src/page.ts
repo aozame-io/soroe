@@ -1,6 +1,6 @@
 /** The docs page of a flow: the diagram, with the real stories in its boxes. Plain DOM, for every renderer. */
 import { indexEntries } from '@soroe/soroe/preview-api';
-import { button as drawButton, selectField } from '@soroe/soroe/ui';
+import { button as drawButton, disclosure, selectField } from '@soroe/soroe/ui';
 
 import { h, svg } from './dom';
 import { type Flow, onPath, readFlow, type Screen, type ScreenStory } from './flow';
@@ -92,10 +92,8 @@ function moveList(flow: Flow): HTMLElement {
         : t('{from} to {to}: {label}', { ...ends, label: m.label }),
     );
   });
-  return h(
-    'details',
-    { class: cls('list'), lang: uiLanguage() },
-    h('summary', {}, t('Moves as a list')),
+  return disclosure(
+    { title: t('Moves as a list'), class: cls('list'), lang: uiLanguage() },
     h('ul', {}, ...items),
   );
 }

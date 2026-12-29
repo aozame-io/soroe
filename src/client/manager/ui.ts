@@ -1,5 +1,4 @@
-import { button, cx, h, hasClass, tabList, textField, toggleClass } from '#ui';
-import b from '#ui/styles/button';
+import { button, h, hasClass, iconButton, kbd, tabList, textField, toggleClass } from '#ui';
 
 import { LOGO_MARK } from '../../options/logo';
 import { t } from '../i18n';
@@ -47,11 +46,12 @@ export function renderBrand(o: {
 /** Leaves the components with these words in the sidebar (./sidebar/filterBox.ts). */
 export const filterBox = textField({ class: side['search'], type: 'search' });
 /** Empties the box. Only there once something is typed (sidebar.module.css). */
-export const clearFilter = h(
-  'button',
-  { class: cx(b['icon-btn'], side['search-clear']), type: 'button' },
-  icon('close'),
-);
+export const clearFilter = iconButton({
+  icon: icon('close'),
+  label: t('Clear filter'),
+  size: 's',
+  class: side['search-clear'],
+});
 export const sidebarBody = h('nav', { class: side['sidebar-body'] });
 export const iframe = h('iframe', {
   // Storybook's id: some addons look the canvas up by it.
@@ -163,12 +163,14 @@ export const main = h(
 export const bottomBar = h('section', { class: s['bottom-bar'] });
 export const sidebarHead = h('div', { class: side['sidebar-head'] }, brand);
 const searchLabel = h('span');
+const searchKeys = kbd(shortcutLabel('search'));
+searchKeys.ariaHidden = 'true';
 /** Opens the search (./search/searchWindow.tsx). A button, so that only one box here is typed in. */
 export const searchButton = button(
-  { quiet: true, class: side['open-search'], 'aria-haspopup': 'dialog' },
+  { emphasis: 'quiet', class: side['open-search'], 'aria-haspopup': 'dialog' },
   icon('search'),
   searchLabel,
-  h('kbd', { 'aria-hidden': 'true' }, shortcutLabel('search')),
+  searchKeys,
 );
 /** The filter by name, and the button of the tag filter next to it. */
 export const searchRow = h(
