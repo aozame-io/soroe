@@ -51,11 +51,12 @@ test('案内のページのリンクは、あるストーリーかページを�
   expect(linked.filter((id) => id === undefined || !(id in index.entries))).toEqual([]);
 });
 
-test('アプリのメニューとチームの人から開く先のストーリーがある', async () => {
+test('アプリのメニュー・タスク・チームの人から開く先のストーリーがある', async () => {
   const { index } = await buildIndex(await loadConfig(root));
   const targets = [
     ...Object.values(PAGE_TITLES).map((title) => ({ title, name: 'Default' })),
     ...team.map(({ name }) => ({ title: 'Pages/Member', name })),
+    { title: 'Pages/Task', name: 'Details' },
   ];
   const entries = Object.values(index.entries);
   expect(targets.filter((target) => resolveStoryId(entries, target) === undefined)).toEqual([]);

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { tasks, team } from '../lib/tasks';
-import { openPage } from './links';
+import { openPage, openTask } from './links';
 import { MemberPage } from './MemberPage';
 
 const [aiko, ben, chloe, daniel, eva] = team;
@@ -10,7 +10,7 @@ const meta = {
   title: 'Pages/Member',
   component: MemberPage,
   tags: ['status:ready'],
-  args: { member: aiko, tasks, onOpen: openPage },
+  args: { member: aiko, tasks, onOpen: openPage, onOpenTask: openTask },
   // The data: long lists are no use as controls
   argTypes: { tasks: { table: { disable: true } } },
   parameters: {

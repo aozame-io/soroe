@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PAGES, type Page } from '../lib/pages';
+import { OpenLink } from './OpenLink';
 
 export type AppBarProps = {
   appName: string;
@@ -20,18 +21,14 @@ export function AppBar({ appName, current, onOpen, children }: AppBarProps) {
       <strong>{appName}</strong>
       <nav aria-label={t('mainMenu')}>
         {PAGES.map((page) => (
-          <a
+          <OpenLink
             key={page}
             className="bar__link"
-            href="#root"
-            aria-current={page === current ? 'page' : undefined}
-            onClick={(e) => {
-              e.preventDefault();
-              onOpen?.(page);
-            }}
+            current={page === current}
+            onOpen={() => onOpen?.(page)}
           >
             {t(page)}
-          </a>
+          </OpenLink>
         ))}
       </nav>
       {children}

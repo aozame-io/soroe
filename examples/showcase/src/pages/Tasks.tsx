@@ -2,13 +2,17 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AppBar, type AppBarProps } from '../components/AppBar';
-import { TasksTable } from '../components/TasksTable';
+import { TasksTable, type TasksTableProps } from '../components/TasksTable';
 import { STATUSES, type Task, type TaskStatus } from '../lib/tasks';
 
-export type TasksProps = { tasks: Task[]; onOpen?: AppBarProps['onOpen'] };
+export type TasksProps = {
+  tasks: Task[];
+  onOpen?: AppBarProps['onOpen'];
+  onOpenTask?: TasksTableProps['onOpenTask'];
+};
 
 /** All tasks of the team: filter them by status, turn the pages. */
-export function Tasks({ tasks, onOpen }: TasksProps) {
+export function Tasks({ tasks, onOpen, onOpenTask }: TasksProps) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<TaskStatus | 'all'>('all');
   return (
@@ -37,6 +41,7 @@ export function Tasks({ tasks, onOpen }: TasksProps) {
           key={status}
           tasks={tasks.filter((task) => status === 'all' || task.status === status)}
           pageSize={12}
+          onOpenTask={onOpenTask}
         />
       </main>
     </div>

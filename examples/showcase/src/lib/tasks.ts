@@ -12,6 +12,9 @@ export type Task = {
   status: TaskStatus;
 };
 
+/** `#1420` as it stands in an address: `1420` */
+export const taskNumber = (id: Task['id']): string => id.slice(1);
+
 export type Member = { name: string; role: string };
 
 export const team = [

@@ -6,7 +6,7 @@ import { weeklyDone, workload } from '../lib/projects';
 import { currentRole } from '../lib/session';
 import { tasks } from '../lib/tasks';
 import { Dashboard } from './Dashboard';
-import { openMember, openPage } from './links';
+import { openMember, openPage, openTask } from './links';
 
 const meta = {
   title: 'Pages/Dashboard',
@@ -19,6 +19,7 @@ const meta = {
     tasks,
     done: weeklyDone,
     onOpen: openPage,
+    onOpenTask: openTask,
     onOpenMember: openMember,
   },
   argTypes: {
@@ -40,7 +41,7 @@ const meta = {
       feature: 'A whole page in the catalog',
       steps: [
         'Controls: rename the app, look at the last 7 days, or hide the team.',
-        'Click Tasks or Projects in the menu, or someone in the team: the story of that page opens.',
+        'Click the menu, a task or someone in the team: the story of that page opens.',
         'Sun / moon button: the catalog and the page turn dark together.',
         'Locale menu: the same page in Japanese, Chinese or Arabic.',
         'Viewport menu: the same page on a phone.',

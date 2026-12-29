@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AppBar, type AppBarProps } from '../components/AppBar';
 import { Figures } from '../components/Figures';
 import { ProgressChart } from '../components/ProgressChart';
-import { TasksTable } from '../components/TasksTable';
+import { TasksTable, type TasksTableProps } from '../components/TasksTable';
 import { TeamList, type TeamListProps } from '../components/TeamList';
 import { Workload } from '../components/Workload';
 import { period, team, type Task } from '../lib/tasks';
@@ -18,6 +18,7 @@ export type DashboardProps = {
   /** Tasks done each week, oldest first */
   done: number[];
   onOpen?: AppBarProps['onOpen'];
+  onOpenTask?: TasksTableProps['onOpenTask'];
   onOpenMember?: TeamListProps['onOpen'];
 };
 
@@ -29,6 +30,7 @@ export function Dashboard({
   tasks,
   done,
   onOpen,
+  onOpenTask,
   onOpenMember,
 }: DashboardProps) {
   const { t } = useTranslation();
@@ -41,7 +43,7 @@ export function Dashboard({
         <div className={showTeam ? 'admin__columns' : undefined}>
           <section aria-label={t('recentTasks')}>
             <h2>{t('recentTasks')}</h2>
-            <TasksTable key={days} tasks={rows} />
+            <TasksTable key={days} tasks={rows} onOpenTask={onOpenTask} />
           </section>
           {showTeam ? (
             <section aria-label={t('team')}>

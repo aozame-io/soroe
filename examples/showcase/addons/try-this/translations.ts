@@ -65,8 +65,8 @@ export const translations: Record<string, Record<string, string>> = {
       '太陽・月のボタン: カタログとページが一緒に暗くなります。',
     'Locale menu: the same page in Japanese, Chinese or Arabic.':
       'ロケールのメニュー: 同じページを、英語・中国語・アラビア語でも見られます。',
-    'Click Tasks or Projects in the menu, or someone in the team: the story of that page opens.':
-      'メニューの「タスク」や「プロジェクト」、またはチームの人をクリックすると、そのページのストーリーが開きます。',
+    'Click the menu, a task or someone in the team: the story of that page opens.':
+      'メニュー、タスク、チームの人のどれかをクリックすると、そのページのストーリーが開きます。',
     'Viewport menu: the same page on a phone.':
       'ビューポートのメニュー: 同じページをスマートフォンの大きさで見られます。',
     'The workload at the end of the page comes from a mocked server.':
@@ -242,8 +242,8 @@ export const translations: Record<string, Record<string, string>> = {
       '太阳 / 月亮按钮：目录和页面会一起变暗。',
     'Locale menu: the same page in Japanese, Chinese or Arabic.':
       '区域设置菜单：同一页面的英语、日语或阿拉伯语版本。',
-    'Click Tasks or Projects in the menu, or someone in the team: the story of that page opens.':
-      '点击菜单中的“任务”或“项目”，或点击团队成员：会打开对应页面的故事。',
+    'Click the menu, a task or someone in the team: the story of that page opens.':
+      '点击菜单、任务或团队成员：会打开对应页面的故事。',
     'Viewport menu: the same page on a phone.': '视口菜单：在手机尺寸下查看同一页面。',
     'The workload at the end of the page comes from a mocked server.':
       '页面末尾的空闲时间数据来自模拟服务器。',

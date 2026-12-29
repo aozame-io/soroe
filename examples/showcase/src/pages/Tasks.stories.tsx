@@ -2,14 +2,14 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 
 import { tasks } from '../lib/tasks';
-import { openPage } from './links';
+import { openPage, openTask } from './links';
 import { Tasks } from './Tasks';
 
 const meta = {
   title: 'Pages/Tasks',
   component: Tasks,
   tags: ['status:ready'],
-  args: { tasks, onOpen: openPage },
+  args: { tasks, onOpen: openPage, onOpenTask: openTask },
   // The data: long lists are no use as controls
   argTypes: { tasks: { table: { disable: true } } },
   parameters: {

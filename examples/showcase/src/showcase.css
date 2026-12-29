@@ -420,6 +420,15 @@ body.dark #docs-root {
   }
 }
 
+.tasks__link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tasks__link:hover {
+  text-decoration: underline;
+}
+
 .tasks .number {
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -691,10 +700,9 @@ body.dark #docs-root {
   }
 }
 
-/* New project and task */
+/* New project */
 
-.wizard,
-.task {
+.wizard {
   box-sizing: border-box;
   display: grid;
   gap: 16px;
@@ -743,18 +751,48 @@ body.dark #docs-root {
   border-radius: 8px;
 }
 
-.task nav {
+/* One task */
+
+.task__id,
+.task__facts dt {
+  color: var(--muted);
+}
+
+.task__title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.task__tabs {
   display: flex;
   gap: 16px;
+  border-block-end: 1px solid var(--line);
 }
 
-.task a {
-  color: var(--accent);
-}
-
-.task a[aria-current="page"] {
-  font-weight: 600;
+.task__tab {
+  padding-block-end: 8px;
+  color: var(--muted);
   text-decoration: none;
+}
+
+.task__tab[aria-current="page"] {
+  margin-block-end: -1px;
+  font-weight: 600;
+  color: var(--text);
+  border-block-end: 2px solid var(--brand);
+}
+
+.task__facts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.task__facts dd {
+  margin: 0;
+  font-weight: 600;
 }
 
 .hint {
