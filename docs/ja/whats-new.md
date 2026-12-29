@@ -54,6 +54,8 @@ npm view @soroe/soroe dist-tags
 - `soroeTest()` のオプションと、Next.js のプリセットが読む `next.config` の値も、使えないものは警告に出します
 - パソコンではウィンドウをどれだけ狭めても、[サイドバーが左に残ります](./get-started/browse-stories.md#phones-and-tablets)。画面の下のバーが出るのは、
   スマートフォンとタブレットだけになりました
+- ツールバーの[ビューポート](./essentials/viewport.md)のボタンはアイコンだけになりました。サイズを選んでいるあいだはボタンに色が付き、
+  マウスを重ねると名前とサイズが出ます
 
 次の機能を追加しました。
 
@@ -572,4 +574,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1790d7ea047f -->
+<!-- translated from: 2a1df63e7bc6 -->

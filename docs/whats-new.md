@@ -51,6 +51,8 @@ Changed:
 - `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
 - On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
   bottom is now only for phones and tablets
+- The [viewport](./essentials/viewport.md) tool in the toolbar is only an icon. It is highlighted while a size is chosen, and its tooltip
+  has the name and the size
 
 Added:
 
