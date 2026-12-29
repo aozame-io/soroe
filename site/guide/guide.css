@@ -60,6 +60,27 @@
   }
 }
 
+/*
+ * 狭い画面では、題名と目次のボタンが重ならないようにする。版の名前はメニューの中にもあるので帯には出さず、
+ * 名前まで入らない幅ではロゴだけにする（文字の大きさを 0 にして、読み上げには残す）
+ */
+@media (width <= 760px) {
+  #guide header .g-head {
+    container-type: inline-size;
+    font-size: 0;
+  }
+
+  #guide header .g-head .g-home {
+    font-size: var(--najimu-text-l);
+  }
+
+  @container (width < 86px) {
+    #guide header .g-head .g-home {
+      font-size: 0;
+    }
+  }
+}
+
 #guide .g-tools {
   margin-inline-start: auto;
 }
