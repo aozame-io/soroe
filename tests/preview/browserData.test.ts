@@ -64,6 +64,7 @@ const TO_MANAGER: ToManager[] = [
     globalTypes: { theme: { toolbar: { items: ['a'] } } },
     initialGlobals: args,
     locales: { en: 'English' },
+    parameters: { darkMode: { light: { brandTitle: 'Acme' } } },
   },
   { type: 'previewFailed', message: 'no' },
   { type: 'storiesUpdated' },

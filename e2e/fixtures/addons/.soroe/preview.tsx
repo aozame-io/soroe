@@ -17,7 +17,7 @@ void i18n.use(initReactI18next).init({
 });
 
 const preview: Preview = {
-  parameters: { i18n, darkMode: { stylePreview: true } },
+  parameters: { i18n, darkMode: { stylePreview: true, light: { brandTitle: 'Light addons' } } },
   initialGlobals: { locale: 'en', locales: { en: 'English', ja: '日本語', ar: 'العربية' } },
   decorators: [
     withThemeByDataAttribute({

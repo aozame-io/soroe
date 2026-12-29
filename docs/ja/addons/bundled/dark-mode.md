@@ -39,6 +39,10 @@ UI のモードは、ユーザーが設定ページで選んだもの、`current
 **コンポーネントのライト / ダーク**にも表示されます。そこで**カタログの画面と同じ**を選ぶと、UI と同じモードに戻ります。
 選択は `localStorage` に保存されます。
 
+`parameters.darkMode` のテーマはキャンバスと一緒に読み込まれるので、カタログを初めて開いたときに既定のテーマが一瞬見えます。
+これを防ぐには、2 つのテーマを [`.soroe/manager.ts`](../../configure/theming.md#a-light-and-a-dark-theme) に渡します。
+そのテーマは、ここの `dark` と `light` より優先されます。
+
 ドキュメントページは、そのモードに渡したテーマの色になります。`stylePreview` か `useDarkMode()` を使うストーリーでは、
 スタイルで背景色を付けていなければ、ストーリーの後ろのページも同じモードになります。
 
@@ -85,4 +89,4 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 `UPDATE_DARK_MODE` を送ると、UI とストーリーのモードが切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も
 `DARK_MODE_EVENT_NAME` と `UPDATE_DARK_MODE_EVENT_NAME` としてエクスポートされています。
 
-<!-- translated from: b54d73947e0f -->
+<!-- translated from: 56057177f506 -->

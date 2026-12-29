@@ -6,11 +6,11 @@
  */
 import { t } from '../../client/i18n';
 import { modeLabel } from '../../client/manager/modeLabel';
-import { addThemeSetting, registry } from '../../client/manager/registry';
+import { addThemeSetting, getConfig, onConfig, registry } from '../../client/manager/registry';
 import { DOCS_RENDERED, STORY_CHANGED, STORY_RENDERED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import { addons, type API, toolButton, types, useParameter } from '../../manager';
-import { themes, type ThemeVars } from '../../theming';
+import { themes, type ThemeVars, toThemePair } from '../../theming';
 import {
   applyClasses,
   canvasMode,
@@ -32,10 +32,16 @@ const isMode = (value: unknown): value is Mode => value === 'light' || value ===
 
 const other = (mode: Mode): Mode => (mode === 'dark' ? 'light' : 'dark');
 
+/**
+ * The pair of `addons.setConfig({ theme: { light, dark } })`. It is there before the UI first draws, while
+ * `parameters.darkMode` comes with the canvas: on a first visit the built-in theme shows until then.
+ */
+let given: ReturnType<typeof toThemePair>;
+
 /** The catalog UI's colors in this mode. */
 const themeOf = (mode: Mode, store: DarkModeStore): ThemeVars => ({
   ...themes[mode],
-  ...store[mode],
+  ...(given ?? store)[mode],
   base: mode,
 });
 
@@ -134,7 +140,18 @@ function chooseCanvas(api: API, mode: Mode | undefined): void {
   api.refresh();
 }
 
+/** Keeps the project's pair, and puts the theme of the mode in its place. */
+function adoptPair(): void {
+  const pair = toThemePair(getConfig().theme);
+  if (pair === undefined) return;
+  given = pair;
+  apply(undefined, currentMode());
+}
+
 addons.register(ADDON_ID, (api) => {
+  // The project's manager.ts has run by now
+  adoptPair();
+  onConfig(adoptPair);
   registry().uiMode = {
     chosen: () => {
       const store = readStore();

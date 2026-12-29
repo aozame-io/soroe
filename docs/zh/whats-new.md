@@ -24,6 +24,8 @@ npm view @soroe/soroe dist-tags
 修复：
 
 - 关闭 `skipLibCheck` 且没有安装 `@types/bun` 时，在导入 `@soroe/soroe/vitest` 的项目中，`tsc` 以前会报错“Cannot find module 'bun'”
+- 首先打开显示所有组件的页面、审查页面或设置页面时，以前不会使用交给[深色模式插件](./addons/bundled/dark-mode.md)的 `light` 和 `dark` 主题
+- 使用深色模式插件时，[`.soroe/manager.ts` 中的浅色和深色主题](./configure/theming.md#a-light-and-a-dark-theme)以前会被内置主题取代。现在会保留，并从第一次绘制起就显示
 
 ## 0.1.0-beta.3 {#010-beta3}
 
@@ -515,4 +517,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a85c387815df -->
+<!-- translated from: df748cc9eb96 -->

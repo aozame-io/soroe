@@ -117,6 +117,8 @@ export type ToManager =
       initialGlobals: Globals;
       /** The i18n addons' locales: code to name. */
       locales?: Record<string, string> | undefined;
+      /** The project's own, for a page that shows no story. */
+      parameters?: Record<string, unknown> | undefined;
     }
   /**
    * Something failed before the preview could start: from the page itself (src/build/iframe.ts), as

@@ -30,6 +30,10 @@ npm view @soroe/soroe dist-tags
 
 - `@types/bun` を入れずに `@soroe/soroe/vitest` をインポートするプロジェクトで `skipLibCheck` を無効にすると、`tsc` が
   「Cannot find module 'bun'」のエラーになっていた
+- すべてのコンポーネントが並ぶページ、レビュー、設定のどれかを最初に開くと、[ダークモードアドオン](./addons/bundled/dark-mode.md)に渡した
+  `light` と `dark` のテーマにならなかった
+- ダークモードアドオンを使うと、[`.soroe/manager.ts` に渡したライトとダークのテーマ](./configure/theming.md#a-light-and-a-dark-theme)が既定のテーマに
+  戻っていた。今は最初の表示からそのテーマになる
 
 ## 0.1.0-beta.3 {#010-beta3}
 
@@ -670,4 +674,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a85c387815df -->
+<!-- translated from: df748cc9eb96 -->

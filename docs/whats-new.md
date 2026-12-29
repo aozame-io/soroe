@@ -28,6 +28,10 @@ Fixed:
 
 - With `skipLibCheck` off, `tsc` failed with "Cannot find module 'bun'" in projects that import `@soroe/soroe/vitest` and do not
   have `@types/bun`
+- The `light` and `dark` themes of the [dark-mode addon](./addons/bundled/dark-mode.md) were missing on the page with all components,
+  the review and the settings when one of them was opened first
+- With the dark-mode addon, [a light and a dark theme in `.soroe/manager.ts`](./configure/theming.md#a-light-and-a-dark-theme) gave way to
+  the built-in ones. Now they stay, and show from the first paint
 
 ## 0.1.0-beta.3
 
