@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-/** The grid page (./grid.ts): components side by side or as a list of names, each a link to its story. */
+/** The grid page (./grid.ts): components side by side or a line for each, each a link to its story. */
 import { useEffect, useRef } from '#preact';
 import { cx } from '#ui';
 import { ChevronRightIcon } from '#ui/icons';
@@ -21,7 +21,7 @@ export type GridPageProps = {
   sections: readonly GridSection[];
   of: GridOf;
   view: GridView;
-  /** Of the cards. */
+  /** Of the previews in this view. */
   size: GridSize;
   /** The groups to choose from, and the chosen one (`''`: all). */
   groups: readonly string[];
@@ -48,14 +48,13 @@ const spaced = (path: string): string => path.split('/').join(' / ');
 
 type CellsProps = Pick<GridPageProps, 'view' | 'onOpen'> & { section: GridSection };
 
-/** Only the cards have a `data-story`, so the list draws no previews. */
 function Cells({ section, view, onOpen }: CellsProps) {
   const isList = view === 'list';
   return (
     <ul class={isList ? s['grid-list'] : s['grid-cells']}>
       {section.cells.map(({ id, name, label, change }) => (
         <li key={id} class={isList ? s['grid-row'] : s['grid-cell']}>
-          {isList ? null : <div class={s['grid-picture']} data-story={id} />}
+          <div class={s['grid-picture']} data-story={id} />
           {/* oxlint-disable-next-line react/forbid-elements -- セルや行の全体を押せるようにするリンクで、文字のリンクの見た目は要らない */}
           <a
             class={s['grid-name']}
@@ -181,10 +180,8 @@ export function GridPage(p: GridPageProps) {
             value={view}
             onChange={p.onView}
           />
-          {/* Not away in the list: the choice beside it would jump from under the pointer */}
           <SegmentedControl
             label={t('Size')}
-            disabled={view === 'list'}
             items={[
               { id: 's', title: t('Small') },
               { id: 'm', title: t('Medium') },

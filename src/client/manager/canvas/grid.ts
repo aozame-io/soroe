@@ -42,13 +42,12 @@ import { globalsElsewhere, previewRequest } from './previewRequest';
 
 const SIZES: readonly GridSize[] = ['s', 'm', 'l'];
 
-const chosenSize = (): GridSize => store.get('gridSize') ?? 'm';
 const chosenOf = (): GridOf => store.get('gridOf') ?? 'components';
 const chosenView = (): GridView => store.get('gridView') ?? 'cards';
+/** The cards and the list each keep their own size. */
+const sizeKey = () => (chosenView() === 'list' ? 'gridListSize' : 'gridSize');
+const chosenSize = (): GridSize => store.get(sizeKey()) ?? 'm';
 const chosenGroup = (): string => state.page?.slice(GRID_PATH.length) ?? '';
-
-/** The list of names is open: it draws no component, so there are no cells to zoom. */
-export const onGridList = (): boolean => onGrid() && chosenView() === 'list';
 
 /** What the page is searched for. It stays while the catalog is open, for the way back from a story. */
 let query = '';
@@ -83,7 +82,7 @@ function shownNow(of: GridOf, group: string, marked: boolean): Shown {
   return shown;
 }
 
-/** The toolbar's zoom: the next larger or smaller cells, or the usual ones. */
+/** The toolbar's zoom: the next larger or smaller previews, or the usual ones. */
 export function resizeGrid(by: 1 | 0 | -1): void {
   const at = by === 0 ? SIZES.indexOf('m') : SIZES.indexOf(chosenSize()) + by;
   chooseSize(SIZES[at] ?? chosenSize());
@@ -164,14 +163,13 @@ function chooseOf(of: GridOf): void {
 }
 
 function chooseSize(size: GridSize): void {
-  store.set('gridSize', size);
+  store.set(sizeKey(), size);
   renderPage();
 }
 
-function chooseView(app: App, view: GridView): void {
+function chooseView(view: GridView): void {
   store.set('gridView', view);
   renderPage();
-  app.renderToolbar(); // its zoom belongs to the cards
 }
 
 const drawFound = debounce((): void => {
@@ -218,7 +216,7 @@ export function registerGrid(app: App): void {
       onSearch: searchGrid,
       onFold: fold,
       onOf: chooseOf,
-      onView: (view) => chooseView(app, view),
+      onView: chooseView,
       onSize: chooseSize,
       onGroup: (next) => openGrid(app, next),
       onOpen: (id) => app.select(id),
