@@ -132,7 +132,10 @@ describe('the workflows', () => {
     expect(await workflow('preview')).toContain(
       `name: ${artifactName(7).replace('7', '$')}{{ github.event.pull_request.number }}`,
     );
-    expect(await workflow('site')).toContain(`name: ${CHANNELS}\n`);
+    const site = await workflow('site');
+    expect(site).toContain(`name: ${CHANNELS}\n`);
+    // upload-artifact refuses the site's own files: some have a colon in their names
+    expect(site).toContain(`path: $\{{ runner.temp }}/${CHANNELS}.tar\n`);
     expect(await workflow('pages')).toContain(`startswith("${MARK}")`);
   });
 
