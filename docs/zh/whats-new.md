@@ -71,6 +71,9 @@ npm view @soroe/soroe dist-tags
 - 故事文件中导出的类和枚举以前会被列为故事
 - 在 `soroe dev` 中，如果首个页面的文件打包超过 10 秒，连接会被关闭，画布一直是空白
 - `parameters.fileName` 现在与 Storybook 一样，包含故事文件的路径
+- Angular：发布的目录不再包含 Angular 的开发检查（`ngDevMode`），与 Storybook 一致。以前这些检查会让部分在 Storybook 中能显示的故事停止，
+  例如在模块元数据中使用 `RouterModule.forRoot()` 的故事
+- Angular：路由器显示首个页面之后，`play` 才会开始
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -466,4 +469,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 275c703bcf2f -->
+<!-- translated from: 9e45ba43312a -->

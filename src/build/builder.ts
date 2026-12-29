@@ -28,13 +28,13 @@ import {
   iframeHtml,
   PREVIEW_STYLES,
 } from './iframe';
+import { type Mode, modeDefines } from './modeDefines';
 import { withOddNames } from './oddNames';
 import { linksFrom } from './pageLinks';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
 const REFRESH = ownPath('#internal/story/refresh');
 const HOT = ownPath('#internal/client/preview/hot');
-export type Mode = 'development' | 'production';
 
 /** Production names: content-hashed `assets/` (cacheable forever), but the pages and index.json. */
 const HASHED = 'assets/[name]-[hash].[ext]';
@@ -195,7 +195,7 @@ export async function bundlePreview(
     metafile: true,
     root: config.root,
     naming: { entry: '[name].[ext]', chunk: HASHED, asset: HASHED },
-    define: { 'process.env.NODE_ENV': JSON.stringify(mode), ...config.define },
+    define: { ...modeDefines(config.renderer, mode), ...config.define },
     throw: false,
   });
   if (!result.success) {

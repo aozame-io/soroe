@@ -98,6 +98,9 @@ npm view @soroe/soroe dist-tags
 - ストーリーファイルからエクスポートしたクラスと enum が、ストーリーとして並んでいた
 - `soroe dev` で、最初のページのファイルをまとめるのに 10 秒より長くかかると接続が切れ、キャンバスが空のままになっていた
 - `parameters.fileName` に、Storybook と同じようにストーリーファイルのパスが入っていなかった
+- Angular で、公開用のカタログに開発用の検査（`ngDevMode`）が残っていた。`moduleMetadata` で `RouterModule.forRoot()` を読み込むものなど、
+  Storybook では表示できるストーリーの一部が止まっていた
+- Angular で、ルーターが最初のページを表示する前に `play` が始まることがあった
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -592,4 +595,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 275c703bcf2f -->
+<!-- translated from: 9e45ba43312a -->

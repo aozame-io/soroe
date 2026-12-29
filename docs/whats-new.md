@@ -93,6 +93,9 @@ Fixed:
 - Exported classes and enums of a story file were listed as stories
 - `soroe dev` closed the connection of the first page when its files took more than 10 seconds to bundle, and the canvas stayed empty
 - `parameters.fileName` has the path of the story file, as in Storybook
+- Angular: a published catalog leaves out Angular's checks for development (`ngDevMode`), as Storybook does. They stopped some stories
+  that Storybook shows, such as one with `RouterModule.forRoot()` in its module metadata
+- Angular: `play` starts after the router has shown its first page
 
 ## 0.1.0-beta.1
 
