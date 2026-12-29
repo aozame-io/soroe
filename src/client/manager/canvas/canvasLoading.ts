@@ -5,6 +5,7 @@ import { isShowingRef } from '../sidebar/refs';
 import { state } from '../state';
 import { canvasSign, iframe, isCanvasBlank, setCanvasLoading } from '../ui';
 import { canvasWait, FAILED_MS } from './canvasWait';
+import { letPartsGo } from './steadyParts';
 
 const wait = canvasWait(canvasSign);
 
@@ -28,6 +29,7 @@ export function waitForCanvas(app: App): void {
 export function canvasArrived(): void {
   setCanvasLoading(false);
   wait.done();
+  letPartsGo();
 }
 
 /** Loads the page in the canvas again: it says `previewReady`, which selects the entry again. */

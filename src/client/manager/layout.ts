@@ -1,11 +1,12 @@
 /** Theme, viewport, zoom and the sidebar / panel / fullscreen toggles. */
-import { toggleClass } from '#ui';
+import { hasClass, toggleClass } from '#ui';
 
 import { themeSizeVars, themeToCssVars } from '../../theming';
 import { viewportSize } from '../addons';
 import { addFonts } from '../fonts';
 import { t } from '../i18n';
 import type { App } from './app';
+import { heldPanel, holdParts, letPartsGo } from './canvas/steadyParts';
 import { showViewport } from './canvas/viewportResize';
 import type { LayoutState } from './managerConfig';
 import { hasBottomBar, isNarrow, isSlim, storeOpen } from './narrow';
@@ -15,9 +16,11 @@ import { DARK, docsColors, lightShade, uiTheme } from './settings/uiMode';
 import { syncNavValue } from './sidebar/navSize';
 import { config, state, store } from './state';
 import { withoutStory } from './storyOnly';
+import { drawToolbarOnce } from './toolbar/toolbarOnce';
 import {
   app as root,
   bottomBar,
+  isCanvasBlank,
   main as mainEl,
   panel,
   renderBrand,
@@ -136,7 +139,8 @@ function rescueFocus(from: Element | null, shown: ReturnType<typeof shownParts>)
 }
 
 export function applyLayout(app: App): void {
-  const shown = shownParts();
+  const next = shownParts();
+  const shown = { ...next, panel: heldPanel() ?? next.panel };
   const focused = document.activeElement;
   toggleClass(root, s['no-sidebar'], !shown.sidebar);
   toggleClass(root, s['no-panel'], !shown.panel);
@@ -162,6 +166,17 @@ export function applyLayout(app: App): void {
   app.renderToolbar();
   rescueFocus(focused, shown);
   syncA11y(app);
+}
+
+/** Another story was asked for: the toolbar and the panel wait for it with the canvas (./canvas/steadyParts.ts). */
+export function keepParts(app: App): void {
+  if (isCanvasBlank() || !state.previewReady) return;
+  holdParts(!hasClass(root, s['no-panel']), () => {
+    drawToolbarOnce(() => {
+      applyLayout(app);
+      app.renderPanel();
+    });
+  });
 }
 
 let sentA11y: boolean | undefined;
@@ -191,24 +206,29 @@ export function revealSidebar(app: App): void {
   sidebar.focus();
 }
 
+/** The reader's own changes of the parts show at once, whatever the canvas waits for. */
 export function togglePanel(app: App): void {
+  letPartsGo();
   state.panelOpen = !state.panelOpen;
   storeOpen('panelOpen');
   applyLayout(app);
 }
 
 export function toggleFullscreen(app: App): void {
+  letPartsGo();
   state.fullscreen = !state.fullscreen;
   applyLayout(app);
 }
 
 export function toggleToolbar(app: App): void {
+  letPartsGo();
   state.toolbarOpen = !state.toolbarOpen;
   store.set('toolbarOpen', state.toolbarOpen);
   applyLayout(app);
 }
 
 export function togglePanelPosition(app: App): void {
+  letPartsGo();
   state.panelPosition = state.panelPosition === 'bottom' ? 'right' : 'bottom';
   store.set('panelPosition', state.panelPosition);
   state.panelOpen = true;
@@ -218,6 +238,7 @@ export function togglePanelPosition(app: App): void {
 
 export function exitFullscreen(app: App): void {
   if (!state.fullscreen) return;
+  letPartsGo();
   state.fullscreen = false;
   applyLayout(app);
 }

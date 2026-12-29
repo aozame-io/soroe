@@ -12,6 +12,7 @@ import { currentLocale } from '../i18n';
 import type { App } from './app';
 import { canvasArrived, previewFailed, previewStarted } from './canvas/canvasLoading';
 import { drawDevice } from './canvas/canvasSize';
+import { partsKnown } from './canvas/steadyParts';
 import { startingGlobals } from './componentSettings';
 import { applyLayout, applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
@@ -112,6 +113,7 @@ export function handlePreviewMessage(
     }
     case 'storyPrepared': {
       if (msg.id !== state.selectedId) return;
+      partsKnown();
       state.args = msg.args;
       state.initialArgs = msg.initialArgs;
       state.argTypes = msg.argTypes;

@@ -1038,6 +1038,9 @@ describe('manager', () => {
       id: 'intro--welcome',
       viewMode: 'docs',
     });
+    // Until the page is drawn, the canvas keeps its size with what it shows
+    expect($('#app').classList.contains('no-panel')).toBe(false);
+    fromPreview({ type: 'docsRendered', id: 'intro--welcome', ms: 1 });
     expect($('#app').classList.contains('no-panel')).toBe(true);
     // The same tools as on a story; one that needs a story is disabled
     expect(tool('Zoom in').hasAttribute('disabled')).toBe(false);
