@@ -16,16 +16,15 @@ import { t } from '../../i18n';
 import { icon } from '../../icons';
 import type { App } from '../app';
 import { addPage, showPage } from '../settings/pages';
-import { config, state } from '../state';
+import { config, REVIEW_PATH, state } from '../state';
 import { canvas, notify, sidebarHead } from '../ui';
-import { syncUrl } from '../url';
+import { previewGlobals, syncUrl } from '../url';
 import { registerCompared, renderCompared } from './comparedList';
 import { ReviewBar } from './reviewBar';
 import { ReviewPage, type ReviewView } from './reviewPage';
 
 import s from './review.module.css';
 
-const REVIEW_PATH = '/review/';
 const ENDPOINT = '__soroe/review';
 
 type Review = NonNullable<ReviewState['current']>;
@@ -131,6 +130,7 @@ function view(app: App): ReviewView {
     review: current(),
     pending: review.pending !== null,
     index: state.index,
+    globals: previewGlobals(),
     open: (index) => {
       openSlot(app, index);
     },

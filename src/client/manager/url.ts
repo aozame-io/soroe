@@ -6,7 +6,7 @@ import { managerQuery } from '../urlQuery';
 import { followsBrowser } from './componentChoices';
 import { readTagsParam, tagsParam } from './search/tagFilter';
 import { isPage } from './settings/pages';
-import { refEntryOf } from './sidebar/refs';
+import { isShowingRef, refEntryOf } from './sidebar/refs';
 import { parseStatusesParam, statusesParam } from './sidebar/statuses';
 import { state } from './state';
 import { customParams } from './urlParams';
@@ -58,6 +58,15 @@ function globalsParam(): string {
   const known = followsBrowser(LOCALE_GLOBAL) ? others : state.initialGlobals;
   return buildArgsParam(known, state.globals);
 }
+
+/**
+ * The globals that are not the project's own, for the address of a preview of this catalog. Not known until
+ * the canvas is ready, except behind the canvas of a composed catalog, which never says that it is.
+ */
+export const previewGlobals = (): string | undefined =>
+  state.previewReady || isShowingRef()
+    ? buildArgsParam(state.initialGlobals, state.globals)
+    : undefined;
 
 export function syncUrl(replace = true): void {
   const path =

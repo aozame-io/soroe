@@ -839,7 +839,7 @@ describe('manager', () => {
     expect($('.soroe-canvas').classList.contains('is-fixed')).toBe(true);
     tool('Zoom in').click();
     expect($('.soroe-frame-wrap').style.width).toBe('400px');
-    tool('Reset zoom').click();
+    tool('Fit into the canvas').click();
     const rotate = (): HTMLElement => $('[aria-label="Viewport size"] [title="Rotate viewport"]');
     rotate().click();
     expect(iframe.style.width).toBe('568px');
@@ -906,10 +906,10 @@ describe('manager', () => {
     expect($$('.soroe-leaf').map((a) => a.textContent)).not.toContain('Success');
 
     const search = $('.soroe-search', 'input');
-    search.value = 'badge/success';
+    search.value = 'components/badge';
     change(search, 'input');
     await flush(100);
-    expect($$('.soroe-leaf').map((a) => a.textContent)).toEqual(['Success']);
+    expect($$('.soroe-leaf').map((a) => a.textContent)).toContain('Success');
     key('Enter', {}, search);
     await flush();
     expect(lastPost()).toMatchObject({ id: 'components-badge--success' });
@@ -922,7 +922,7 @@ describe('manager', () => {
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
     // Back to the story the following tests expect.
-    search.value = 'badge/success';
+    search.value = 'components/badge';
     change(search, 'input');
     await flush(100);
     key('Enter', {}, search);
@@ -931,7 +931,9 @@ describe('manager', () => {
     search.value = 'zzz';
     change(search, 'input');
     await flush(100);
-    expect($('.soroe-sidebar-body').textContent).toBe('No stories match your search.');
+    expect($('.soroe-sidebar-body').textContent).toBe(
+      'No component has this name.Search everything',
+    );
     key('Enter', {}, search);
     key('Escape', {}, search);
     key('x', {}, search);
@@ -943,9 +945,8 @@ describe('manager', () => {
     $('.soroe-search-clear').click();
     expect(search.value).toBe('');
     expect(document.activeElement).toBe(search);
-    // focused and empty, the box shows what was opened last; the tree is back when the focus leaves
     search.blur();
-    expect($('.soroe-sidebar-body').textContent).not.toBe('No stories match your search.');
+    expect($('.soroe-sidebar-body').textContent).not.toContain('No component');
     // Top-level groups are section headers (Storybook's showRoots); composed catalogs stay branches.
     expect($$('.soroe-root-label').map((b) => b.textContent)).toEqual(['Components']);
     expect($$('.soroe-branch').map((b) => b.textContent)).toEqual([
@@ -957,7 +958,7 @@ describe('manager', () => {
     ]);
   });
 
-  test('keyboard shortcuts (Storybook defaults), also forwarded from the preview', () => {
+  test('keyboard shortcuts (Storybook defaults), also forwarded from the preview', async () => {
     const selected = (): string | undefined => $('.soroe-leaf.is-selected').dataset['id'];
     const start = selected();
     key('ArrowLeft', { altKey: true });
@@ -973,11 +974,15 @@ describe('manager', () => {
     expect(selected()).toBe('components-badge--success');
 
     key('k', { code: 'KeyK', metaKey: true });
-    expect(document.activeElement).toBe($('.soroe-search'));
-    // Typing in the search box is not a shortcut, but ⌘K / Ctrl+K still is.
-    key('s', { code: 'KeyS', altKey: true }, $('.soroe-search'));
-    key('k', { code: 'KeyK', ctrlKey: true }, $('.soroe-search'));
-    $('.soroe-search', 'input').blur();
+    await flush();
+    const box = $('#soroe-search input');
+    expect(document.activeElement).toBe(box);
+    // Typing there is not a shortcut, but ⌘K / Ctrl+K still is.
+    key('s', { code: 'KeyS', altKey: true }, box);
+    expect($('#app').classList.contains('no-sidebar')).toBe(false);
+    key('k', { code: 'KeyK', ctrlKey: true }, box);
+    key('Escape', {}, box);
+    expect($$('#soroe-search')).toHaveLength(0);
     key('z');
 
     const app = $('#app');
@@ -995,11 +1000,13 @@ describe('manager', () => {
     expect(app.classList.contains('no-sidebar')).toBe(true);
     fromPreview({ type: 'shortcut', key: 'ß', code: 'KeyS', shift: false, alt: true, meta: false });
     expect(app.classList.contains('no-sidebar')).toBe(false);
-    // ⌘K with the sidebar hidden opens it first.
+    // ⌘K needs no sidebar, and leaves it hidden.
     key('ß', { code: 'KeyS', altKey: true });
     key('k', { code: 'KeyK', metaKey: true });
-    expect(app.classList.contains('no-sidebar')).toBe(false);
-    $('.soroe-search', 'input').blur();
+    await flush();
+    key('Escape', {}, $('#soroe-search input'));
+    expect(app.classList.contains('no-sidebar')).toBe(true);
+    key('ß', { code: 'KeyS', altKey: true });
 
     key('ƒ', { code: 'KeyF', altKey: true });
     expect(app.classList.contains('no-sidebar')).toBe(true);

@@ -1,7 +1,7 @@
 /** The review page, the sidebar button and the bar over a story opened from the review. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../dom';
+import { deliver, flush, setupDom } from '../../dom';
 import {
   $,
   $$,
@@ -10,6 +10,7 @@ import {
   entry,
   managerConfigScript,
   path,
+  type Boot,
 } from '../../managerBoot';
 
 setupDom(managerConfigScript());
@@ -32,10 +33,11 @@ const review = (title: string, extra: Record<string, unknown> = {}) => ({
 
 let server: { current: unknown; pending: unknown } = { current: review('Buttons'), pending: null };
 const posted: string[] = [];
+let booted: Boot;
 
 beforeAll(async () => {
-  await bootManager({
-    url: '/?path=/review/',
+  booted = await bootManager({
+    url: '/?path=/review/&globals=locale:ja-JP',
     entries: [entry('Button', 'Primary'), entry('Button', 'Secondary'), entry('Card', 'Basic')],
     fetchOther: (url, init) => {
       if (!url.includes('__soroe/review')) return undefined;
@@ -72,11 +74,38 @@ describe('the review page', () => {
       'Button / Secondary',
       'Card / Basic',
     ]);
-    expect($('.soroe-review-frame iframe').getAttribute('src')).toBe(
-      'iframe.html?id=button--primary&viewMode=story',
-    );
     expect($('.soroe-review-entry').textContent).toBe('Review · 3');
     expect($('.soroe-review-footer').textContent).toContain('the 3 stories most relevant');
+  });
+
+  test('shows the previews in the language of the catalog, once it is known', async () => {
+    const frames = () => $$('.soroe-review-frame iframe').map((f) => f.getAttribute('src'));
+    expect(frames()).toEqual([]);
+    const initialGlobals = { locale: 'en-US', theme: 'light' };
+    deliver({ type: 'previewReady', globalTypes: {}, initialGlobals }, booted.preview.win);
+    await flush();
+    expect(frames()).toEqual([
+      'iframe.html?id=button--primary&viewMode=story&globals=locale:ja-JP',
+      'iframe.html?id=button--secondary&viewMode=story&globals=locale:ja-JP',
+      'iframe.html?id=card--basic&viewMode=story&globals=locale:ja-JP',
+    ]);
+  });
+
+  test('a preview that takes the focus does not move the page', () => {
+    const page = $('.soroe-review').parentElement;
+    const frame = $('.soroe-review-frame iframe');
+    if (page === null) throw new Error('the page is not shown');
+    const scrollTo = (top: number): void => {
+      page.scrollTop = top;
+      page.dispatchEvent(new Event('scroll'));
+    };
+    scrollTo(40);
+    frame.focus();
+    scrollTo(900);
+    expect(page.scrollTop).toBe(40);
+    expect(document.activeElement).not.toBe(frame);
+    scrollTo(0);
+    expect(page.scrollTop).toBe(0);
   });
 
   test('a group collapses', async () => {

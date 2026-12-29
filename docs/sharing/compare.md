@@ -194,7 +194,7 @@ the catalog. Link to `?path=/review/` from the pull request: it opens the
   story steps through the others, the modified ones first, and leads back to the page.
 - **Compare mode** at the top of the sidebar compares the story on screen right away if it changed, and opens the first one
   that changed if not. The same button leads back to the catalog as usual.
-- In the compare mode, the sidebar lists the changed stories only. Choose **All** under the search box to see the others too.
+- In the compare mode, the sidebar lists the changed stories only. Choose **All** under the filter field to see the others too.
 
 ![The changed lines of a docs page: removed ones in red with a minus, added ones in green with a plus](../images/compare-docs.webp)
 

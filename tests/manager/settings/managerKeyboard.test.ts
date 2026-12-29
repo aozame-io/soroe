@@ -108,7 +108,7 @@ describe('sidebar tree', () => {
     expect(button.contains(reachable[0] ?? null)).toBe(true);
   });
 
-  test('a search says how many entries it found', async () => {
+  test('the filter says how many components it left', async () => {
     const box = $('.soroe-search') as HTMLInputElement;
     const search = async (text: string): Promise<string> => {
       box.value = text;
@@ -116,13 +116,12 @@ describe('sidebar tree', () => {
       await Bun.sleep(80);
       return $('.soroe-live').textContent;
     };
-    expect(await search('secondary')).toBe('1 result');
-    expect(await search('button')).toBe('3 results');
-    // Search results stay open: ← goes on to the parent
+    expect(await search('button')).toBe('1 result');
+    // What is left stays open: ← goes on to the parent
     $$('[role="treeitem"]').at(1)?.focus();
     await press('ArrowLeft');
     expect(at()).toBe('Forms');
-    expect(await search('zzz')).toBe('No stories match your search.');
+    expect(await search('zzz')).toBe('No component has this name.');
     expect(await search('')).toBe('');
   });
 });
@@ -195,7 +194,6 @@ describe('popups', () => {
     button.click();
     $('.soroe-search').focus();
     expect(expanded(button)).toBe('false');
-    // focused and empty, the box shows what was opened last in place of the tree
     $('.soroe-search').blur();
   });
 

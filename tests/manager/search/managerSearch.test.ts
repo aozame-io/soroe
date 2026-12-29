@@ -1,4 +1,4 @@
-/** The search in the catalog's texts, in the sidebar: loaded with the first search, below the tree. */
+/** The search window: names and the catalog's texts, which are loaded with the first search. */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { SearchPart } from '../../../src/search/parts';
@@ -78,13 +78,24 @@ beforeAll(async () => {
   await flush();
 });
 
-const box = (): HTMLInputElement => $('.soroe-search') as HTMLInputElement;
+const box = (): HTMLInputElement => $('#soroe-search input') as HTMLInputElement;
 const search = async (text: string): Promise<void> => {
+  if (document.querySelector('#soroe-search') === null) key('k', { ctrlKey: true });
+  await flush();
   box().value = text;
-  box().dispatchEvent(new Event('input'));
-  await flush(90); // the box waits 60 ms for more typing
+  box().dispatchEvent(new Event('input', { bubbles: true }));
+  await flush(10);
 };
-const results = (): string[] => $$('.soroe-result').map((el) => el.textContent);
+const group = (name: string): string[] =>
+  $$(`#soroe-search [role="group"][aria-label="${name}"] [role="option"]`).map(
+    (el) => el.textContent,
+  );
+const names = (): string[] => group('In names');
+const results = (): string[] => group('In docs and descriptions');
+const chosen = (): string | undefined =>
+  document.querySelector('#soroe-search [aria-selected="true"]')?.textContent;
+const status = (): string => $('#soroe-search [role="status"]').textContent;
+const first = (): HTMLElement => $('#soroe-search [role="option"]');
 const loads = (): number => asked.filter((u) => u.includes('soroe-search')).length;
 
 beforeEach(async () => {
@@ -98,37 +109,45 @@ test('nothing is loaded before a search, and then once', async () => {
   expect(loads()).toBe(2); // this catalog's and the composed one's
 });
 
-test('names are in the tree, texts below it, with what they are and where', async () => {
+test('names come first, then texts, with what they are and where; the sidebar stays whole', async () => {
+  const before = $('[role="tree"]').textContent;
   await search('danger');
-  expect($('[role="tree"]').textContent).toContain('Danger');
+  expect($('[role="tree"]').textContent).toBe(before);
+  expect(names()).toEqual(['DangerStory · Button']);
   expect(results()).toEqual([
     'ColorsDocs page · GuideDanger is red.',
     'toneProp · ButtonDanger or not',
-    'FarDocs page · Other/XDanger there',
+    'FarDocs page · Other / XDanger there',
   ]);
-  expect($$('.soroe-result mark').map((m) => m.textContent)).toEqual([
+  expect($$('#soroe-search mark').map((m) => m.textContent)).toEqual([
+    'Danger',
     'Danger',
     'Danger',
     'Danger',
   ]);
-  expect($('.soroe-live').textContent).toBe('4 results');
+  expect(status()).toBe('4 results');
 });
 
-test('words may be in the title and in the text', async () => {
+test('a component stands for its stories, and words may be in the title and in the text', async () => {
+  await search('button');
+  expect(names()).toEqual(['ButtonComponent']);
+  expect(first().getAttribute('href')).toBe('?path=/story/button--primary');
+  await search('button danger');
+  expect(names()).toEqual(['DangerStory · Button']);
   await search('button action');
+  expect(names()).toEqual([]);
   expect(results()).toEqual(['ButtonComponent · ButtonStarts an action.']);
-  expect($('.soroe-sidebar-body').textContent).not.toContain('No stories match');
-  // Only its name: the tree has it
-  await search('card');
-  expect(results()).toEqual([]);
+  await search('guide');
+  expect(names()).toEqual(['GuideDocs page']);
   await search('zzz');
-  expect($('.soroe-sidebar-body').textContent).toBe('No stories match your search.');
+  expect(status()).toBe('Nothing found.');
 });
 
 test('a result opens the page, and the preview is told what to show there', async () => {
   await search('danger red');
-  $('.soroe-result').click();
+  first().click();
   await flush();
+  expect($$('#soroe-search')).toHaveLength(0);
   expect(path()).toBe('/docs/guide--docs');
   const selected = (): unknown =>
     booted.preview.posted.findLast((m) => (m as { type?: unknown }).type === 'selectStory');
@@ -137,30 +156,104 @@ test('a result opens the page, and the preview is told what to show there', asyn
     reveal: { words: ['danger', 'red'], under: 'Colors' },
   });
   // Once: opening the page again starts at its top
-  $('.soroe-leaf[data-id="card--basic"], .soroe-result');
   booted.api.selectStory('card--basic');
   expect(selected()).not.toHaveProperty('reveal');
 });
 
-test('Enter opens the first result when no name matches', async () => {
-  await search('usual');
+test('the arrow keys choose a row, around the ends, and Enter opens it', async () => {
+  await search('danger');
+  expect(chosen()).toStartWith('Danger');
+  key('ArrowDown', {}, box());
+  await flush();
+  expect(chosen()).toStartWith('Colors');
+  expect(box().getAttribute('aria-activedescendant')).toBe(
+    $('#soroe-search [aria-selected="true"]').id,
+  );
+  key('ArrowUp', {}, box());
+  await flush();
+  key('ArrowUp', {}, box());
+  await flush();
+  expect(chosen()).toStartWith('Far');
+  key('ArrowUp', {}, box());
+  await flush();
+  // The Enter that ends a word of an input method opens nothing
+  key('Enter', { isComposing: true }, box());
+  expect($$('#soroe-search')).toHaveLength(1);
   key('Enter', {}, box());
-  // The description of a story is on the docs page
+  await flush();
   expect(path()).toBe('/docs/button--docs');
+});
+
+test('it opens where the reader was, and Escape closes it', async () => {
+  await search('danger');
+  key('ArrowDown', {}, box());
+  await flush();
+  key('Escape', {}, box());
+  await flush();
+  expect($$('#soroe-search')).toHaveLength(0);
+  key('k', { ctrlKey: true });
+  await flush();
+  expect(box().value).toBe('danger');
+  expect(chosen()).toStartWith('Colors');
+  // Pressed again, there is still one
+  key('k', { ctrlKey: true });
+  expect($$('#soroe-search')).toHaveLength(1);
+  $('#soroe-search [aria-label="Close search"]').click();
+  await flush();
+  expect($$('#soroe-search')).toHaveLength(0);
+});
+
+test('a row under the pointer is chosen, and a press beside the window closes it', async () => {
+  await search('danger');
+  $$('#soroe-search [role="option"]')[2]?.dispatchEvent(
+    new MouseEvent('mousemove', { bubbles: true }),
+  );
+  await flush();
+  expect(chosen()).toStartWith('tone');
+  $('#soroe-search [role="status"]').click();
+  expect($$('#soroe-search')).toHaveLength(1);
+  $('#soroe-search').click();
+  await flush();
+  expect($$('#soroe-search')).toHaveLength(0);
+});
+
+test('beside the results, the chosen page is shown in a preview of its own', async () => {
+  await search('danger red');
+  const before = booted.preview.posted.length;
+  globalThis.dispatchEvent(
+    new MessageEvent('message', {
+      origin: location.origin,
+      source: booted.preview.win,
+      data: { soroe: true, type: 'previewReady', globalTypes: {}, initialGlobals: {} },
+    }),
+  );
+  await flush(150);
+  expect(booted.preview.posted.slice(before)).toContainEqual(
+    expect.objectContaining({
+      type: 'selectStory',
+      id: 'guide--docs',
+      viewMode: 'docs',
+      autoplay: false,
+      reveal: { id: 'guide--docs', words: ['danger', 'red'], under: 'Colors' },
+    }),
+  );
+  await search('far there');
+  expect($('#soroe-search').textContent).toContain('No preview: this is from another catalog.');
 });
 
 test('without a docs page, a prop opens the Controls of a story', async () => {
   await search('elevation');
-  const link = $('.soroe-result') as HTMLAnchorElement;
+  const link = first();
   expect(link.getAttribute('href')).toBe('?path=/story/card--basic');
-  link.click();
-  expect(path()).toBe('/story/card--basic');
   // The browser opens a tab
   const inTab = new MouseEvent('click', { ctrlKey: true, bubbles: true, cancelable: true });
   link.dispatchEvent(inTab);
   expect(inTab.defaultPrevented).toBe(false);
+  link.click();
+  expect(path()).toBe('/story/card--basic');
+  await flush();
   await search('flat');
-  expect($('.soroe-result').getAttribute('href')).toBe('?path=/story/card--basic');
+  expect(first().getAttribute('href')).toBe('?path=/story/card--basic');
 });
 
 test("a tag is found once for each component; Storybook's own and hidden ones are not", async () => {
@@ -172,15 +265,19 @@ test("a tag is found once for each component; Storybook's own and hidden ones ar
   expect(results()).toEqual([]);
 });
 
-test('many results are drawn in steps', async () => {
+test('many results are drawn as the reader gets to them', async () => {
   await search('whitespace');
-  expect(results()).toHaveLength(30);
-  const more = (): HTMLElement | undefined =>
-    $$('.soroe-sidebar-body button').find((b) => b.textContent === 'Show more');
-  more()?.click();
-  more()?.click();
+  expect(results()).toHaveLength(50);
+  expect(status()).toBe('70 results');
+  $('#soroe-search [role="listbox"]').parentElement?.dispatchEvent(new Event('scroll'));
+  await flush();
   expect(results()).toHaveLength(70);
-  expect(more()).toBeUndefined();
+  // By the keys too: the last one is one step up from the first
+  await search('about whitespace');
+  expect(results()).toHaveLength(50);
+  key('ArrowUp', {}, box());
+  await flush();
+  expect(chosen()).toStartWith('Part 69');
 });
 
 test('the dev server changed the sources: the texts are loaded again', async () => {

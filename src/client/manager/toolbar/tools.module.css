@@ -5,3 +5,19 @@
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-full);
 }
+
+.zoom {
+  display: inline-flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  width: auto;
+  padding: 0 var(--soroe-space-s);
+  font: inherit;
+}
+
+/* the tools beside it stay in place when the number changes */
+.percent {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}

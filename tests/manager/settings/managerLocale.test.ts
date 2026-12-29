@@ -25,7 +25,7 @@ describe('manager in Japanese', () => {
     expect(document.documentElement.lang).toBe('ja');
     expect($('.soroe-choices-page h1').textContent).toBe('言語');
     expect($$('#app input[type="search"]').map((el) => el.getAttribute('placeholder'))).toEqual([
-      'ストーリーを検索',
+      'コンポーネントを絞り込む',
     ]);
   });
 

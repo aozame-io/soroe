@@ -26,6 +26,8 @@ export type ReviewView = {
   /** A newer review waits. */
   pending: boolean;
   index: StoryIndex;
+  /** The globals of the previews, such as the language, as in an address. Not known until the canvas is ready. */
+  globals: string | undefined;
   /** Open the story at this place of the review. */
   open: (slot: number) => void;
   close: () => void;
@@ -39,13 +41,18 @@ const REFRESH_PROMPT =
 type CardProps = {
   entry: IndexEntry | undefined;
   id: string;
+  globals: string | undefined;
   onOpen: () => void;
 };
 
-function Card({ entry, id, onOpen }: CardProps) {
+function Card({ entry, id, globals, onOpen }: CardProps) {
   const component = entry?.title.split('/').at(-1) ?? id;
   const name = entry === undefined ? id : `${component} / ${entry.name}`;
   const label = t('Review story {name}', { name });
+  const src =
+    globals === undefined
+      ? undefined
+      : `iframe.html?id=${encodeURIComponent(id)}&viewMode=story${globals === '' ? '' : `&globals=${globals}`}`;
   return (
     <div class={s['review-cell']}>
       {/* oxlint-disable-next-line react/forbid-elements -- ストーリーの縮小表示を丸ごと押せるようにするもので、ボタンの見た目や高さは要らない */}
@@ -57,13 +64,11 @@ function Card({ entry, id, onOpen }: CardProps) {
         onClick={onOpen}
       >
         <span class={s['review-frame']}>
-          {/* oxlint-disable-next-line react/iframe-missing-sandbox -- 中身は同じカタログの iframe.html。動かすにはスクリプトと同じオリジンの許可が要り、それでは sandbox の意味が無い */}
-          <iframe
-            loading="lazy"
-            src={`iframe.html?id=${encodeURIComponent(id)}&viewMode=story`}
-            title={name}
-            tabIndex={-1}
-          />
+          {src === undefined ? null : (
+            // A new frame for each address: changing `src` would add a step to the browser's history
+            // oxlint-disable-next-line react/iframe-missing-sandbox -- 中身は同じカタログの iframe.html。動かすにはスクリプトと同じオリジンの許可が要り、それでは sandbox の意味が無い
+            <iframe key={src} loading="lazy" src={src} title={name} tabIndex={-1} />
+          )}
         </span>
       </button>
       <span>
@@ -132,6 +137,7 @@ function Group({ view, group, first }: GroupProps) {
             key={place}
             entry={view.index.entries[storyId]}
             id={storyId}
+            globals={view.globals}
             onOpen={() => view.open(place)}
           />
         ))}

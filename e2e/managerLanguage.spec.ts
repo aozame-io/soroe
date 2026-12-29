@@ -11,7 +11,7 @@ test.describe('language of the UI', () => {
       await catalog.open('vanilla', DOCS);
       const { page } = catalog;
       await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
-      await expect(page.getByPlaceholder('ストーリーを検索')).toBeVisible();
+      await expect(page.getByPlaceholder('コンポーネントを絞り込む')).toBeVisible();
       await expect(catalog.docsRoot().getByRole('columnheader', { name: '説明' })).not.toHaveCount(
         0,
       );
@@ -39,7 +39,7 @@ test.describe('language of the UI', () => {
     const scripts: string[] = [];
     page.on('request', (req) => scripts.push(new URL(req.url()).pathname));
     await catalog.open('vanilla', DOCS);
-    await expect(page.getByPlaceholder('Find components')).toBeVisible();
+    await expect(page.getByPlaceholder('Filter components')).toBeVisible();
     expect(scripts.filter((path) => /\/(?:ja|zhCn)-/u.test(path))).toEqual([]);
   });
 });

@@ -17,8 +17,9 @@ import { startingGlobals } from './componentSettings';
 import { applyLayout, applyViewport, syncA11y } from './layout';
 import { codeChecked, editOf } from './panels/codeEdits';
 import { dispatchEvent, registry } from './registry';
+import { renderPage } from './settings/pages';
 import { docsColors } from './settings/uiMode';
-import { diffArgs, state } from './state';
+import { diffArgs, REVIEW_PATH, state } from './state';
 import { isHeld } from './toolbar/autoplay';
 import { applyUrlGlobals, readUrl, syncUrl, urlArgsApplied } from './url';
 
@@ -108,6 +109,8 @@ export function handlePreviewMessage(
       applyUrlGlobals();
       // So that a copied link shows the same, once it is known what the address asks for
       if (Object.keys(starting).length > 0 && state.selectedId !== undefined) syncUrl();
+      // Only now the theme and the language of its previews are known
+      if (state.page === REVIEW_PATH) renderPage();
       applyViewport();
       app.renderToolbar();
       dispatchEvent(SET_GLOBALS, [{ globals: state.globals, globalTypes: msg.globalTypes }]);
@@ -234,7 +237,7 @@ export function arrivedAt(id: string): boolean {
 }
 
 /** Back and forward in the browser. */
-export function listenToHistory(app: App, renderPage: () => void): void {
+export function listenToHistory(app: App): void {
   globalThis.addEventListener('popstate', () => {
     const was = state.selectedId;
     readUrl();

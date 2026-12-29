@@ -15,8 +15,7 @@ test.describe('keyboard', () => {
     await catalog.open('react', STORY);
     const tree = page.getByRole('tree');
     await expect(tree.locator('[role="treeitem"][tabindex="0"]')).toHaveCount(1);
-    await catalog.search().focus();
-    // 空の検索欄にいる間は「最近開いた項目」が木の代わりに出る。Tab で出ると木に戻る
+    await catalog.filter().focus();
     await page.keyboard.press('Tab');
     const selected = page.getByRole('treeitem', { selected: true });
     // oxlint-disable-next-line no-restricted-syntax -- 選んだ行にフォーカスが届くまで、キーを順に押す

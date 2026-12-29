@@ -51,6 +51,20 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 `parameters.viewport.disable` removes the tool for some stories.
 
+## Fit into the canvas
+
+_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._
+
+A size that is larger than the canvas is shown smaller, so you see all of it without scrolling. A size that
+fits is shown at 100%, never larger. The story still has the size you chose, so breakpoints and media queries
+give the same result.
+
+The zoom buttons of the toolbar go on from that scale, and the percentage beside them is the zoom there is now.
+The zoom in button is colored above 100%, and the zoom out button below it. Your own zoom stays when you resize
+the window or a panel. Press the percentage to fit the size into the canvas again; choosing another size does the same.
+
+When the text gets too small to read, zoom in, or make room by closing the panel or moving it to the right.
+
 ## Any size
 
 _Added after 0.0.3 ([what's new](../whats-new.md))._
@@ -82,7 +96,7 @@ The device button above the canvas draws a device around the story: a phone, a t
 monitor, whichever fits the viewport. Rotating the viewport turns the phone or the tablet with it.
 
 - The story keeps its viewport size, so breakpoints and media queries give the same result as without the
-  frame. The device is only drawn smaller when it would not fit the canvas.
+  frame. The frame is part of what is [fitted into the canvas](#fit-into-the-canvas).
 - The camera has a strip of its own above the screen and never covers the story. The strip takes the
   story's background color.
 - The frames are simple drawings, not exact pictures of a product.

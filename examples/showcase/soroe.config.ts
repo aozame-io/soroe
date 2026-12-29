@@ -33,7 +33,7 @@ export default defineConfig({
   // Not src/docs/ja/ and src/docs/zh/: the English pages show those
   docs: ['src/docs/*.mdx', 'src/components/*.mdx', 'docs/**/*.md'],
   staticDirs: ['public', '../apps/shared/public'],
-  // Left out of the sidebar until someone asks for it in the filter next to the search
+  // Left out of the sidebar until someone asks for it in the filter next to the component filter
   tags: { experimental: { defaultFilterSelection: 'exclude' } },
   // The address without a story opens the first entry: the dashboard
   storySort: {

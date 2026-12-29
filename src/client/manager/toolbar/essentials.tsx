@@ -1,7 +1,5 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { ResetIcon, ZoomInIcon, ZoomOutIcon } from '#ui/icons';
-import { ToolButton } from '#ui/jsx';
 
 /**
  * Built-in panels (Controls, Actions, Interactions, Accessibility with @soroe/addon-a11y, Code) and toolbar tools
@@ -13,9 +11,7 @@ import { isRecord } from '../../../guards';
 import { t } from '../../i18n';
 import type { App } from '../app';
 import { listenToA11yHighlight, syncA11yHighlight } from '../canvas/a11yHighlight';
-import { onGridList, resizeGrid } from '../canvas/grid';
 import { toggleOutline } from '../canvas/outline';
-import { setZoom } from '../layout';
 import { actionCalls } from '../panels/actionCalls';
 import { isEdited } from '../panels/codeEdits';
 import { CodePanel } from '../panels/codePanel';
@@ -25,8 +21,8 @@ import { ActionsPanel, InteractionsPanel } from '../panels/panelViews';
 import { addPanel, addShortcut, addTool } from '../registry';
 import { keepLabels } from '../sidebar/sidebarLabels';
 import { feature, state } from '../state';
-import { onGrid } from '../storyOnly';
 import { BackgroundTools, OutlineTool, ViewportTools, VisionTool } from './essentialTools';
+import { ZoomTools } from './zoomTools';
 
 function registerPanels(app: App): void {
   if (feature('controls')) {
@@ -93,28 +89,7 @@ function registerTools(app: App): void {
   addTool({
     id: 'zoom',
     order: 10,
-    render: () => (
-      <>
-        <ToolButton
-          icon={<ZoomInIcon />}
-          label={t('Zoom in')}
-          disabled={onGridList()}
-          onClick={() => (onGrid() ? resizeGrid(1) : setZoom(state.zoom * 1.25))}
-        />
-        <ToolButton
-          icon={<ZoomOutIcon />}
-          label={t('Zoom out')}
-          disabled={onGridList()}
-          onClick={() => (onGrid() ? resizeGrid(-1) : setZoom(state.zoom / 1.25))}
-        />
-        <ToolButton
-          icon={<ResetIcon />}
-          label={t('Reset zoom')}
-          disabled={onGridList()}
-          onClick={() => (onGrid() ? resizeGrid(0) : setZoom(1))}
-        />
-      </>
-    ),
+    render: () => <ZoomTools />,
   });
   // As in Storybook, the grid belongs to the backgrounds feature.
   if (feature('backgrounds'))
