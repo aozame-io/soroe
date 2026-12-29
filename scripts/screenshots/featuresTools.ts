@@ -80,7 +80,8 @@ export const TOOLS: Feature[] = [
   {
     name: 'color-picker',
     viewport: WIDE,
-    query: story('components-statusbadge--done'),
+    // 結果のカードはツールの下に開く。右の端にあるバッジなら、カードに隠れない
+    query: story('components-taskstable--default'),
     region: 'main',
     // Chrome のスポイトは OS の画面なので、ヘッドレスでは開かない。要素を指す方（Firefox や Safari での動き）で撮る
     async prepare(page) {
@@ -94,6 +95,19 @@ export const TOOLS: Feature[] = [
       const { x, y } = await pointIn(preview.locator('.badge--done').first());
       await page.mouse.move(x, y);
       await page.mouse.click(x, y);
+    },
+  },
+  {
+    name: 'toolbar-globals',
+    example: 'scripts/screenshots/globalsCatalog',
+    query: story('data-orderstable--default'),
+    region: 'main',
+    async act({ page }) {
+      await page
+        .getByRole('toolbar')
+        .getByText(/Density/u)
+        .first()
+        .click();
     },
   },
 ];

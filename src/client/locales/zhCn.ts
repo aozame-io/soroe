@@ -47,6 +47,8 @@ export const zhCn: Messages = {
     '“{title}”中的 {args} 可能仍是原来的值：向其他网站传值要通过地址，有些值无法传递。',
   'This story is not in “{title}”: it is new, or was renamed.':
     '“{title}”中没有此故事：它是新增的，或已重命名。',
+  'This page is not in “{title}”: it is new, or was renamed.':
+    '“{title}”中没有此页面：它是新增的，或已重命名。',
   '(excluded)': '（已排除）',
   '(fails soroe test)': '（soroe test 会失败）',
   '0.0001% of users': '0.0001% 的用户',
@@ -284,6 +286,15 @@ export const zhCn: Messages = {
   'No router events yet. Wrap the story with {withRouter} to log its navigations, route matches, actions and loaders here.':
     '暂无路由事件。用 {withRouter} 包裹故事后，导航、路由匹配、action 和 loader 会记录在这里。',
   'No source available.': '没有可用的源代码。',
+  'Code of the story': '故事的代码',
+  Edited: '已编辑',
+  'Undo all edits': '撤销所有编辑',
+  'Edited. Only this page shows it, until you reload.': '已编辑。仅在此页面显示，重新加载后消失。',
+  'Controls do not change it.': '控件的更改不会反映到其中。',
+  'Only the names that the story file uses can be used here.': '此处只能使用故事文件中用到的名称。',
+  'Line {line}, column {column}': '第 {line} 行第 {column} 个字符',
+  '{path} cannot be imported here. The names of the story file can be used.':
+    '无法在此处导入 {path}。可以使用故事文件中已有的名称。',
   'No stories found. Check the "stories" globs in your config.':
     '未找到故事。请检查配置中的 "stories" glob。',
   'No stories match your search.': '没有与搜索匹配的故事。',
@@ -569,12 +580,14 @@ export const zhCn: Messages = {
   'Compare mode': '比较模式',
   'See all changes': '并排查看所有更改',
   'Stop comparing': '退出比较',
-  'Only the stories of this catalog can be compared. Choose one in the sidebar.':
-    '只能比较此目录中的故事。请在侧边栏中选择一个。',
-  'Only stories, and docs pages written in MDX or Markdown, can be compared. Choose one in the sidebar.':
-    '只能比较故事，以及用 MDX 或 Markdown 编写的文档页面。请在侧边栏中选择。',
+  'This comes from another catalog, so there is nothing to compare it with. Choose a story or a docs page of this catalog in the sidebar.':
+    '它来自其他目录，没有可比较的对象。请在侧边栏中选择此目录的故事或文档页面。',
   'This page has not changed since “{ref}”.': '此页面自“{ref}”以来没有更改。',
   'How to show the page': '页面的显示方式',
+  'One of the two catalogs has no description, props and code of this component to compare.':
+    '两个目录之一没有此组件的说明、属性和代码记录，无法比较。',
+  'The description, the props and the code of the stories have not changed. The other views show how the page looks.':
+    '说明、属性和故事的代码没有更改。其他视图可显示页面外观的差异。',
   'Changed lines': '更改的行',
   'Lines added: {added}, removed: {removed}': '添加 {added} 行，删除 {removed} 行',
   Deleted: '已删除',

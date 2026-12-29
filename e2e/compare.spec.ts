@@ -22,10 +22,11 @@ test.describe('compare before and after', () => {
     await views.getByText('After', { exact: true }).click();
     await expect(views.getByRole('radio', { name: 'After' })).toBeChecked();
     await expect(page.getByRole('slider')).toHaveAttribute('aria-valuenow', '0');
-    // ドキュメントのページでもモードはそのままで、比べられないことを言う
+    // ドキュメントのページでもモードはそのままで、同じページを見比べられる
     await catalog.navigateToStory('components-button--docs');
     await expect(mode).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('Only the stories of this catalog can be compared.')).toBeVisible();
+    await expect(other(page).locator('#docs-root h1').first()).toContainText('Button');
+    await expect(views.getByRole('radio', { name: 'After' })).toBeChecked();
     await mode.click();
     await expect(mode).toHaveAttribute('aria-pressed', 'false');
   });

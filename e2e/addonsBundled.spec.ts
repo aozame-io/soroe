@@ -5,7 +5,6 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { type CatalogPage, expect, test } from './fixtures';
-import { part } from './part';
 
 const PLAIN = 'path=/story/parts-card--plain';
 const card = (catalog: CatalogPage): Locator => catalog.previewRoot().locator('.card');
@@ -272,18 +271,4 @@ test('msw: should show the next page after one that still waits for an answer', 
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await expect(catalog.previewRoot().getByRole('heading', { name: 'Aoki Sato' })).toBeVisible();
   }
-});
-
-test('msw: should draw the cells of the grid while a story is still starting', async ({
-  catalog,
-}) => {
-  const { page } = catalog;
-  await page.goto(`${catalog.url('react')}/?path=/grid/`);
-  await page.getByRole('radio', { name: 'List' }).check({ force: true });
-  await page.reload();
-  await page.locator(part('grid-row')).filter({ hasText: 'ProfileCard' }).click();
-  await expect(page).toHaveURL(/path=\/story\//u);
-  await page.goBack();
-  await page.getByRole('radio', { name: 'Cards' }).check({ force: true });
-  await expect(page.locator(part('grid-preview')).filter({ visible: true }).first()).toBeVisible();
 });

@@ -8,7 +8,7 @@ import { loadConfig } from '../../src/config/config';
 import { startDevServer } from '../../src/dev/server';
 import { buildIndex } from '../../src/indexer/indexer';
 import { buildManifests } from '../../src/manifest/files';
-import { COMPONENTS_MANIFEST, DOCS_MANIFEST, MANIFEST_DEBUGGER } from '../../src/manifest/paths';
+import { COMPONENTS_MANIFEST, DOCS_MANIFEST, MANIFEST_DEBUGGER } from '../../src/published/paths';
 import { pick } from '../helpers';
 
 const fixture = join(import.meta.dir, '../fixtures/manifest');

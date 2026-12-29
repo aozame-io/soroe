@@ -91,7 +91,7 @@ for (const [name, dir] of Object.entries(DEMOS)) {
     // 画像を撮る時間がかかるので、公開するとき（siteChannels.ts）だけ
     const isPublished = process.env['SITE_VERSION'] !== undefined;
     const url = `${SITE}${channel.path}${DEMO_DIR}/${name}/`;
-    folders = await buildReviewedShowcase(root, out, isPublished ? url : '');
+    folders = await buildReviewedShowcase(root, out, { url: isPublished ? url : '' });
   } else await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${out}`.cwd(root);
   // oxlint-disable-next-line no-restricted-syntax -- 同上
   for (const catalog of folders) await linkJapaneseFont(catalog, base);

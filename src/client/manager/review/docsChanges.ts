@@ -16,13 +16,27 @@ export type DocsDiffProps = {
   actions?: ComponentChildren;
 };
 
-type Draw = (props: DocsDiffProps) => VNode;
-let draw: Draw | undefined;
-/** What draws the lines. Only the manager of a catalog with a list has it (./docsDiff.tsx). */
-export const provideDocsDiff = (by: Draw): void => {
-  draw = by;
+export type MadePageProps = {
+  /** The id of the docs page. */
+  id: string;
+  /** The address of the catalog from before. */
+  before: string;
 };
-export const drawDocsDiff = (props: DocsDiffProps): VNode | undefined => draw?.(props);
+
+type Drawers = {
+  /** What a patch says of a written page. */
+  patch: (props: DocsDiffProps) => VNode;
+  /** The words, props and code of a page that Soroe makes, before and after. */
+  madePage: (props: MadePageProps) => VNode;
+};
+let drawers: Drawers | undefined;
+/** What draws the lines. Only the manager of a catalog with a list has it (./docsDiff.tsx). */
+export const provideDocsDiff = (by: Drawers): void => {
+  drawers = by;
+};
+export const drawDocsDiff = (props: DocsDiffProps): VNode | undefined => drawers?.patch(props);
+export const drawMadePage = (props: MadePageProps): VNode | undefined => drawers?.madePage(props);
+export const hasDocsDiff = (): boolean => drawers !== undefined;
 
 /** What the comparison knows of the docs page on screen. */
 export type DocsPage =
@@ -30,7 +44,9 @@ export type DocsPage =
   /** It has the same text as before. */
   | { kind: 'same'; since: string };
 
-const WRITTEN = /\.mdx?$/u;
+/** The page on screen is an MDX or Markdown file, not one that Soroe makes of the stories. */
+export const isWritten = (): boolean =>
+  /\.mdx?$/u.test(state.index.entries[state.selectedId ?? '']?.importPath ?? '');
 
 /** Nothing for a story, a generated docs page, one of another catalog, and without a list. */
 export function docsPage(): DocsPage | undefined {
@@ -40,8 +56,7 @@ export function docsPage(): DocsPage | undefined {
     return undefined;
   const change = list.docs.find((d) => d.status !== 'deleted' && d.id === id);
   if (change !== undefined) return { kind: 'changed', change };
-  const path = state.index.entries[id]?.importPath ?? '';
-  return refEntryOf(id) === undefined && WRITTEN.test(path)
+  return refEntryOf(id) === undefined && isWritten()
     ? { kind: 'same', since: list.since }
     : undefined;
 }

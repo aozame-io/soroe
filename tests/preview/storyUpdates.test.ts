@@ -109,7 +109,7 @@ test('the canvas applies what its own story asks for, and nothing else', () => {
     setGlobals: record('globals'),
   } as unknown as Controller;
   const changed = new Set<string>();
-  followStoryUpdates(controller, (task) => task(), changed);
+  followStoryUpdates(controller, changed);
 
   emit(UPDATE_STORY_ARGS, { storyId: 'a--b', updatedArgs: { on: true } });
   emit(UPDATE_STORY_ARGS, { storyId: 'another--one', updatedArgs: { on: true } });

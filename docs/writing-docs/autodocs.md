@@ -211,14 +211,14 @@ export default {
 
 The first argument is the text:
 
-| Key    | Value                                                                                                                                                                                                            |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kind` | `'title'` (one part of it), `'name'` (of a story), `'subtitle'`, `'component'`, `'story'` or `'arg'` (their description), `'option'` (a label in `control.labels`), `'toc'` (the title of the table of contents) |
-| `id`   | The component's id, the story's id, for an arg `components-button--size`, for an option `components-button--size--small`, for `'toc'` the docs page's id                                                         |
-| `text` | The text without a translation. A description that comes from a comment is HTML, so look those up by `id`                                                                                                        |
+| Key    | Value                                                                                                                                                                                                                                                                    |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `kind` | `'title'` (one part of it), `'name'` (of a story), `'subtitle'`, `'component'`, `'story'` or `'arg'` (their description), `'option'` (a label in `control.labels`), `'category'` (`table.category` or `table.subcategory`), `'toc'` (the title of the table of contents) |
+| `id`   | The component's id, the story's id, for an arg `components-button--size`, for an option `components-button--size--small`, for a category `components-button--size--category` (or `--subcategory`), for `'toc'` the docs page's id                                        |
+| `text` | The text without a translation. A description that comes from a comment is HTML, so look those up by `id`                                                                                                                                                                |
 
 Return Markdown for descriptions. `**bold**`, `` `code` ``, links and lists work; in the args table lists do not.
-The Controls panel shows the translated descriptions and labels of args too.
+The Controls panel shows the translated descriptions, labels and categories of args too.
 
 For the sidebar, see [Custom labels](../configure/sidebar-and-urls.md#custom-labels), for pages in MDX
 [Pages in more than one language](./mdx.md#pages-in-more-than-one-language).

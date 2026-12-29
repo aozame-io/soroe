@@ -1,12 +1,12 @@
+import { Table } from '../model/lists';
+import { read as readAs, readJson } from '../model/read';
+import { DocgenModel, Entry, Names, PageModel, Reference, StoryModel } from './manifestModel';
 /**
  * Reads the manifest files (`manifests/components.json`, `manifests/docs.json`) into plain
  * components and docs pages, following their `$ref`s into `services/`. Takes the version-1 layout
  * Storybook 11 and soroe write, and the older inline one (no `$ref`s).
  */
-import { COMPONENTS_MANIFEST, DOCS_MANIFEST } from '../manifest/paths';
-import { Table } from '../model/lists';
-import { read as readAs, readJson } from '../model/read';
-import { DocgenModel, Entry, Names, PageModel, Reference, StoryModel } from './manifestModel';
+import { COMPONENTS_MANIFEST, DOCS_MANIFEST } from './paths';
 
 export type Story = {
   id?: string | undefined;

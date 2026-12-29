@@ -104,7 +104,7 @@ type Catalog = { url: string; stop: () => Promise<void> };
 async function startReviewedShowcase(): Promise<Catalog> {
   const work = await mkdtemp(join(tmpdir(), 'soroe-demo-'));
   const dir = join(work, 'showcase');
-  await buildReviewedShowcase(root, dir);
+  await buildReviewedShowcase(root, dir, { refs: false });
   const server = serveFolder(dir);
   return {
     url: `http://localhost:${String(server.port)}`,

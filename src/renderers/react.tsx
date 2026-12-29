@@ -1,12 +1,19 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource react */
 /** React 18/19 renderer. */
-import {
+import React, {
   Component,
   createElement,
+  Fragment,
   isValidElement,
   StrictMode,
+  useCallback,
   useEffect,
+  useId,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
   type ComponentType,
   type ReactNode,
 } from 'react';
@@ -105,6 +112,12 @@ export const unmount: RendererModule['unmount'] = (el) => {
 };
 
 export const jsx = true;
+
+export const written: RendererModule['written'] = {
+  createElement: (...parts): unknown => Reflect.apply(createElement, undefined, parts),
+  Fragment,
+  names: { React, useCallback, useEffect, useId, useMemo, useReducer, useRef, useState },
+};
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
   if (!isComponent(component))

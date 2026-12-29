@@ -11,9 +11,11 @@ import {
 import {
   type Box,
   browserZoomOf,
+  barWidth,
   fitContent,
   fitViewport,
   fitZoomed,
+  isBar,
 } from '../../../src/client/manager/grid/gridFit';
 import { centered } from '../../../src/client/manager/grid/gridInk';
 import { entry } from '../../managerBoot';
@@ -114,6 +116,18 @@ describe('fitting', () => {
 
   test('something huge shows its top, not a tiny whole', () => {
     expect(fitContent(cell, false, text(9_000_000))).toMatchObject({ w: 840, scale: 1 / 3 });
+  });
+
+  test('a tiny cell, as those of the list, may get a larger page, and its bars are not crushed', () => {
+    const tiny = { w: 56, h: 42 };
+    // 400px wide: a card would show its left side, here it is whole
+    expect(fitContent(tiny, false, text(0, 400))).toMatchObject({ w: 448, scale: 1 / 8 });
+    expect(fitContent({ w: 180, h: 135 }, false, text(9_000_000))).toMatchObject({ w: 540 });
+    expect(isBar(60, tiny)).toBe(true);
+    expect(fitContent(tiny, false, text(0), barWidth(tiny))).toMatchObject({ w: 336 });
+    // The cards as before
+    expect([isBar(160, cell), barWidth(cell)]).toEqual([true, 0]);
+    expect(isBar(220, cell)).toBe(false);
   });
 
   test('a page is laid out for a desktop, however long it is', () => {

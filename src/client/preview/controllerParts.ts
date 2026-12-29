@@ -7,6 +7,7 @@ import type { Globals, IndexEntry, Parameters, RendererModule, StoryIndex } from
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { translateArgTypes, translator } from './docsTranslate';
+import { isEditable } from './edited/story';
 import type { Current } from './overrides';
 import { sourceFor } from './source';
 import type { Steady } from './steady';
@@ -76,7 +77,13 @@ export async function storyMessage(
   renderer: RendererModule,
   globals: Globals,
 ): Promise<ToManager> {
-  const source = await sourceFor(c.prepared, c.entry, c.args, renderer);
+  // The code of the file, also while the reader's own is shown: that is what it goes back to
+  const made = await sourceFor(c.written?.original ?? c.prepared, c.entry, c.args, renderer);
+  const source = made && {
+    code: made.code,
+    language: made.language,
+    editable: isEditable(made, c.entry, renderer),
+  };
   const base = {
     id: c.entry.id,
     args: serializeArgs(c.args),

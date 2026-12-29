@@ -4,7 +4,7 @@
  * then only the files of the entry a tool shows.
  */
 import { refHeaders, type Ref } from '../options/refs';
-import { loadCatalog, type Catalog, type Component, type DocEntry } from './load';
+import { loadCatalog, type Catalog, type Component, type DocEntry } from '../published/load';
 import type { ToolContext } from './toolset';
 
 /** The source id of this catalog (`storybookId`'s default). */

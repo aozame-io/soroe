@@ -10,13 +10,23 @@ export type DocsText = {
   /**
    * `title`: a part of the page's title. `name`: of a story. `subtitle`, `component` and `story`: the
    * subtitle and the descriptions. `arg`: the description of an arg. `option`: the label of one of its
-   * options (`control.labels`). `toc`: the title of the table of contents.
+   * options (`control.labels`). `category`: the heading over some args (`table.category`,
+   * `table.subcategory`). `toc`: the title of the table of contents.
    */
-  kind: 'title' | 'name' | 'subtitle' | 'component' | 'story' | 'arg' | 'option' | 'toc';
+  kind:
+    | 'title'
+    | 'name'
+    | 'subtitle'
+    | 'component'
+    | 'story'
+    | 'arg'
+    | 'option'
+    | 'category'
+    | 'toc';
   /**
    * Id of the story, else of the component (`components-button`), of an arg with its name
    * (`components-button--size`), of an option with its value (`components-button--size--small`), of the
-   * table of contents the docs page's (`components-button--docs`).
+   * heading over an arg `components-button--size--category` (or `--subcategory`), of the table of contents the docs page's (`components-button--docs`).
    */
   id: string;
   /** What is shown without a translation. HTML when a description comes from a comment in the code. */
@@ -64,6 +74,28 @@ function translateLabels(
   return { ...control, labels };
 }
 
+/** The table settings with the headings over the arg translated. */
+function translateHeadings(
+  table: ArgType['table'],
+  id: string,
+  translate: Translate,
+): ArgType['table'] {
+  if (table === undefined) return undefined;
+  const word = (key: 'category' | 'subcategory'): string | undefined => {
+    const text = table[key];
+    return text === undefined
+      ? undefined
+      : translate({ kind: 'category', id: `${id}--${key}`, text });
+  };
+  const category = word('category');
+  const subcategory = word('subcategory');
+  return {
+    ...table,
+    ...(category !== undefined && { category }),
+    ...(subcategory !== undefined && { subcategory }),
+  };
+}
+
 /** The arg types with their words translated: the same object when there is nothing to translate. */
 export function translateArgTypes(
   argTypes: ArgTypes,
@@ -78,12 +110,14 @@ export function translateArgTypes(
       const id = `${component}--${name}`;
       const description = text === undefined ? undefined : translate({ kind: 'arg', id, text });
       const control = translateLabels(argType.control, id, translate);
+      const table = translateHeadings(argType.table, id, translate);
       return [
         name,
         {
           ...argType,
           ...(description !== undefined && { description }),
           ...(control !== undefined && { control }),
+          ...(table !== undefined && { table }),
         },
       ];
     }),

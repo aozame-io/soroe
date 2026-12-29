@@ -9,3 +9,6 @@ export const HOT_HOOK = 'soroe.hot';
 
 /** Index path → export name → source (src/client/preview/storySources.ts). */
 export const STORY_SOURCES = 'soroe.storySources';
+
+/** Index path → what the story file's code can name (src/client/preview/edited/scope.ts). */
+export const STORY_SCOPES = 'soroe.storyScopes';

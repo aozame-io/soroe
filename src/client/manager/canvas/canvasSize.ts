@@ -6,7 +6,7 @@ import { DeviceArt } from '#ui/jsx';
 
 import { RENDERING_GLOBAL, renderingOf } from '../../../addons/devtools/shared';
 import { viewportGlobal } from '../../addons';
-import { comparing } from '../review/compareSource';
+import { comparing } from '../review/compareStatus';
 import { globalOf, state, store } from '../state';
 import { canvas, deviceArt, frameBox, frameWrap, iframe, turnBox } from '../ui';
 import { fitScale, FRONT, isFront, viewportDevice } from './deviceFrame';

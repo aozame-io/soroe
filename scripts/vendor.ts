@@ -16,6 +16,8 @@
  * - vendor/preact.js + .d.ts: Preact, which draws the catalog's own screens (not the preview).
  * - vendor/valibot.js + .d.ts: Valibot, which checks the data that comes from outside (docs/DATA.md).
  * - vendor/acorn.js + .d.ts: acorn, which reads the project's modules for the list of changed stories.
+ * - vendor/sucrase.js + .d.ts: Sucrase, which compiles the TSX written in the Code tab, loaded on the
+ *   first edit.
  * - vendor/ui/: the parts of Najimu that Soroe's own screens are made of (scripts/vendor/najimu.ts).
  * - vendor/LICENSES.md: the license of every package bundled above.
  *
@@ -41,6 +43,7 @@ const POSTCSS_ENTRY = 'scripts/vendor/postcssImport.ts';
 const PREACT_ENTRY = 'scripts/vendor/preact.ts';
 const VALIBOT_ENTRY = 'scripts/vendor/valibot.ts';
 const ACORN_ENTRY = 'scripts/vendor/acorn.ts';
+const SUCRASE_ENTRY = 'scripts/vendor/sucrase.ts';
 // vendor/ の外に置く（公開物に入れない）。node_modules ごと消えれば作り直す
 const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
@@ -62,6 +65,7 @@ async function stamp(): Promise<string> {
     PREACT_ENTRY,
     VALIBOT_ENTRY,
     ACORN_ENTRY,
+    SUCRASE_ENTRY,
   ];
   const texts = await Promise.all(files.map((file) => readFile(file)));
   texts.forEach((text) => {
@@ -237,6 +241,7 @@ async function write(): Promise<void> {
   const preact = await bundle([PREACT_ENTRY]);
   const valibot = await bundle([VALIBOT_ENTRY]);
   const acorn = await bundle([ACORN_ENTRY], { target: 'bun', minify: true });
+  const sucrase = await bundle([SUCRASE_ENTRY], { minify: true });
   await writeFile(join(OUT, 'testing.d.ts'), await types());
   // spy.js is a part of testing.js, so its types are those of testing.d.ts
   await writeFile(join(OUT, 'spy.d.ts'), SPY_TYPES);
@@ -262,6 +267,7 @@ export declare function postcssImport(options: {
   // Also only for this repository: the types that users read are written out, without Valibot's
   await writeFile(join(OUT, 'valibot.d.ts'), await readFile(VALIBOT_ENTRY));
   await writeFile(join(OUT, 'acorn.d.ts'), await readFile(ACORN_ENTRY));
+  await writeFile(join(OUT, 'sucrase.d.ts'), await readFile(SUCRASE_ENTRY));
   const najimu = await vendorNajimu(join(OUT, 'ui'));
   const dirs = new Set([
     ...testing,
@@ -270,6 +276,7 @@ export declare function postcssImport(options: {
     ...preact,
     ...valibot,
     ...acorn,
+    ...sucrase,
     ...najimu,
   ]);
   await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));

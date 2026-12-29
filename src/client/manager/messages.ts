@@ -15,6 +15,7 @@ import { drawDevice } from './canvas/canvasSize';
 import { partsKnown } from './canvas/steadyParts';
 import { startingGlobals } from './componentSettings';
 import { applyLayout, applyViewport, syncA11y } from './layout';
+import { codeChecked, editOf } from './panels/codeEdits';
 import { dispatchEvent, registry } from './registry';
 import { renderPage } from './settings/pages';
 import { docsColors } from './settings/uiMode';
@@ -42,6 +43,7 @@ export function requestSelected(app: App, includeDiff: boolean): void {
     ...(includeDiff ? { code: writtenTexts() } : {}),
     ...(urlArgs === undefined ? {} : { urlArgs }),
     ...(state.autoplay ? {} : { autoplay: false }),
+    storyCode: state.viewMode === 'story' ? editOf(state.selectedId)?.code : undefined,
     globals: state.globals,
     locale: currentLocale(),
     colorMode: colors.mode,
@@ -137,6 +139,11 @@ export function handlePreviewMessage(
       app.renderToolbar();
       const { id, args, initialArgs, argTypes, parameters } = msg;
       dispatchEvent(STORY_PREPARED, [{ id, args, initialArgs, argTypes, parameters }]);
+      break;
+    }
+    case 'codeChecked': {
+      codeChecked(msg.id, msg.error);
+      app.renderPanel();
       break;
     }
     case 'argsUpdated': {

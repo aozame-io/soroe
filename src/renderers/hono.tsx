@@ -4,7 +4,20 @@
  * hono/jsx renderer (`hono/jsx/dom`). Stories write JSX with
  * `jsxImportSource: "hono/jsx/dom"` (set it in the project's tsconfig.json).
  */
-import { createElement, ErrorBoundary, isValidElement, type Child } from 'hono/jsx/dom';
+import {
+  createElement,
+  ErrorBoundary,
+  Fragment,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type Child,
+} from 'hono/jsx/dom';
 import { createRoot, type Root } from 'hono/jsx/dom/client';
 
 import { argTypesFromDocgen } from '../docgen/argTypes';
@@ -67,6 +80,12 @@ export const unmount: RendererModule['unmount'] = (el) => {
 };
 
 export const jsx = true;
+
+export const written: RendererModule['written'] = {
+  createElement: (...parts): unknown => Reflect.apply(createElement, undefined, parts),
+  Fragment,
+  names: { Fragment, useCallback, useEffect, useId, useMemo, useReducer, useRef, useState },
+};
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
   if (!isTag(component))

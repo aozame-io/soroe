@@ -6,8 +6,8 @@ import type { ResolvedConfig } from '../config/config';
 import { buildManifests, type ManifestFiles } from '../manifest/files';
 import { storyGraph } from '../project/graph';
 import { storyUsage } from '../project/listChanged';
+import { loadCatalog } from '../published/load';
 import type { StoryIndex } from '../types';
-import { loadCatalog } from './load';
 import type { Project, ToolContext } from './toolset';
 
 type Loaded = {

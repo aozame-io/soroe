@@ -10,6 +10,7 @@ import { extractMetaSource } from '../csf/csfSource';
 import { STORY_SOURCES } from '../story/hookNames';
 import { analyzeCsf, cachedStorySources } from './indexer';
 import { importPathOf } from './storiesSpec';
+import { scopeRegistration } from './storyScope';
 
 /** Export name → source of the story files' stories, from the index when it read the same text. */
 function sourcesOf(file: string, original: string, rel: string): Record<string, string> {
@@ -50,5 +51,5 @@ export function withStorySources(
   const named = componentRegistration(original) ?? '';
   if (Object.keys(sources).length === 0) return named === '' ? code : `${code}\n${named}`;
   const key = JSON.stringify(importPathOf(rel));
-  return `${code}\n;(globalThis[Symbol.for(${JSON.stringify(STORY_SOURCES)})] ??= new Map()).set(${key}, ${JSON.stringify(sources)});\n${named}`;
+  return `${code}\n;(globalThis[Symbol.for(${JSON.stringify(STORY_SOURCES)})] ??= new Map()).set(${key}, ${JSON.stringify(sources)});\n${named}${scopeRegistration(file, original, key)}`;
 }

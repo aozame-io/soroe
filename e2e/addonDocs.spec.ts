@@ -94,14 +94,14 @@ test.describe('addon-docs', () => {
   test('should provide a source snippet in the Code panel', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-button--danger');
     await catalog.viewAddonPanel('Code');
-    await expect(catalog.panelContent().locator('pre code')).toContainText('Delete');
+    await expect(catalog.panelContent().getByRole('textbox')).toHaveValue(/Delete/u);
   });
 
   test('should show the original source of a story with its own render', async ({ catalog }) => {
     // The source comes with the story file's module (as in Storybook), not with index.json.
     await catalog.open('react', 'path=/story/components-button--all-variants');
     await catalog.viewAddonPanel('Code');
-    await expect(catalog.panelContent().locator('pre code')).toContainText('variant="ghost"');
+    await expect(catalog.panelContent().getByRole('textbox')).toHaveValue(/variant="ghost"/u);
     const index = await catalog.page.request.get(new URL('index.json', catalog.page.url()).href);
     expect(await index.text()).not.toContain('"source"');
   });
