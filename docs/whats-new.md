@@ -44,6 +44,11 @@ Changed:
   names no story was skipped before
 - `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
 
+Added:
+
+- [Docs pages in the comparison](./sharing/compare.md#the-stories-that-changed): `soroe build --review` also lists the MDX and Markdown
+  pages that changed. The compare mode shows their lines as a pull request does, with **+** and **−**
+
 Removed:
 
 - `soroe figma pull`, and the switch in the [Design panel](./addons/bundled/design.md) that laid a design over the story. The

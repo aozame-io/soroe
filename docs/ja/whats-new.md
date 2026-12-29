@@ -47,6 +47,11 @@ npm view @soroe/soroe dist-tags
   ストーリーを特定できない項目があると、その項目を無視していました
 - `soroeTest()` のオプションと、Next.js のプリセットが読む `next.config` の値も、使えないものは警告に出します
 
+次の機能を追加しました。
+
+- [ドキュメントページの比較](./sharing/compare.md#the-stories-that-changed)。`soroe build --review` の一覧に、変わった MDX と Markdown の
+  ページも並びます。比較モードで開くと、変わった行をプルリクエストの画面のように **+** と **−** で表示します
+
 次の機能を外しました。
 
 - `soroe figma pull` と、[デザインパネル](./addons/bundled/design.md)でデザインをストーリーに重ねるスイッチ。デザインは
@@ -554,4 +559,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: d936b8a5c64d -->
+<!-- translated from: dff7b461ec8a -->

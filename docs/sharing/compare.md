@@ -194,6 +194,14 @@ that the branch changed since it forked from that git ref. Link to the page from
   that story right away. The same button leads back to the catalog as usual.
 - In the compare mode, the sidebar lists the changed stories only. Choose **All** under the search box to see the others too.
 
+![The changed lines of a docs page: removed ones in red with a minus, added ones in green with a plus](../images/compare-docs.webp)
+
+**Docs pages** written in MDX or Markdown are compared as text. In the compare mode, a page that changed shows its lines as
+a pull request does: removed lines with **−**, added ones with **+**, in one column or side by side. **Page**
+above them shows the page itself. The review page has a row for each of them, with its lines inside, and also
+for the pages that were deleted. When a page imports others, such as its translations, their changes are
+part of it. These lines are written into the catalog as they are in the file, comments included.
+
 The list comes from the parts of the files that changed since the ref, and from what each story uses, style
 sheets included. It follows the names a story imports: a story that takes only `Button` from
 `components/index.ts` is not listed when `Badge` changes. Comments, types and formatting list nothing. What a
@@ -215,7 +223,8 @@ git needs the history back to where the branch forked. In GitHub Actions, get it
 - The other catalog must allow cross-origin requests for its `index.json`, as in
   [composition](./composition.md). The Soroe dev server and `soroe preview` do.
 - A story that the other catalog does not have, because it is new or was renamed, says so and is shown
-  alone. Stories of composed catalogs and docs pages are not compared: the compare mode stays on, and the bar says so.
+  alone. Stories of composed catalogs and docs pages that Soroe generates are not compared, nor are docs pages written in
+  MDX or Markdown without `--review`: the compare mode stays on, and the bar says so.
 - Args that cannot be written in an address, such as functions, keep the value they have in the other
   version.
 - A catalog on the same origin as yours, such as the `before` folder above, scrolls in step with yours,

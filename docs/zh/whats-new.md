@@ -37,6 +37,11 @@ npm view @soroe/soroe dist-tags
 - [面向 AI 代理的工具](./ai/tools.md)会检查每个参数，并指出哪一处不符合要求以及原因。以前，`stories` 中无法确定故事的条目会被直接跳过
 - `soroeTest()` 的选项和 Next.js 预设读取的 `next.config` 中的值，如果无法使用，也会给出警告
 
+新增：
+
+- [文档页面的比较](./sharing/compare.md#the-stories-that-changed)：`soroe build --review` 的列表也会列出更改过的 MDX 和 Markdown 页面。
+  在比较模式下，会像 pull request 那样用 **+** 和 **−** 显示更改的行
+
 移除：
 
 - `soroe figma pull`，以及[设计面板](./addons/bundled/design.md)中将设计稿叠加到故事上的开关。面板仍会在故事旁边显示设计稿。`figspec` 设计稿需要 `accessToken`
@@ -442,4 +447,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: d936b8a5c64d -->
+<!-- translated from: dff7b461ec8a -->
