@@ -90,7 +90,7 @@ const light: ThemeVars = {
   appBg: '#e2e7ee',
   appContentBg: '#ffffff',
   appHoverBg: '#d5dbe4',
-  appPreviewBg: '#ffffff',
+  appPreviewBg: '#edf0f5',
   appBorderColor: '#c5ccd7',
   appBorderRadius: 6,
   fontBase: FONT_BASE,
@@ -119,7 +119,7 @@ const dark: ThemeVars = {
   appBg: '#15171b',
   appContentBg: '#1c1f24',
   appHoverBg: '#2c2f35',
-  appPreviewBg: '#ffffff',
+  appPreviewBg: '#edf0f5',
   appBorderColor: '#3a3f48',
   appBorderRadius: 6,
   fontBase: FONT_BASE,
@@ -154,12 +154,17 @@ export const themes: { light: ThemeVars; dark: ThemeVars; readonly normal: Theme
   },
 };
 
-/** A complete theme: the base palette with your overrides. `base` is required, as in Storybook. */
+/**
+ * A complete theme: the base palette with your overrides. `base` is required, as in Storybook.
+ * The gray behind stories goes with the base's own grounds: with others, white unless `appPreviewBg` says.
+ */
 export function create(
   vars: Partial<ThemeVars> & { base: 'light' | 'dark' },
   rest: Partial<ThemeVars> = {},
 ): ThemeVars {
-  return { ...themes[vars.base], ...rest, ...vars };
+  const own = { ...rest, ...vars };
+  const hasGrounds = own.appBg !== undefined || own.appContentBg !== undefined;
+  return { ...themes[vars.base], ...(hasGrounds ? { appPreviewBg: '#ffffff' } : {}), ...own };
 }
 
 const SIZE_KEYS = [
@@ -239,14 +244,9 @@ export function isPlain(theme: ThemeVars): boolean {
   );
 }
 
-/**
- * Behind the addon panel, the settings pages and the grid. `appContentBg`, as in Storybook; only where the
- * light grounds are the base theme's own, the gray of the sidebar.
- */
-const panelBg = (t: ThemeVars): string =>
-  t.base === 'light' && t.appBg === light.appBg && t.appContentBg === light.appContentBg
-    ? t.appBg
-    : t.appContentBg;
+/** Whether a light theme leaves the grounds of the UI as they are in the base theme. */
+const hasBaseGrounds = (t: ThemeVars): boolean =>
+  t.base === 'light' && t.appBg === light.appBg && t.appContentBg === light.appContentBg;
 
 const px = (n: number): string => `${n}px`;
 
@@ -255,7 +255,9 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
   return {
     '--soroe-bg': t.appBg,
     '--soroe-surface': t.appContentBg,
-    '--soroe-panel-bg': panelBg(t),
+    // `appContentBg`, as in Storybook; only where the grounds are the base theme's own, its gray
+    '--soroe-panel-bg': hasBaseGrounds(t) ? t.appBg : t.appContentBg,
+    '--soroe-story-bg': hasBaseGrounds(t) ? t.appPreviewBg : t.appContentBg,
     '--soroe-surface-hover': t.appHoverBg,
     '--soroe-border': t.appBorderColor,
     '--soroe-radius-m': px(t.appBorderRadius),

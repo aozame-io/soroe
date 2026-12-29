@@ -10,7 +10,18 @@ const BLOCK = /(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/gu;
 const MEDIA = /@media ?(?<query>[^{]+)\{(?<rules>(?:[^{}]+\{[^{}]*\})*)\}/gu;
 
 export type Tokens = ReadonlyMap<string, string>;
-export type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'white' | 'dark';
+
+const OFF_WHITE = ':root:where(:not([data-soroe-light="white"]))';
+const SELECTORS: Record<Theme, string[]> = {
+  light: [
+    ':root',
+    OFF_WHITE,
+    ':where(:root:not([data-soroe-light="white"])):not([data-soroe-theme])',
+  ],
+  white: [':root'],
+  dark: [':root', '[data-soroe-theme]', OFF_WHITE, '[data-soroe-theme=dark]'],
+};
 
 const css = await Bun.file(join(import.meta.dir, '../../vendor/ui/tokens.css')).text();
 
@@ -33,14 +44,8 @@ function read(rules: string, wanted: readonly string[]): Tokens {
 
 const outside = css.replaceAll(MEDIA, '');
 
-/** そのテーマで効く値。ダークは :root（ライト）に重ねる */
-export const tokensOf = (theme: Theme): Tokens =>
-  read(
-    outside,
-    theme === 'dark'
-      ? [':root', '[data-soroe-theme=dark]']
-      : [':root', ':root:not([data-soroe-theme])'],
-  );
+/** そのテーマで効く値。ダークは :root（ライト）に重ねる。`light` はオフホワイト、`white` は設定で選べる白 */
+export const tokensOf = (theme: Theme): Tokens => read(outside, SELECTORS[theme]);
 
 /** 指で触る画面で、ふつうの値と替わるもの */
 export function touchTokens(): Tokens {

@@ -23,6 +23,7 @@ npm view @soroe/soroe dist-tags
 
 变更：
 
+- 浅色的目录界面和组件背后的画布，从白色改为偏冷的浅灰色。在设置的[主题页面](./configure/features-and-behavior.md#theme)用**浅色背景**可以把两者改回白色。你自己设置的背景不受影响
 - [比较更改前后](./sharing/compare.md)现在是一个单独的模式。用侧边栏顶部的**比较模式**进入，再次点击回到平常的显示。更改的故事列表及其筛选只在该模式下出现
 - 搜索框下方改用**全部**和**仅更改的**来切换。以前的按钮点击后名称会从“显示”变为“正在显示”，不容易看出当前的状态
 - 比较中的**更改前**和**更改后**与各个视图排在同一行，当前的视图始终会被标出
@@ -451,4 +452,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2de1a3dcab7f -->
+<!-- translated from: 9b1abdfda7c5 -->

@@ -3,6 +3,7 @@ import type { ColorMode } from '../../../theming';
 import type { Args, Globals } from '../../../types';
 import type { ToPreview } from '../../channel';
 import type { Locale } from '../../i18n';
+import type { LightShade } from '../../lightShade';
 
 /** What the other frame was last asked to show. */
 export type Shown = {
@@ -33,7 +34,7 @@ export function messagesFor(
   shown: Shown,
   id: string,
   now: Pick<Shown, 'args' | 'globals' | 'held'>,
-  ui: { locale: Locale; colorMode: ColorMode },
+  ui: { locale: Locale; colorMode: ColorMode; colorShade?: LightShade },
 ): ToPreview[] {
   if (id !== shown.id || now.held !== shown.held)
     return [

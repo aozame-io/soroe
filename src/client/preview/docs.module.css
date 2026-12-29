@@ -64,7 +64,7 @@
   padding: var(--soroe-space-3xl);
   overflow: auto;
   color: var(--soroe-text);
-  background: var(--soroe-surface);
+  background: var(--soroe-story-bg);
 
   /* Of the page: the box may be light on a dark one */
   border: 1px solid var(--docs-line);

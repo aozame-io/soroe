@@ -20,7 +20,9 @@ function painted(osIsDark: boolean): string | undefined {
 
 afterEach(() => {
   localStorage.removeItem(KEY);
+  localStorage.removeItem('soroe:lightShade');
   delete document.documentElement.dataset['soroeTheme'];
+  delete document.documentElement.dataset['soroeLight'];
 });
 
 test('the mode shown last, whatever the OS says', () => {
@@ -28,6 +30,15 @@ test('the mode shown last, whatever the OS says', () => {
   expect(painted(false)).toBe('dark');
   localStorage.setItem(KEY, JSON.stringify('light'));
   expect(painted(true)).toBe('light');
+});
+
+test('white where the user chose it, off-white otherwise', () => {
+  const { dataset } = document.documentElement;
+  painted(false);
+  expect(dataset['soroeLight']).toBeUndefined();
+  localStorage.setItem('soroe:lightShade', JSON.stringify('white'));
+  painted(false);
+  expect(dataset['soroeLight']).toBe('white');
 });
 
 test('on a first visit, and without a storage, that of the OS', () => {

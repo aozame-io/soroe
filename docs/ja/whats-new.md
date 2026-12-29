@@ -28,6 +28,8 @@ npm view @soroe/soroe dist-tags
 
 次の動作が変わりました。
 
+- ライトのカタログの画面と、コンポーネントの後ろの背景が、白から青みのある薄い灰色になりました。設定の
+  [テーマのページ](./configure/features-and-behavior.md#theme)の**明るい背景**で、どちらも白に戻せます。自分で決めた背景はそのままです
 - [変更前後の比較](./sharing/compare.md)が、通常の表示とは別のモードになりました。サイドバーの上の**比較モード**で切り替えます。
   変わったストーリーの一覧と絞り込みは、比較モードのときだけ出ます
 - 変わったストーリーだけを見るかどうかは、検索欄の下の**すべて**と**変わったものだけ**で切り替えます。これまでのボタンは押すと名前が
@@ -568,4 +570,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2de1a3dcab7f -->
+<!-- translated from: 9b1abdfda7c5 -->

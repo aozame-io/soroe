@@ -223,7 +223,7 @@
   padding: 0;
   overflow: hidden;
   cursor: pointer;
-  background: var(--soroe-surface);
+  background: var(--soroe-story-bg);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
 }
