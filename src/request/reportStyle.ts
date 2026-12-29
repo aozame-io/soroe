@@ -4,6 +4,7 @@
  * opened from a folder or from a CI artifact, where no stylesheet or font can be fetched, so the
  * values are written into each page. They follow the system's light or dark mode.
  */
+import { ownPath } from '../ownPaths';
 import { themes, themeToCssVars, type ThemeVars } from '../theming';
 
 /** Names vendor/ui/tokens.css (Najimu) gives a value that a theme does not set: [light, dark]. */
@@ -36,9 +37,34 @@ function vars(theme: ThemeVars, at: 0 | 1): string {
   ].join(';');
 }
 
+/** The sizes Najimu's badge reads; the same as in vendor/ui/tokens.css (tests/repo/reportStyle.test.ts). */
+export const REPORT_SIZES: Record<string, string> = {
+  '--soroe-text-s': '14px',
+  '--soroe-weight-medium': '600',
+  '--soroe-space-2xs': '2px',
+  '--soroe-space-xs': '4px',
+  '--soroe-space-s': '6px',
+  '--soroe-space-m': '8px',
+  '--soroe-icon-s': '16px',
+  '--soroe-radius-full': '999px',
+};
+const SIZES = Object.entries(REPORT_SIZES)
+  .map(([name, value]) => `${name}:${value}`)
+  .join(';');
+
+export type ReportTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+
+/** Najimu's badge as HTML text. `html` is put in as it is. A page with one needs `reportBadgeCss()`. */
+export const reportBadge = (tone: ReportTone, html: string): string =>
+  `<span class="soroe-badge${tone === 'neutral' ? '' : ` soroe-badge-is-${tone}`}">${html}</span>`;
+
+/** The rules of Najimu's badge, for the page's `<style>`. */
+export const reportBadgeCss = (): Promise<string> =>
+  Bun.file(ownPath('#ui/styles/badge.css')).text();
+
 /** Variables and the base of a page: put it first in the page's `<style>`. */
 export const REPORT_BASE_CSS = `
-:root{color-scheme:light dark;${vars(themes.light, 0)};--soroe-radius-s:4px;--soroe-radius-m:6px;--soroe-font:"Soroe Sans",-apple-system,blinkmacsystemfont,"Segoe UI",roboto,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","BIZ UDPGothic",meiryo,system-ui,sans-serif;--soroe-font-mono:"Soroe Mono",ui-monospace,"SFMono-Regular",menlo,consolas,"BIZ UDGothic",monospace}
+:root{color-scheme:light dark;${vars(themes.light, 0)};--soroe-accent-text:var(--soroe-accent);--soroe-accent-mark:var(--soroe-accent);${SIZES};--soroe-radius-s:4px;--soroe-radius-m:6px;--soroe-font:"Soroe Sans",-apple-system,blinkmacsystemfont,"Segoe UI",roboto,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","BIZ UDPGothic",meiryo,system-ui,sans-serif;--soroe-font-mono:"Soroe Mono",ui-monospace,"SFMono-Regular",menlo,consolas,"BIZ UDGothic",monospace}
 @media (prefers-color-scheme:dark){:root{${vars(themes.dark, 1)}}}
 body{margin:0;padding:24px;font:14px/1.5 var(--soroe-font);color:var(--soroe-text);background:var(--soroe-bg)}
 h1{margin:0 0 12px;font-size:20px;font-weight:600}
