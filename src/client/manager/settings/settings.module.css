@@ -31,6 +31,13 @@
   margin: 0 auto;
 }
 
+/* Beside the open sidebar of a phone, the button to the documentation needs the room */
+@media (width <= 480px) {
+  .settings-body {
+    padding-inline: var(--soroe-space-l);
+  }
+}
+
 .about {
   display: grid;
   gap: var(--soroe-space-m);
