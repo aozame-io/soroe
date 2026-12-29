@@ -46,6 +46,7 @@ npm view @soroe/soroe dist-tags
 
 修复：
 
+- 打开另一个故事或文档页面时，不再闪现空白画布，也不再闪现故事尚未出现的文档页面。在下一个画面绘制完成之前，会保留上一个画面，工具栏和面板也随之一起切换，网络较慢时也是如此。在不支持页面内 View Transitions 的浏览器（例如 144 之前的 Firefox）中，仍可能看到中间的画面
 - `soroe dev` 侧边栏中更改的故事的标记，以及 `stories changed` 工具，以前不会反映样式表的更改
 - 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
 - `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
@@ -444,4 +445,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 03a3d1cad1ec -->
+<!-- translated from: 25ce013c4e86 -->

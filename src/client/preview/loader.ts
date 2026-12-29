@@ -48,6 +48,10 @@ export async function embeddedIndex(): Promise<StoryIndex> {
   return fetchIndex();
 }
 
+/** The entries of these files (of all, without `paths`) as text, to see whether they changed. */
+export const entriesOf = (index: StoryIndex, paths?: Set<string>): string =>
+  JSON.stringify(Object.values(index.entries).filter((e) => paths?.has(e.importPath) !== false));
+
 export type Loader = {
   load: (importPath: string) => Promise<CsfModule>;
   /** Swap in a module the dev server hot-updated. */

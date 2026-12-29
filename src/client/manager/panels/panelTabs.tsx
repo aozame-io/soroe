@@ -4,6 +4,7 @@
 import { Badge, Dot, Tab } from '#ui/jsx';
 
 import type { App } from '../app';
+import { letPartsGo } from '../canvas/steadyParts';
 import { Shown } from '../canvas/view';
 import type { PanelSpec } from '../registry';
 import { state, store } from '../state';
@@ -26,6 +27,7 @@ export function PanelTabs({ app, panels, active }: PanelTabsProps) {
         id={tabId(panel.id)}
         aria-controls={PANEL_BODY_ID}
         onClick={() => {
+          letPartsGo();
           state.panelTab = panel.id;
           store.set('panelTab', panel.id);
           app.renderPanel();

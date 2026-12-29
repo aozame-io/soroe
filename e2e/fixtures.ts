@@ -36,7 +36,7 @@ export class CatalogPage {
 
   /** サイドバーが出て、選んだストーリー（か docs）が描画し終わるまで待つ。 */
   async waitUntilLoaded(): Promise<void> {
-    await expect(this.page.getByRole('tree')).toBeVisible();
+    await expect(this.page.getByRole('tree').first()).toBeVisible();
     await expect(this.rendered()).toBeVisible();
   }
 
