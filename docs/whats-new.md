@@ -26,6 +26,8 @@ In the source, but not on npm yet.
 
 Changed:
 
+- On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
+  bottom is now only for phones and other touch screens
 - `soroe dev` and `soroe build` [warn about config values they cannot use](./api/main-config.md), with the file, the option and the
   reason. They were left out without a word before. A title of more than 500 characters is cut
 - Titles and names of stories and docs pages can have 500 characters, and descriptions 20,000. Longer ones are cut, and `soroe dev` and

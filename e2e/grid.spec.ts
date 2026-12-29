@@ -103,16 +103,20 @@ test.describe('grid of components', () => {
     await expect(previews(page).first()).toBeVisible({ timeout: 20_000 });
   });
 
-  test('should fit a phone without scrolling sideways', async ({ catalog }) => {
-    const { page } = catalog;
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${catalog.url('react')}/?${GRID}`);
-    await expect(previews(page).first()).toBeVisible();
-    const grid = page.locator(`section${part('over-canvas')}`);
-    expect(await grid.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
-    const [first, second] = await Promise.all(
-      [0, 1].map((i) => page.locator(part('grid-cell')).nth(i).boundingBox()),
-    );
-    expect(second?.y).toBe(first?.y);
+  test.describe('on a phone', () => {
+    test.use({ hasTouch: true, isMobile: true });
+
+    test('should fit a phone without scrolling sideways', async ({ catalog }) => {
+      const { page } = catalog;
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${catalog.url('react')}/?${GRID}`);
+      await expect(previews(page).first()).toBeVisible();
+      const grid = page.locator(`section${part('over-canvas')}`);
+      expect(await grid.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      const [first, second] = await Promise.all(
+        [0, 1].map((i) => page.locator(part('grid-cell')).nth(i).boundingBox()),
+      );
+      expect(second?.y).toBe(first?.y);
+    });
   });
 });

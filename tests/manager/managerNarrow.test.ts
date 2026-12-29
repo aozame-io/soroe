@@ -9,12 +9,14 @@ setupDom(managerConfigScript());
 let booted: Boot;
 let narrow = true;
 let onItsSide = false;
+let slim = true;
 const listeners: (() => void)[] = [];
 const isHidden = (): boolean => $('#app').classList.contains('no-sidebar');
 const stored = (): string | null => localStorage.getItem('soroe:sidebarOpen');
 
 function resize(toNarrow: boolean): void {
   narrow = toNarrow;
+  slim = toNarrow;
   onItsSide = false;
   listeners.forEach((listener) => {
     listener();
@@ -27,7 +29,11 @@ beforeAll(async () => {
     const list = original(query);
     if (!query.includes('760px') && !query.includes('560px')) return list;
     Object.defineProperty(list, 'matches', {
-      get: () => (query.includes('760px') ? narrow : onItsSide),
+      get: () => {
+        if (query.includes('560px')) return onItsSide;
+        // Without the kind of pointer it asks for any window of that width, a computer's too
+        return query.includes('pointer') ? narrow : slim;
+      },
     });
     spyOn(list, 'addEventListener').mockImplementation((_type: string, listener: unknown) => {
       if (typeof listener === 'function')
@@ -135,6 +141,25 @@ test('a wide window has no bar, and its panel is back', () => {
   expect(bar()).toEqual([]);
   expect(has('no-panel')).toBe(false);
   expect(inToolbar('Toggle sidebar')).not.toBeNull();
+});
+
+test('a slim window of a computer keeps the sidebar on the left, and the panel goes below', () => {
+  resize(false);
+  if (!has('panel-right')) booted.api.togglePanelPosition('right');
+  expect(has('panel-right')).toBe(true);
+  slim = true;
+  listeners.forEach((listener) => {
+    listener();
+  });
+  expect(isHidden()).toBe(false);
+  expect(has('is-narrow')).toBe(false);
+  expect(bar()).toEqual([]);
+  expect(has('panel-right')).toBe(false);
+  $('[data-id="button--danger"]').click();
+  expect(isHidden()).toBe(false);
+  resize(false);
+  expect(has('panel-right')).toBe(true);
+  booted.api.togglePanelPosition('bottom');
 });
 
 test('on its side a phone has the panel beside the canvas', () => {

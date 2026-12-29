@@ -28,6 +28,8 @@ npm view @soroe/soroe dist-tags
 
 次の動作が変わりました。
 
+- パソコンではウィンドウをどれだけ狭めても、[サイドバーが左に残ります](./get-started/browse-stories.md#phones-and-tablets)。画面の下のバーが出るのは、
+  スマートフォンなどのタッチ画面だけになりました
 - `soroe dev` と `soroe build` は、[設定の使えない値](./api/main-config.md)を、ファイル・項目・理由を添えて警告に出します。これまでは
   警告なしに無視していました。500 文字より長いタイトルは切り詰めます
 - ストーリーとドキュメントページは、タイトルと名前が 500 文字まで、説明が 20,000 文字までになりました。長いものは切り詰め、
@@ -544,4 +546,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b979816999b3 -->
+<!-- translated from: adec705aafc9 -->
