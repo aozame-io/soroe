@@ -18,6 +18,7 @@ const story = (file: string): string =>
   `import { view } from './${file}';\nexport default { render: () => view() };\nexport const Basic = {};\n`;
 const CARD =
   "import s from './card.module.css';\nexport const view = () => document.createTextNode(s.card);\n";
+const PAGE = "import { view as card } from './card';\nexport const view = () => [card()];\n";
 const CONFIG = "export default { renderer: 'vanilla', stories: ['src/**/*.stories.ts'] };\n";
 const files: Record<string, string> = {
   'soroe.config.ts': CONFIG,
@@ -29,7 +30,7 @@ const files: Record<string, string> = {
     "@import 'tokens.css';\n.card { composes: base from './base.module.css'; }",
   'src/tokens.css': ':root { --gap: 4px; }',
   'src/base.module.css': '.base { color: red; }',
-  'src/page.ts': "export { view } from './card';",
+  'src/page.ts': PAGE,
   'src/Card.stories.ts': story('card'),
   'src/Page.stories.ts': story('page'),
   'src/unused.css': 'p { margin: 0; }',
@@ -69,7 +70,7 @@ beforeAll(async () => {
 describe('soroe build --review', () => {
   test('lists new, modified and related stories', async () => {
     const review = await reviewOf('component', {
-      'src/card.ts': `${CARD}// changed\n`,
+      'src/card.ts': CARD.replace('s.card', "s.card + '!'"),
       'src/New.stories.ts': story('page'),
     });
     expect(review).toEqual({
@@ -120,10 +121,10 @@ describe('soroe build --review', () => {
   test('several points: each catalog of `compare` gets the list since its own ref', async () => {
     await git('checkout', '-q', 'main');
     await git('tag', 'v1.0');
-    await write('src/page.ts', "export { view } from './card';\n// after the release\n");
+    await write('src/page.ts', PAGE.replace('[card()]', 'card()'));
     await commit('after the release');
     await git('checkout', '-q', '-b', 'points', 'main');
-    await write('src/card.ts', `${CARD}// on the branch\n`);
+    await write('src/card.ts', CARD.replace('s.card', "'card'"));
     await commit('points');
     const outDir = join(root, 'out-points');
     const compare = [

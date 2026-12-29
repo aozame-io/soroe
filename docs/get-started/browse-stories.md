@@ -26,10 +26,10 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
   title puts them.
 - **Tests** written with `.test()` appear under their story (see
   [CSF Factories](../writing-stories/csf-factories.md#tests-attached-to-a-story)).
-- **Changed stories** (dev server in a git repository): stories of files you changed since the last
-  commit get a mark. A **+** marks a new story (a new story file, or a story that was not in the catalog when the dev server started or at the last commit), and a **Show new and modified stories** button under
-  the search shows only the new stories and those of the files you edited (marked with a dot while
-  it is on). Stories that only import a changed file count as related: the status filter lists
+- **Changed stories** (dev server in a git repository): stories of components you changed since the last
+  commit get a mark, also when only a style sheet changed. A **+** marks a new story (a new story file, or a story that was not in the catalog when the dev server started or at the last commit), and **Changed only** under
+  the search shows only the new stories and those of the components you edited (marked with a dot while
+  it is chosen). Stories that show a changed component inside something else count as related: the status filter lists
   them, without a mark in the tree. The marks follow your edits and commits as you work.
 - **Tests** run from the [testing widget](../writing-tests/index.md#the-testing-widget) at the bottom
   (dev server only).
@@ -71,14 +71,21 @@ _Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
 ![The grid page: small previews of every component, grouped as in the sidebar, with size buttons at the top](../images/grid.webp)
 
 The grid button next to the catalog's name opens a page with all components, each drawn live from its
-first story. Click one to open the story; the browser's back button takes you back to the same place.
+first story. Click one to open the story; the browser's back button takes you back to the same place. The grid button is
+highlighted while the page is open. Press it again to go back to the story you had open.
 
 The toolbar works on all of them at once: change the theme, the language, the background or the
 [viewport](../essentials/viewport.md), and every component follows. Tools that need one story, such as
 the rulers, are disabled there.
 
+Each group has a heading that closes and opens it, with the number of components in it. **Expand all** and **Collapse all**
+at the top do that for every group. Your browser remembers which groups are closed.
+
 At the top of the page, choose:
 
+- a name to filter by. Every word you type must be in the name of the component, the story or the group. A component whose name does
+  not match is drawn from its first story that does: `disabled` shows each component that has such a story, in that state. Closed groups
+  open while you search;
 - one group of the sidebar, or all of them;
 - **Components**, or **Stories** to see every story under its component;
 - the size of the cells. The zoom buttons of the toolbar change it, too.
@@ -149,8 +156,8 @@ _Added after 0.0.3 ([what's new](../whats-new.md))._
 
 ![The catalog on a phone: the story fills the screen, and a bar at the bottom opens the sidebar and the addon panel](../images/mobile.webp)
 
-On a phone, or in any window up to 760 pixels wide, the sidebar and the addon panel start closed so that
-you see the story first. A bar at the bottom shows the name of the story:
+On a phone, or in a window up to 760 pixels wide on a tablet, the sidebar and the addon panel
+start closed so that you see the story first. A bar at the bottom shows the name of the story:
 
 - Tap the name to open the sidebar. It closes when you pick a story, tap beside it, or tap its close button.
 - Tap the button at the end of the bar to open the addon panel above the bar. Drag its top edge to resize
@@ -158,6 +165,9 @@ you see the story first. A bar at the bottom shows the name of the story:
 - Tools that do not fit in the toolbar are behind its **…** button.
 
 What you open or close here does not change the layout of a wide window.
+
+On a computer, the sidebar stays on the left however narrow the window is. The sidebar button at the top
+left hides it and shows it again. In a window up to 760 pixels wide, the addon panel is always below the canvas.
 
 On touch screens, tablets included, buttons and sidebar rows are larger, and the ⋯ button of a sidebar row
 is always visible.

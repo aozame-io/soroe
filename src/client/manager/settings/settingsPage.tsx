@@ -3,6 +3,7 @@
 import { CloseIcon, FileTextIcon, PanelLeftIcon } from '#ui/icons';
 import { ButtonLink, Tabs, Tool } from '#ui/jsx';
 
+import { LOGO_MARK } from '../../../options/logo';
 import { t } from '../../i18n';
 /** What the settings pages show: a bar with tabs and a close button, and the page of the tab. */
 import type { App } from '../app';
@@ -23,7 +24,8 @@ function About() {
   return (
     <div class={s['about']}>
       <h1 class={s['about-title']}>
-        <span class={side['logo-mark']}>◆</span>
+        {/* oxlint-disable-next-line react/no-danger -- 自前の決まった絵（options/logo.ts）で、外から来る文字は入らない */}
+        <span class={side['logo-mark']} dangerouslySetInnerHTML={{ __html: LOGO_MARK }} />
         soroe
       </h1>
       <p>{t('You are on soroe {version}.', { version: config.version })}</p>

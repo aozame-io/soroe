@@ -13,23 +13,28 @@ import type { Globals, StoryIndex } from '../../../types';
 import type { ToPreview } from '../../channel';
 import { currentLocale, t } from '../../i18n';
 import type { App } from '../app';
+import { debounce } from '../dom';
 import {
   type GridOf,
   gridEntries,
   gridGroups,
   type GridSection,
   gridSections,
+  searchedEntries,
 } from '../grid/gridEntries';
+import { closedSections, foldSections } from '../grid/gridFolds';
 import { gridFrames, type GridFrames } from '../grid/gridFrames';
 import { GridPage, type GridSize } from '../grid/gridPage';
+import { backToStory } from '../settings/backToStory';
 import { addPage, renderPage, showPage } from '../settings/pages';
 import { lightShade, uiTheme } from '../settings/uiMode';
+import { closeNarrowSidebar } from '../sidebar/narrowSidebar';
 import { isShowingRef, refEntryOf, rootRules } from '../sidebar/refs';
 import { sidebarData } from '../sidebar/sidebarData';
 import { leafOrder } from '../sidebar/sidebarTree';
 import { GRID_PATH, state, store } from '../state';
 import { onGrid } from '../storyOnly';
-import { pageOverCanvas, sidebarHead } from '../ui';
+import { liveText, pageOverCanvas, sidebarHead } from '../ui';
 import { syncUrl } from '../url';
 import { previewSrc } from '../urlParams';
 
@@ -37,6 +42,9 @@ const SIZES: readonly GridSize[] = ['s', 'm', 'l'];
 
 const chosenSize = (): GridSize => store.get('gridSize') ?? 'm';
 const chosenOf = (): GridOf => store.get('gridOf') ?? 'components';
+
+/** What the page is searched for. It stays while the catalog is open, for the way back from a story. */
+let query = '';
 
 let frames: GridFrames | undefined;
 
@@ -49,13 +57,16 @@ let last: { index: StoryIndex; key: string; shown: Shown } | undefined;
 /** Kept while it is the same: the page then leaves its cells alone. */
 function shownNow(of: GridOf, group: string): Shown {
   const { index } = sidebarData();
-  const key = JSON.stringify([of, group]);
+  const key = JSON.stringify([of, group, query]);
   if (last?.index === index && last.key === key) return last.shown;
   // The stories of other catalogs are on other origins, where neither size nor globals can be reached
   const own = gridEntries(leafOrder(index, rootRules())).filter(
     ({ id }) => refEntryOf(id) === undefined,
   );
-  const shown = { groups: gridGroups(own), sections: gridSections(own, of, group) };
+  const shown = {
+    groups: gridGroups(own),
+    sections: gridSections(searchedEntries(own, query), of, group),
+  };
   last = { index, key, shown };
   return shown;
 }
@@ -69,6 +80,11 @@ export function resizeGrid(by: 1 | 0 | -1): void {
 function openGrid(app: App, group = ''): void {
   showPage(app, `${GRID_PATH}${group}`);
   syncUrl(false);
+}
+
+function closeGrid(app: App): void {
+  backToStory(app);
+  closeNarrowSidebar(app);
 }
 
 /** The rulers belong to one story: in each cell they would hide it. */
@@ -137,7 +153,10 @@ export function renderGrid(app: App): void {
       icon: jsx(AppsIcon, {}),
       label: t('Show all components in a grid'),
       pressed: onGrid(),
-      onClick: () => openGrid(app),
+      onClick: () => {
+        if (onGrid()) closeGrid(app);
+        else openGrid(app);
+      },
     }),
     button,
   );
@@ -151,6 +170,25 @@ function chooseOf(of: GridOf): void {
 
 function chooseSize(size: GridSize): void {
   store.set('gridSize', size);
+  renderPage();
+}
+
+const drawFound = debounce((): void => {
+  if (!onGrid()) return;
+  renderPage();
+  // The cells change away from the search box, so a screen reader is told
+  const n = pageOverCanvas.querySelectorAll('[data-story]').length;
+  liveText.textContent = query === '' ? '' : t(n === 1 ? '{n} result' : '{n} results', { n });
+}, 60);
+
+/** Only the drawing waits for the next key: a section closed at once belongs to the new search. */
+function searchGrid(typed: string): void {
+  query = typed.trim();
+  drawFound();
+}
+
+function fold(titles: readonly string[], close: boolean): void {
+  foldSections(query, titles, close);
   renderPage();
 }
 
@@ -171,6 +209,10 @@ export function registerGrid(app: App): void {
       of,
       size: chosenSize(),
       group,
+      query,
+      closed: closedSections(query),
+      onSearch: searchGrid,
+      onFold: fold,
       onOf: chooseOf,
       onSize: chooseSize,
       onGroup: (next) => openGrid(app, next),

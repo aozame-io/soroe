@@ -29,6 +29,8 @@ const PREFERENCES = {
   deviceFrame: boolean(),
   /** The open folders of the sidebar. */
   expanded: listOf(text('TreeKey', { min: 1, max: 1000 })),
+  /** The closed sections of the grid page. `''`: the components without a group. */
+  gridClosed: listOf(text('GridSection', { min: 0, max: 1000 })),
   gridOf: picklist(['components', 'stories']),
   gridSize: picklist(['s', 'm', 'l']),
   /** Read by the page itself before any script (src/build/managerHtml.ts). */

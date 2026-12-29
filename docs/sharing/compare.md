@@ -18,21 +18,23 @@ export default defineConfig({
 });
 ```
 
-`compare: 'https://…'` works too; without a `title`, the UI says "Before". The
-**Compare before and after** button then appears in the toolbar of every story.
+`compare: 'https://…'` works too; without a `title`, the UI says "Before". Two buttons then turn
+the comparison on and off: **Compare mode** at the top of the sidebar, and **Compare before and after** in the toolbar of every
+story. While it is on, both buttons are marked, and a bar above the story says which view you see.
 
 ## The three views
 
 ![The same banner side by side: before on the left and after on the right](../images/compare-side-by-side.webp)
 
 - **Slider**: both versions lie on top of each other. Drag the line, or focus it and use the arrow keys
-  (Shift for bigger steps, Home and End for the edges). A click on **Before** or **After** shows that
-  version alone.
+  (Shift for bigger steps, Home and End for the edges).
 - **Side by side**: each version is as wide as the whole canvas and drawn at half the size, so responsive
   layouts look as they do without the comparison. For small components, zoom in, or choose a small
   viewport: two that fit are not scaled down.
 - **Difference**: what is the same is black. A small shift lights up everything after it, so use this view
   to find where a change starts, not to judge how big it is.
+
+**Before** and **After**, at the two ends of the same row, show one version alone.
 
 The other version gets the same args, globals (theme, locale and so on), viewport and zoom, and the two
 scroll together. `compare=slider`, `compare=side` or `compare=diff` in the address opens a view, so
@@ -183,18 +185,25 @@ _Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 `soroe build --review <ref>` adds a review page to the catalog, at `?path=/review/`, with the stories
 that the branch changed since it forked from that git ref. Link to the page from the pull request:
 
-- **New**, **Modified** and **Related** stories are shown as small previews. Related stories are those of
-  components that use a changed one.
+- **New**, **Modified** and **Related** stories are shown as small previews. Modified stories are
+  those of the changed component itself or, when it has none, those that use it directly. Related stories
+  show it inside something else.
 - A click opens the story in the comparison above, if there is a catalog to compare with. The bar over the
   story steps through the others.
-- The sidebar marks the same stories, and can show the new and modified ones only.
+- The page belongs to the compare mode. **Compare mode** at the top of the sidebar opens it, or, on a story that changed, compares
+  that story right away. The same button leads back to the catalog as usual.
+- In the compare mode, the sidebar lists the changed stories only. Choose **All** under the search box to see the others too.
 
-The list comes from the files that git says changed and from what the story files import, style sheets
-included. It shows what **can** look different: a change to a comment lists the stories too. To see what
-does look different, run the
+The list comes from the parts of the files that changed since the ref, and from what each story uses, style
+sheets included. It follows the names a story imports: a story that takes only `Button` from
+`components/index.ts` is not listed when `Badge` changes. Comments, types and formatting list nothing. What a
+file does when it loads, such as `customElements.define()`, counts for every story that loads the file.
+
+The list shows what **can** look different: a story that uses a changed component may not show the part
+that changed. To see what does look different, run the
 [visual tests against the base branch](../writing-tests/visual-testing.md#comparing-against-the-base-branch-instead).
 
-A change to the preview file, to something it imports or to the config can change every story. The page names
+A change to the preview file, to something it uses or to the config can change every story. The page names
 such files instead of listing the whole catalog. It also names changed components and style sheets that
 no story imports.
 
@@ -206,7 +215,7 @@ git needs the history back to where the branch forked. In GitHub Actions, get it
 - The other catalog must allow cross-origin requests for its `index.json`, as in
   [composition](./composition.md). The Soroe dev server and `soroe preview` do.
 - A story that the other catalog does not have, because it is new or was renamed, says so and is shown
-  alone. Stories of composed catalogs and docs pages are not compared.
+  alone. Stories of composed catalogs and docs pages are not compared: the compare mode stays on, and the bar says so.
 - Args that cannot be written in an address, such as functions, keep the value they have in the other
   version.
 - A catalog on the same origin as yours, such as the `before` folder above, scrolls in step with yours,

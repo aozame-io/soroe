@@ -1,5 +1,5 @@
 /**
- * The sidebar in a narrow window lies over all the rest, so, as in Storybook, it starts closed, and
+ * The sidebar on a phone (../narrow.ts) lies over all the rest, so, as in Storybook, it starts closed, and
  * picking a story, its close button or a tap beside it closes it. The addon panel starts closed too.
  */
 import { tool } from '#ui';

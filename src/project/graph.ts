@@ -12,7 +12,7 @@ export type Hit = { storyFile: string; depth: number };
 /** Absolute file → the story files (absolute) that reach it, at their smallest depth. */
 export type StoryGraph = Map<string, Map<string, number>>;
 
-const SCRIPT = /\.(?:[cm]?[jt]sx?)$/u;
+export const SCRIPT = /\.(?:[cm]?[jt]sx?)$/u;
 /** Style sheets, whose own imports are read with a regex too (only `importGraph` with `assets` gets here). */
 const STYLES = /\.(?:css|scss|sass|less|styl|pcss)$/u;
 const STYLE_IMPORT =
@@ -21,6 +21,9 @@ const STYLE_IMPORT =
 const MARKUP = /\.(?:vue|svelte|astro|mdx)$/u;
 const IMPORT_FROM =
   /\bimport\s+(?:[^'"]*?\sfrom\s+)?['"](?<spec>[^'"]+)['"]|\bimport\s*\(\s*['"](?<dyn>[^'"]+)['"]\s*\)/gu;
+/** A file whose imports can be read, other than a style sheet. */
+export const isScript = (file: string): boolean => SCRIPT.test(file) || MARKUP.test(file);
+export const isStyles = (file: string): boolean => STYLES.test(file);
 const transpilers = new Map<string, Bun.Transpiler>();
 
 function loader(file: string): 'ts' | 'tsx' | 'js' | 'jsx' {
@@ -81,6 +84,12 @@ async function resolveImports(file: string, assets: boolean): Promise<string[]> 
   const targets = await Promise.all(specs.map((s) => target(s, file, assets)));
   return targets.filter((t) => t !== undefined);
 }
+
+/** Any project file that `spec` points to from `from`. */
+export const resolveImport = (spec: string, from: string): Promise<string | undefined> =>
+  target(spec, from, true);
+/** The project files that a style sheet imports, images and fonts included. */
+export const stylesImports = (file: string): Promise<string[]> => resolveImports(file, true);
 
 /** The graph of every story file in the index. */
 export function storyGraph(root: string, index: StoryIndex): Promise<StoryGraph> {

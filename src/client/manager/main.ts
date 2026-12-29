@@ -26,7 +26,7 @@ import { renderPanel } from './panels/panel';
 import { listenToResizer } from './panels/panelResizer';
 import { keepTabsInRow } from './panels/panelTabsOverflow';
 import { dispatchEvent, getConfig, onConfig } from './registry';
-import { applyChanges, loadChanges, renderChangesButton } from './review/changes';
+import { applyChanges, loadChanges, renderChangesSwitch } from './review/changes';
 import { renderCompare } from './review/compare';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review/review';
 import { noteOpened } from './search/recent';
@@ -85,7 +85,7 @@ const app: App = {
   renderSidebar: () => {
     renderTagFilter();
     renderReviewChrome(app);
-    renderChangesButton(app);
+    renderChangesSwitch(app);
     renderGrid(app);
     renderTestWidget(app);
     const data = sidebarData();
