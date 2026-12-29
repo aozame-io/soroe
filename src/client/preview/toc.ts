@@ -28,16 +28,22 @@ function docsToc(annotations: unknown): unknown {
 }
 
 /** `parameters.docs.toc` of the stories file, else of the preview: `true` or an object turns it on. */
-export function tocParameters(preview: unknown, meta: unknown): TocParameters | undefined {
+export function tocParameters(
+  preview: unknown,
+  meta: unknown,
+  /** `parameters.docs.translate` for the title. */
+  translateTitle: (title: string) => string | undefined = () => undefined,
+): TocParameters | undefined {
   const toc = docsToc(meta) ?? docsToc(preview);
   if (toc === true) return {};
   if (!isRecord(toc)) return undefined;
+  const title = stringOr(toc['title']);
   return {
     contentsSelector: stringOr(toc['contentsSelector']),
     disable: toc['disable'] === true,
     headingSelector: stringOr(toc['headingSelector']),
     ignoreSelector: stringOr(toc['ignoreSelector']),
-    title: typeof toc['title'] === 'string' ? toc['title'] : null,
+    title: title === undefined ? null : (translateTitle(title) ?? title),
   };
 }
 

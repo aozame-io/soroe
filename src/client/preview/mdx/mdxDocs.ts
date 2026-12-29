@@ -236,7 +236,9 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
     await islands.container(container, docsContext(ofOptions, useOf), article, wrap);
   } else o.container.append(article);
   await Promise.all(pending);
-  const toc = tocParameters(o.preview, csf === undefined ? undefined : csfMeta(csf.mod));
+  const toc = tocParameters(o.preview, csf === undefined ? undefined : csfMeta(csf.mod), (text) =>
+    scope.translate({ kind: 'toc', id: o.entry.id, text }),
+  );
   const stopToc = toc === undefined ? undefined : addTableOfContents(article, toc);
 
   const mounted = [
