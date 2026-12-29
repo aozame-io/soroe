@@ -143,6 +143,19 @@ test('Escape in the bar closes it and gives the focus back to the button', () =>
   el.remove();
 });
 
+test('closed while its button is in the box of more tools, the focus goes to the button of that box', () => {
+  const el = tool();
+  const more = document.createElement('button');
+  more.dataset['moreTools'] = '';
+  document.body.append(el, more);
+  el.click();
+  el.checkVisibility = () => false;
+  key(button('Pen'), { key: 'Escape' });
+  expect(document.activeElement).toBe(more);
+  el.remove();
+  more.remove();
+});
+
 test('the colors and widths open in a narrow bar', () => {
   tool().click();
   key(button('Pen'), { key: 'Enter' });

@@ -56,9 +56,9 @@ import { create } from '@soroe/soroe/theming';
 addons.setConfig({
   theme: create({
     base: 'light',
-    fontSize: 16,
+    fontSize: 18,
     spacing: 5,
-    controlHeight: 36,
+    controlHeight: 40,
     smallBorderRadius: 8,
     pillBorderRadius: 8,
   }),
@@ -67,13 +67,13 @@ addons.setConfig({
 
 | Variable            | Default | Used for                                                                              |
 | ------------------- | ------- | ------------------------------------------------------------------------------------- |
-| `fontSize`          | 14      | Normal text. Smaller and larger text keep their ratio to it                           |
+| `fontSize`          | 16      | Normal text. Smaller and larger text keep their ratio to it                           |
 | `spacing`           | 4       | The step that every gap and padding is a multiple of                                  |
-| `controlHeight`     | 28      | Buttons and fields. Unset, they grow with `fontSize`: 2 pixels for each pixel of text |
+| `controlHeight`     | 32      | Buttons and fields. Unset, they grow with `fontSize`: 2 pixels for each pixel of text |
 | `smallBorderRadius` | 4       | Corners of small things: rows of menus, tags, code                                    |
 | `pillBorderRadius`  | 999     | Corners of pills, switches and badges. `0` makes them square                          |
 
-On phones and tablets, buttons and fields stay 8 pixels taller, as without a theme. The sizes are for the catalog
+On phones and tablets, buttons and fields stay 4 pixels taller, as without a theme. The sizes are for the catalog
 UI: docs pages keep their own, and so do your stories.
 
 Differs from Storybook: its theme has no variables for sizes. These five are Soroe's own.

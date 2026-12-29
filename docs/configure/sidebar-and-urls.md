@@ -30,6 +30,7 @@ addons.setConfig({
 
 Entries are listed in the order their files are found: pattern by pattern of `stories`, each
 pattern's files by path, and each file's stories in the order they are written (its docs page first).
+Pages that only `docs` finds come after all of these, so a welcome page is at the end until you list it first.
 Set `storySort` in `soroe.config.ts` to order them; it takes the same values as Storybook's
 `options.storySort` and sorts the same way:
 

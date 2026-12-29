@@ -28,8 +28,8 @@ export const light = create({
   inputBorder: '#000000',
   inputTextColor: '#000000',
   inputBorderRadius: 0,
-  // All text one step larger (the default is 14); controls grow with it
-  fontSize: 16,
+  // All text one step larger (the default is 16); controls grow with it
+  fontSize: 18,
 });
 
 export const dark = create({
@@ -59,6 +59,6 @@ export const dark = create({
   inputBorder: '#ffffff',
   inputTextColor: '#ffffff',
   inputBorderRadius: 0,
-  // All text one step larger (the default is 14); controls grow with it
-  fontSize: 16,
+  // All text one step larger (the default is 16); controls grow with it
+  fontSize: 18,
 });

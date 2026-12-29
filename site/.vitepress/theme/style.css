@@ -22,6 +22,30 @@
   --vp-c-brand-2: #8f8ff0;
   --vp-c-brand-3: #5b5bd6;
   --vp-c-brand-soft: rgb(143 143 240 / 18%);
+
+  /* ヘッダーと中身を分ける線。既定の真っ黒は、暗い背景では見えない */
+  --vp-c-gutter: var(--vp-c-divider);
+}
+
+/*
+ * 明るいときの背景は、真っ白にせず、カタログの画面と同じ冷たい灰色にする（値は scripts/vendor/palette.css と同じ。
+ * tests/repo/siteColors.test.ts が見る）。中身は明るいほう、横のメニューは少し濃いほう。カードとコードは、浮いて見える明るい面
+ */
+html:not(.dark) {
+  --vp-c-bg: #edf0f5;
+  --vp-c-bg-alt: #e2e7ee;
+  --vp-c-bg-soft: #f6f7f9;
+  --vp-c-bg-elv: #f6f7f9;
+  --vp-c-text-1: #1d2330;
+  --vp-c-text-2: #3c434e;
+  --vp-c-text-3: #626a76;
+  --vp-c-divider: #c5ccd7;
+  --vp-c-gutter: #c5ccd7;
+  --vp-c-border: #a3abb8;
+  --vp-c-gray-1: #c5ccd7;
+  --vp-c-gray-2: #cdd4de;
+  --vp-c-gray-3: #d5dbe4;
+  --vp-code-block-bg: var(--vp-c-bg-soft);
 }
 
 .soroe-shot {
@@ -164,6 +188,130 @@ h1:lang(ja),
 
 .soroe-gallery-filter:focus-visible {
   outline: 2px solid var(--vp-c-brand-2);
+}
+
+/* 題名の横の「ページをコピー」（PageCopy.ts）。main の前で浮かせて、題名を左に回り込ませる */
+.soroe-page-copy {
+  position: relative;
+  z-index: 2;
+  float: inline-end;
+  margin: 3px 0 0 16px;
+  font-size: 13px;
+}
+
+.soroe-page-copy-buttons {
+  display: flex;
+  background: var(--vp-c-bg-elv);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.soroe-page-copy-buttons button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+  border-radius: 7px;
+}
+
+.soroe-page-copy-buttons button + button {
+  padding: 0 8px;
+  border-inline-start: 1px solid var(--vp-c-divider);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.soroe-page-copy :is(button, a):hover {
+  color: var(--vp-c-brand-1);
+}
+
+.soroe-page-copy :is(button, a):focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+}
+
+/* 絵は文字の色で塗る */
+.soroe-page-copy-main::before,
+.soroe-page-copy-more::before {
+  width: 16px;
+  height: 16px;
+  content: "";
+  background: currentcolor;
+  mask: var(--soroe-page-copy-icon) center / contain no-repeat;
+}
+
+.soroe-page-copy-main {
+  --soroe-page-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E");
+}
+
+.soroe-page-copy-main.is-copied {
+  --soroe-page-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E");
+}
+
+.soroe-page-copy-more {
+  --soroe-page-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* メニューと知らせは、下の文を動かさずに重ねる */
+.soroe-page-copy-menu,
+.soroe-page-copy-status:not(:empty) {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  background: var(--vp-c-bg-elv);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  box-shadow: var(--vp-shadow-3);
+}
+
+.soroe-page-copy-menu {
+  min-width: 100%;
+  padding: 6px;
+}
+
+.soroe-page-copy-menu :is(a, button) {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  text-align: start;
+  white-space: nowrap;
+  border-radius: 5px;
+}
+
+.soroe-page-copy-menu :is(a, button):hover {
+  background: var(--vp-c-default-soft);
+}
+
+.soroe-page-copy-status:not(:empty) {
+  width: max-content;
+  max-width: min(280px, 100vw - 48px);
+  padding: 7px 12px;
+  line-height: 1.5;
+}
+
+/* 狭い画面では題名の幅が無くなるので、題名の上の行に置く */
+@media (width < 768px) {
+  .soroe-page-copy {
+    float: none;
+    display: flex;
+    justify-content: end;
+    margin: 0 0 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .soroe-page-copy :is(button, a) {
+    min-height: 40px;
+  }
+}
+
+/* 「ページをコピー」とそのメニューは、紙に要らない */
+@media print {
+  .soroe-page-copy {
+    display: none;
+  }
 }
 
 /* Screenshots and short videos in the guide: most have a white ground, so a line shows where they end */

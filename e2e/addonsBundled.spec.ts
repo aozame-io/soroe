@@ -163,14 +163,14 @@ test('measure and inspect: should take turns on the hovered element', async ({ c
   await catalog.open('addons', PLAIN);
   const boxes = catalog.preview().locator('[data-soroe-measure]');
   const styles = catalog.preview().locator('[data-soroe-inspect]');
-  await catalog.tool('Inspect on hover').click();
+  await catalog.useTool('Inspect on hover');
   await card(catalog).locator('p').hover();
   await expect(styles).toContainText('font');
-  await catalog.tool('Rulers and measure').click();
+  await catalog.useTool('Rulers and measure');
   await card(catalog).locator('p').hover();
   await expect(boxes).toContainText('padding');
   await expect(styles).toHaveCount(0);
-  await catalog.tool('Inspect on hover').click();
+  await catalog.useTool('Inspect on hover');
   await expect(boxes).toHaveCount(0);
 });
 

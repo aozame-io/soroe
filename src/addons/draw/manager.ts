@@ -160,7 +160,13 @@ addons.register(ADDON_ID, (api) => {
         act,
         close: () => {
           toggle();
-          document.querySelector<HTMLElement>('[data-draw-tool]')?.focus({ preventScroll: true });
+          const tool = document.querySelector<HTMLElement>('[data-draw-tool]');
+          // In the closed box of the "…" button it cannot take the focus
+          const target =
+            tool?.checkVisibility() === false
+              ? document.querySelector<HTMLElement>('[data-more-tools]')
+              : tool;
+          target?.focus({ preventScroll: true });
         },
       });
       bar.update(pen, can);

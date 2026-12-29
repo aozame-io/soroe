@@ -38,6 +38,8 @@ Added:
 
 Changed:
 
+- `soroe init` writes a [`storySort`](./configure/sidebar-and-urls.md#order) in the config: a welcome page and guides first, then
+  components, then pages. Configs that exist stay as they are
 - [Search](./get-started/browse-stories.md#search-in-docs-and-descriptions) opens in a window of its own, with `⌘ K` / `Ctrl K` or the
   button at the top of the sidebar. All results are in one list without **Show more**, next to a preview of the chosen one. The field
   in the sidebar now filters the components only
