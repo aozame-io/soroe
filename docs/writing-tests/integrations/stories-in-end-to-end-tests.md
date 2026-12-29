@@ -30,7 +30,7 @@ export default defineConfig({
   testDir: './e2e',
   use: { baseURL: 'http://localhost:6007' },
   webServer: {
-    command: 'npx soroe preview --port 6007',
+    command: 'bunx soroe preview --port 6007',
     url: 'http://localhost:6007',
     reuseExistingServer: !process.env.CI,
   },
@@ -43,7 +43,7 @@ export default defineConfig({
 ```
 
 ```sh
-npx soroe build && npx playwright test
+bunx soroe build && bunx playwright test
 ```
 
 If `baseURL` is the address of your app, keep it and give `gotoStory` the catalog's address as `url`. The

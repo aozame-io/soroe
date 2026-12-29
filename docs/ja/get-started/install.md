@@ -45,7 +45,7 @@ Next.js、Nuxt、SvelteKit、Astro のプロジェクト（依存パッケージ
 
 正式版になる前のバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。0.1.0-beta.4 も
 その 1 つで、「0.0.5 より後に追加」「0.1.0-alpha.8 より後に追加」「0.1.0-alpha.9 より後に追加」「0.1.0-beta.1 より後に追加」「0.1.0-beta.2 より後に追加」「0.1.0-beta.3 より後に追加」と書かれた機能が入っています。プレリリースはいつもあるとは限りません。
-`npm view @soroe/soroe dist-tags` で今あるタグを確認できます。次の変更を早めに試すには、次のどれかを入れます。
+`bun info @soroe/soroe dist-tags` で今あるタグを確認できます。次の変更を早めに試すには、次のどれかを入れます。
 
 ```sh
 bun add -d @soroe/soroe@rc      # release candidate: expected to become the next release unchanged
@@ -101,4 +101,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: 6b9ed4d3388a -->
+<!-- translated from: 40d7cf7b5565 -->

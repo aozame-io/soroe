@@ -18,7 +18,7 @@ export default defineConfig({
 });
 ```
 
-Vitest は、Node（`npx vitest`）でも Bun（`bunx --bun vitest`）でも、いつもの方法で実行できます。Node で実行すると、
+Vitest は、Bun（`bunx --bun vitest`）でも Node（`npx vitest`）でも、いつもの方法で実行できます。Node で実行すると、
 プラグインはカタログの設定を Bun に読ませます。Bun は `soroe` コマンドと同じ手順で探し、なければダウンロードします。
 Vite を使うアプリでは、`vite.config.ts` のプラグインとエイリアスを Vitest の設定でも使ってください（1 つのファイルにまとめるか、
 `mergeConfig` を使います）。
@@ -51,7 +51,7 @@ export default defineConfig({
 });
 ```
 
-`npx vitest --project dark` で、そのうちの 1 つを実行します。ストーリー自身の `globals` が最も優先されます。値は JSON として
+`bunx --bun vitest --project dark` で、そのうちの 1 つを実行します。ストーリー自身の `globals` が最も優先されます。値は JSON として
 テストファイルに書き込まれるので、単純な値にしてください。
 
 ### ブラウザーモード {#browser-mode}
@@ -101,4 +101,4 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 | `a11y`           | `false` でアクセシビリティ検査を無効にする                       |
 | `initialGlobals` | その実行のすべてのストーリーの globals。プレビューのものより優先 |
 
-<!-- translated from: 77b18519268d -->
+<!-- translated from: 13e33958ca37 -->

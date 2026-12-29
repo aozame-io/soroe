@@ -16,7 +16,7 @@ bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
 
 ```sh
 bunx soroe --version
-npm view @soroe/soroe dist-tags
+bun info @soroe/soroe dist-tags
 ```
 
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
@@ -698,4 +698,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f7e52662bfa6 -->
+<!-- translated from: 836eb4e29af0 -->
