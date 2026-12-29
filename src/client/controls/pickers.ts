@@ -1,5 +1,4 @@
-import { h, valueOf } from '#ui';
-import f from '#ui/styles/field';
+import { textField, valueOf } from '#ui';
 
 /** The date and file controls, and what every control input is given. */
 import type { ControlConfig } from '../../types';
@@ -29,11 +28,10 @@ export function dateInput({ id, name, value, set }: Input): HTMLElement {
       ? new Date(value)
       : undefined;
   const v = d !== undefined && !Number.isNaN(d.getTime()) ? localDateTime(d) : '';
-  return h('input', {
+  return textField({
     type: 'datetime-local',
     id,
     'aria-label': name,
-    class: f.input,
     value: v,
     onChange: (e) => {
       const time = new Date(valueOf(e)).getTime();
@@ -45,11 +43,10 @@ export function dateInput({ id, name, value, set }: Input): HTMLElement {
 /** The picked files as object URLs (an array, also for one file), as Storybook's `file` control. */
 export function fileInput({ id, name, config, set }: Input): HTMLElement {
   let urls: string[] = [];
-  return h('input', {
+  return textField({
     type: 'file',
     id,
     'aria-label': name,
-    class: f.input,
     multiple: true,
     accept: config.accept,
     onChange: (e) => {

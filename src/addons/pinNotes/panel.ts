@@ -1,5 +1,5 @@
 /** The Notes panel: the form for a new note, and the notes by story. */
-import { button, drawing, empty, h, muted, panelHeader } from '#ui';
+import { button, drawing, empty, h, muted, panelHeader, textArea } from '#ui';
 import { pin, trash } from '#ui/drawings';
 import { pin as solidPin, trash as solidTrash } from '#ui/drawingsSolid';
 
@@ -30,7 +30,7 @@ export function noteForm(
   written: string,
   { save, cancel }: { save: (note: string) => void; cancel: () => void },
 ): HTMLElement {
-  const input = h('textarea', { rows: 3, 'aria-label': t('Note'), placeholder: t('Note') });
+  const input = textArea({ 'aria-label': t('Note'), placeholder: t('Note') });
   input.value = written;
   const send = (): void => {
     const note = input.value.trim();

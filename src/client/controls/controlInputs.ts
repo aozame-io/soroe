@@ -1,5 +1,16 @@
-import { checkedOf, cx, h, toggleClass, valueOf, muted } from '#ui';
-import f from '#ui/styles/field';
+import {
+  choice,
+  choices,
+  cx,
+  h,
+  muted,
+  selectField,
+  setInvalid,
+  switchField,
+  textArea,
+  textField,
+  valueOf,
+} from '#ui';
 import { unknown } from '#vendor/valibot.js';
 
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
@@ -27,20 +38,16 @@ function label(config: ControlConfig, option: unknown): string {
 
 function booleanInput({ id, name, value, set }: Input): HTMLElement {
   const words = h('span', null, value === true ? 'True' : 'False');
-  return h(
-    'label',
-    { class: f.switch },
-    h('input', {
-      type: 'checkbox',
+  return switchField(
+    {
       id,
       'aria-label': name,
       checked: value === true,
-      onChange: (e) => {
-        words.textContent = checkedOf(e) ? 'True' : 'False';
-        set(checkedOf(e));
+      onChange: (checked) => {
+        words.textContent = checked ? 'True' : 'False';
+        set(checked);
       },
-    }),
-    h('span', { class: f['switch-track'] }),
+    },
     words,
   );
 }
@@ -51,11 +58,10 @@ function numberInput({ id, name, value, config, set }: Input): HTMLElement {
   const out = range
     ? h('output', { class: s['range-value'] }, value === undefined ? '--' : text(value))
     : null;
-  const input = h('input', {
+  const input = textField({
     type: range ? 'range' : 'number',
     id,
     'aria-label': name,
-    class: f.input,
     value: range && value === undefined ? String(config.min ?? 0) : text(value),
     min: config.min,
     max: config.max,
@@ -71,10 +77,9 @@ function numberInput({ id, name, value, config, set }: Input): HTMLElement {
 
 function colorInput({ id, name, value, config, set }: Input): HTMLElement {
   const hex = typeof value === 'string' && HEX.test(value) ? value : '#000000';
-  const field = h('input', {
+  const field = textField({
     id,
     'aria-label': name,
-    class: f.input,
     value: text(value),
     placeholder: '#rrggbb',
     onChange: (e) => set(valueOf(e)),
@@ -106,10 +111,8 @@ function colorInput({ id, name, value, config, set }: Input): HTMLElement {
 function selectInput({ id, name, value, config, options, set }: Input): HTMLElement {
   const multi = config.type === 'multi-select';
   const selected = Array.isArray(value) ? (value as unknown[]) : [value];
-  return h(
-    'select',
+  return selectField(
     {
-      class: f.input,
       id,
       'aria-label': name,
       multiple: multi,
@@ -144,42 +147,37 @@ function optionsInput({ id, name, value, config, options, set }: Input): HTMLEle
     if (isCheck) current = on ? [...current, o] : current.filter((x) => !Object.is(x, o));
     set(isCheck ? current : o);
   };
-  return h(
-    'div',
+  return choices(
     {
-      class: cx(f.options, config.type.startsWith('inline') && f['is-inline']),
       role: isCheck ? 'group' : 'radiogroup',
-      'aria-label': name,
+      label: name,
+      inline: config.type.startsWith('inline'),
     },
     ...options.map((o) =>
-      h(
-        'label',
-        { class: f.option },
-        h('input', {
+      choice(
+        {
           type: isCheck ? 'checkbox' : 'radio',
           name: id,
           checked: current.some((x) => Object.is(x, o)),
-          onChange: (e) => toggle(o, checkedOf(e)),
-        }),
-        h('span', null, label(config, o)),
+          onChange: (on) => toggle(o, on),
+        },
+        label(config, o),
       ),
     ),
   );
 }
 
 function objectInput({ id, name, value, set }: Input): HTMLElement {
-  const area = h('textarea', {
-    class: cx(f.input, f['is-code']),
+  const area = textArea({
+    code: true,
     id,
     'aria-label': name,
     'aria-describedby': `${id}-error`,
     spellcheck: 'false',
-    rows: '3',
   });
   const error = h('div', { id: `${id}-error`, class: s['error'], role: 'alert', ...uiLang() });
   const mark = (invalid: boolean): void => {
-    toggleClass(area, f['is-invalid'], invalid);
-    area.ariaInvalid = String(invalid);
+    setInvalid(area, invalid);
     error.textContent = invalid ? t('This is not valid JSON, so it was not applied.') : '';
   };
   area.value = value === undefined ? '' : JSON.stringify(value, null, 2);
@@ -197,8 +195,8 @@ function objectInput({ id, name, value, set }: Input): HTMLElement {
 function textInput({ id, name, value, set }: Input): HTMLElement {
   const input =
     typeof value === 'string' && value.includes('\n')
-      ? h('textarea', { class: f.input, id, 'aria-label': name, rows: '3' })
-      : h('input', { class: f.input, id, 'aria-label': name, type: 'text' });
+      ? textArea({ id, 'aria-label': name })
+      : textField({ id, 'aria-label': name });
   input.value = text(value);
   input.placeholder = value === undefined ? t('Edit string…') : '';
   input.addEventListener('input', () => set(input.value));

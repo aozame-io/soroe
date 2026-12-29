@@ -1,5 +1,4 @@
-import { h, muted } from '#ui';
-import b from '#ui/styles/button';
+import { button, h, muted } from '#ui';
 
 /**
  * The control of a function arg: its calls go to the Actions panel, and a button opens a field to write
@@ -78,11 +77,8 @@ function editor(
   });
   area.maxLength = MAX_CODE;
   fields.set(area, field);
-  const back = h(
-    'button',
+  const back = button(
     {
-      type: 'button',
-      class: b.btn,
       ...uiLang(),
       onClick: (e) => {
         clearTimeout(waiting);
@@ -105,11 +101,8 @@ export function functionInput(input: FunctionInput): HTMLElement {
   if (input.readonly) return action === undefined ? muted('—') : closed;
   const words = t('Write JavaScript');
   closed.append(
-    h(
-      'button',
+    button(
       {
-        type: 'button',
-        class: b.btn,
         id: `write-${input.id}`,
         'aria-label': `${words}: ${input.name}`,
         ...uiLang(),

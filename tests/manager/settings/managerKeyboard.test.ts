@@ -275,13 +275,13 @@ describe('controls', () => {
     area.value = '{';
     area.dispatchEvent(new Event('change'));
     const error = document.querySelector(`#${area.getAttribute('aria-describedby') ?? ''}`);
-    expect([area.ariaInvalid, error?.textContent]).toEqual([
+    expect([area.getAttribute('aria-invalid'), error?.textContent]).toEqual([
       'true',
       'This is not valid JSON, so it was not applied.',
     ]);
     area.value = '{"a":2}';
     area.dispatchEvent(new Event('change'));
-    expect([area.ariaInvalid, error?.textContent]).toEqual(['false', '']);
+    expect([area.getAttribute('aria-invalid'), error?.textContent]).toEqual([null, '']);
     expect(values).toEqual([{ a: 2 }]);
   });
 });

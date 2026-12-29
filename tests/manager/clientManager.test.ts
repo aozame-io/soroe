@@ -1244,7 +1244,7 @@ describe('manager', () => {
   });
 
   test('dom helpers', async () => {
-    const { h, valueOf, checkedOf } = await import('#ui');
+    const { h, valueOf } = await import('#ui');
     const { mustFind } = await import('../../src/client/manager/dom');
     expect(() => mustFind('#missing')).toThrow('Missing element: #missing');
     const opt = h(
@@ -1257,6 +1257,5 @@ describe('manager', () => {
       '<div hidden=""></div>',
     );
     expect(valueOf(new Event('x'))).toBe('');
-    expect(checkedOf(new Event('x'))).toBe(false);
   });
 });
