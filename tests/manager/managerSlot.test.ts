@@ -92,7 +92,8 @@ test('the brand: a mark and the title, or an image, linked to the start or elsew
   const link = (): HTMLAnchorElement | null =>
     document.querySelector<HTMLAnchorElement>('.soroe-logo');
   ui.renderBrand({ title: 'Shop' });
-  expect(link()?.textContent).toBe('◆Shop');
+  expect(link()?.textContent).toBe('Shop');
+  expect(link()?.querySelectorAll('svg path')).toHaveLength(2);
   expect([link()?.getAttribute('href'), link()?.hasAttribute('target')]).toEqual(['./', false]);
   ui.renderBrand({ title: 'Shop', image: '/logo.svg', url: 'https://shop.test', target: '_top' });
   expect([link()?.getAttribute('href'), link()?.target]).toEqual(['https://shop.test', '_top']);
