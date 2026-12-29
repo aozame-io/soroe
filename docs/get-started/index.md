@@ -8,6 +8,8 @@ accessibility.
 
 ![A catalog of a task app's components, showing a dashboard page with its controls](../images/overview-light.png)
 
+To see it in motion, watch the [video tour](./video-tour.md).
+
 It runs on [Bun](https://bun.sh). Bun bundles, transpiles and serves the catalog, so a static build
 of a small catalog takes a fraction of a second and the dev server picks up a saved file almost at once.
 Stories use the Component Story Format (CSF), the same format Storybook uses, so most existing

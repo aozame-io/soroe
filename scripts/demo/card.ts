@@ -1,17 +1,17 @@
-/** デモの画面いっぱいに出す数字の札。速さの比べ方と、軽さの数字を、話に合わせて 1 つずつ見せる。 */
+/** デモの画面いっぱいに出す数字の札。軽さと速さを Storybook と比べ、話に合わせて 1 行ずつ見せる。 */
 import type { Page } from '@playwright/test';
 
 import type { Locale } from '../screenshots/ui';
 import { BAND } from './overlay';
 
-/** 札の 1 行。`other` があれば、2 本の棒で比べる（ミリ秒）。無ければ数字を大きく出す */
-type CardRow = { label: Record<Locale, string> } & (
-  | { soroe: number; other: number }
-  | { figure: string }
-);
+/** 比べる数の単位。時間はミリ秒で書く */
+type Unit = 'ms' | 'MB';
+
+/** 札の 1 行。2 本の棒で比べる */
+type CardRow = { label: Record<Locale, string>; unit: Unit; soroe: number; other: number };
 export type Card = {
   /** 比べる相手の名前 */
-  other?: string;
+  other: string;
   rows: CardRow[];
   /** どこで測った数字か */
   note: Record<Locale, string>;
@@ -31,7 +31,8 @@ const STYLE = `
   #demo-card .bar:nth-child(2) { color: #4a4ac4; }
   #demo-card .bar:nth-child(2) i { background: #5b5bd6; }
   #demo-card section[data-waiting] i { width: 0 !important; }
-  #demo-card .figure { color: #4a4ac4; font-size: 96px; line-height: 1.1; }
+  /* 数字を読む間は、マウスの矢印を隠す（scripts/screenshots/hand.ts）。札と一緒に、このスタイルも消える */
+  #soroe-pointer { display: none; }
   #demo-card small { color: #5c6270; font-size: 18px; font-weight: 400; }
 `;
 
@@ -42,22 +43,22 @@ const time = (ms: number, shortest: number, locale: Locale): string => {
   return `${text} ${{ en: 's', ja: '秒', zh: '秒' }[locale]}`;
 };
 
+/** 比べる数を、単位を付けて書く */
+const amount = (value: number, { unit, soroe, other }: CardRow, locale: Locale): string =>
+  unit === 'MB' ? `${String(value)} MB` : time(value, Math.min(soroe, other), locale);
+
 /** 札を出す。行はまだ見せない（`revealRow`） */
 export async function showCard(page: Page, card: Card, locale: Locale): Promise<void> {
   const rows = card.rows.map((row) => ({
     label: row.label[locale],
-    figure: 'figure' in row ? row.figure : '',
-    bars:
-      'figure' in row
-        ? []
-        : [
-            { name: 'Soroe', ms: row.soroe },
-            { name: card.other ?? '', ms: row.other },
-          ].map(({ name, ms }) => ({
-            name,
-            text: time(ms, Math.min(row.soroe, row.other), locale),
-            width: `${String((ms / Math.max(row.soroe, row.other)) * 85)}%`,
-          })),
+    bars: [
+      { name: 'Soroe', value: row.soroe },
+      { name: card.other, value: row.other },
+    ].map(({ name, value }) => ({
+      name,
+      text: amount(value, row, locale),
+      width: `${String((value / Math.max(row.soroe, row.other)) * 85)}%`,
+    })),
   }));
   await page.evaluate(
     ({ style, lines, note }) => {
@@ -73,11 +74,10 @@ export async function showCard(page: Page, card: Card, locale: Locale): Promise<
       const root = add(document.body, 'div');
       root.id = 'demo-card';
       add(root, 'style', style);
-      lines.forEach(({ label, figure, bars }) => {
+      lines.forEach(({ label, bars }) => {
         const section = add(root, 'section');
         section.dataset['waiting'] = '';
         add(section, 'div', label);
-        if (figure !== '') add(section, 'div', figure, 'figure');
         bars.forEach(({ name, text, width }) => {
           const bar = add(section, 'div', name, 'bar');
           const value = add(bar, 'span');
@@ -99,10 +99,4 @@ export async function revealRow(page: Page): Promise<void> {
     .evaluate((row) => {
       delete (row instanceof HTMLElement ? row : undefined)?.dataset['waiting'];
     });
-}
-
-export async function hideCard(page: Page): Promise<void> {
-  await page.locator('#demo-card').evaluate((card) => {
-    card.remove();
-  });
 }

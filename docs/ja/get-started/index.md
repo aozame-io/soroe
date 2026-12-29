@@ -7,6 +7,8 @@ Soroe は UI コンポーネントをアプリの外で単体で作り、レビ�
 
 ![タスク管理アプリのコンポーネントのカタログ。ダッシュボードのページとそのコントロールを表示している](../../images/ja/overview-light.webp)
 
+動いている様子は[動画で見る](./video-tour.md)のページで紹介しています。
+
 動かすのは [Bun](https://bun.sh) です。Bun がカタログのバンドル・変換・配信をするので、小さなカタログの静的ビルドは 1 秒も
 かからず、保存したファイルは開発サーバーにほぼすぐ反映されます。ストーリーは Storybook と同じ Component Story Format（CSF）で
 書くため、既存のストーリーのほとんどはそのまま動きます（[Storybook から移行する](../migration.md)）。
@@ -31,4 +33,4 @@ Soroe は UI コンポーネントをアプリの外で単体で作り、レビ�
 - 対応している UI ライブラリのどれか 1 つ。使わなくても構いません（プレーンな HTML の文字列、DOM ノード、Web Components も使えます）。
 - Chrome か Chromium。`soroe test`（すべてのストーリーをヘッドレスで描画）を使うときだけ必要です。
 
-<!-- translated from: 6ca3c4a8763a -->
+<!-- translated from: 1aae07c4fda4 -->

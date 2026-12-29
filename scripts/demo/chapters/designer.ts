@@ -32,7 +32,7 @@ export const DESIGNER: Chapter[] = [
     name: 'screens',
     who: 'designer',
     title: { en: 'Phones and dark mode', ja: 'スマホ幅とダークモード', zh: '手机尺寸与深色模式' },
-    query: story('pages-projects--default', '&panel=false'),
+    query: story('pages-dashboard--default', '&panel=false'),
     async act({ page, tool, button, say, click, pause }) {
       await say({
         en: 'See the same page at the size of a phone.',

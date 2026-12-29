@@ -13,8 +13,8 @@ export type Locale = {
   lang: string;
   description: string;
   nav: { docs: string; api: string; examples: string; gallery: string };
-  /** トップページの画面写真 */
-  screenshot: { alt: string; open: string };
+  /** トップページの画面写真と、それを押すと始まる紹介の動画 */
+  screenshot: { alt: string; watch: string; more: string; open: string };
   /** ギャラリー（docs/gallery.md）のカード */
   gallery: {
     filter: string;
@@ -44,6 +44,8 @@ export const ENGLISH = {
   nav: { docs: 'Docs', api: 'API', examples: 'Live examples', gallery: 'Gallery' },
   screenshot: {
     alt: "A Soroe catalog: the components in a sidebar, a shop's dashboard with its figures and latest orders in the canvas, and controls to change it below",
+    watch: 'Watch the overview (1 min)',
+    more: 'More videos',
     open: 'Open this catalog',
   },
   gallery: {
@@ -74,6 +76,8 @@ export const LOCALES: Record<string, Locale> = {
     nav: { docs: 'ドキュメント', api: 'API', examples: '実際に動く例', gallery: 'ギャラリー' },
     screenshot: {
       alt: 'Soroe のカタログ。サイドバーにコンポーネント、キャンバスに売上や新しい注文をまとめた店の管理画面、下に値を変えるコントロールが並ぶ',
+      watch: '紹介の動画を見る（約 1 分）',
+      more: 'ほかの動画も見る',
       open: 'このカタログを開く',
     },
     gallery: {
@@ -137,6 +141,8 @@ export const LOCALES: Record<string, Locale> = {
     nav: { docs: '文档', api: 'API', examples: '在线示例', gallery: '目录展示' },
     screenshot: {
       alt: 'Soroe 的组件目录：侧边栏列出组件，画布中显示汇总销售数据和最新订单的店铺仪表盘，下方是用来修改它的控件',
+      watch: '观看介绍视频（约 1 分钟）',
+      more: '更多视频',
       open: '打开这个目录',
     },
     gallery: {

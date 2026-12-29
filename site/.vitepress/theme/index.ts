@@ -1,16 +1,14 @@
-/** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真、訳が古いとき・正式版でないときの知らせを足す。 */
+/** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの紹介の動画、訳が古いとき・正式版でないときの知らせを足す。 */
 import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme-without-fonts';
 import { defineComponent, h, onMounted, watch } from 'vue';
 
-import dark from '../../../docs/images/showcase-dark.png';
-import light from '../../../docs/images/showcase-light.png';
 import { LANGUAGE_KEY } from '../../firstLanguage';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
-import { DEMO_DIR } from '../../meta';
 import type { ThemeConfig } from '../config';
 import { Gallery } from './Gallery';
 import { NotFound } from './NotFound';
+import { Overview } from './Overview';
 
 import './style.css';
 
@@ -34,20 +32,6 @@ const Layout = defineComponent(() => {
     });
   });
   const labels = () => LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH;
-
-  /** Soroe のトップページの画面写真。押すと、写っているカタログの実物が開く */
-  const screenshot = () => {
-    const { alt, open } = labels().screenshot;
-    return h(
-      'a',
-      { class: 'soroe-shot', href: withBase(`/${DEMO_DIR}/showcase/`), target: '_self' },
-      [
-        h('img', { class: 'soroe-shot-light', src: light, alt, width: 1280, height: 800 }),
-        h('img', { class: 'soroe-shot-dark', src: dark, alt, width: 1280, height: 800 }),
-        h('span', { class: 'soroe-shot-label' }, open),
-      ],
-    );
-  };
 
   const outdated = () => {
     const translation = translationOf(page.value.relativePath);
@@ -81,7 +65,7 @@ const Layout = defineComponent(() => {
   return () =>
     h(DefaultTheme.Layout, null, {
       'home-hero-before': () => [channelNotice(), outdated()],
-      'home-hero-after': screenshot,
+      'home-hero-after': () => h(Overview),
       'doc-before': () => [channelNotice(), outdated()],
       'not-found': () => h(NotFound),
     });

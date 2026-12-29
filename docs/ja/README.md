@@ -13,6 +13,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [新着情報](./whats-new.md): 0.1.0-beta.1 で 0.1.0-alpha.10 から変わったことと、その入れ方
 - [ストーリーとは](./get-started/whats-a-story.md)
 - [ストーリーを見る](./get-started/browse-stories.md)
+- [動画で見る](./get-started/video-tour.md)
 - [実際に動く例](./examples.md)
 - [ギャラリー](./gallery.md)
 - [フレームワーク](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md)、
@@ -163,4 +164,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 3f7dd0f208d5 -->
+<!-- translated from: 4546116c6484 -->
