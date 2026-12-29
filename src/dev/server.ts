@@ -135,6 +135,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     Bun.serve({
       port,
       hostname,
+      // The first page waits until everything is bundled: 15 s in a catalog with 1,400 stories.
+      // Bun closes a connection without an answer after 10
+      idleTimeout: 0,
       ...(tls === undefined ? {} : { tls }),
       development: { hmr: true, console: true },
       routes: guardRoutes(hosts, {

@@ -8,7 +8,7 @@ import { readAnnotations } from '../../csf/annotations';
 import { combineTags, DEFAULT_TAGS } from '../../csf/csf';
 import { csfMeta } from '../../csf/factoryTags';
 import { isRecord } from '../../guards';
-import { deepMerge, prepareStory, type CsfModule, type PreparedStory } from '../../story/compose';
+import { prepareStory, type CsfModule, type PreparedStory } from '../../story/compose';
 import { emit, off, on } from '../../story/hub';
 import { rendererOptions } from '../../story/rendererOptions';
 import type { Globals, IndexEntry, RendererModule } from '../../types';
@@ -77,7 +77,7 @@ export function createUseOf(
       csfMeta(file.mod),
       o.preview,
       file.title,
-      options,
+      { ...options, ...fileName(file) },
     );
     return {
       ...prepared,
@@ -102,8 +102,8 @@ export function createUseOf(
         id,
         title: file.title,
         parameters: {
-          ...(isRecord(meta['parameters']) ? meta['parameters'] : {}),
           ...fileName(file),
+          ...(isRecord(meta['parameters']) ? meta['parameters'] : {}),
         },
       },
       stories: Object.fromEntries(file.stories.map((e) => [e.id, storyOf(file, e)])),
@@ -117,13 +117,15 @@ export function createUseOf(
   function preparedMetaOf(file: OfFile): PreparedStory & { id: string } {
     const known = metas.get(file.importPath);
     if (known !== undefined) return known;
-    const made = prepareStory('__meta', {}, csfMeta(file.mod), o.preview, file.title, options);
+    const made = prepareStory('__meta', {}, csfMeta(file.mod), o.preview, file.title, {
+      ...options,
+      ...fileName(file),
+    });
     const id = componentIdOf(file.stories[0]?.id ?? file.title);
     const out = {
       ...made,
       id,
       tags: combineTags(...DEFAULT_TAGS, ...made.tags),
-      parameters: deepMerge(made.parameters, fileName(file)),
     };
     metas.set(file.importPath, out);
     return out;

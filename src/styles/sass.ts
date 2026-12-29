@@ -11,7 +11,7 @@ type Syntax = 'scss' | 'indented' | 'css';
 type Importer = {
   canonicalize: (
     url: string,
-    context: { fromImport: boolean; containingUrl: URL | null },
+    context: { fromImport: boolean; containingUrl?: URL | null },
   ) => URL | null;
   load: (url: URL) => Promise<{ contents: string; syntax: Syntax }>;
 };
@@ -81,7 +81,8 @@ export async function compileSass(
         return path === undefined ? null : pathToFileURL(path);
       }
       if (/^[a-z][\w+.-]*:/iu.test(url)) return null;
-      const from = containingUrl === null ? dir : dirname(fileURLToPath(containingUrl));
+      // Sass before 1.68 does not say which file asks
+      const from = containingUrl ? dirname(fileURLToPath(containingUrl)) : dir;
       const name = decodeURIComponent(url);
       // oxlint-disable-next-line no-restricted-syntax -- the first folder that has the file wins, and the rest are not looked at on the disk
       for (const base of [from, ...folders]) {

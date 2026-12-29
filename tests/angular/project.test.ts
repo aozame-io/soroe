@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { previewAnnotations, staticDirs } from '../../src/angular/preset';
-import { angularProject } from '../../src/angular/project';
+import { angularProject, emitsMetadata } from '../../src/angular/project';
 import { angularWorkspace } from './project';
 
 let root = '';
@@ -21,6 +21,7 @@ describe('angularProject', () => {
     expect(angularProject(root)).toEqual({
       styles: [join(root, 'src/styles.css'), join(root, 'src/extra.css')],
       zone: true,
+      polyfills: [],
       assets: [
         { from: 'src/assets', to: '/assets' },
         { from: 'public', to: '/static' },
@@ -34,13 +35,14 @@ describe('angularProject', () => {
     expect(angularProject(root, 'lib')).toEqual({
       styles: [join(root, 'lib.css')],
       zone: false,
+      polyfills: [],
       assets: [],
       includePaths: [],
     });
   });
 
   test('no workspace, a broken one, an empty one, and Nx-style targets', async () => {
-    const none = { styles: [], zone: false, assets: [], includePaths: [] };
+    const none = { styles: [], zone: false, polyfills: [], assets: [], includePaths: [] };
     const broken = await angularWorkspace({ 'angular.json': '{ nope' });
     const empty = await angularWorkspace({ 'angular.json': '{}' });
     const targets = await angularWorkspace({
@@ -77,6 +79,114 @@ describe('angularProject', () => {
     } finally {
       await outside.remove();
     }
+  });
+});
+
+describe('a workspace with a Storybook', () => {
+  const workspace = (
+    storybook: Record<string, unknown>,
+    version = '22.3.4',
+  ): Promise<{ root: string; remove: () => Promise<void> }> =>
+    angularWorkspace({
+      'angular.json': JSON.stringify({
+        projects: {
+          demo: {
+            projectType: 'application',
+            architect: { build: { options: { styles: ['demo.css'], polyfills: ['zone.js'] } } },
+          },
+          parts: {
+            projectType: 'library',
+            sourceRoot: 'parts/src',
+            architect: {
+              build: {
+                builder: '@angular-devkit/build-angular:browser',
+                options: {
+                  styles: ['parts.css'],
+                  polyfills: 'src/polyfills.ts',
+                  stylePreprocessorOptions: { includePaths: ['src/theme'] },
+                },
+              },
+              storybook: { builder: '@storybook/angular:start-storybook', options: storybook },
+            },
+          },
+        },
+      }),
+      'src/polyfills.ts': `import 'zone.js';\n`,
+      'node_modules/@angular/core/package.json': JSON.stringify({ version }),
+    });
+  const read = async (
+    storybook: Record<string, unknown>,
+    version?: string,
+  ): Promise<Record<string, unknown>> => {
+    const { root: at, remove: done } = await workspace(storybook, version);
+    const project = angularProject(at);
+    await done();
+    return JSON.parse(JSON.stringify(project).replaceAll(at, '')) as Record<string, unknown>;
+  };
+
+  test('its project is taken before the first application, with the build it names', async () => {
+    expect(await read({ browserTarget: 'parts:build' })).toEqual({
+      styles: ['/parts.css'],
+      zone: false,
+      polyfills: ['/src/polyfills.ts'],
+      assets: [],
+      includePaths: ['/src/theme'],
+    });
+    const demo = await read({ browserTarget: 'demo:build:production' });
+    expect(demo['styles']).toEqual(['/demo.css']);
+  });
+
+  test('its own styles stand in place of those of the build', async () => {
+    const { styles, includePaths } = await read({
+      browserTarget: 'parts:build',
+      styles: ['.storybook/preview.scss'],
+    });
+    expect(styles).toEqual(['/.storybook/preview.scss']);
+    expect(includePaths).toEqual(['/src/theme']);
+  });
+
+  test('zone.js is loaded as Storybook loads it: before Angular 21, unless told otherwise', async () => {
+    const zone = async (options: Record<string, unknown>, version: string): Promise<unknown> => {
+      const project = await read(options, version);
+      return project['zone'];
+    };
+    expect(await zone({}, '20.3.21')).toBe(true);
+    expect(await zone({}, '21.0.0')).toBe(false);
+    expect(await zone({ experimentalZoneless: true }, '20.3.21')).toBe(false);
+    expect(await zone({ experimentalZoneless: false }, '22.0.0')).toBe(true);
+  });
+});
+
+describe('emitsMetadata', () => {
+  const check = async (files: Record<string, string>): Promise<boolean> => {
+    const { root: at, remove: done } = await angularWorkspace(files);
+    const found = emitsMetadata(at);
+    await done();
+    return found;
+  };
+  const on = '{ "compilerOptions": { "emitDecoratorMetadata": true } }';
+
+  test('is read through `extends`, with or without the ending of the file', async () => {
+    expect(await check({ 'tsconfig.json': on })).toBe(true);
+    expect(await check({ 'tsconfig.json': '{ "extends": "./a" }', 'a.json': on })).toBe(true);
+    expect(
+      await check({ 'tsconfig.json': '{ "extends": ["./a.json", "./b"] }', 'a.json': on }),
+    ).toBe(true);
+    expect(await check({ 'tsconfig.base.json': on })).toBe(true);
+  });
+
+  test('is off without it, when a nearer file turns it off, and in a loop', async () => {
+    expect(await check({})).toBe(false);
+    expect(await check({ 'tsconfig.json': '{ nope' })).toBe(false);
+    expect(await check({ 'tsconfig.json': '{ "extends": "./tsconfig" }' })).toBe(false);
+    expect(await check({ 'tsconfig.json': '{ "extends": "not-installed/tsconfig" }' })).toBe(false);
+    expect(
+      await check({
+        'tsconfig.json':
+          '{ "extends": "./a", "compilerOptions": { "emitDecoratorMetadata": false } }',
+        'a.json': on,
+      }),
+    ).toBe(false);
   });
 });
 
