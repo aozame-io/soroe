@@ -10,7 +10,8 @@ const style = {
 };
 
 addons.setConfig({
-  navSize: 280,
+  // Room for the name beside the icon: a narrower sidebar has only the icon
+  navSize: 300,
   bottomPanelHeight: 270,
   // A first visit shows the components in the reader's language, where there is a translation
   componentLocale: 'browser',
