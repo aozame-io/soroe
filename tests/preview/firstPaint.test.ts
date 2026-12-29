@@ -76,13 +76,20 @@ describe('the canvas as it was the last time', () => {
   test('no color of another look, and nothing for a page without a canvas', () => {
     seen('dark off-white');
     expect(start('/?path=/story/a--b')).toEqual({ inset, ground: '' });
-    expect(start('/?path=/settings/theme')).toEqual({ inset: '', ground: '' });
+    expect(start('/?path=/settings/theme')).toEqual({ inset: '100% 0 0', ground: '' });
   });
 
-  test('nothing from a first visit or from what someone else wrote', () => {
-    expect(start('/?path=/story/a--b')).toEqual({ inset: '', ground: '' });
+  test('on a first visit, or with what someone else wrote, only the gray of a docs page is known', () => {
+    const check = (): void => {
+      expect(start('/?path=/story/a--b')).toEqual({ inset: '', ground: '' });
+      const docs = { inset: '40px 0 0 300px', ground: 'var(--soroe-bg)' };
+      expect(start('/?path=/docs/a--docs')).toEqual(docs);
+    };
+    check();
     localStorage.setItem('soroe:firstCanvas', '{"look":1}');
-    expect(start('/?path=/story/a--b')).toEqual({ inset: '', ground: '' });
+    check();
+    localStorage.setItem('soroe:lightShade', JSON.stringify('white'));
+    expect(start('/?path=/docs/a--docs').ground).toBe('');
   });
 });
 

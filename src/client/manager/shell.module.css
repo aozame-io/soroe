@@ -370,11 +370,12 @@
   transform-origin: 0 0;
 }
 
-/* Nothing is drawn yet: what comes in the light, and in the dark no flash of a light page */
+/* Nothing is drawn yet. In the light it stays as white as the browser began: a page with a white background
+   of its own would flash gray. In the dark no flash of a light page */
 .iframe.is-loading {
   background: var(
     --first-ground,
-    var(--soroe-story-bg)
+    var(--soroe-surface)
   ); /* the entry's own, where it was seen before */
 }
 

@@ -48,15 +48,15 @@ function keep(): void {
   if (box.width === 0 || box.height === 0) return;
   const { mode } = uiTheme();
   const look = `${mode} ${lightShade()}` as const;
-  const ground = groundOf(iframe.contentDocument);
+  // Where the story has no background, the canvas behind it is seen
+  const ground = groundOf(iframe.contentDocument) ?? getComputedStyle(iframe).backgroundColor;
   const before = store.get('firstCanvas');
   const paths = [`/${viewMode}/${selectedId}`, ...(bare ? ['/'] : [])];
   bare = false;
   const others = Object.entries(before?.look === look ? before.colors : {}).filter(
     ([path]) => !paths.includes(path),
   );
-  const own =
-    ground !== undefined && suits(ground, mode) ? paths.map((path) => [path, ground]) : [];
+  const own = suits(ground, mode) ? paths.map((path) => [path, ground]) : [];
   store.set('firstCanvas', {
     look,
     inset: {

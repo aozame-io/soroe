@@ -8,6 +8,7 @@ import { VERSION } from './version';
  * Light or dark before the UI's script has run, or a dark catalog would flash white: the mode shown last
  * (src/client/manager/layout.ts keeps it), on a first visit that of the OS. And white, where the user chose it.
  * Then the canvas, where and as it was the last time this entry was open (src/client/manager/canvas/firstCanvas.ts).
+ * Light docs pages are known to be gray; what a story draws is not known on a first visit.
  */
 export const FIRST_PAINT = `(() => {
   let mode;
@@ -18,13 +19,17 @@ export const FIRST_PAINT = `(() => {
   const dark = mode ? mode === '"dark"' : matchMedia('(prefers-color-scheme: dark)').matches;
   const { dataset, style } = document.documentElement;
   dataset.soroeTheme = dark ? 'dark' : 'light';
+  const first = (name, value) => style.setProperty('--first-' + name, value);
+  const path = new URLSearchParams(location.search).get('path') ?? '/';
+  const isDocs = path.startsWith('/docs/');
+  if (!isDocs && path !== '/' && !path.startsWith('/story/')) return first('inset', '100% 0 0');
+  if (isDocs) first('inset', '40px 0 0 300px');
+  if (isDocs && !dark && !dataset.soroeLight) first('ground', 'var(--soroe-bg)');
   try {
-    const path = new URLSearchParams(location.search).get('path') ?? '/';
-    if (!/^\\/($|story\\/|docs\\/)/.test(path)) return;
     const { look, inset, colors } = JSON.parse(localStorage.getItem('soroe:firstCanvas'));
-    style.setProperty('--first-inset', ['top', 'right', 'bottom', 'left'].map((side) => inset[side] + 'px').join(' '));
+    first('inset', ['top', 'right', 'bottom', 'left'].map((side) => inset[side] + 'px').join(' '));
     const color = look === dataset.soroeTheme + (dataset.soroeLight ? ' white' : ' off-white') && colors[path];
-    if (color) style.setProperty('--first-ground', color);
+    if (color) first('ground', color);
   } catch {}
 })()`;
 
