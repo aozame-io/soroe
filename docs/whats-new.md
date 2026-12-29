@@ -45,6 +45,8 @@ Changed:
 - The [tools for AI agents](./ai/tools.md) check every argument, and say which part does not fit and why. An entry of `stories` that
   names no story was skipped before
 - `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
+- On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
+  bottom is now only for phones and tablets
 
 Removed:
 

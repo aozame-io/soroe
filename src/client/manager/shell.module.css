@@ -15,6 +15,11 @@
   overflow: hidden;
 }
 
+/* The toolbar and the settings pages still fit beside the sidebar (navSize.ts too) */
+.app.is-slim {
+  grid-template-columns: minmax(0, var(--sidebar-w)) minmax(164px, 1fr);
+}
+
 .app.no-sidebar {
   grid-template-columns: 0 1fr;
 }
@@ -489,7 +494,7 @@
   transform: translate(-50%, 0);
 }
 
-/* A narrow window (narrow.ts): the sidebar lies over the rest, and a bar at the bottom opens it */
+/* A phone (narrow.ts): the sidebar lies over the rest, and a bar at the bottom opens it */
 .bottom-bar {
   display: none;
 }
@@ -551,7 +556,8 @@
 /* the rest, with its own buttons, is out of reach then */
 .app:not(.is-narrow) .close-sidebar,
 .app.is-narrow .sidebar-resizer,
-.app.is-narrow .panel-position {
+.app.is-narrow .panel-position,
+.app.is-slim .panel-position {
   display: none;
 }
 

@@ -9,7 +9,7 @@ import type { App } from './app';
 import { heldPanel, holdParts, letPartsGo } from './canvas/steadyParts';
 import { showViewport } from './canvas/viewportResize';
 import type { LayoutState } from './managerConfig';
-import { hasBottomBar, isNarrow, storeOpen } from './narrow';
+import { hasBottomBar, isNarrow, isSlim, storeOpen } from './narrow';
 import { onRight, syncPanelValue } from './panels/panelSize';
 import { getConfig } from './registry';
 import { DARK, docsColors, uiTheme } from './settings/uiMode';
@@ -145,6 +145,7 @@ export function applyLayout(app: App): void {
   toggleClass(root, s['no-toolbar'], !shown.toolbar);
   toggleClass(root, s['panel-right'], onRight());
   toggleClass(root, s['is-narrow'], isNarrow());
+  toggleClass(root, s['is-slim'], isSlim());
   toggleClass(root, s['has-bottom-bar'], hasBottomBar());
   // Its button is hidden by the config; full screen keeps the canvas clear all the same
   const noButton = getConfig().toolbar?.['sidebar']?.hidden === true;
@@ -154,7 +155,7 @@ export function applyLayout(app: App): void {
   sidebarResizer.hidden = state.fullscreen || !allowed;
   // shell.module.css shows it only where no toolbar button does the same
   showSidebar.hidden = shown.sidebar || !allowed;
-  // In a narrow window the sidebar lies over the rest, which would hide what has the focus there
+  // On a phone the sidebar lies over the rest, which would hide what has the focus there
   [mainEl, bottomBar, root.querySelector<HTMLElement>(`.${s['page']}`)].forEach((el) => {
     if (el !== null) el.inert = shown.sidebar && isNarrow();
   });
