@@ -10,7 +10,15 @@ import { fileURLToPath } from 'node:url';
 import type { BrowserContext, CDPSession, Frame, Page } from '@playwright/test';
 
 import { pieces } from '../../site/japaneseFont';
-import { others, withoutLatin, writtenIn } from './fontText';
+import {
+  extraSpaces,
+  firstFamily,
+  others,
+  symbols,
+  withoutLatin,
+  writtenIn,
+  type Written,
+} from './fontText';
 import type { Locale } from './ui';
 
 const cssOf = (name: string, from: string): string =>
@@ -21,6 +29,8 @@ const SOURCES = {
   zh: cssOf('noto-sans-sc', import.meta.url),
   ar: cssOf('noto-sans-arabic', import.meta.url),
   serif: cssOf('noto-serif-jp', import.meta.url),
+  // Soroe の画面の英字（Geist）
+  geist: fileURLToPath(new URL('../../vendor/ui/fonts.css', import.meta.url)),
 };
 type Script = keyof typeof SOURCES;
 
@@ -28,9 +38,9 @@ const isScript = (name: string): name is Script => Object.hasOwn(SOURCES, name);
 
 /** 後に足した書体ほど先に使われる。日本語と中国語の両方にある字は、画面の言語の字形で出す */
 const ORDER: Record<Locale, Script[]> = {
-  en: ['serif', 'ar', 'zh', 'ja'],
-  ja: ['serif', 'ar', 'zh', 'ja'],
-  zh: ['serif', 'ar', 'ja', 'zh'],
+  en: ['serif', 'geist', 'ar', 'zh', 'ja'],
+  ja: ['serif', 'geist', 'ar', 'zh', 'ja'],
+  zh: ['serif', 'geist', 'ar', 'ja', 'zh'],
 };
 
 /**
@@ -49,19 +59,29 @@ const FAMILIES = [
 /** 明朝の見本（examples/themes/sumi）。英字も明朝で出す */
 const SERIF_FAMILIES = ['Hiragino Mincho ProN'];
 
+const familiesOf = (script: Script, file: string): string[] => {
+  if (script === 'serif') return SERIF_FAMILIES;
+  // 札の英字。ほかの所の Geist は、画面の CSS が自分で読む
+  if (script === 'geist') return [file.includes('mono') ? 'ui-monospace' : 'ui-sans-serif'];
+  return FAMILIES;
+};
+/** 英字も受け持つもの。ほかは、英字を画面の書体に任せる */
+const WITH_LATIN: ReadonlySet<Script> = new Set(['serif', 'geist']);
+
 type Face = { script: Script; file: string; range: string; families: string[] };
 
 async function facesOf(script: Script): Promise<Face[]> {
   const css = await Bun.file(SOURCES[script]).text();
-  const serif = script === 'serif';
-  const families = serif ? SERIF_FAMILIES : FAMILIES;
   return pieces(css)
-    .map(({ file, range }) => ({
-      script,
-      file,
-      range: serif ? range : withoutLatin(range),
-      families,
-    }))
+    .map(({ file: url, range }) => {
+      const file = url.replaceAll('"', '');
+      return {
+        script,
+        file,
+        range: WITH_LATIN.has(script) ? range : withoutLatin(range),
+        families: familiesOf(script, file),
+      };
+    })
     .filter(({ range }) => range !== '');
 }
 
@@ -136,21 +156,63 @@ export async function injectWebFonts(target: BrowserContext | Page, locale: Loca
   } else injectIntoFrames(target, fonts);
 }
 
-async function strangers(session: CDPSession): Promise<string[]> {
+/** Soroe の画面とショーケースの、英字の書体。`@font-face` ごと抜けても気づけるように、名前で持つ */
+const LATIN_FAMILIES = ['Soroe Sans', 'Soroe Mono', 'Najimu Sans', 'Najimu Mono'];
+
+/** 英字を受け持つウェブフォントの名前。読み込みに失敗したものも入る */
+async function latinFamilies(page: Page): Promise<Set<string>> {
+  const found = await Promise.all(
+    page.frames().map(async (frame) => {
+      try {
+        return await frame.evaluate(() =>
+          [...document.fonts]
+            // 範囲を書いていないか、基本の英字から始まるもの
+            .filter(({ unicodeRange }) => /^U\+(?:0|20)-/iu.test(unicodeRange))
+            .map(({ family }) => family.replaceAll(/^["']|["']$/gu, '')),
+        );
+      } catch {
+        // 調べている間に消えた枠は数えない
+        return [];
+      }
+    }),
+  );
+  return new Set([...LATIN_FAMILIES, ...found.flat()]);
+}
+
+async function strangers(page: Page, session: CDPSession): Promise<string[]> {
   await session.send('DOM.enable');
   await session.send('CSS.enable');
   const { root } = await session.send('DOM.getDocument', { depth: -1, pierce: true });
+  const latin = await latinFamilies(page);
+  /** 書いた要素の CSS も見て、`glyphs` 字が端末の書体で出てよいか */
+  const isWrong = async (glyphs: number, { parentId, text }: Written): Promise<boolean> => {
+    if (glyphs <= symbols(text)) return false;
+    const { computedStyle } = await session.send('CSS.getComputedStyleForNode', {
+      nodeId: parentId,
+    });
+    const styleOf = (property: string): string =>
+      computedStyle.find(({ name }) => name === property)?.value ?? '';
+    const spaces = styleOf('white-space-collapse') === 'collapse' ? 0 : extraSpaces(text);
+    const allowed = latin.has(firstFamily(styleOf('font-family'))) ? symbols(text) : others(text);
+    return glyphs > allowed + spaces;
+  };
   const found = await Promise.all(
-    writtenIn(root).map(async ({ nodeId, text, all }) => {
-      const { fonts } = await session
-        .send('CSS.getPlatformFontsForNode', { nodeId })
+    writtenIn(root).map(async (written) => {
+      try {
+        const { fonts } = await session.send('CSS.getPlatformFontsForNode', {
+          nodeId: written.nodeId,
+        });
+        const local = fonts.filter(({ isCustomFont }) => !isCustomFont);
+        const glyphs = local.reduce((sum, { glyphCount }) => sum + glyphCount, 0);
+        return (await isWrong(glyphs, written))
+          ? [
+              `「${written.text.trim().slice(0, 30)}」が ${local.map((f) => f.familyName).join('・')}`,
+            ]
+          : [];
+      } catch {
         // 調べている間に描き直された要素は、もう無い
-        .catch(() => ({ fonts: [] }));
-      const local = fonts.filter(({ isCustomFont }) => !isCustomFont);
-      const glyphs = local.reduce((sum, { glyphCount }) => sum + glyphCount, 0);
-      return glyphs > others(all)
-        ? [`「${text.trim().slice(0, 30)}」が ${local.map((f) => f.familyName).join('・')}`]
-        : [];
+        return [];
+      }
     }),
   );
   return found.flat();
@@ -173,14 +235,15 @@ const LOADING_MS = 15_000;
 const REDRAW_MS = 1000;
 
 /**
- * いま見えている日本語・中国語・アラビア語に、端末の書体で描かれたものがあれば止める。
+ * いま見えている日本語・中国語・アラビア語に、端末の書体で描かれたものがあれば止める。英数字は、ウェブフォントを
+ * 指定した所（`font-family` の先頭）だけを見る。`system-ui` で出すと決めている例があるため。
  * 読み込み中の書体は、端末の書体として答えが返るので、出そろうまで聞き直す
  */
 export async function checkFonts(page: Page): Promise<void> {
   const session = await page.context().newCDPSession(page);
   const last = Date.now() + LOADING_MS;
   const ask = async (until: number): Promise<string[]> => {
-    const found = await strangers(session);
+    const found = await strangers(page, session);
     if (found.length === 0 || Date.now() > until) return found;
     await page.waitForTimeout(50);
     return ask((await isLoading(page)) ? Math.min(last, Date.now() + REDRAW_MS) : until);
