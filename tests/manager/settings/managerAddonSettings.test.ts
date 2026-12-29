@@ -3,6 +3,7 @@ import { beforeAll, expect, test } from 'bun:test';
 
 import { readStore } from '../../../src/addons/darkMode/shared';
 import { THEMES_EVENT } from '../../../src/addons/themes/shared';
+import { isRecord } from '../../../src/guards';
 import { deliver, flush, setupDom } from '../../dom';
 import { $, $$, type Boot, bootManager, entry, managerConfigScript } from '../../managerBoot';
 
@@ -37,6 +38,11 @@ const CANVAS = 'Light or dark components';
 const THEME = 'Theme of the components';
 
 const uiMode = (): string | undefined => document.documentElement.dataset['soroeTheme'];
+/** The last mode docs pages were told. */
+const docsMode = (): unknown =>
+  booted.preview.posted.filter(isRecord).findLast((msg) => msg['type'] === 'setColorMode')?.[
+    'mode'
+  ];
 /** The last mode the stories were told. */
 const storyMode = (): unknown => booted.api.getChannel().last('DARK_MODE')?.[0];
 
@@ -87,10 +93,10 @@ test('dark mode: the components can have a mode of their own', async () => {
   expect(options(CANVAS)).toEqual(['Same as the catalog UI', 'Light', 'Dark']);
   expect(checked(CANVAS)).toBe('Same as the catalog UI');
   await pick(CANVAS, 'Light');
-  expect([uiMode(), storyMode()]).toEqual(['dark', false]);
+  expect([uiMode(), storyMode(), docsMode()]).toEqual(['dark', false, 'light']);
   await pick(UI, 'Light');
   await pick(CANVAS, 'Dark');
-  expect([uiMode(), storyMode()]).toEqual(['light', true]);
+  expect([uiMode(), storyMode(), docsMode()]).toEqual(['light', true, 'dark']);
 });
 
 test('dark mode: a story that switches the mode sees the switch', async () => {

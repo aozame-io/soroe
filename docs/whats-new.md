@@ -49,6 +49,9 @@ Changed:
 - `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
 - On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
   bottom is now only for phones and tablets
+- The toolbar button of the [dark-mode addon](./addons/bundled/dark-mode.md) switches only your components and docs pages. The
+  catalog around them has its own choice on the [Theme page of the settings](./configure/features-and-behavior.md#theme). Where
+  neither `stylePreview` nor `useDarkMode()` is used, the button switches the catalog as before
 
 Removed:
 

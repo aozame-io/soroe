@@ -1,13 +1,13 @@
 # Dark mode
 
-The dark-mode addon adds a toolbar button that switches the catalog UI between its light and dark
-themes, remembers the choice, and tells your stories about it. It reads the same parameters as the
+The dark-mode addon adds a toolbar button that switches your components and docs pages between light and
+dark, and remembers the choice. The sidebar, toolbar and panels stay as they are. It reads the same parameters as the
 community addon `storybook-dark-mode` (and its fork `@vueless/storybook-dark-mode`).
 
-![A page of projects in dark mode; the moon button of the toolbar has become a sun](../../images/dark-mode.webp)
+![A page of projects in dark mode in a light catalog; the moon button of the toolbar has become a sun](../../images/dark-mode.webp)
 
-Without it, the UI follows the OS setting or the choice
-[on the settings page](../../configure/features-and-behavior.md#theme).
+Pick light or dark for the catalog UI itself
+[on the settings page](../../configure/features-and-behavior.md#theme). Without a choice it follows the OS setting.
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -35,14 +35,18 @@ const preview: Preview = {
 export default preview;
 ```
 
-Which mode applies: the one the user picked with the button or on the settings page; else `current`; else the OS setting
-(followed while it changes). The choice is saved in `localStorage`.
+Which mode the UI has: the one the user picked on the settings page; else `current`; else the OS setting
+(followed while it changes). Stories and docs pages have the same one until the user presses the button.
+**Light or dark components** on the settings page shows that choice, and **Same as the catalog UI** there
+takes it back. The choices are saved in `localStorage`.
 
-Docs pages follow the UI's mode, with the colors of the theme you gave for it, and so does the page behind a story that uses `stylePreview` or `useDarkMode()`, unless your styles
-color it.
+Docs pages have the colors of the theme you gave for their mode. The page behind a story that uses
+`stylePreview` or `useDarkMode()` is light or dark with it, unless your styles color it.
 
-Your stories follow the UI's mode. To give them one of their own, pick it under **Light or dark
-components** on the settings page (added after 0.1.0-alpha.3).
+The button needs components that can change: set `stylePreview`, or use `useDarkMode()`. In a catalog
+with neither, it switches the catalog UI, and docs pages with it.
+
+**Differs from `storybook-dark-mode`:** there, the button always switches the UI and the stories together.
 
 | `parameters.darkMode`     | What it does                                                                                    |
 | ------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -79,5 +83,5 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 ```
 
 The addon sends `DARK_MODE` (with `true` for dark) on the channel whenever the stories' mode is applied, and
-switches when a story sends `UPDATE_DARK_MODE` (with `'light'`, `'dark'`, or nothing to toggle). Both
+switches the UI and the stories when a story sends `UPDATE_DARK_MODE` (with `'light'`, `'dark'`, or nothing to toggle). Both
 names are exported as `DARK_MODE_EVENT_NAME` and `UPDATE_DARK_MODE_EVENT_NAME`.

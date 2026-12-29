@@ -1,14 +1,16 @@
 /**
- * Dark mode addon (manager): a toolbar toggle between the light and dark catalog themes, like
- * `storybook-dark-mode`. The choice is saved (same storage key), sent to the canvas as `DARK_MODE`,
+ * Dark mode addon (manager): a toolbar toggle between light and dark, like `storybook-dark-mode`. It
+ * switches what the canvas shows; where the components know no dark mode, the catalog UI, as the
+ * original does. The choice is saved (same storage key), sent to the canvas as `DARK_MODE`,
  * and `UPDATE_DARK_MODE` from a story switches it.
  */
 import { t } from '../../client/i18n';
+import { modeLabel } from '../../client/manager/modeLabel';
 import { addThemeSetting, registry } from '../../client/manager/registry';
 import { DOCS_RENDERED, STORY_CHANGED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import { addons, type API, toolButton, types, useParameter } from '../../manager';
-import { themes } from '../../theming';
+import { themes, type ThemeVars } from '../../theming';
 import {
   applyClasses,
   canvasMode,
@@ -16,6 +18,8 @@ import {
   DARK_QUERY,
   DARK_MODE_EVENT_NAME,
   type DarkModeParameters,
+  type DarkModeStore,
+  FOLLOWS_EVENT,
   type Mode,
   readStore,
   UPDATE_DARK_MODE_EVENT_NAME,
@@ -28,9 +32,18 @@ const isMode = (value: unknown): value is Mode => value === 'light' || value ===
 
 const other = (mode: Mode): Mode => (mode === 'dark' ? 'light' : 'dark');
 
+/** The catalog UI's colors in this mode. */
+const themeOf = (mode: Mode, store: DarkModeStore): ThemeVars => ({
+  ...themes[mode],
+  ...store[mode],
+  base: mode,
+});
+
 function apply(api: API | undefined, mode: Mode): void {
   const store = readStore();
-  addons.setConfig({ theme: { ...themes[mode], ...store[mode], base: mode } });
+  addons.setConfig({ theme: themeOf(mode, store) });
+  // The config is the same when only the canvas changed
+  registry().sendCanvasColors();
   const target = document.querySelector(store.classTarget ?? 'body');
   if (target !== null) applyClasses(target, mode, store);
   api?.emit(DARK_MODE_EVENT_NAME, canvasMode(store) === 'dark');
@@ -48,6 +61,8 @@ export function updateMode(api: API | undefined, mode?: Mode): Mode {
 let lastParams = '';
 /** `parameters.darkMode.current` of the last story. */
 let projectMode: Mode | undefined;
+/** The preview uses the addon's hooks. */
+let hasHooks = false;
 
 /** A story's `parameters.darkMode`: saves its themes and classes, and its `current` on a first visit. */
 export function syncParameters(api: API | undefined, params: DarkModeParameters): void {
@@ -69,7 +84,16 @@ export function syncParameters(api: API | undefined, params: DarkModeParameters)
 
 function DarkModeTool(api: API): HTMLElement {
   const param = useParameter<unknown>('darkMode', {});
-  syncParameters(api, isRecord(param) ? param : {});
+  const params: DarkModeParameters = isRecord(param) ? param : {};
+  syncParameters(api, params);
+  if (hasHooks || params.stylePreview === true) {
+    const isDark = canvasMode() === 'dark';
+    return toolButton({
+      icon: isDark ? 'sun' : 'moon',
+      label: modeLabel(isDark, false),
+      onClick: () => chooseCanvas(api, isDark ? 'light' : 'dark'),
+    });
+  }
   const dark = currentMode() === 'dark';
   const title = t(dark ? 'Change theme to light mode' : 'Change theme to dark mode');
   return toolButton({
@@ -97,7 +121,7 @@ function choose(api: API, mode: Mode | undefined): void {
   apply(api, currentMode());
 }
 
-/** The canvas follows the UI, as in the original, unless the user picks a mode for it alone. */
+/** The canvas follows the UI until the user picks a mode for it alone. */
 function chooseCanvas(api: API, mode: Mode | undefined): void {
   const { canvas: _, ...store } = readStore();
   writeStore({ ...store, ...(mode === undefined ? {} : { canvas: mode }) });
@@ -113,11 +137,18 @@ addons.register(ADDON_ID, (api) => {
     },
     automatic: () => projectMode ?? currentMode({}),
     choose: (mode) => choose(api, mode),
+    canvas: () => {
+      const store = readStore();
+      const mode = canvasMode(store);
+      return { mode, theme: themeOf(mode, store) };
+    },
   };
   addThemeSetting(ADDON_ID, () => ({
     order: 50,
     label: t('Light or dark components'),
-    description: t('For stories that follow the dark mode addon. The catalog UI is not affected.'),
+    description: t(
+      'For docs pages, and stories that follow the dark mode addon. The catalog UI is not affected.',
+    ),
     options: [
       { value: '', title: t('Same as the catalog UI') },
       { value: 'light', title: t('Light') },
@@ -126,6 +157,11 @@ addons.register(ADDON_ID, (api) => {
     value: readStore().canvas ?? '',
     choose: (value) => chooseCanvas(api, isMode(value) ? value : undefined),
   }));
+  api.on(FOLLOWS_EVENT, () => {
+    if (hasHooks) return;
+    hasHooks = true;
+    api.refresh();
+  });
   const rerender = (): void => {
     apply(api, currentMode());
   };

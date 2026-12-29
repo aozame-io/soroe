@@ -13,7 +13,7 @@ import { currentLocale } from '../../i18n';
 import { readScroll, sendScroll, type ScrollPosition } from '../../scroll';
 import type { App } from '../app';
 import { applyViewport } from '../layout';
-import { lightShade, uiTheme } from '../settings/uiMode';
+import { docsColors, lightShade } from '../settings/uiMode';
 import { type CompareView, diffArgs, state, store } from '../state';
 import { waitsToRun } from '../toolbar/autoplay';
 import { canvas, compareBar, compareLayer, iframe, toolbar } from '../ui';
@@ -151,7 +151,7 @@ function tell(next: Pick<Shown, 'id' | 'src'>): boolean {
   if (shown === undefined || next.id === undefined || !win || frame !== listening) return false;
   const now = { args: diffArgs(), globals: { ...state.globals }, held: holds() };
   const locale = currentLocale();
-  const ui = { locale, colorMode: uiTheme().mode, colorShade: lightShade() };
+  const ui = { locale, colorMode: docsColors().mode, colorShade: lightShade() };
   messagesFor(shown, next.id, now, ui).forEach((msg) => {
     send(win, msg);
   });

@@ -109,8 +109,8 @@ _0.1.0-alpha.3 より後に追加_
   [背景ツール](../essentials/backgrounds.md)、`theme` で決めた色があれば、そちらを優先します。
 - **コンポーネントのテーマ**: `globalTypes` にある `theme` のツールバーメニューの項目か、
   [themes アドオン](../essentials/themes.md)のテーマ。選び方や優先順位は、上のコンポーネントの言語と同じです。
-- **コンポーネントのライト / ダーク**: [dark-mode アドオン](../addons/bundled/dark-mode.md)があるとき、ストーリーだけの
-  モードを選べます。
+- **コンポーネントのライト / ダーク**: [dark-mode アドオン](../addons/bundled/dark-mode.md)があるとき、ストーリーとドキュメントページだけの
+  モードを選べます。アドオンがツールバーに出すボタンでも切り替えられます。
 
 **Storybook との違い**: Storybook にこのページはありません。
 
@@ -134,4 +134,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: ccb9dbed458e -->
+<!-- translated from: 465c58f65558 -->
