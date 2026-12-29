@@ -1,9 +1,16 @@
 /** 撮る画面の書体（scripts/screenshots/fontText.ts）が、受け持つ字と調べる字を間違えない */
 import { describe, expect, test } from 'bun:test';
 
-import { others, withoutLatin, writtenIn } from '../../scripts/screenshots/fontText';
+import {
+  extraSpaces,
+  firstFamily,
+  others,
+  symbols,
+  withoutLatin,
+  writtenIn,
+} from '../../scripts/screenshots/fontText';
 
-const text = (nodeValue: string) => ({ nodeId: 0, nodeType: 3, nodeValue });
+const text = (nodeValue: string, nodeId: number) => ({ nodeId, nodeType: 3, nodeValue });
 const element = (nodeId: number, inside: object = {}) => ({
   nodeId,
   nodeType: 1,
@@ -23,19 +30,20 @@ describe('withoutLatin', () => {
 });
 
 describe('writtenIn', () => {
-  test('日本語・中国語・アラビア語を直に書いた要素だけを、枠と shadow root の中まで探す', () => {
+  test('文字を、書いた要素と一緒に、枠と shadow root の中まで探す。記号だけの文字は除く', () => {
     const page = element(1, {
       children: [
-        element(2, { children: [text('Button')] }),
-        element(3, { children: [text('保存 '), element(4, { children: [text('Save')] })] }),
-        element(5, { shadowRoots: [element(6, { children: [text('مرحبا')] })] }),
-        element(7, { contentDocument: element(8, { children: [text('组件')] }) }),
+        element(2, { children: [text('Button', 20)] }),
+        element(3, { children: [text('保存 ', 30), element(4, { children: [text('→', 40)] })] }),
+        element(5, { shadowRoots: [element(6, { children: [text('مرحبا', 60)] })] }),
+        element(7, { contentDocument: element(8, { children: [text('组件', 80)] }) }),
       ],
     });
     expect(writtenIn(page)).toEqual([
-      { nodeId: 3, text: '保存 ', all: '保存 Save' },
-      { nodeId: 6, text: 'مرحبا', all: 'مرحبا' },
-      { nodeId: 8, text: '组件', all: '组件' },
+      { nodeId: 20, parentId: 2, text: 'Button' },
+      { nodeId: 30, parentId: 3, text: '保存 ' },
+      { nodeId: 60, parentId: 6, text: 'مرحبا' },
+      { nodeId: 80, parentId: 8, text: '组件' },
     ]);
   });
 });
@@ -44,4 +52,18 @@ test('others は、端末の書体で出てもよい字（英字・記号・続�
   expect(others('保存する')).toBe(0);
   expect(others('カート: 1 点')).toBe(5);
   expect(others('Soroe  を\n 使う')).toBe(7);
+});
+
+test('symbols は、英数字も除いて数える', () => {
+  expect(symbols('Soroe 2')).toBe(1);
+  expect(symbols('↑ +28% café')).toBe(5);
+});
+
+test('firstFamily は、並びの先頭の書体を引用符なしで返す', () => {
+  expect(firstFamily('"Soroe Sans", -apple-system, sans-serif')).toBe('Soroe Sans');
+  expect(firstFamily('system-ui')).toBe('system-ui');
+});
+
+test('extraSpaces は、まとめた空白の残りを数える', () => {
+  expect(extraSpaces('a  b\n\n c')).toBe(3);
 });
