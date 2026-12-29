@@ -40,9 +40,23 @@ Added:
   size work as before
 - Addons can add their own results to the search: [`experimental_searchFiles`](./addons/writing-presets.md#adding-files-for-the-search)
   in a preset makes the files, and [`experimental_setSearchSource`](./addons/addons-api.md#search) shows what is found with them
+- [Compare mode](./sharing/compare.md#docs-pages) shows the docs page of a component before and after, too, with the slider, side by side
+  and as a difference. In a catalog built with `--review`, **Changed lines** shows what changed in the description, the props and the code
+  of the stories
+- [The icon of the browser tab](./configure/images-and-assets.md#the-browser-tabs-icon) is the project's: `favicon.svg` or `favicon.ico`
+  in a static folder such as `public/`, as in Storybook, or the new setting `favicon`. Without them, a square `brandImage` is used
+- `@soroe/soroe/ui` has the parts of Soroe's own screens for [the panels and pages of addons](./addons/addons-api.md#building-ui): buttons,
+  fields, badges and more
+- [`parameters.docs.translate`](./writing-docs/autodocs.md#in-more-than-one-language) also gets the categories of args (`category`)
+- The documentation site: **Copy page** copies a page as Markdown for an AI assistant, the Japanese and Chinese pages have Markdown and an
+  `llms.txt` of their own, and the search also finds pages that are near in meaning
 
 Changed:
 
+- Text, icons and buttons of the catalog are larger: normal text has 16 pixels instead of 14, and the smallest text 14 instead of 12.
+  [`fontSize` and `controlHeight`](./configure/theming.md#sizes) of the theme change them; a theme that sets them keeps its values
+- The mark at the top of the sidebar is the same picture as Soroe's icon in the browser tab, white on purple in every theme. A catalog
+  with its own `brandImage` keeps it
 - `soroe init` writes a [`storySort`](./configure/sidebar-and-urls.md#order) in the config: a welcome page and guides first, then
   components, then pages. Configs that exist stay as they are
 - [Search](./get-started/browse-stories.md#search-in-docs-and-descriptions) opens in a window of its own, with `⌘ K` / `Ctrl K` or the
@@ -82,6 +96,9 @@ Fixed:
 - A canvas flashed pale blue for a moment, most visibly in the dark, just before its first story appeared. While a
   story loads, the canvas no longer turns bluish gray and then white either: stories with `layout: 'fullscreen'` are waited for on white,
   and stories that you opened before on their own background color
+- Props typed from a constant, such as `(typeof SIZES)[number]` or `keyof typeof tones`, had a text field in
+  [Controls](./essentials/controls.md#inferred-controls) instead of their choices
+- The tabs of the props table on docs pages did not follow the arrow keys
 
 ## 0.1.0-beta.2
 
