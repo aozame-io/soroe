@@ -1,4 +1,4 @@
-/** デモの画面に足す絵。題、字幕の帯、直した行、押す所の枠と波紋、言語の切り替え。 */
+/** デモの画面に足す絵。題、字幕の帯、押す所の枠と波紋、言語の切り替え。 */
 import type { Locator, Page } from '@playwright/test';
 
 import { LOCALES, type Locale } from '../screenshots/ui';
@@ -63,13 +63,6 @@ export async function addBand(page: Page, locale: Locale): Promise<void> {
         font: 700 35px/1.35 system-ui, "Hiragino Sans", "Noto Sans CJK JP", sans-serif; text-align: center;
         text-wrap: balance; word-break: auto-phrase; pointer-events: none;
       }
-      #demo-code {
-        position: fixed; inset: auto 32px ${String(band + 24)}px auto; z-index: 2147483645; padding: 18px 26px;
-        border-radius: 10px; background: #17171c; color: #a9a9b8; box-shadow: 0 8px 30px #0004;
-        font: 22px/1.7 ui-monospace, Menlo, monospace; white-space: pre; pointer-events: none;
-      }
-      #demo-code :nth-child(2) { color: #ff9b9b; }
-      #demo-code :nth-child(3) { color: #8fe3a5; }
       #demo-frame {
         position: fixed; z-index: 2147483644; box-sizing: border-box; border: 5px solid #ff5a1f; border-radius: 12px;
         box-shadow: 0 0 0 3px #fff, 0 0 24px 6px #ff5a1f66; pointer-events: none;
@@ -143,31 +136,6 @@ export async function frameTarget(page: Page, target: Locator): Promise<void> {
   );
 }
 
-/** 直すファイルの名前と、前後の行を、字幕の上に出す。前に出したものとは入れ替える */
-export async function showCode(
-  page: Page,
-  file: string,
-  before: string,
-  after: string,
-): Promise<void> {
-  await page.evaluate(
-    ([name, removed, added]) => {
-      document.querySelector('#demo-code')?.remove();
-      const card = document.createElement('div');
-      card.id = 'demo-code';
-      card.append(
-        ...[name, `− ${removed ?? ''}`, `+ ${added ?? ''}`].map((text) => {
-          const line = document.createElement('div');
-          line.textContent = text ?? '';
-          return line;
-        }),
-      );
-      document.body.append(card);
-    },
-    [file, before, after],
-  );
-}
-
 /** 章の題を、だれの話かと一緒に、画面いっぱいに出す。返すのは消す関数 */
 export async function showTitle(
   page: Page,
@@ -182,6 +150,9 @@ export async function showTitle(
       under.textContent = small ?? '';
       card.append(under, big ?? '');
       document.body.append(card);
+      // 題が画面いっぱいに出たので、幕はもう要らない（coverPage）
+      const uncover: unknown = Reflect.get(globalThis, 'demoUncover');
+      if (typeof uncover === 'function') Reflect.apply(uncover, undefined, []);
     },
     [title, who],
   );
@@ -193,18 +164,49 @@ export async function showTitle(
   };
 }
 
+/** 題と幕の地の色。章の間は、画面がずっとこの色になる */
+export const DARK = '#17171c';
+
+/**
+ * ブラウザーの中で動く。ページを読み込み始めたときから、画面を幕で覆う。題（`showTitle`）が出たら外れる。
+ * 覆わないと、章が変わるたびに、描きかけのカタログが一瞬見える。
+ * 幕の下で、始める前に開いておくタブを押すので、クリックは通す。
+ */
+export function coverPage(color: string): void {
+  if (globalThis.top !== globalThis.self) return;
+  const sheet = new CSSStyleSheet();
+  // oxlint-disable-next-line node/no-sync -- ブラウザーの CSS の関数。最初の描画より前に当てる
+  sheet.replaceSync(
+    `html::after { content: ""; position: fixed; inset: 0; z-index: 2147483647; background: ${color}; pointer-events: none; }`,
+  );
+  document.adoptedStyleSheets.push(sheet);
+  Reflect.set(globalThis, 'demoUncover', () => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((other) => other !== sheet);
+  });
+}
+
+/** 章の終わりに、画面を暗くする。次の題まで、この色のまま続く */
+export async function fadeOut(page: Page): Promise<void> {
+  await page.evaluate(async (color) => {
+    const cover = document.createElement('div');
+    cover.style.cssText = `position:fixed;inset:0;z-index:2147483647;background:${color}`;
+    document.body.append(cover);
+    await cover.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }).finished;
+  }, DARK);
+}
+
 /** 言語の切り替えの表示。どの言語の画面でも読めるように、その言語で書く */
 const NAMES: Record<Locale, string> = { ja: '日本語', en: 'English', zh: '中文' };
 
-/** 言語の切り替えを、字幕の帯の右端に出す（人が見るときだけ）。選ぶと `choose` を呼ぶ */
-export async function addLocalePicker(
-  page: Page,
-  current: Locale,
-  choose: (locale: Locale) => void,
-): Promise<void> {
+/** 言語の切り替えで選ばれた言語を受け取る。1 つの窓で 1 度だけ呼ぶ */
+export async function onLocaleChosen(page: Page, choose: (locale: Locale) => void): Promise<void> {
   await page.exposeFunction('demoChooseLocale', (value: string) => {
-    if (isLocale(value) && value !== current) choose(value);
+    if (isLocale(value)) choose(value);
   });
+}
+
+/** 言語の切り替えを、字幕の帯の右端に出す（人が見るときだけ）。選ぶと `onLocaleChosen` に渡る */
+export async function addLocalePicker(page: Page, current: Locale): Promise<void> {
   await page.evaluate(
     ([names, selected]) => {
       const picker = document.createElement('div');

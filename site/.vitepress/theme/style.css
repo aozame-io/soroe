@@ -25,13 +25,31 @@
 }
 
 .soroe-shot {
-  position: relative;
-  display: block;
   max-width: 1152px;
   margin: 0 24px 56px;
 }
 
-.soroe-shot img {
+.soroe-shot-play {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.soroe-shot-play:focus-visible {
+  outline: 3px solid var(--vp-c-brand-2);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.soroe-shot video {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: #17171c;
+}
+
+.soroe-shot img,
+.soroe-shot video {
   width: 100%;
   height: auto;
   border: 1px solid var(--vp-c-divider);
@@ -48,6 +66,22 @@
   color: #fff;
   background: #5b5bd6;
   border-radius: 20px;
+}
+
+.soroe-shot-label::before {
+  margin-right: 8px;
+  content: "▶" / "";
+}
+
+.soroe-shot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: center;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
 }
 
 .dark .soroe-shot-light,
