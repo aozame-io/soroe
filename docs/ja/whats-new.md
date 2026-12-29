@@ -31,6 +31,24 @@ npm view @soroe/soroe dist-tags
 - [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)のリスト表示。1 行に 1 つずつ、名前と
   グループが並びます。コンポーネントを描画しないので、大きなカタログでも軽く動きます
 
+次の不具合を直しました。
+
+- [Angular](./get-started/frameworks/angular.md) のプロジェクトで、型を値と同じ書き方でインポートするコンポーネントや、パッケージの型を
+  エクスポートするファイルがあると、`soroe build` が止まっていた。コンストラクターで注入するサービスは、デコレーターのメタデータが
+  なくても動くようになった
+- Angular で、[`angular.json` の設定](./get-started/frameworks/angular.md#workspace-settings)を最初のアプリケーションから読んでいた。
+  いまは Storybook のあるプロジェクトから読み、`polyfills` に書いたファイルも読み込む
+- `.stories.ts` に `<T>(value: T) => value` のようなジェネリックのアロー関数があると、「Unexpected const」でビルドが止まっていた
+- 1.68 より前の Sass で、パッケージのスタイルシートを読み込むと失敗していた
+- Sass と Less の `url()` で、パッケージのファイル（`~pkg/a.woff2`）と、`url()` を書いたパーシャルの隣のファイルが見つからなかった
+- preview ファイルに `export const tags = ['autodocs']` と書いても、ドキュメントページが作られなかった
+- ストーリーファイルからエクスポートしたクラスと enum が、ストーリーとして並んでいた
+- `soroe dev` で、最初のページのファイルをまとめるのに 10 秒より長くかかると接続が切れ、キャンバスが空のままになっていた
+- `parameters.fileName` に、Storybook と同じようにストーリーファイルのパスが入っていなかった
+- Angular で、公開用のカタログに開発用の検査（`ngDevMode`）が残っていた。`moduleMetadata` で `RouterModule.forRoot()` を読み込むものなど、
+  Storybook では表示できるストーリーの一部が止まっていた
+- Angular で、ルーターが最初のページを表示する前に `play` が始まることがあった
+
 ## 0.1.0-beta.2 {#010-beta2}
 
 0.1.0-beta.1 から、次の動作が変わりました。
@@ -587,4 +605,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 3a4abcc32658 -->
+<!-- translated from: f9feac5f9bae -->

@@ -12,7 +12,7 @@ import { log } from '../log';
 import { type CompiledCss, readStyle, type StyleSource } from './languages';
 import { compileLess } from './less';
 import { findPostcssConfig, loadPostcssConfig, type PostcssConfig } from './postcssConfig';
-import { findCss, rebaseUrls } from './resolve';
+import { findCss, findUrls, rebaseUrls } from './resolve';
 import { compileSass } from './sass';
 import { styleSettings } from './settings';
 import { compileStylus } from './stylus';
@@ -117,6 +117,9 @@ async function runPostcss(
   return { css: result.css, files: [...inlined, ...files], dirs };
 }
 
+const found = (css: string, file: string, files: readonly string[]): string =>
+  css.includes('url(') ? findUrls(css, dirname(file), files) : css;
+
 /** The CSS of a stylesheet, or of a component's `<style>`, in the project at `root`. */
 export async function compileSource(written: StyleSource, root: string): Promise<Style> {
   const early = await styleSettings(root).transform?.(written);
@@ -126,11 +129,12 @@ export async function compileSource(written: StyleSource, root: string): Promise
   // Made from the class names in the sources (Tailwind): a new file counts too
   const dirs = early?.readsSources === true ? [{ dir: root, glob: SOURCES }] : [];
   const config = await postcssConfig(root);
-  if (config === undefined) return { css: plain.css, files, dirs };
+  if (config === undefined) return { css: found(plain.css, source.file, files), files, dirs };
   const style = await runPostcss(plain.css, source.file, root, config);
+  const all = [...new Set([...files, ...style.files])];
   return {
-    css: style.css,
-    files: [...new Set([...files, ...style.files])],
+    css: found(style.css, source.file, all),
+    files: all,
     dirs: [...dirs, ...style.dirs],
   };
 }

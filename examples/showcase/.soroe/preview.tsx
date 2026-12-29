@@ -14,21 +14,7 @@ const preview = definePreview({
   loaders: [mswLoader()],
   initialGlobals: {
     locale: 'en',
-    density: 'comfortable',
     locales: { en: 'English', ja: '日本語', 'zh-CN': '简体中文', ar: 'العربية' },
-  },
-  // A menu of this project's own
-  globalTypes: {
-    density: {
-      description: 'Room between the rows',
-      toolbar: {
-        title: 'Density',
-        items: [
-          { value: 'comfortable', title: 'Comfortable' },
-          { value: 'compact', title: 'Compact' },
-        ],
-      },
-    },
   },
   parameters: {
     layout: 'centered',
@@ -58,8 +44,8 @@ const preview = definePreview({
     },
   },
   decorators: [
-    (Story, { globals: { density } }) => (
-      <div className="app" data-density={String(density)}>
+    (Story) => (
+      <div className="app">
         <Story />
       </div>
     ),

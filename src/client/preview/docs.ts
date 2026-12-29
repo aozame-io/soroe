@@ -113,7 +113,7 @@ export function prepareDocsStory(o: DocsPage, s: IndexEntry): PreparedStory {
     csfMeta(o.mod),
     o.preview,
     o.entry.title,
-    rendererOptions(o.renderer),
+    { ...rendererOptions(o.renderer), fileName: s.importPath },
   );
   const translate = translator(prepared.parameters, o.globals);
   return {

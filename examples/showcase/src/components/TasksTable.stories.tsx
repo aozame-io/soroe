@@ -18,7 +18,6 @@ const meta = {
         'Still with M: point at one cell, hold Alt and move to another. You see the gap between them.',
         'Press I and hover again: fonts, colors and contrast.',
         'Toolbar: outline every element of the table.',
-        'Density menu: a menu this project adds to the toolbar itself.',
       ],
       docs: 'essentials/measure-and-outline',
     },
@@ -29,5 +28,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-export const Compact: Story = { globals: { density: 'compact' } };
 export const Empty: Story = { args: { tasks: [] } };
