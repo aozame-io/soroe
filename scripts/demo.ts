@@ -12,11 +12,18 @@
  *
  * 使い方: bun scripts/demo.ts [--record | --guide] [--locale ja|en|zh] [--speed 0.7] [--voice mio|yamato|none] [--list] [章か人の名前...]
  */
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import {
+  showPointer,
+  startRecording,
+  toWav,
+  type Recording,
+  type Sound,
+} from '@aozame/dev-tools/film';
 import { chromium, type Browser, type CDPSession, type Page } from '@playwright/test';
 
 import { CHAPTERS, PEOPLE, type Chapter } from './demo/chapters';
@@ -30,16 +37,15 @@ import {
   isLocale,
   onLocaleChosen,
   playSound,
+  setBlankColor,
   showTitle,
 } from './demo/overlay';
-import { createStage, type Spoken } from './demo/stage';
-import { isVoice, loadVoice } from './demo/voice';
+import { createStage } from './demo/stage';
+import { isVoice, loadDemoVoice } from './demo/voice';
 import { buildReviewedShowcase } from './reviewedShowcase';
 import { startDevShowcase } from './screenshots/devShowcase';
-import { ffmpeg, startFilm, type Film } from './screenshots/film';
-import { drawPointer } from './screenshots/hand';
+import { findFfmpeg } from './screenshots/film';
 import { serveFolder } from './screenshots/serveFolder';
-import { secondsOf, toWav } from './screenshots/sound';
 import { createUi, LOCALES, saveData, waitForPreview, type Locale } from './screenshots/ui';
 import { injectWebFonts } from './screenshots/webFonts';
 
@@ -127,15 +133,6 @@ type Screen = {
   picked: () => Locale | undefined;
 };
 
-/** ページがまだ描かれていない間の色。`undefined` で元の白に戻す */
-async function setBlankColor(session: CDPSession, color?: string): Promise<void> {
-  const part = (at: number): number => Number.parseInt((color ?? '').slice(at, at + 2), 16);
-  await session.send(
-    'Emulation.setDefaultBackgroundColorOverride',
-    color === undefined ? {} : { color: { r: part(1), g: part(3), b: part(5), a: 1 } },
-  );
-}
-
 async function openScreen(browser: Browser, language: Locale): Promise<Screen> {
   const context = await browser.newContext({
     viewport: SIZE,
@@ -145,7 +142,7 @@ async function openScreen(browser: Browser, language: Locale): Promise<Screen> {
   await context.addInitScript(saveData);
   await injectWebFonts(context, language);
   await context.addInitScript(coverPage, DARK);
-  await context.addInitScript(drawPointer, 42);
+  await showPointer(context, 42);
   await context.addInitScript(drawClicks);
   await context.addInitScript(declineTranslation);
   const page = await context.newPage();
@@ -176,18 +173,11 @@ async function forget({ page, session }: Screen, url: string): Promise<void> {
 async function play(screen: Screen, { url }: Catalog, chapter: Chapter): Promise<void> {
   const { page, language } = screen;
   const ui = createUi(page, language);
-  let film: Film | undefined;
-  /** 文を読み上げる。動画には音を入れ、窓ではその場で鳴らす */
-  const speak = async (words: string): Promise<Spoken | undefined> => {
-    if (read === undefined || language !== 'ja') return undefined;
-    const { sound, cues } = read(words);
+  let film: Recording | undefined;
+  /** 動画には音を入れ、窓ではその場で鳴らす */
+  const hear = async (sound: Sound): Promise<void> => {
     if (film === undefined) await playSound(page, toWav(sound));
     else film.play(sound);
-    const began = Date.now();
-    return {
-      cues: cues.map((at) => began + at * 1000),
-      ends: began + secondsOf(sound) * 1000,
-    };
   };
   try {
     await page.goto(`${url}/?${chapter.query}`);
@@ -205,7 +195,13 @@ async function play(screen: Screen, { url }: Catalog, chapter: Chapter): Promise
       }
       await ui.openPanel(chapter.panel);
     }
-    const stage = await createStage({ ui, start: CENTER, speed, speak });
+    const stage = await createStage({
+      ui,
+      start: CENTER,
+      speed,
+      voice: language === 'ja' ? read : undefined,
+      play: hear,
+    });
     const { title: heading, opening, who } = chapter;
     const over = opening?.over ?? PEOPLE[who];
     const hideTitle = await showTitle(page, heading[language], over[language]);
@@ -214,14 +210,16 @@ async function play(screen: Screen, { url }: Catalog, chapter: Chapter): Promise
     if (!record) await addLocalePicker(page, language);
     await ui.settle();
     await page.mouse.move(CENTER.x, CENTER.y);
-    film = record ? await startFilm(page) : undefined;
-    const title = await speak(opening?.words ?? heading[language]);
-    await page.waitForTimeout(Math.max(TITLE_TIME / speed, (title?.ends ?? 0) - Date.now()));
+    film = program === undefined ? undefined : await startRecording(page, { ffmpeg: program });
+    const title = language === 'ja' ? read?.(opening?.words ?? heading[language]) : undefined;
+    if (title !== undefined) await hear(title.sound);
+    const { samples, rate } = title?.sound ?? { samples: [], rate: 1 };
+    await page.waitForTimeout(Math.max(TITLE_TIME / speed, (samples.length / rate) * 1000));
     await hideTitle();
     await chapter.act(stage);
     await stage.quiet();
     const file = join(out, `${chapter.name}.mp4`);
-    await film?.save(file, guide);
+    await film?.save(file, guide ? { width: 1280, crf: 31, audio: '64k' } : {});
     console.log(film === undefined ? `✓ ${chapter.title[language]}` : file);
   } catch (error) {
     // 言語を選ぶと窓を閉じるので、動かしている途中の操作が落ちる
@@ -234,14 +232,12 @@ async function play(screen: Screen, { url }: Catalog, chapter: Chapter): Promise
   }
 }
 
-if (record) {
-  // 撮り終わってから気づかないように、先に確かめる
-  await ffmpeg();
-  await mkdir(out, { recursive: true });
-}
+/** 撮り終わってから気づかないように、先に確かめる */
+const program = record ? await findFfmpeg() : undefined;
 const chrome = process.env['BUN_CHROME_PATH'];
 /** 日本語の章で使う声。窓では途中で日本語が選べるので、いつも用意する */
-const read = voice === 'none' || (record && locale !== 'ja') ? undefined : await loadVoice(voice);
+const read =
+  voice === 'none' || (record && locale !== 'ja') ? undefined : await loadDemoVoice(voice);
 const browser = await chromium.launch({
   headless: record,
   // 窓を押さなくても、読み上げが鳴るようにする

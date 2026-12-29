@@ -1,5 +1,12 @@
 /** デモの舞台。台本（chapters/）に渡す道具をまとめる。画面に足す絵は overlay.ts。 */
-import { createHand, type Hand } from '../screenshots/hand';
+import {
+  createHand,
+  createNarrator,
+  type Hand,
+  type Sound,
+  type Voice,
+} from '@aozame/dev-tools/film';
+
 import type { Locale, Ui } from '../screenshots/ui';
 import { checkFonts } from '../screenshots/webFonts';
 import { revealRow, showCard, type Card } from './card';
@@ -28,47 +35,34 @@ export type Stage = Ui &
 /** 1 文字を読むのにかかる時間（ミリ秒）。日本語と中国語は 1 文字の中身が多い */
 const PER_LETTER: Record<Locale, number> = { en: 45, ja: 110, zh: 130 };
 const SHORTEST = 1400;
-/** 読み上げが終わってから、次に動くまでの間（ミリ秒） */
-const BREATH = 350;
-
-/** 言葉より、これだけ遅れて操作したら知らせる（ミリ秒）。台本の `|` が早すぎる */
-const LATE = 300;
-
-/** 話している文の、`|` を読む時刻と、読み終わる時刻（`Date.now()` の値） */
-export type Spoken = { cues: number[]; ends: number };
 
 export type StageOptions = {
   ui: Ui;
   /** マウスを置いておく所 */
   start: { x: number; y: number };
   speed: number;
-  /** 文を読み上げ始める。声が無ければ undefined を返す */
-  speak: (words: string) => Promise<Spoken | undefined>;
+  /** 読み上げる声。無ければ、読むのにかかる時間だけ字幕を見せる */
+  voice: Voice | undefined;
+  /** 声を鳴らし始める */
+  play: (sound: Sound) => unknown;
 };
 
-export async function createStage({ ui, start, speed, speak }: StageOptions): Promise<Stage> {
+export async function createStage({ ui, start, speed, voice, play }: StageOptions): Promise<Stage> {
   const { page, locale } = ui;
   await addBand(page, locale);
-  /** いま話している文 */
-  let talk: Spoken & { words: string } = { cues: [], ends: 0, words: '' };
-  const until = (time: number): Promise<void> =>
-    page.waitForTimeout(Math.max(0, time - Date.now()));
-  const next = (): number | undefined => talk.cues.shift();
-  const done = (due: number): void => {
-    const late = Date.now() - due;
-    if (late > LATE) console.warn(`操作が言葉より ${String(late)} ミリ秒遅い: ${talk.words}`);
-  };
-  /** 言葉に合わせる所ならそこまで、そうでなければ `otherwise` だけ待つ */
-  const beat = async (otherwise: number): Promise<void> => {
-    const due = next();
-    if (due === undefined) await page.waitForTimeout(otherwise / speed);
-    else {
-      await until(due);
-      done(due);
-    }
-  };
-  const quiet = (): Promise<void> => until(talk.ends);
-  const hand = createHand(page, start, speed, { next, done });
+  const narrator = createNarrator({
+    page,
+    ...(voice === undefined ? {} : { voice }),
+    play,
+    check: checkFonts,
+    show: (words) =>
+      page.locator('#demo-caption').evaluate((caption, shown) => {
+        caption.textContent = shown;
+      }, words),
+    reading: (words) => Math.max(SHORTEST, words.length * PER_LETTER[locale]) / speed,
+  });
+  const { quiet, beat } = narrator;
+  const hand = createHand(page, { start, speed, beat });
   return {
     ...ui,
     ...hand,
@@ -88,27 +82,18 @@ export async function createStage({ ui, start, speed, speak }: StageOptions): Pr
       await hand.click(tab);
     },
     async say(text) {
-      await quiet();
-      const words = text[locale].replaceAll('|', '');
-      await page.locator('#demo-caption').evaluate((caption, shown) => {
-        caption.textContent = shown;
-      }, words);
-      await checkFonts(page);
-      const reading = Math.max(SHORTEST, words.length * PER_LETTER[locale]) / speed;
-      const spoken = await speak(text[locale]);
-      if (spoken === undefined) {
-        await page.waitForTimeout(reading);
-        return;
-      }
-      talk = { cues: spoken.cues, ends: spoken.ends + BREATH, words };
-      if (talk.cues.length === 0) await quiet();
+      await narrator.say(text[locale]);
     },
     async card(card) {
       await quiet();
       await showCard(page, card, locale);
     },
     async reveal() {
-      await beat(0);
+      const due = beat.next();
+      if (due !== undefined) {
+        await page.waitForTimeout(Math.max(0, due - Date.now()));
+        beat.done(due);
+      }
       await revealRow(page);
     },
   };

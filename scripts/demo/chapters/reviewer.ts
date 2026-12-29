@@ -20,13 +20,13 @@ export const REVIEWER: Chapter[] = [
       const mode = button('Compare mode');
       await say({
         en: 'To see what changed, there is a compare mode button at the top left.',
-        ja: '変わった所を見る|「比較モード」のボタンが、|左上にあります。',
+        ja: '変わった所を見る|「比較モード」のボタンが、左上にあります。',
         zh: '要查看有变化的地方，左上角有“比较模式”按钮。',
       });
       await moveTo(mode);
       await say({
         en: 'Click it, and the first change opens, before and after.',
-        ja: 'これを押すと、|最初に変わった部品が、|変更前と変更後を重ねて開きます。',
+        ja: 'これを押すと、|最初に変わった部品が、変更前と変更後を重ねて開きます。',
         zh: '点击后，会打开第一个有变化的组件，并对比变更前后。',
       });
       await click(mode);
