@@ -1,3 +1,4 @@
+import { ButtonLink, Card } from '@najimu/ui/react';
 import { useTranslation } from 'react-i18next';
 
 export type PromoBannerProps = {
@@ -29,7 +30,12 @@ export function PromoBanner({
 }: PromoBannerProps) {
   const { t, i18n } = useTranslation();
   return (
-    <section className="promo" style={{ backgroundColor, textAlign: align }} aria-label={title}>
+    <Card
+      role="region"
+      className="promo"
+      style={{ backgroundColor, textAlign: align }}
+      aria-label={title}
+    >
       <p className="promo__audience">{audience.join(' · ')}</p>
       <h2 className="promo__title">{title}</h2>
       <p className="promo__discount">{t('percentOff', { discount })}</p>
@@ -43,9 +49,9 @@ export function PromoBanner({
           })}
         </p>
       ) : null}
-      <a className="promo__action" href={action.href}>
+      <ButtonLink className="promo__action" size="l" href={action.href}>
         {action.label}
-      </a>
-    </section>
+      </ButtonLink>
+    </Card>
   );
 }

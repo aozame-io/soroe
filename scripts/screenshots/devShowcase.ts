@@ -18,7 +18,7 @@ import { dropRefs } from './dropRefs';
  * コメントだけの変更には印が付かないので、見た目に出ない属性を足す
  */
 const EDITED = 'src/components/StatCard.tsx';
-const EDIT = { from: '<div className="stat">', to: '<div className="stat" data-stat>' };
+const EDIT = { from: '<Card className="stat">', to: '<Card className="stat" data-stat>' };
 /** コミットの後で足すファイル。サイドバーでは「新規」の印が付く */
 const ADDED = 'src/components/QuantityPicker.stories.tsx';
 

@@ -20,10 +20,7 @@
   --page: var(--najimu-bg);
   --text: var(--najimu-text);
   --muted: var(--najimu-text-muted);
-  --line: var(--najimu-border);
   --surface: var(--najimu-surface);
-  --accent: var(--najimu-accent-text);
-  --bad: var(--najimu-danger);
 }
 
 .app h1,
@@ -330,10 +327,6 @@
   margin-block-start: 16px;
 }
 
-.notice {
-  color: var(--bad);
-}
-
 /* The projects */
 
 .promo {
@@ -341,7 +334,6 @@
   width: min(560px, 85vw);
   padding: 28px;
   color: #fff;
-  border-radius: var(--najimu-radius-m);
 }
 
 .promo .promo__title {
@@ -356,14 +348,8 @@
 }
 
 .promo__action {
-  display: inline-block;
-  padding: 8px 14px;
-  margin-top: 20px;
-  font-weight: 600;
-  color: #1b1f29;
-  text-decoration: none;
-  background: #fff;
-  border-radius: var(--najimu-radius-s);
+  margin-block-start: 20px;
+  color: var(--najimu-text);
 }
 
 .cover {
@@ -379,43 +365,34 @@
   stroke-linejoin: round;
 }
 
-.card {
-  display: grid;
-  grid-template-rows: auto auto auto 1fr;
-  min-width: 0;
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.card:only-child {
-  width: 250px;
+.project:only-child {
+  width: 280px;
 }
 
-.card__picture {
-  padding: 16px;
-  background: var(--surface);
-  border-radius: var(--najimu-radius-m);
+.projects__grid .project {
+  width: auto;
 }
 
-.card h2 {
-  margin-block-start: 12px;
-  font-size: 16px;
+/* As high as the others in its row, with the button at the bottom */
+.projects__grid .project > :last-child {
+  margin-block-start: auto;
 }
 
-.card .card__notes {
-  margin-block-end: 10px;
-  color: var(--muted);
-}
-
-.card__foot {
+.project__foot {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  align-self: end;
   justify-content: space-between;
 }
 
-.card__foot strong {
-  font-size: 16px;
+.project__foot strong {
   font-variant-numeric: tabular-nums;
 }
 
@@ -456,10 +433,6 @@
   padding: 0 24px 48px;
 }
 
-.projects__grid .card {
-  width: auto;
-}
-
 @media (width >= 640px) {
   .projects__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -470,57 +443,13 @@
 
 .wizard {
   box-sizing: border-box;
-  display: grid;
-  gap: 16px;
-  width: min(420px, 85vw);
+  width: min(470px, 85vw);
   padding: 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--najimu-radius-m);
-}
-
-.wizard ol {
-  display: flex;
-  gap: 8px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.wizard ol li {
-  flex: 1;
-  padding-top: 8px;
-  font-size: 13px;
-  color: var(--muted);
-  border-top: 3px solid var(--line);
-}
-
-.wizard ol li[aria-current="step"] {
-  font-weight: 600;
-  color: var(--text);
-  border-color: var(--najimu-accent);
-}
-
-.field {
-  display: grid;
-  gap: 6px;
-  font-weight: 600;
-}
-
-.field input {
-  padding: 8px 10px;
-  font: inherit;
-  font-weight: 400;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--muted);
-  border-radius: var(--najimu-radius-s);
 }
 
 /* One task */
 
-.task__id,
-.task__facts dt {
+.task__id {
   color: var(--muted);
 }
 
@@ -529,36 +458,6 @@
   flex-wrap: wrap;
   gap: 4px 12px;
   align-items: center;
-}
-
-.task__tabs {
-  display: flex;
-  gap: 16px;
-  border-block-end: 1px solid var(--line);
-}
-
-.task__tab {
-  padding-block-end: 8px;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.task__tab[aria-current="page"] {
-  margin-block-end: -1px;
-  font-weight: 600;
-  color: var(--text);
-  border-block-end: 2px solid var(--najimu-accent);
-}
-
-.task__facts {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-}
-
-.task__facts dd {
-  margin: 0;
-  font-weight: 600;
 }
 
 .hint {
@@ -576,17 +475,7 @@
 /* Quantity and timer */
 
 .quantity {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.quantity output {
-  min-width: 3ch;
-  font-size: 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+  width: 140px;
 }
 
 .timer {
@@ -596,11 +485,9 @@
 }
 
 .timer__ring {
-  width: 96px;
-  height: 96px;
-  border: 8px solid var(--line);
-  border-block-start-color: var(--najimu-accent);
-  border-radius: 50%;
+  --najimu-control-l: 48px;
+
+  display: grid;
 }
 
 .timer__ring--running {
@@ -620,8 +507,8 @@
 
 @media (prefers-contrast: more) {
   .timer__ring {
-    border-color: var(--muted);
-    border-block-start-color: var(--text);
+    --najimu-track: var(--muted);
+    --najimu-accent-mark: var(--text);
   }
 }
 

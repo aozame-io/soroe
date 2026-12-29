@@ -56,7 +56,7 @@ export const OpensActivity: Story = {
   // The test looks for English words, and for one task
   globals: { locale: 'en', task: '1420' },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('link', { name: 'Activity' }));
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Activity' }));
     await expect(await canvas.findByText('Aiko Tanaka asked for a review')).toBeVisible();
   },
 };

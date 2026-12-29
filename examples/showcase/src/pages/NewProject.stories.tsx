@@ -36,7 +36,9 @@ export const WrongEmail: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     await userEvent.type(canvas.getByLabelText('Email'), 'ada');
     await userEvent.click(canvas.getByRole('button', { name: 'Create project' }));
-    await expect(canvas.getByRole('alert')).toHaveTextContent('Enter an email address');
+    await expect(canvas.getByLabelText('Email')).toHaveAccessibleDescription(
+      'Enter an email address',
+    );
   },
 };
 

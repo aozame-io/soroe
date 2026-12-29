@@ -1,6 +1,5 @@
+import { NumberField } from '@najimu/ui/react';
 import { useTranslation } from 'react-i18next';
-
-import { Button } from './Button';
 
 export type QuantityPickerProps = {
   /** How many are chosen now */
@@ -14,20 +13,19 @@ export type QuantityPickerProps = {
 export function QuantityPicker({ value, min = 1, max = 9, onChange }: QuantityPickerProps) {
   const { t } = useTranslation();
   return (
-    <div className="quantity" role="group" aria-label={t('seats')}>
-      <Button
-        label={t('oneLess')}
-        size="small"
-        disabled={value <= min}
-        onClick={() => onChange?.(value - 1)}
-      />
-      <output>{value}</output>
-      <Button
-        label={t('oneMore')}
-        size="small"
-        disabled={value >= max}
-        onClick={() => onChange?.(value + 1)}
-      />
-    </div>
+    <NumberField
+      className="quantity"
+      aria-label={t('seats')}
+      decreaseLabel={t('oneLess')}
+      increaseLabel={t('oneMore')}
+      value={value}
+      min={min}
+      max={max}
+      onChange={(event) => {
+        const { valueAsNumber: next } = event.target;
+        // Empty while someone types: the last number stays
+        if (next >= min && next <= max) onChange?.(next);
+      }}
+    />
   );
 }

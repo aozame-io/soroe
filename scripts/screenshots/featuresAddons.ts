@@ -25,7 +25,7 @@ export const ADDONS: Feature[] = [
     async act({ page, preview, tool, pointIn }) {
       await tool('Inspect on hover').click();
       await page.waitForTimeout(TOOL_STARTS);
-      const { x, y } = await pointIn(preview.locator('.card__notes').first());
+      const { x, y } = await pointIn(preview.locator('.project > p + span').first());
       await page.mouse.move(x, y);
     },
   },
@@ -39,7 +39,7 @@ export const ADDONS: Feature[] = [
       await page.waitForTimeout(TOOL_STARTS);
       // 端を押す（真ん中には中の要素がある）
       await preview
-        .locator('.card')
+        .locator('.project')
         .first()
         .click({ position: { x: 30, y: 5 } });
       const panel = page.getByRole('tabpanel');
