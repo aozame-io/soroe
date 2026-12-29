@@ -44,7 +44,11 @@ export const ADDONS: Feature[] = [
         .click({ position: { x: 30, y: 5 } });
       const panel = page.getByRole('tabpanel');
       await panel.locator('input[aria-label="border-radius"]').first().fill('28px');
-      await panel.locator('input[aria-label="padding"]').first().fill('32px');
+      const padding = panel.locator('input[aria-label="padding"]').first();
+      await padding.fill('32px');
+      // 書き換えた印の行が上に出て、欄が下に押し出される
+      await page.waitForTimeout(TOOL_STARTS);
+      await padding.scrollIntoViewIfNeeded();
     },
   },
   {
