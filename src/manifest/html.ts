@@ -4,7 +4,7 @@
  * then the docs pages. A static page: no script, styled to follow the system's light or dark mode.
  */
 import { escapeHtml } from '../request/escapeHtml';
-import { REPORT_BASE_CSS } from '../request/reportStyle';
+import { REPORT_BASE_CSS, reportBadge, reportBadgeCss } from '../request/reportStyle';
 import type { ComponentDocs, ComponentInfo, DocPage } from './build';
 
 function props(c: ComponentInfo): string {
@@ -26,10 +26,10 @@ ${props(c)}`;
 function component(c: ComponentDocs): string {
   const warnings = c.stories.filter((s) => s.warning !== undefined).length;
   const badges = [
-    c.error === undefined ? '' : '<span class="bad">error</span>',
+    c.error === undefined ? '' : reportBadge('danger', 'error'),
     warnings === 0
       ? ''
-      : `<span class="warn">${String(warnings)} warning${warnings === 1 ? '' : 's'}</span>`,
+      : reportBadge('warning', `${String(warnings)} warning${warnings === 1 ? '' : 's'}`),
   ].join(' ');
   const stories = c.stories
     .map(
@@ -52,7 +52,10 @@ ${c.docs.map((d) => `<p>Docs: <b>${escapeHtml(d.title)}</b> <code class="muted">
 </details>`;
 }
 
-export function componentsHtml(components: ComponentDocs[], docs: DocPage[]): string {
+export async function componentsHtml(
+  components: ComponentDocs[],
+  docs: DocPage[],
+): Promise<string> {
   const doc = docs
     .map(
       (d) =>
@@ -66,7 +69,7 @@ export function componentsHtml(components: ComponentDocs[], docs: DocPage[]): st
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manifests</title>
 <style>
-${REPORT_BASE_CSS}
+${REPORT_BASE_CSS}${await reportBadgeCss()}
 body { max-width: 960px; margin: 0 auto; }
 details { border: 1px solid var(--soroe-border); border-radius: var(--soroe-radius-m); background: var(--soroe-surface); padding: 8px 12px; margin: 8px 0; }
 summary { cursor: pointer; }

@@ -6,7 +6,12 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { escapeHtml } from '../request/escapeHtml';
-import { REPORT_BASE_CSS } from '../request/reportStyle';
+import {
+  REPORT_BASE_CSS,
+  reportBadge,
+  reportBadgeCss,
+  type ReportTone,
+} from '../request/reportStyle';
 import type { VisualResult, VisualStatus } from './visual';
 
 export function percent(ratio: number): string {
@@ -66,11 +71,21 @@ function slider({ images: { baseline, actual } }: VisualResult): string {
 /** Without scripts the edge stays in the middle; everything else works. */
 const REPORT_JS = `document.addEventListener('input',(e)=>{e.target.closest('details')?.style.setProperty('--at',e.target.value+'%')})`;
 
+const TONES: Record<VisualStatus, ReportTone> = {
+  error: 'danger',
+  missing: 'danger',
+  changed: 'danger',
+  obsolete: 'warning',
+  updated: 'accent',
+  new: 'accent',
+  passed: 'success',
+};
+
 function card(r: VisualResult): string {
   const size = `${String(r.viewport.width)}×${String(r.viewport.height)}`;
   const note = r.message === undefined ? '' : `<p class="note">${escapeHtml(r.message)}</p>`;
-  return `<section class="card ${r.status}">
-<h2><span class="status">${r.status}</span> ${escapeHtml(r.label)} <small>${size} · ${escapeHtml(r.file)}</small></h2>
+  return `<section class="card">
+<h2>${reportBadge(TONES[r.status], r.status)} ${escapeHtml(r.label)} <small>${size} · ${escapeHtml(r.file)}</small></h2>
 ${note}<div class="images">${figure('baseline', r.images.baseline)}${figure('actual', r.images.actual)}${figure('diff', r.images.diff)}</div>
 ${zoomed(r)}${slider(r)}
 </section>`;
@@ -78,15 +93,9 @@ ${zoomed(r)}${slider(r)}
 
 const REPORT_CSS = `${REPORT_BASE_CSS}
 .counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
-.counts li{padding:2px 8px;border-radius:999px;font-size:12px;background:var(--soroe-surface);border:1px solid var(--soroe-border)}
 .card{margin:0 0 16px;padding:16px;border:1px solid var(--soroe-border);border-radius:var(--soroe-radius-m);background:var(--soroe-surface)}
 .card h2{margin:0;font-size:14px}
 .card small{font-weight:normal;color:var(--soroe-text-muted)}
-.status{display:inline-block;padding:0 6px;border-radius:var(--soroe-radius-s);font-size:12px;color:var(--soroe-text-muted);background:var(--soroe-surface-hover)}
-.changed .status,.missing .status,.error .status{color:var(--soroe-danger);background:var(--soroe-danger-soft)}
-.new .status,.updated .status{color:var(--soroe-accent);background:var(--soroe-accent-soft)}
-.obsolete .status{color:var(--soroe-warning);background:var(--soroe-warning-soft)}
-.passed .status{color:var(--soroe-success);background:var(--soroe-success-soft)}
 .note{margin:8px 0 0;color:var(--soroe-text-muted)}
 .images{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:16px;margin-top:12px}
 figure{margin:0}
@@ -120,7 +129,7 @@ export async function writeReport(reportDir: string, results: VisualResult[]): P
   const sorted = results.toSorted((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
   const items = Object.entries(counts)
     .filter(([, n]) => n > 0)
-    .map(([status, n]) => `<li>${status}: ${String(n)}</li>`)
+    .map(([status, n]) => `<li>${reportBadge('neutral', `${status}: ${String(n)}`)}</li>`)
     .join('');
   const shown = sorted.filter((r) => r.status !== 'passed');
   const body =
@@ -128,7 +137,7 @@ export async function writeReport(reportDir: string, results: VisualResult[]): P
   const html = `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Visual test report</title><style>${REPORT_CSS}</style></head>
+<title>Visual test report</title><style>${REPORT_CSS}${await reportBadgeCss()}</style></head>
 <body><h1>Visual test report</h1><ul class="counts">${items}</ul>
 ${body}
 <script>${REPORT_JS}</script>
