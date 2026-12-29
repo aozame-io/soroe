@@ -1,4 +1,4 @@
-// The pinned OSS repositories. Values only: the site's gallery page (site/.vitepress/theme/Gallery.ts) reads it in the browser.
+// The pinned OSS repositories. Values only: the site's gallery page (site/.out/theme/Gallery.ts) reads it in the browser.
 export type Source = {
   url: string;
   sha: string;

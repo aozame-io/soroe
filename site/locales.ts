@@ -4,8 +4,6 @@
  *
  * 設定（Bun）と画面（ブラウザ）の両方が読むので、ここには値だけを書く。
  */
-import type { DefaultTheme } from 'vitepress';
-
 export type Locale = {
   /** 言語メニューに出す名前 */
   label: string;
@@ -32,24 +30,8 @@ export type Locale = {
   channel: { prerelease: string; unreleased: string; released: string };
   /** 原文が変わったのに訳が追いついていないページの上に出す */
   outdated: { text: string; link: string };
-  /** 検索の窓で、言葉の結果と一緒に出す「意味の近いページ」（theme/MeaningResults.ts） */
-  near: {
-    title: string;
-    loading: string;
-    /** データ節約の設定の人にだけ出すボタン */
-    load: string;
-  };
-  /** 題名の横の「ページをコピー」と、その横のメニュー（theme/PageCopy.ts） */
-  pageCopy: {
-    copy: string;
-    more: string;
-    open: string;
-    link: string;
-    copied: string;
-    refused: string;
-  };
-  theme: DefaultTheme.Config;
-  search: NonNullable<DefaultTheme.LocalSearchOptions['translations']>;
+  /** 下の端の断り書き */
+  footer: string;
 };
 
 export const ENGLISH = {
@@ -81,19 +63,7 @@ export const ENGLISH = {
       'These pages describe the main branch, which may have features that are not on npm yet.',
     released: 'See the released version',
   },
-  near: {
-    title: 'Similar in meaning',
-    loading: 'Getting ready…',
-    load: 'Search by meaning too (downloads 17 MB)',
-  },
-  pageCopy: {
-    copy: 'Copy page',
-    more: 'This page as Markdown',
-    open: 'Open as Markdown',
-    link: 'Copy the link to the Markdown',
-    copied: 'Copied',
-    refused: 'It could not be copied. Open the page as Markdown and copy it there.',
-  },
+  footer: 'Released under the MIT License. Not affiliated with or endorsed by Storybook or Bun.',
 } satisfies Partial<Locale>;
 
 export const LOCALES: Record<string, Locale> = {
@@ -130,51 +100,8 @@ export const LOCALES: Record<string, Locale> = {
       text: 'このページの訳は、英語版の最近の変更にまだ追いついていません。',
       link: '英語版を読む',
     },
-    near: {
-      title: '意味の近いページ',
-      loading: '準備中…',
-      load: '意味の近いページも探す（17 MB を読み込みます）',
-    },
-    pageCopy: {
-      copy: 'ページをコピー',
-      more: 'このページの Markdown',
-      open: 'Markdown で開く',
-      link: 'Markdown の URL をコピー',
-      copied: 'コピーしました',
-      refused: 'コピーできませんでした。Markdown で開いて、そこからコピーしてください。',
-    },
-    theme: {
-      outline: { level: [2, 3], label: 'このページの内容' },
-      docFooter: { prev: '前のページ', next: '次のページ' },
-      lastUpdated: { text: '最終更新' },
-      footer: {
-        message:
-          'MIT ライセンスで公開しています。Storybook・Bun の公式プロジェクトではなく、提携や推奨もありません。',
-      },
-      langMenuLabel: '言語を変える',
-      returnToTopLabel: 'ページの先頭へ戻る',
-      sidebarMenuLabel: 'メニュー',
-      darkModeSwitchLabel: '外観',
-      lightModeSwitchTitle: 'ライトモードにする',
-      darkModeSwitchTitle: 'ダークモードにする',
-      skipToContentLabel: '本文へ移動',
-      notFound: {
-        title: 'ページが見つかりません',
-        quote: 'URL が変わったか、ページが無くなった可能性があります。',
-        linkLabel: 'トップページへ',
-        linkText: 'トップページへ戻る',
-      },
-    },
-    search: {
-      button: { buttonText: '検索', buttonAriaLabel: 'ドキュメントを検索' },
-      modal: {
-        displayDetails: '詳細を表示',
-        resetButtonTitle: '検索をリセット',
-        backButtonTitle: '検索を閉じる',
-        noResultsText: '見つかりませんでした:',
-        footer: { selectText: '開く', navigateText: '移動', closeText: '閉じる' },
-      },
-    },
+    footer:
+      'MIT ライセンスで公開しています。Storybook・Bun の公式プロジェクトではなく、提携や推奨もありません。',
   },
   zh: {
     label: '简体中文',
@@ -207,50 +134,7 @@ export const LOCALES: Record<string, Locale> = {
       text: '本页译文尚未跟上英文版的最新改动。',
       link: '阅读英文版',
     },
-    near: {
-      title: '意思相近的页面',
-      loading: '准备中…',
-      load: '同时按意思搜索（需下载 17 MB）',
-    },
-    pageCopy: {
-      copy: '复制页面',
-      more: '本页的 Markdown',
-      open: '以 Markdown 打开',
-      link: '复制 Markdown 的链接',
-      copied: '已复制',
-      refused: '无法复制。请以 Markdown 打开本页，再从那里复制。',
-    },
-    theme: {
-      outline: { level: [2, 3], label: '本页内容' },
-      docFooter: { prev: '上一页', next: '下一页' },
-      lastUpdated: { text: '最后更新' },
-      footer: {
-        message: '基于 MIT 许可证发布。与 Storybook 和 Bun 没有隶属关系，也未获得其认可。',
-      },
-      langMenuLabel: '切换语言',
-      returnToTopLabel: '回到顶部',
-      sidebarMenuLabel: '菜单',
-      darkModeSwitchLabel: '外观',
-      lightModeSwitchTitle: '切换到浅色模式',
-      darkModeSwitchTitle: '切换到深色模式',
-      skipToContentLabel: '跳到正文',
-      notFound: {
-        title: '页面未找到',
-        quote: '链接可能已更改，或者页面已被移除。',
-        linkLabel: '前往首页',
-        linkText: '返回首页',
-      },
-    },
-    search: {
-      button: { buttonText: '搜索', buttonAriaLabel: '搜索文档' },
-      modal: {
-        displayDetails: '显示详情',
-        resetButtonTitle: '清除搜索',
-        backButtonTitle: '关闭搜索',
-        noResultsText: '没有找到结果：',
-        footer: { selectText: '打开', navigateText: '移动', closeText: '关闭' },
-      },
-    },
+    footer: '基于 MIT 许可证发布。与 Storybook 和 Bun 没有隶属关系，也未获得其认可。',
   },
 };
 

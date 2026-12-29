@@ -4,9 +4,9 @@
  *
  *   bun scripts/prPreview.ts [比べる相手のブランチ。無ければ origin/main]
  *
- * 出力は site/.vitepress/preview。showcase/ がいまのブランチ、before/showcase/ が分かれた所の commit のもので、
+ * 出力は site/.out/preview。showcase/ がいまのブランチ、before/showcase/ が分かれた所の commit のもので、
  * showcase/?path=/review/ に変わったストーリーの一覧が出る。隣には、ショーケースのサイドバーに並ぶ Vue と Svelte のカタログも置く。
- * site/ を変えた PR では、作り直しているガイド（scripts/guide.ts）も guide/ に入れる。
+ * site/ を変えた PR では、ガイド（scripts/site.ts）も guide/ に入れる。
  * PR では .github/workflows/preview.yml がこれを作り、pages.yml が <サイト>/pr/<番号>/ に出す。
  *
  * サイトのショーケース（scripts/reviewedShowcase.ts）は、比較を試せるように作りものの「前」と比べる。こちらは本物の変更を比べる。
@@ -19,7 +19,7 @@ import { BASE, DEMOS, PREVIEWS_DIR } from '../site/meta';
 import { withTrees } from './worktrees';
 
 const root = resolve(import.meta.dir, '..');
-const out = join(root, 'site/.vitepress/preview');
+const out = join(root, 'site/.out/preview');
 /** ショーケースと、その設定（refs）が `../<名前>` で読むカタログ */
 const CATALOGS = ['showcase', 'vue', 'svelte'];
 
@@ -53,15 +53,15 @@ await withTrees(async ({ at, env }) => {
   // 比べる相手では検索しない。意味で探すモデル（16 MB）を 2 つ置かない
   await rm(join(out, 'before/showcase/soroe-search'), { recursive: true, force: true });
 });
-// 作り直しているガイドは 70 MB あるので、ガイドの仕組みを変える PR だけに入れる
+// ガイドは 70 MB あるので、ガイドの仕組みを変える PR だけに入れる
 const { PREVIEW_PR: pr = '0' } = process.env;
-const changed = await Bun.$`git diff --name-only ${mergeBase.trim()} HEAD -- site scripts/guide.ts`
+const changed = await Bun.$`git diff --name-only ${mergeBase.trim()} HEAD -- site scripts/site.ts`
   .cwd(root)
   .text();
 if (changed !== '') {
   const env = { ...process.env, SITE_PATH: `${PREVIEWS_DIR}/${pr}/guide/`, SITE_VERSION: '' };
-  await Bun.$`bun scripts/guide.ts --link-demos`.cwd(root).env(env);
-  await cp(join(root, 'site/.guide/dist'), join(out, 'guide'), { recursive: true });
+  await Bun.$`bun scripts/site.ts --link-demos`.cwd(root).env(env);
+  await cp(join(root, 'site/.out/dist'), join(out, 'guide'), { recursive: true });
 }
 // 短いアドレス（<サイト>/pr/<番号>/）でも開けるように
 await Bun.write(

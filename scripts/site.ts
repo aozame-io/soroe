@@ -1,34 +1,25 @@
 /**
- * 公開するサイト（ドキュメントと例のカタログ）を site/.vitepress/dist に作る（`mise run site:build`）。
+ * 公開するサイト（ドキュメントと例のカタログ）を site/.out/dist に作る（`mise run site:build`）。
  * main に入ると .github/workflows/site.yml がこれを GitHub Pages に出す。
  *
- * 切れたリンクは VitePress が、見出しの無い `#…` のリンク、目次（docs/README.md）に無いページ、例のカタログの一覧（docs/examples.md）の
- * 食い違い、訳（docs/ja・docs/zh）と原文の食い違いはこのスクリプトが落とす。
+ * - `--no-demos`: 例のカタログを作らない
+ * - `--link-demos`: 作る代わりに、公開中の main のカタログへ送る（PR のプレビュー。scripts/prPreview.ts）
+ *
+ * 切れたリンク、見出しの無い `#…` のリンク、目次（docs/README.md）に無いページは @najimu/docs が、例のカタログの一覧
+ * （docs/examples.md）の食い違い、訳（docs/ja・docs/zh）と原文の食い違いはこのスクリプトが落とす。
  */
 import { join, resolve } from 'node:path';
 
-import { currentChannel } from '../site/channels';
-import { deadAnchors, englishPages, readSidebar } from '../site/docs';
-import { writeJapaneseFont } from '../site/japaneseFont';
-import { LLMS_FILE, llmsText, pageMarkdown } from '../site/llms';
-import { ENGLISH, LOCALES, translationOf } from '../site/locales';
-import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
-import { writeMeaningSearch } from '../site/search/build';
+import { buildGuide } from '../site/guide/build';
+import { DEMO_DIR, DEMOS, SITE } from '../site/meta';
 import { headingProblems, inspectTranslations } from './docsTranslations';
 import { buildDemos } from './siteDemos';
 
 const root = resolve(import.meta.dir, '..');
-const docs = join(root, 'docs');
-const dist = join(root, 'site/.vitepress/dist');
 
-async function problems(): Promise<string[]> {
-  const sidebar = await readSidebar(docs);
-  const listed = new Set(sidebar.flatMap(({ items }) => items.map(({ link }) => link.slice(1))));
-  const pages = await englishPages(docs);
-  // トップページは、目次に出さない
-  const unlisted = pages.filter((page) => !listed.has(page) && page !== 'index.md');
-
-  const examples = await Bun.file(join(docs, 'examples.md')).text();
+/** docs/examples.md のリンクと、載せるカタログ（site/meta.ts の DEMOS）の食い違い */
+async function demoProblems(): Promise<string[]> {
+  const examples = await Bun.file(join(root, 'docs/examples.md')).text();
   const linked = new Set(
     examples
       .split(`](${SITE}${DEMO_DIR}/`)
@@ -36,7 +27,6 @@ async function problems(): Promise<string[]> {
       .map((rest) => rest.slice(0, rest.indexOf('/'))),
   );
   return [
-    ...unlisted.map((page) => `docs/${page} が目次（docs/README.md）に無い`),
     ...Object.keys(DEMOS)
       .filter((name) => !linked.has(name))
       .map((name) => `例のカタログ ${name} へのリンクが docs/examples.md に無い`),
@@ -46,52 +36,28 @@ async function problems(): Promise<string[]> {
   ];
 }
 
-/** llms.txt と、ページごとの Markdown を、言語ごとに出力に置く。`pages` は docs/ からのパス。AI は HTML よりこちらを読む */
-async function writeLlms(
-  home: string,
-  version: string | undefined,
-  pages: readonly string[],
-): Promise<void> {
-  const lists = [undefined, ...Object.keys(LOCALES)].map(async (code) => {
-    const { description } = LOCALES[code ?? ''] ?? ENGLISH;
-    const text = llmsText(home, description, await readSidebar(docs, code));
-    await Bun.write(join(dist, code ?? '', LLMS_FILE), text);
-  });
-  const texts = pages.map(async (file) => {
-    const markdown = await Bun.file(join(docs, file)).text();
-    await Bun.write(join(dist, file), pageMarkdown({ file, markdown, home, version }));
-  });
-  await Promise.all([...lists, ...texts]);
-}
-
 function stopOn(found: readonly string[]): void {
   if (found.length === 0) return;
   console.error(found.join('\n'));
   process.exit(1);
 }
 
-const translations = await inspectTranslations();
-stopOn([...(await problems()), ...translations.problems]);
-translations.notices.forEach((notice) => {
+const { problems, notices, current } = await inspectTranslations();
+stopOn([...(await demoProblems()), ...problems]);
+notices.forEach((notice) => {
   console.warn(notice);
 });
 
-// VitePress が dist を作り直すので、例のカタログは後から入れる（siteDemos.ts）
-const built = await Bun.$`bunx --bun vitepress build site`.cwd(root).nothrow();
-if (built.exitCode !== 0) process.exit(built.exitCode);
-const files = await Array.fromAsync(new Bun.Glob('**/*.html').scan({ cwd: dist }));
-const html = new Map(
+const { out, channel, pages } = await buildGuide(root);
+stopOn(await headingProblems(current, out));
+console.log(`${String(pages.size)} ページを ${out} に作った`);
+if (process.argv.includes('--link-demos')) {
   await Promise.all(
-    files.map(async (file) => [file, await Bun.file(join(dist, file)).text()] as const),
-  ),
-);
-const channel = currentChannel(process.env);
-const base = BASE + channel.path;
-stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
-await Promise.all([writeJapaneseFont(root, dist), writeMeaningSearch(html, dist)]);
-const pages = files
-  .map((file) => file.replaceAll('\\', '/').replace(/\.html$/u, '.md'))
-  // トップページは文章ではなく、404 には元の Markdown が無い
-  .filter((page) => page !== '404.md' && (translationOf(page)?.source ?? page) !== 'index.md');
-await writeLlms(SITE + channel.path, channel.version, pages);
-await buildDemos(root, dist, channel.path);
+    Object.keys(DEMOS).map((name) => {
+      const to = `${SITE}main/${DEMO_DIR}/${name}/`;
+      // 開くストーリーは `?` の後ろにあるので、それも渡す
+      const page = `<!doctype html><meta charset="utf-8"><title>${name}</title><script>location.replace(${JSON.stringify(to)}+location.search)</script><a href="${to}">${name}</a>\n`;
+      return Bun.write(join(out, DEMO_DIR, name, 'index.html'), page);
+    }),
+  );
+} else if (!process.argv.includes('--no-demos')) await buildDemos(root, out, channel.path);

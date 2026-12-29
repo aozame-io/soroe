@@ -1,4 +1,4 @@
-/** サイトの置き場所と、載せる例のカタログ。VitePress の設定と scripts/site.ts の両方が読む。 */
+/** サイトの置き場所と、載せる例のカタログ。サイトの設定（docs.config.ts）と scripts/ が読む。 */
 import { THEMES } from '../examples/themes/shared/themes';
 
 export const REPO = 'https://github.com/aozame-io/soroe';
@@ -9,7 +9,7 @@ export const REPO = 'https://github.com/aozame-io/soroe';
  */
 export const SITE = 'https://aozame-io.github.io/soroe/';
 
-/** サイトを置くパス（`/soroe/`）。VitePress の base */
+/** サイトを置くパス（`/soroe/`） */
 export const BASE = new URL(SITE).pathname;
 
 /** SNS などに貼られたときの絵 */

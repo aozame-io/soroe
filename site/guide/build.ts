@@ -1,4 +1,4 @@
-/** @najimu/docs でガイドを作り、部品が出す画像と動画、日本語の書体を足す。scripts/guide.ts が呼ぶ */
+/** @najimu/docs でガイドを作り、部品が出す画像と動画、日本語の書体を足す。scripts/site.ts が呼ぶ */
 import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 
