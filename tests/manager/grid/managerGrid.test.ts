@@ -67,6 +67,10 @@ describe('the grid page', () => {
     expect($('.soroe-grid-count').textContent).toBe('2');
   });
 
+  test('says nothing of changes in a catalog that does not know what changed', () => {
+    expect($$('.soroe-grid-only, .soroe-grid-change, .soroe-since')).toHaveLength(0);
+  });
+
   test('marks no row of the sidebar, because no story is on screen', async () => {
     // Open the groups down to the stories
     // oxlint-disable-next-line no-restricted-syntax -- 1 段ずつ開く
