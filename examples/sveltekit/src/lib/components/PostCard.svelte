@@ -29,4 +29,8 @@
   p {
     margin: 0;
   }
+
+  button {
+    font: inherit;
+  }
 </style>

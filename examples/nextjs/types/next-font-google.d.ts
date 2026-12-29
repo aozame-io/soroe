@@ -2,6 +2,7 @@
 import type { NextFont } from '../../../src/frameworks/nextjs/mocks/font';
 
 type Options = {
+  fallback?: string[];
   subsets?: string[];
   weight?: string | string[];
   variable?: string;

@@ -158,6 +158,12 @@ body[data-soroe-outline] #storybook-root * {
   font-family: var(--soroe-font);
 }
 
+/* The browser's own monospace font has no Japanese or Chinese on some machines. Not inside stories, and
+   `:where`: a font of the project's own wins */
+:where(#docs-root :is(code, kbd, samp, pre):not(.sb-unstyled *, [data-mdx-component] *)) {
+  font-family: var(--soroe-font-mono);
+}
+
 /* A light docs page is gray as the catalog around it, so the boxes of the stories stand out. `:where`: a
    background of the project's own wins */
 :where(
