@@ -26,6 +26,8 @@ In the source, but not on npm yet.
 
 Added:
 
+- [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
+  panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
 - The code in the [Code tab](./writing-docs/code-panel.md#editing-the-code) can be edited, and the story follows. **Undo all edits** brings
   the story's own code back. Nothing is saved, and links do not carry the code
 
