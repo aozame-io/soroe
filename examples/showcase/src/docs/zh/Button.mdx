@@ -1,0 +1,37 @@
+import { ArgTypes, Canvas, Description, Meta, Title } from '@soroe/soroe/blocks';
+import { MDXBadges } from '@soroe/soroe/addons/tag-badges/manager-helpers';
+
+import * as ButtonStories from '../../components/Button.stories';
+
+<Meta of={ButtonStories} />
+
+<Title />
+
+<MDXBadges of={ButtonStories} />
+
+<Description />
+
+<Canvas of={ButtonStories.Primary} />
+
+本页用 **MDX** 编写：在 Markdown 中嵌入可以实际操作的故事。其他组件的页面由 Soroe 根据故事和类型自动生成。
+
+## 属性
+
+<ArgTypes of={ButtonStories} />
+
+## 状态
+
+在每个主题中，每种状态都需要有自己的外观。
+
+<Canvas of={ButtonStories.EveryState} />
+
+## 该用哪一种
+
+| 种类        | 用途                 | 每个界面的数量     |
+| ----------- | -------------------- | ------------------ |
+| `primary`   | 用户来这里最想做的事 | 一个               |
+| `secondary` | 其他操作             | 几个               |
+| `ghost`     | 少数人才需要的操作   | 几个               |
+| `danger`    | 无法撤销的操作       | 一个，并且需要确认 |
+
+<Canvas of={ButtonStories.Danger} sourceState="shown" />

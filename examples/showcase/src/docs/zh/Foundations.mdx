@@ -1,0 +1,68 @@
+import {
+  Canvas,
+  ColorItem,
+  ColorPalette,
+  IconGallery,
+  IconItem,
+  Typeset,
+} from '@soroe/soroe/blocks';
+
+import * as ButtonStories from '../../components/Button.stories';
+import { ProjectCover } from '../../components/ProjectCover';
+import { projects } from '../../lib/projects';
+
+# 设计基础
+
+组件的基本构成。本页是使用 Soroe 文档块的 MDX 页面。
+
+## 颜色
+
+<ColorPalette>
+  <ColorItem
+    title="Indigo"
+    subtitle="默认的强调色"
+    colors={{ 品牌色: '#5b5bd6', 深色: '#4646b8' }}
+  />
+  <ColorItem
+    title="Forest"
+    subtitle="在主题菜单中选择"
+    colors={{ 品牌色: '#1f7a4d', 深色: '#145c38' }}
+  />
+  <ColorItem
+    title="Sunset"
+    subtitle="在主题菜单中选择"
+    colors={{ 品牌色: '#b8420f', 深色: '#8f3009' }}
+  />
+  <ColorItem
+    title="中性色"
+    subtitle="其他所有地方"
+    colors={{ 表面: '#f6f7f9', 线条: '#dfe2e8', 次要文字: '#5d6573', 文字: '#1b1f29' }}
+  />
+</ColorPalette>
+
+## 状态
+
+按钮的所有状态，使用上面的颜色。
+
+<Canvas of={ButtonStories.EveryState} />
+
+## 字体
+
+<Typeset
+  fontSizes={[13, 14, 18, 24, 28]}
+  fontWeight={700}
+  sampleText="我们正在做的事"
+  fontFamily="system-ui, sans-serif"
+/>
+
+## 封面
+
+项目每越过一个里程碑，封面颜色就会变深。
+
+<IconGallery>
+  {projects.map((project) => (
+    <IconItem key={project.id} name={project.id}>
+      <ProjectCover art={project.id} color={project.color} />
+    </IconItem>
+  ))}
+</IconGallery>

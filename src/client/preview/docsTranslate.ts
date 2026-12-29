@@ -3,16 +3,21 @@
  * the reader chose. Storybook has none. Without it nothing here does anything.
  */
 import { isRecord, stringOr } from '../../guards';
-import type { ArgTypes, Globals, Parameters } from '../../types';
+import type { ArgType, ArgTypes, Globals, Parameters } from '../../types';
 
 /** A text on a docs page, for `parameters.docs.translate`. */
 export type DocsText = {
   /**
    * `title`: a part of the page's title. `name`: of a story. `subtitle`, `component` and `story`: the
-   * subtitle and the descriptions. `arg`: the description of an arg.
+   * subtitle and the descriptions. `arg`: the description of an arg. `option`: the label of one of its
+   * options (`control.labels`). `toc`: the title of the table of contents.
    */
-  kind: 'title' | 'name' | 'subtitle' | 'component' | 'story' | 'arg';
-  /** Id of the story, else of the component (`components-button`), of an arg with its name (`components-button--size`). */
+  kind: 'title' | 'name' | 'subtitle' | 'component' | 'story' | 'arg' | 'option' | 'toc';
+  /**
+   * Id of the story, else of the component (`components-button`), of an arg with its name
+   * (`components-button--size`), of an option with its value (`components-button--size--small`), of the
+   * table of contents the docs page's (`components-button--docs`).
+   */
   id: string;
   /** What is shown without a translation. HTML when a description comes from a comment in the code. */
   text: string;
@@ -43,20 +48,44 @@ export function translator(parameters: Parameters, globals: Globals): Translate 
   };
 }
 
-/** The arg types with their descriptions translated: the same object when there is nothing to translate. */
+/** The control with the labels of its options translated. */
+function translateLabels(
+  control: ArgType['control'],
+  id: string,
+  translate: Translate,
+): ArgType['control'] {
+  if (!isRecord(control) || !isRecord(control.labels)) return control;
+  const labels = Object.fromEntries(
+    Object.entries(control.labels).map(([value, text]) => [
+      value,
+      translate({ kind: 'option', id: `${id}--${value}`, text }) ?? text,
+    ]),
+  );
+  return { ...control, labels };
+}
+
+/** The arg types with their words translated: the same object when there is nothing to translate. */
 export function translateArgTypes(
   argTypes: ArgTypes,
   storyId: string,
   translate: Translate,
 ): ArgTypes {
   if (translate === none) return argTypes;
-  const id = componentIdOf(storyId);
+  const component = componentIdOf(storyId);
   return Object.fromEntries(
     Object.entries(argTypes).map(([name, argType]) => {
       const { description: text } = argType;
-      const description =
-        text === undefined ? undefined : translate({ kind: 'arg', id: `${id}--${name}`, text });
-      return [name, description === undefined ? argType : { ...argType, description }];
+      const id = `${component}--${name}`;
+      const description = text === undefined ? undefined : translate({ kind: 'arg', id, text });
+      const control = translateLabels(argType.control, id, translate);
+      return [
+        name,
+        {
+          ...argType,
+          ...(description !== undefined && { description }),
+          ...(control !== undefined && { control }),
+        },
+      ];
     }),
   );
 }

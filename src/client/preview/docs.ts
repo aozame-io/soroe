@@ -233,7 +233,10 @@ export async function renderDocs(options: DocsOptions): Promise<() => void> {
     if (i === 0) page.append(storyControls({ ...o, mod: s.mod }, s.prepared));
   });
   slugHeadings(page, createSlugger());
-  const toc = tocParameters(o.preview, csfMeta(o.mod));
+  const { parameters } = readAnnotations(o.preview);
+  const toc = tocParameters(o.preview, csfMeta(o.mod), (text) =>
+    translator(parameters, o.globals)({ kind: 'toc', id: o.entry.id, text }),
+  );
   const stopToc = toc === undefined ? undefined : addTableOfContents(page, toc);
 
   const mounted = await mountStories(sections.map((s) => ({ page: o, section: s })));
