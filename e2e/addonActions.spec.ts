@@ -32,7 +32,7 @@ test.describe('addon-actions', () => {
     await button.click();
     await button.click();
     await expect(catalog.panelContent()).toContainText('3 calls');
-    await expect(catalog.page.getByRole('tab', { name: /^Actions/u })).toContainText(/\d/u);
+    await expect(catalog.page.getByRole('tab', { name: /^Actions/u })).toHaveText(/^Actions\s*3$/u);
   });
 
   test('should clear the log', async ({ catalog }) => {
