@@ -17,6 +17,14 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0-beta.4 之后 {#after-010-beta4}
+
+已在源代码中，但尚未发布到 npm。
+
+修复：
+
+- devtools 插件的[检查](./addons/bundled/devtools.md#inspect)现在会在你上次选择的位置打开面板。以前开启时面板会移到右侧，关闭时又会移回故事下方
+
 ## 0.1.0-beta.4 {#010-beta4}
 
 自 0.1.0-beta.3 以来新增：
@@ -524,4 +532,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: db96690d54af -->
+<!-- translated from: 7bfa9d8f66a4 -->

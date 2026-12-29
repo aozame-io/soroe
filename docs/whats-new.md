@@ -20,6 +20,15 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-beta.4
+
+In the source, but not on npm yet.
+
+Fixed:
+
+- [Inspect](./addons/bundled/devtools.md#inspect) of the devtools addon opens its panel where you last had it. It used to move the panel to the
+  right, and back below the story when it was turned off
+
 ## 0.1.0-beta.4
 
 Added since 0.1.0-beta.3:

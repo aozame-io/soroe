@@ -19,11 +19,11 @@ const press = (catalog: CatalogPage, name: string): Promise<void> =>
 
 test.describe('addon-devtools elements', () => {
   test.beforeEach(async ({ catalog }) => {
-    await catalog.open('react', 'path=/story/components-button--secondary');
+    await catalog.open('react', 'path=/story/components-button--secondary&panel=right');
     await catalog.useTool('Inspect on hover');
   });
 
-  test('should open on the right, follow the pointer, and stay at the clicked element', async ({
+  test('should open where the panel was, follow the pointer, and stay at the clicked element', async ({
     catalog,
   }) => {
     const panel = catalog.panelContent();
