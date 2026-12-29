@@ -28,6 +28,10 @@ npm view @soroe/soroe dist-tags
 
 次の動作が変わりました。
 
+- [変わったストーリーの一覧](./sharing/compare.md#the-stories-that-changed)は、ストーリーがインポートしている名前までたどります。
+  `components/index.ts` のような 1 つの入口からコンポーネントを読み込むライブラリで、1 つを変えただけでほかのコンポーネントのストーリーまで
+  並ぶことがなくなりました。変わったコンポーネント自身のストーリーが先に並び、コメント、型、整形だけの変更では何も並びません。
+  `soroe dev` のサイドバーの印と `stories changed` ツールも同じです
 - `soroe dev` と `soroe build` は、[設定の使えない値](./api/main-config.md)を、ファイル・項目・理由を添えて警告に出します。これまでは
   警告なしに無視していました。500 文字より長いタイトルは切り詰めます
 - ストーリーとドキュメントページは、タイトルと名前が 500 文字まで、説明が 20,000 文字までになりました。長いものは切り詰め、
@@ -50,6 +54,7 @@ npm view @soroe/soroe dist-tags
 - 別のストーリーやドキュメントページを開くたびに、空のキャンバスや、ストーリーがまだ入っていないドキュメントページが一瞬見えて
   いた。いまは次の画面を描き終えるまで前の画面を残し、ツールバーとパネルも一緒に切り替える。回線が遅いときも同じ。ページ内の
   View Transitions に対応していないブラウザー（144 より前の Firefox など）では、途中の画面が見えることがある
+- `soroe dev` のサイドバーで変わったストーリーに付く印と `stories changed` ツールに、スタイルシートの変更が反映されませんでした
 - 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
   下に出る
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
@@ -547,4 +552,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 3d151e8f018d -->
+<!-- translated from: 4a7f13a2fb3b -->

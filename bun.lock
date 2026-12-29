@@ -46,6 +46,7 @@
         "@vitest/expect": "5.1.2",
         "@vitest/spy": "5.1.2",
         "@vue/compiler-sfc": "3.5.48",
+        "acorn": "8.19.2",
         "astro": "7.5.3",
         "bun-plugin-tailwind": "0.1.2",
         "chai": "6.3.0",

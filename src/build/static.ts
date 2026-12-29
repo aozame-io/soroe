@@ -15,7 +15,6 @@ import { buildManifests } from '../manifest/files';
 import { buildSearch } from '../manifest/searchBuild';
 import { publishedIndex } from '../options/catalogFormat';
 import type { ShareConfig } from '../options/share';
-import { changedReviews, reviewPoints } from '../review/changed';
 import { SEARCH_FILE } from '../search/parts';
 import type { StoryIndex } from '../types';
 import type { VisualSettings } from '../visual/visualSettings';
@@ -149,8 +148,11 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     config.previewOnly || config.testBuild !== undefined
       ? undefined
       : (async () => buildSearch(config, index, await collected))();
-  const points = config.previewOnly ? [] : reviewPoints(config.compare, [review ?? []].flat());
-  const changed = points.length === 0 ? undefined : changedReviews(config, index, points);
+  // Few builds make the lists, and reading every module of the project takes a parser
+  const lists =
+    config.previewOnly || review === undefined ? undefined : await import('../review/changed');
+  const points = lists?.reviewPoints(config.compare, [review ?? []].flat()) ?? [];
+  const changed = points.length === 0 ? undefined : lists?.changedReviews(config, index, points);
   const [preview, manager, astro, reviewed, mcpFiles] = await Promise.all([
     bundlePreview(config, page, mode, { coverage, sourceMaps }),
     config.previewOnly ? undefined : buildManager(config),

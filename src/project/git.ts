@@ -16,6 +16,8 @@ export type ChangedFiles = {
   changed: Set<string>;
   new: Set<string>;
   deleted: Set<string>;
+  /** What the files are compared with: a commit, or `HEAD`. */
+  base: string;
 };
 
 /**
@@ -104,6 +106,7 @@ export async function changedFiles(cwd: string, since?: string): Promise<Changed
       changed: new Set(changed),
       new: new Set([...added, ...others]),
       deleted: new Set(deleted),
+      base: fork,
     };
   }
   const [staged, unstaged, added, intent, deleted, others] = await Promise.all([
@@ -121,5 +124,36 @@ export async function changedFiles(cwd: string, since?: string): Promise<Changed
     changed: new Set([...staged, ...unstaged]),
     new: new Set([...added, ...intent, ...others]),
     deleted: new Set(deleted),
+    base: 'HEAD',
   };
+}
+
+const LINE_END = 10;
+
+/** The files as they were before the change; without those that were not there. */
+export async function textsBefore(
+  { root, base }: ChangedFiles,
+  paths: readonly string[],
+): Promise<Map<string, string>> {
+  const proc = Bun.spawn(['git', '--no-optional-locks', 'cat-file', '--batch'], {
+    cwd: root,
+    stdin: new Blob(paths.map((path) => `${base}:${path}\n`)),
+    stdout: 'pipe',
+    stderr: 'ignore',
+  });
+  const [out] = await Promise.all([new Response(proc.stdout).bytes(), proc.exited]);
+  const texts = new Map<string, string>();
+  const decoder = new TextDecoder();
+  // Each answer is `<hash> <type> <size>`, a line break, the content and a line break, or `<name> missing`
+  let at = 0;
+  paths.forEach((path) => {
+    const end = out.indexOf(LINE_END, at);
+    if (end === -1) return;
+    const [, size] = /^[\da-f]+ blob (\d+)$/u.exec(decoder.decode(out.subarray(at, end))) ?? [];
+    at = end + 1;
+    if (size === undefined) return;
+    texts.set(path, decoder.decode(out.subarray(at, at + Number(size))));
+    at += Number(size) + 1;
+  });
+  return texts;
 }
