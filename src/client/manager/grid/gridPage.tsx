@@ -207,7 +207,9 @@ export function GridPage(p: GridPageProps) {
               </Button>
             </>
           ) : null}
-          <span class={s['grid-only']}>{changes.choice}</span>
+          {changes.choice === undefined ? null : (
+            <span class={s['grid-only']}>{changes.choice}</span>
+          )}
         </div>
       ) : null}
       {changes.notes}
