@@ -61,6 +61,7 @@ export const FEATURES: Feature[] = [
     name: 'mobile',
     query: story('pages-projects--default'),
     viewport: { width: 390, height: 780 },
+    phone: true,
   },
   {
     name: 'tag-badges',
@@ -120,21 +121,7 @@ export const FEATURES: Feature[] = [
     preview: false,
   },
   // --- dev サーバーだけの画面 ---
-  {
-    name: 'test-widget',
-    query: story('components-quantitypicker--default'),
-    dev: true,
-    async act({ page, button, t }) {
-      await button('Expand testing module').click();
-      await page.getByRole('checkbox', { name: t('Coverage') }).check();
-      await page.getByRole('checkbox', { name: t('Accessibility') }).check();
-      await button('Run tests').click();
-      // 結果のボタンは、走り終わるまで押せない
-      await page
-        .locator('aside [data-key="interactions-result"]:not([disabled])')
-        .waitFor({ timeout: 120_000 });
-    },
-  },
+  // 試験の結果の印が付く前に撮る
   {
     name: 'changed-stories',
     query: story('components-statcard--up'),
@@ -144,6 +131,20 @@ export const FEATURES: Feature[] = [
         .locator(`aside ${part('changes')} label`)
         .last()
         .click();
+    },
+  },
+  {
+    name: 'test-widget',
+    query: story('components-quantitypicker--default'),
+    dev: true,
+    async act({ page, button, t }) {
+      await button('Expand testing module').click();
+      await page.getByRole('checkbox', { name: t('Coverage') }).check();
+      await page.getByRole('checkbox', { name: t('Accessibility') }).check();
+      await button('Run tests').click();
+      // 走っている間、このボタンの名前は「実行中」になる
+      await page.waitForTimeout(1000);
+      await button('Run tests').and(page.locator(':enabled')).waitFor({ timeout: 120_000 });
     },
   },
   ...OLDER,

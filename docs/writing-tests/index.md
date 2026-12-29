@@ -37,7 +37,7 @@ on purpose with `!test`.
 
 ## The testing widget
 
-![The testing widget at the bottom of the sidebar after a run: 62 tests ran, coverage is 99 percent and accessibility has one warning; every component in the sidebar has a green check](../images/test-widget.webp)
+![The testing widget at the bottom of the sidebar after a run: 73 tests ran, coverage is 99 percent and accessibility has one warning; every component in the sidebar has a green check](../images/test-widget.webp)
 
 In the dev server, the widget at the bottom of the sidebar runs your tests without leaving the
 catalog. It works like the one of Storybook's Vitest addon, but needs no Vitest and no setup: it
