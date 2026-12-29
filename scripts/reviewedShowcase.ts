@@ -31,6 +31,24 @@ const CHANGES = [
       <p>{\`\${String(discount)} percent off for \${audience.join(', ')}\`}</p>
 `,
   },
+  // 一覧のページは「変わったストーリー」のほかに、文章の変わったページも並べる
+  {
+    file: 'src/docs/Welcome.mdx',
+    now: `Both start in your browser's language when they have it, and two menus change them: the 文A icon in the toolbar is for the app's components, and the gear at
+the top of the sidebar, under Language, is for Soroe itself.
+`,
+    before: `Both start in your browser's language. The 文A icon in the toolbar changes the app's components.
+`,
+  },
+  {
+    file: 'src/docs/ja/Welcome.mdx',
+    now: `アプリの画面も Soroe 自身の画面も、ブラウザーの言語に訳があれば、その言語で始まります。あとから変えるメニューは 2 つあります。
+アプリのコンポーネントの言語はツールバーの文A のアイコンで、Soroe 自身の言語はサイドバーの上にある歯車の「言語」で変えます。
+`,
+    before: `アプリの画面も Soroe 自身の画面も、ブラウザーの言語で始まります。
+アプリのコンポーネントの言語は、ツールバーの文A のアイコンで変えます。
+`,
+  },
 ];
 /** 「前」には無かったファイル */
 const ADDED = ['src/components/QuantityPicker.stories.tsx'];

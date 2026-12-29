@@ -6,10 +6,12 @@
 import {
   array,
   boolean,
+  literal,
   nullable,
   object,
   optional,
   safeParse,
+  variant,
   type InferOutput,
 } from '#vendor/valibot.js';
 
@@ -76,6 +78,17 @@ export function readReview(
 const StoryIds = listOf(StoryId);
 const Files = listOf(FilePath);
 
+/** What `git diff` wrote for a file. The longest docs page of Soroe's own has 60,000 characters. */
+const Patch = shownText('Patch', { max: 2_000_000 });
+const DocsFile = { file: FilePath, patch: Patch };
+/** A docs page that changed. One that was deleted has no page in the catalog. */
+const ChangedDoc = variant('status', [
+  object({ status: literal('new'), id: StoryId, ...DocsFile }),
+  object({ status: literal('modified'), id: StoryId, ...DocsFile }),
+  object({ status: literal('deleted'), ...DocsFile }),
+]);
+export type ChangedDoc = InferOutput<typeof ChangedDoc>;
+
 /** The list of the stories that a branch changed. What is missing from the file is empty. */
 export const ChangedStories = object({
   since: shownText('GitRef', { max: 500 }),
@@ -84,5 +97,6 @@ export const ChangedStories = object({
   affected: StoryIds,
   shared: Files,
   unreachable: Files,
+  docs: listOf(ChangedDoc),
 });
 export type ChangedStories = InferOutput<typeof ChangedStories>;

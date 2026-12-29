@@ -136,7 +136,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   // Every generated file has to exist before either bundle starts: otherwise the one that starts
   // first can cache the folder without the other's entry ("Could not resolve ./../preview.ts").
   const page = await writePreviewHtml(config, files);
-  if (!config.previewOnly) await writeManagerEntry(config);
+  if (!config.previewOnly) await writeManagerEntry(config, review !== undefined);
   const mcpEntry = mcp === undefined ? undefined : await mcpEntryFor(config, mcp);
   // Storybook 11's manifests for AI agents (`features.componentsManifest`, on unless `false`) and
   // those of addons, read from the sources while Bun bundles
@@ -155,7 +155,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   const changed = points.length === 0 ? undefined : lists?.changedReviews(config, index, points);
   const [preview, manager, astro, reviewed, mcpFiles] = await Promise.all([
     bundlePreview(config, page, mode, { coverage, sourceMaps }),
-    config.previewOnly ? undefined : buildManager(config),
+    config.previewOnly ? undefined : buildManager(config, review !== undefined),
     // Astro stories need a bundler plugin of the project's: without one there is nothing to load
     config.plugins.length === 0
       ? []
