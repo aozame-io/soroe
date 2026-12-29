@@ -1,8 +1,14 @@
 /** Writing styles in the Elements panel (happy-dom). */
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 
 import { flush } from '../../../dom';
-import { actions, field, key, named, press, type } from './panelStage';
+import { actions, field, key, named, panel, press, type } from './panelStage';
+
+beforeAll(async () => {
+  panel();
+  await press('Active CSS');
+  await press('All CSS');
+});
 
 test('a value is sent while it is typed, once it is one', async () => {
   const set = (value: string) => ({ type: 'setStyle', rule: 'r2', prop: 'padding', value });
@@ -63,4 +69,23 @@ test('properties are added one after the other, or pasted', async () => {
   await press('Add a property to .a');
   await key(field('Value'), 'Escape');
   expect(() => named('Property')).toThrow();
+});
+
+test('the table has only what counts, and adds to the element alone', async () => {
+  const set = { type: 'setStyle', rule: 'r1', prop: 'gap', value: '4px' };
+  await press('All CSS');
+  await press('Active CSS');
+  const rows = [...panel().querySelectorAll('tbody tr')].map((row) =>
+    [row.querySelector('th')?.textContent, row.querySelector('input')?.value].join(' ').trim(),
+  );
+  // `color` is written over by another rule
+  expect(rows).toEqual(['padding 8px 16px', '', 'Inherited from body', 'cursor default']);
+  await type('padding', '1px');
+  expect(actions()).toEqual([{ type: 'setStyle', rule: 'r2', prop: 'padding', value: '1px' }]);
+  await press('Add a property to div.a');
+  await type('Property', 'gap');
+  await type('Value', '4px');
+  field('Value').blur();
+  await flush();
+  expect(actions()).toEqual([set]);
 });

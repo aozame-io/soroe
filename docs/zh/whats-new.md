@@ -21,6 +21,10 @@ npm view @soroe/soroe dist-tags
 
 已在源代码中，但尚未发布到 npm。
 
+新增：
+
+- devtools 插件的[元素面板](./addons/bundled/devtools.md#inspect)可以任意组合显示 HTML、已生效的 CSS 表格和规则，并排或上下排列。HTML 可以直接在行内编辑。指针旁的说明可以延迟显示，也可以不显示。在控件中更改的设置会与其他更改一起列出
+
 修复：
 
 - devtools 插件的[检查](./addons/bundled/devtools.md#inspect)现在会在你上次选择的位置打开面板。以前开启时面板会移到右侧，关闭时又会移回故事下方
@@ -532,4 +536,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 7bfa9d8f66a4 -->
+<!-- translated from: f7e52662bfa6 -->

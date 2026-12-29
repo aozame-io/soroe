@@ -32,6 +32,7 @@ export {
   folder,
   globe,
   grid,
+  history,
   info,
   inspect,
   language,

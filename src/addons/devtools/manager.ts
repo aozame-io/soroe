@@ -223,9 +223,13 @@ addons.register(ADDON_ID, (api) => {
     if (Object.hasOwn(api.getStoryGlobals(), INSPECT_GLOBAL)) return;
     // Both draw on the hovered element, and Inspect shows what Measure does.
     api.updateGlobals({ [INSPECT_GLOBAL]: on, ...(on ? { [MEASURE_GLOBAL]: false } : {}) });
+  };
+  const toggle = (): void => {
+    if (Object.hasOwn(api.getStoryGlobals(), INSPECT_GLOBAL)) return;
+    const on = api.getGlobals()[INSPECT_GLOBAL] !== true;
+    setInspect(on);
     elements.onInspect(on);
   };
-  const toggle = (): void => setInspect(api.getGlobals()[INSPECT_GLOBAL] !== true);
   void api.setAddonShortcut('inspect', {
     label: `${t('Toggle Inspect')} [I]`,
     defaultShortcut: ['I'],

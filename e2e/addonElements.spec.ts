@@ -29,15 +29,17 @@ test.describe('addon-devtools elements', () => {
     const panel = catalog.panelContent();
     await expect(panel).toContainText('Point at an element in the story');
     await button(catalog).hover();
-    await expect(panel).toContainText('Click to keep this element');
+    await expect(panel.locator('code').first()).toContainText('button.acme-btn');
     await expect(field(catalog, 'padding')).toHaveValue('8px 16px');
     const canvas = await catalog.iframe().boundingBox();
     const box = await panel.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual((canvas?.x ?? 0) + (canvas?.width ?? 0));
 
     await button(catalog).click();
-    await expect(panel).toContainText('Point at another element');
-    // The box at the pointer is gone, and the panel does not follow any more
+    // The button in the panel says that it does not follow any more
+    const inspect = panel.getByRole('button', { name: 'Inspect', exact: true });
+    await expect(inspect).toHaveAttribute('aria-pressed', 'false');
+    // The box at the pointer is gone, too
     await expect(catalog.preview().locator('[data-soroe-inspect]')).toHaveCount(0);
     await catalog.previewBody().hover({ position: { x: 5, y: 5 } });
     await expect(field(catalog, 'padding')).toHaveValue('8px 16px');
@@ -46,7 +48,7 @@ test.describe('addon-devtools elements', () => {
       .getByRole('treeitem', { name: /acme-root/u })
       .first()
       .click();
-    await expect(panel.locator('code')).toHaveText('div.acme-root');
+    await expect(panel.locator('code').first()).toHaveText('div.acme-root');
 
     await catalog.useTool('Inspect on hover');
     await expect(catalog.page.getByRole('tab', { name: /^Controls/u })).toHaveAttribute(
@@ -65,7 +67,7 @@ test.describe('addon-devtools elements', () => {
     await expect(button(catalog)).toHaveCSS('border-radius', '24px');
     await field(catalog, 'border-radius').press('Enter');
 
-    await press(catalog, 'Add a property to element.style');
+    await press(catalog, 'Add a property to button.acme-btn.acme-btn--secondary.acme-btn--medium');
     await catalog.page.keyboard.type('letter-spacing');
     await catalog.page.keyboard.press('Enter');
     await catalog.page.keyboard.type('3px');
@@ -91,6 +93,61 @@ test.describe('addon-devtools elements', () => {
     await expect(catalog.tool('Editing')).toHaveCount(0);
   });
 
+  test('should choose what the panel shows, and keep that', async ({ catalog }) => {
+    await button(catalog).click();
+    const view = (name: string): Locator =>
+      catalog.panelContent().getByRole('region', { name, exact: true });
+    await expect(view('HTML')).toBeVisible();
+    await expect(view('Active CSS')).toBeVisible();
+    await press(catalog, 'All CSS');
+    await press(catalog, 'HTML');
+    await expect(view('HTML')).toBeHidden();
+    await expect(view('All CSS')).toContainText('Inherited from div.acme-root');
+    await catalog.page.reload();
+    await catalog.viewAddonPanel('Elements');
+    await expect(view('All CSS')).toBeVisible();
+    await expect(view('HTML')).toBeHidden();
+  });
+
+  test('should show the description after a while, or never', async ({ catalog }) => {
+    const description = catalog.preview().locator('[data-soroe-inspect] > :last-child');
+    const choose = async (name: string): Promise<void> => {
+      await catalog
+        .panelContent()
+        .getByRole('button', { name: /^Description at the pointer/u })
+        .click();
+      await catalog.page.getByText(name, { exact: true }).last().click();
+    };
+    // Long enough to look before it comes, also in a slow browser
+    await choose('After 2 s');
+    await button(catalog).hover();
+    await expect(description).toBeHidden();
+    await expect(description).toBeVisible();
+    await choose('Hidden');
+    await catalog.previewBody().hover({ position: { x: 5, y: 5 } });
+    await button(catalog).hover();
+    await expect(catalog.panelContent().locator('code').first()).toContainText('button');
+    // Longer than it took before
+    await catalog.page.waitForTimeout(2200);
+    await expect(description).toBeHidden();
+  });
+
+  test('should write in the lines of the HTML', async ({ catalog }) => {
+    await button(catalog).click();
+    const line = catalog.panelContent().getByRole('treeitem', { selected: true });
+    await line.getByText('Button', { exact: true }).click();
+    await field(catalog, 'Text').pressSequentially('Save');
+    await expect(button(catalog)).toHaveText('Save');
+    await field(catalog, 'Text').press('Escape');
+    await expect(button(catalog)).toHaveText('Button');
+    await line.getByText('+', { exact: true }).click();
+    await field(catalog, 'Attribute').pressSequentially('title="Hello"');
+    await field(catalog, 'Attribute').press('Enter');
+    await expect(button(catalog)).toHaveAttribute('title', 'Hello');
+    await press(catalog, 'Clear');
+    await expect(button(catalog)).not.toHaveAttribute('title');
+  });
+
   test('should change the HTML, and go on with a component that is drawn again', async ({
     catalog,
   }) => {
@@ -102,8 +159,9 @@ test.describe('addon-devtools elements', () => {
     const text = catalog.panelContent().getByRole('textbox', { name: 'HTML' });
     const html = await text.inputValue();
     await text.fill(html.replace('>Button<', '>Save <b>all</b><'));
-    await text.press('ControlOrMeta+Enter');
     await expect(button(catalog)).toHaveText('Save all');
+    await text.press('ControlOrMeta+Enter');
+    await expect(text).toBeHidden();
 
     // React draws the same element again with another class
     await catalog.viewAddonPanel('Controls');
@@ -114,8 +172,73 @@ test.describe('addon-devtools elements', () => {
     await expect(catalog.previewRoot().getByRole('button')).toHaveCount(1);
     await expect(catalog.preview().locator('#error-display')).toBeHidden();
 
-    await catalog.useTool('Editing: 1 changes');
+    // The HTML, and the size from Controls
+    await catalog.useTool('Editing: 2 changes');
     await press(catalog, 'Clear');
     await expect(button(catalog)).toHaveText('Button');
+    await expect(button(catalog)).toHaveClass(/acme-btn--medium/u);
+  });
+
+  test('should put HTML and CSS beside or above each other, with an edge to drag', async ({
+    catalog,
+  }) => {
+    await button(catalog).click();
+    const panel = catalog.panelContent();
+    /** Where the views are, and how large. */
+    const boxes = async () => {
+      const [html, css] = await Promise.all(
+        ['HTML', 'Active CSS'].map((name) =>
+          panel.getByRole('region', { name, exact: true }).boundingBox(),
+        ),
+      );
+      if (!html || !css) throw new Error('a view is not there');
+      return { html, isBeside: html.y === css.y && css.x > html.x, isAbove: css.y > html.y };
+    };
+    const layout = async (name: string): Promise<void> => {
+      await panel.getByRole('button', { name: /^Layout of the panel/u }).click();
+      await catalog.page.getByText(name, { exact: true }).click();
+    };
+    const drag = async (x: number, y: number): Promise<void> => {
+      const edge = await panel.getByRole('separator').boundingBox();
+      if (edge === null) throw new Error('no edge');
+      const from = { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 };
+      await catalog.page.mouse.move(from.x, from.y);
+      await catalog.page.mouse.down();
+      await catalog.page.mouse.move(from.x + x, from.y + y, { steps: 4 });
+      await catalog.page.mouse.up();
+    };
+
+    await layout('In columns');
+    await expect.poll(boxes).toMatchObject({ isBeside: true, isAbove: false });
+    const beside = await boxes();
+    await drag(-40, 0);
+    const narrower = await boxes();
+    expect(narrower.html.width).toBeCloseTo(beside.html.width - 40, -1);
+
+    await layout('Above each other');
+    await expect.poll(boxes).toMatchObject({ isBeside: false, isAbove: true });
+    const above = await boxes();
+    await drag(0, 60);
+    const taller = await boxes();
+    expect(taller.html.height).toBeCloseTo(above.html.height + 60, -1);
+  });
+
+  test('should show in the HTML what is changed in Controls, as a change like the others', async ({
+    catalog,
+  }) => {
+    await button(catalog).click();
+    await catalog.viewAddonPanel('Controls');
+    await catalog.controlRow('label').getByRole('textbox').fill('Buy now');
+    await expect(button(catalog)).toHaveText('Buy now');
+    await catalog.useTool('Editing: 1 changes');
+    await expect(catalog.panelContent()).toContainText('+ label: "Buy now"');
+    await press(catalog, 'Back to the element');
+    await expect(catalog.panelContent().getByRole('treeitem', { selected: true })).toContainText(
+      'Buy now',
+    );
+    await catalog.useTool('Editing: 1 changes');
+    await press(catalog, 'Undo the change of label');
+    await expect(button(catalog)).toHaveText('Button');
+    await expect(catalog.tool('Editing')).toHaveCount(0);
   });
 });

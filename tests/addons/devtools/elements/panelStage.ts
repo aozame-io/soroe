@@ -19,13 +19,29 @@ type Position = 'bottom' | 'right';
 export const manager = {
   state: { panelPosition: 'bottom' as Position },
   globals: {} as Record<string, unknown>,
+  /** The settings of the story, as Controls has them. */
+  args: { label: 'Save' } as Record<string, unknown>,
+  initialArgs: { label: 'Save' } as Record<string, unknown>,
+  /** Which settings were put back, `all` for every one. */
+  reset: [] as (string[] | 'all')[],
   open: true,
   tab: 'controls',
   sent: [] as [event: string, payload: unknown][],
   refreshed: 0,
+  /** The room that the views have. */
+  size: { width: 1200, height: 400 },
 };
 const listeners = new Map<string, ((...args: unknown[]) => void)[]>();
 const api = {
+  getCurrentStoryData: () => ({
+    title: 'A',
+    name: 'B',
+    args: manager.args,
+    initialArgs: manager.initialArgs,
+  }),
+  resetStoryArgs: (_story: unknown, names?: string[]) => {
+    manager.reset.push(names ?? 'all');
+  },
   getGlobals: () => manager.globals,
   getStoryGlobals: () => ({}),
   getUserGlobals: () => manager.globals,
@@ -67,6 +83,10 @@ let registry: { visiblePanels: typeof visiblePanels; visibleTools: typeof visibl
 beforeAll(async () => {
   installCssom();
   Element.prototype.scrollIntoView = () => undefined;
+  Object.defineProperties(HTMLElement.prototype, {
+    clientWidth: { configurable: true, get: () => manager.size.width },
+    clientHeight: { configurable: true, get: () => manager.size.height },
+  });
   const shared = await import('../../../../src/client/manager/state');
   manager.state = shared.state;
   registry = await import('../../../../src/client/manager/registry');
@@ -204,6 +224,18 @@ export const key = async (
   el.dispatchEvent(
     new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...more }),
   );
+  await flush();
+};
+export const line = (at: number): HTMLElement => {
+  const el = [...panel().querySelectorAll<HTMLElement>('[data-node]')][at];
+  if (el === undefined) throw new Error(`no line ${String(at)}`);
+  return el;
+};
+/** Presses a part of a line: `text`, `value class`. */
+export const pressPart = async (at: number, part: string): Promise<void> => {
+  const el = line(at).querySelector<HTMLElement>(`[data-part="${part}"]`);
+  if (el === null) throw new Error(`no ${part}`);
+  el.click();
   await flush();
 };
 /** What was manager.sent since the last time, apart from the marks on the canvas. */

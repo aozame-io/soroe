@@ -38,16 +38,30 @@ function writeAttributes(el: Element, wanted: readonly Attr[]): void {
   wanted.slice(at).forEach(write);
 }
 
-function morphAttributes(from: Element, to: Element): Undo[] {
+const named = (list: readonly Attr[], name: string): Attr | undefined =>
+  list.find((attr) => attr.name === name);
+
+/** Those of `before`, except where the framework wrote another value after `written`: that one is newer. */
+function attributesBack(el: Element, before: readonly Attr[], written: readonly Attr[]): Attr[] {
+  const now = [...el.attributes];
+  const names = new Set([...before, ...now].map(({ name }) => name));
+  return [...names].flatMap((name) => {
+    const current = named(now, name);
+    const isOurs = current?.value === named(written, name)?.value;
+    return (isOurs ? named(before, name) : current) ?? [];
+  });
+}
+
+/** Gives `from` the attributes `wanted`, in their order. */
+export function morphAttributes(from: Element, wanted: readonly Attr[]): Undo[] {
   const before = [...from.attributes].flatMap((attr) => {
     const copy = attr.cloneNode();
     return copy instanceof Attr ? [copy] : [];
   });
-  const wanted = [...to.attributes];
   if (before.length === wanted.length && before.every((attr, i) => isSame(attr, wanted[i])))
     return [];
   writeAttributes(from, wanted);
-  return [() => writeAttributes(from, before)];
+  return [() => writeAttributes(from, attributesBack(from, before, wanted))];
 }
 
 function takeOut(node: ChildNode): Undo {
@@ -65,19 +79,22 @@ function putIn(parent: ParentNode & Node, node: ChildNode, before: Node | null):
   return () => node.remove();
 }
 
-function morphNode(from: ChildNode, to: ChildNode): Undo[] {
-  if (!(from instanceof Element) || !(to instanceof Element)) {
-    const before = from.nodeValue;
-    if (before === to.nodeValue) return [];
-    from.nodeValue = to.nodeValue;
-    return [
-      () => {
-        from.nodeValue = before;
-      },
-    ];
-  }
+export function writeText(node: Node, text: string | null): Undo[] {
+  const before = node.nodeValue;
+  if (before === text) return [];
+  node.nodeValue = text;
   return [
-    ...morphAttributes(from, to),
+    () => {
+      // The framework may have written another text since, which is newer
+      if (node.nodeValue === text) node.nodeValue = before;
+    },
+  ];
+}
+
+function morphNode(from: ChildNode, to: ChildNode): Undo[] {
+  if (!(from instanceof Element) || !(to instanceof Element)) return writeText(from, to.nodeValue);
+  return [
+    ...morphAttributes(from, [...to.attributes]),
     ...morphNodes(from, [...from.childNodes], [...to.childNodes], null),
   ];
 }

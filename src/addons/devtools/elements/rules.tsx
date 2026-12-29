@@ -3,12 +3,12 @@
 /** The rules of the chosen element, with every value ready to be typed over. */
 import { useState } from '#preact';
 import { PlusIcon } from '#ui/icons';
-import { Button, IconButton } from '#ui/jsx';
+import { IconButton } from '#ui/jsx';
 
 import { t } from '../../../client/i18n';
 import type { ElementsAction, StyleRule } from '../shared';
 import { DeclarationLine } from './declarationLine';
-import { NewLine } from './newLine';
+import { NewProperty } from './newProperty';
 
 import s from './elements.module.css';
 
@@ -43,7 +43,13 @@ function Rule({
           <DeclarationLine key={line.prop} {...{ rule: rule.id, line, variables, act }} />
         ))}
         {adding ? (
-          <NewLine {...{ rule: rule.id, variables, act }} done={() => setAdding(false)} />
+          <NewProperty {...{ rule: rule.id, variables, act }} done={() => setAdding(false)}>
+            {(prop, value) => (
+              <li class={s['line']}>
+                {prop}: {value}
+              </li>
+            )}
+          </NewProperty>
         ) : null}
       </ul>
       <div class={s['end']}>
@@ -58,21 +64,16 @@ function Rule({
   );
 }
 
-export function Rules({
-  rules,
-  name,
-  variables,
-  act,
-}: {
+export type StylesProps = {
   rules: StyleRule[];
+  /** Of the element. */
   name: string;
   variables: string[];
   act: Act;
-}) {
-  const [all, setAll] = useState<boolean>();
+};
+
+export function Rules({ rules, name, variables, act }: StylesProps) {
   const own = rules.filter(({ from }) => from === undefined);
-  // An element without styles of its own, such as a word in a button, looks as it does because of them
-  const isOpen = all ?? own.every(({ declarations }) => declarations.length === 0);
   const inherited = Map.groupBy(
     rules.filter(({ from }) => from !== undefined),
     ({ from }) => from ?? '',
@@ -82,21 +83,14 @@ export function Rules({
       {own.map((rule) => (
         <Rule key={rule.id} {...{ rule, name, variables, act }} />
       ))}
-      {inherited.size === 0 ? null : (
-        <Button aria-expanded={isOpen} onClick={() => setAll(!isOpen)}>
-          {t('Inherited styles')}
-        </Button>
-      )}
-      {isOpen
-        ? [...inherited].map(([from, group]) => (
-            <div key={from}>
-              <h3>{t('Inherited from {name}', { name: from })}</h3>
-              {group.map((rule) => (
-                <Rule key={rule.id} {...{ rule, name, variables, act }} />
-              ))}
-            </div>
-          ))
-        : null}
+      {[...inherited].map(([from, group]) => (
+        <section key={from} class={s['inherited']}>
+          <h3>{t('Inherited from {name}', { name: from })}</h3>
+          {group.map((rule) => (
+            <Rule key={rule.id} {...{ rule, name, variables, act }} />
+          ))}
+        </section>
+      ))}
     </div>
   );
 }
