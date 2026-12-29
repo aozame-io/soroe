@@ -58,6 +58,7 @@ npm view @soroe/soroe dist-tags
 - [审查](./ai/tools.md#reviewing-a-change)中的小预览以前不会使用目录中所选的语言和主题
 - 在较窄的窗口中，审查中故事底部的栏以前会截断故事名称
 - 使用 [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) 的目录在重新加载后，以前有时会一直空白。重新加载后显示第一个故事的时间也最多缩短约一秒
+- 打开目录时，第一个故事出现之前，画布有时会闪现一下淡蓝色，在深色模式下尤其明显。此外，加载期间的画布也不再先显示偏蓝的灰色再变成白色：`layout: 'fullscreen'` 的故事从白色开始，以前打开过的故事从该故事自己的背景色开始
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -497,4 +498,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2030cd0907af -->
+<!-- translated from: 8aec22929381 -->
