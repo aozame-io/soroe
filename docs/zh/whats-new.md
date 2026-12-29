@@ -51,6 +51,7 @@ npm view @soroe/soroe dist-tags
 - `soroe dev` 侧边栏中更改的故事的标记，以及 `stories changed` 工具，以前不会反映样式表的更改
 - 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
 - `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
+- **操作**标签上的数字以前是行数，因此点击按钮六次也可能只显示 1。现在与面板中的数字一样，显示[调用次数](./essentials/actions.md)
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -446,4 +447,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a95255da8999 -->
+<!-- translated from: c2c693e55c8e -->
