@@ -141,7 +141,7 @@ describe('stories changed', () => {
   test('new, modified and related stories, config and unreachable files', async () => {
     await Bun.write(
       join(root, 'src/Card/Card.tsx'),
-      `${files['src/Card/Card.tsx'] ?? ''}\n// edited`,
+      (files['src/Card/Card.tsx'] ?? '').replace('=> Icon()', '=> [Icon()]'),
     );
     await Bun.write(
       join(root, 'src/Badge.stories.tsx'),

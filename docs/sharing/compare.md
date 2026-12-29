@@ -183,18 +183,23 @@ _Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 `soroe build --review <ref>` adds a review page to the catalog, at `?path=/review/`, with the stories
 that the branch changed since it forked from that git ref. Link to the page from the pull request:
 
-- **New**, **Modified** and **Related** stories are shown as small previews. Related stories are those of
-  components that use a changed one.
+- **New**, **Modified** and **Related** stories are shown as small previews. Modified stories are
+  those of the changed component itself or, when it has none, those that use it directly. Related stories
+  show it inside something else.
 - A click opens the story in the comparison above, if there is a catalog to compare with. The bar over the
   story steps through the others.
 - The sidebar marks the same stories, and can show the new and modified ones only.
 
-The list comes from the files that git says changed and from what the story files import, style sheets
-included. It shows what **can** look different: a change to a comment lists the stories too. To see what
-does look different, run the
+The list comes from the parts of the files that changed since the ref, and from what each story uses, style
+sheets included. It follows the names a story imports: a story that takes only `Button` from
+`components/index.ts` is not listed when `Badge` changes. Comments, types and formatting list nothing. What a
+file does when it loads, such as `customElements.define()`, counts for every story that loads the file.
+
+The list shows what **can** look different: a story that uses a changed component may not show the part
+that changed. To see what does look different, run the
 [visual tests against the base branch](../writing-tests/visual-testing.md#comparing-against-the-base-branch-instead).
 
-A change to the preview file, to something it imports or to the config can change every story. The page names
+A change to the preview file, to something it uses or to the config can change every story. The page names
 such files instead of listing the whole catalog. It also names changed components and style sheets that
 no story imports.
 
