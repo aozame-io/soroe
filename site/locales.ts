@@ -39,6 +39,15 @@ export type Locale = {
     /** データ節約の設定の人にだけ出すボタン */
     load: string;
   };
+  /** 題名の横の「ページをコピー」と、その横のメニュー（theme/PageCopy.ts） */
+  pageCopy: {
+    copy: string;
+    more: string;
+    open: string;
+    link: string;
+    copied: string;
+    refused: string;
+  };
   theme: DefaultTheme.Config;
   search: NonNullable<DefaultTheme.LocalSearchOptions['translations']>;
 };
@@ -76,6 +85,14 @@ export const ENGLISH = {
     title: 'Similar in meaning',
     loading: 'Getting ready…',
     load: 'Search by meaning too (downloads 17 MB)',
+  },
+  pageCopy: {
+    copy: 'Copy page',
+    more: 'This page as Markdown',
+    open: 'Open as Markdown',
+    link: 'Copy the link to the Markdown',
+    copied: 'Copied',
+    refused: 'It could not be copied. Open the page as Markdown and copy it there.',
   },
 } satisfies Partial<Locale>;
 
@@ -117,6 +134,14 @@ export const LOCALES: Record<string, Locale> = {
       title: '意味の近いページ',
       loading: '準備中…',
       load: '意味の近いページも探す（17 MB を読み込みます）',
+    },
+    pageCopy: {
+      copy: 'ページをコピー',
+      more: 'このページの Markdown',
+      open: 'Markdown で開く',
+      link: 'Markdown の URL をコピー',
+      copied: 'コピーしました',
+      refused: 'コピーできませんでした。Markdown で開いて、そこからコピーしてください。',
     },
     theme: {
       outline: { level: [2, 3], label: 'このページの内容' },
@@ -186,6 +211,14 @@ export const LOCALES: Record<string, Locale> = {
       title: '意思相近的页面',
       loading: '准备中…',
       load: '同时按意思搜索（需下载 17 MB）',
+    },
+    pageCopy: {
+      copy: '复制页面',
+      more: '本页的 Markdown',
+      open: '以 Markdown 打开',
+      link: '复制 Markdown 的链接',
+      copied: '已复制',
+      refused: '无法复制。请以 Markdown 打开本页，再从那里复制。',
     },
     theme: {
       outline: { level: [2, 3], label: '本页内容' },
