@@ -54,7 +54,7 @@ export const DESIGNER: Chapter[] = [
         ja: 'ダークモードにも、|1 回で切り替わります。',
         zh: '一键切换到深色模式。',
       });
-      await click(tool('Change theme to dark mode'));
+      await click(tool('Change components to dark mode'));
       await pause(1500);
     },
   },

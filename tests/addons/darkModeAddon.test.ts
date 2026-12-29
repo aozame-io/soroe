@@ -5,6 +5,7 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
 import {
   DARK_MODE_EVENT_NAME,
+  FOLLOWS_EVENT,
   readStore,
   STORAGE_KEY,
   writeStore,
@@ -16,7 +17,9 @@ import {
   visibleTools,
   type ManagerContext,
 } from '../../src/client/manager/registry';
+import { docsColors } from '../../src/client/manager/settings/uiMode';
 import { loadAddons } from '../../src/client/manager/storybookApi';
+import { STORY_RENDERED } from '../../src/coreEvents';
 import type { API } from '../../src/manager';
 import type { StoryContext } from '../../src/types';
 
@@ -74,6 +77,20 @@ describe('manager', () => {
     loadAddons(api);
   });
 
+  test('before a story is drawn, as on an MDX page, the toggle is for the canvas', () => {
+    expect(button().title).toBe('Change components to dark mode');
+    button().click();
+    expect([base(), docsColors().mode]).toEqual(['light', 'dark']);
+    // No story uses the hooks: the toggle switches everything, and the canvas follows again
+    dispatchEvent(STORY_RENDERED, ['a--b']);
+    expect(button().title).toBe('Change theme to dark mode');
+    button().click();
+    expect([base(), docsColors().mode]).toEqual(['dark', 'dark']);
+    button().click();
+    expect([base(), docsColors().mode]).toEqual(['light', 'light']);
+    localStorage.removeItem(STORAGE_KEY);
+  });
+
   test('starts with the OS setting and follows it until someone chooses', () => {
     expect(base()).toBe('light');
     expect(document.body.classList.contains('light')).toBe(true);
@@ -124,6 +141,33 @@ describe('manager', () => {
     dispatchEvent('docsRendered', ['a--docs']);
     expect(sent).toEqual([false, false]);
   });
+
+  test('with stylePreview the toggle switches the canvas alone, and keeps doing so', () => {
+    param = { stylePreview: true };
+    expect(button().title).toBe('Change components to dark mode');
+    button().click();
+    expect([base(), sent.at(-1), docsColors().mode]).toEqual(['light', true, 'dark']);
+    expect(document.body.classList.contains('dark')).toBe(false);
+    expect(readStore()).toMatchObject({ canvas: 'dark' });
+    expect(button().title).toBe('Change components to light mode');
+    button().click();
+    expect([base(), sent.at(-1), docsColors().mode]).toEqual(['light', false, 'light']);
+  });
+
+  test('docs pages get the project’s colors for the mode of the canvas', () => {
+    param = { stylePreview: true, dark: { appBg: '#101114' } };
+    button().click();
+    expect(getConfig().theme).not.toMatchObject({ appBg: '#101114' });
+    expect(docsColors()).toMatchObject({ mode: 'dark', theme: { base: 'dark', appBg: '#101114' } });
+    button().click();
+  });
+
+  test('a preview that uses the hooks is switched alone too', () => {
+    param = {};
+    expect(button().title).toBe('Change theme to dark mode');
+    dispatchEvent(FOLLOWS_EVENT, []);
+    expect(button().title).toBe('Change components to dark mode');
+  });
 });
 
 describe('preview', () => {
@@ -163,6 +207,16 @@ describe('preview', () => {
     emit(DARK_MODE_EVENT_NAME, true);
     expect(drawn).toBe(1);
     off('updateGlobals', count);
+  });
+
+  test('the hooks announce themselves once loaded', async () => {
+    const { hub } = await import('../../src/story/hub');
+    const announced = (): number =>
+      hub().queued.filter(([event]) => event === FOLLOWS_EVENT).length;
+    const before = announced();
+    await import('../../src/addons/darkMode/index');
+    await import('../../src/addons/darkMode/react');
+    expect(announced() - before).toBe(2);
   });
 
   test('useDarkMode: the saved mode, then DARK_MODE events', async () => {

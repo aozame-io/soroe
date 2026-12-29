@@ -196,8 +196,8 @@ export const zhCn: Messages = {
   'Focus preview area': '聚焦预览区域',
   'Focus search': '聚焦搜索',
   'Focus sidebar': '聚焦侧边栏',
-  'For stories that follow the dark mode addon. The catalog UI is not affected.':
-    '对使用深色模式插件的故事生效，不影响目录界面。',
+  'For docs pages, and stories that follow the dark mode addon. The catalog UI is not affected.':
+    '对文档页面和使用深色模式插件的故事生效，不影响目录界面。',
   'Go back': '后退',
   'Go forward': '前进',
   'Go full screen': '全屏显示',

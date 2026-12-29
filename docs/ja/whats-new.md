@@ -59,6 +59,9 @@ npm view @soroe/soroe dist-tags
 - `soroeTest()` のオプションと、Next.js のプリセットが読む `next.config` の値も、使えないものは警告に出します
 - パソコンではウィンドウをどれだけ狭めても、[サイドバーが左に残ります](./get-started/browse-stories.md#phones-and-tablets)。画面の下のバーが出るのは、
   スマートフォンとタブレットだけになりました
+- [dark-mode アドオン](./addons/bundled/dark-mode.md)のツールバーのボタンは、コンポーネントとドキュメントページだけを切り替えます。
+  カタログの画面のライトとダークは、設定の[テーマのページ](./configure/features-and-behavior.md#theme)で選びます。`stylePreview` も
+  `useDarkMode()` も使っていないカタログでは、これまでどおりカタログの画面を切り替えます
 - ツールバーの[ビューポート](./essentials/viewport.md)のボタンはアイコンだけになりました。サイズを選んでいるあいだはボタンに色が付き、
   マウスを重ねると名前とサイズが出ます
 
@@ -579,4 +582,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f8a185981f7b -->
+<!-- translated from: f1941e9b7a24 -->
