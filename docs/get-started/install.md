@@ -45,7 +45,7 @@ lists what each release adds.
 ### Pre-releases
 
 Versions that are not final yet are published under their own tags and never replace the default
-one. 0.1.0-beta.2 is one of them, and has the features marked "Added after 0.0.5", "Added after 0.1.0-alpha.8", "Added after 0.1.0-alpha.9" and "Added after 0.1.0-beta.1". There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
+one. 0.1.0-beta.3 is one of them, and has the features marked "Added after 0.0.5", "Added after 0.1.0-alpha.8", "Added after 0.1.0-alpha.9", "Added after 0.1.0-beta.1" and "Added after 0.1.0-beta.2". There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
 to try upcoming changes early:
 
 ```sh
