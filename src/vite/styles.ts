@@ -1,13 +1,13 @@
 /** The `css` part of a Vite config, and its plugins that work on stylesheets (Tailwind), for src/styles. */
 import { isAbsolute, resolve } from 'node:path';
 
-import type { ViteProject } from '.';
 import { isRecord, stringArray } from '../guards';
 import { STYLESHEET, type StyleSource } from '../styles/languages';
 import { setStyleAliases } from '../styles/resolve';
 import { setSassOptions } from '../styles/sass';
 import { setStyleSettings } from '../styles/settings';
 import { containerOf } from './container';
+import type { ViteProject } from './types';
 
 const record = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {});
 
