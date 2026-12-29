@@ -72,7 +72,13 @@ describe('theme of the catalog UI', () => {
     // No choice: as the OS is
     expect(options()[0]).toBe('Automatic (Light)');
     expect([mode(), style().includes('#fedcba')]).toEqual(['light', true]);
-    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'light', theme: light });
+    expect(told()).toEqual({
+      soroe: true,
+      type: 'setColorMode',
+      mode: 'light',
+      shade: 'off-white',
+      theme: light,
+    });
 
     await pick('Dark');
     expect([mode(), style().includes('#012345'), style().includes('#fedcba')]).toEqual([
@@ -80,20 +86,31 @@ describe('theme of the catalog UI', () => {
       true,
       false,
     ]);
-    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'dark', theme: dark });
+    expect(told()).toEqual({
+      soroe: true,
+      type: 'setColorMode',
+      mode: 'dark',
+      shade: 'off-white',
+      theme: dark,
+    });
 
     // A pair with nothing of its own is not passed on: the project's own page shows
     addons.setConfig({
       theme: { light: create({ base: 'light' }), dark: create({ base: 'dark' }) },
     });
     await flush();
-    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'dark' });
+    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'dark', shade: 'off-white' });
     // One theme is for the UI alone, as in Storybook
     addons.setConfig({ theme: dark });
     await flush();
-    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'dark' });
+    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'dark', shade: 'off-white' });
     addons.setConfig({ theme: create({ base: 'light', brandTitle: 'Acme UI' }) });
     await pick('Automatic (Light)');
-    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'light' });
+    expect(told()).toEqual({
+      soroe: true,
+      type: 'setColorMode',
+      mode: 'light',
+      shade: 'off-white',
+    });
   });
 });

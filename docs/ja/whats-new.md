@@ -28,6 +28,8 @@ npm view @soroe/soroe dist-tags
 
 次の動作が変わりました。
 
+- ライトのカタログの画面と、コンポーネントの後ろの背景が、白から青みのある薄い灰色になりました。設定の
+  [テーマのページ](./configure/features-and-behavior.md#theme)の**明るい背景**で、どちらも白に戻せます。自分で決めた背景はそのままです
 - [変更前後の比較](./sharing/compare.md)が、通常の表示とは別のモードになりました。サイドバーの上の**比較モード**で切り替えます。
   変わったストーリーの一覧と絞り込みは、比較モードのときだけ出ます
 - 変わったストーリーだけを見るかどうかは、検索欄の下の**すべて**と**変わったものだけ**で切り替えます。これまでのボタンは押すと名前が
@@ -67,6 +69,8 @@ npm view @soroe/soroe dist-tags
 - 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
   下に出る
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
+- **アクション**タブの数字が行の数だったため、ボタンを 6 回押しても 1 のままになることがありました。パネルの中の数字と同じ、
+  [呼び出しの回数](./essentials/actions.md)になりました
 - [Angular](./get-started/frameworks/angular.md) のプロジェクトで、型を値と同じ書き方でインポートするコンポーネントや、パッケージの型を
   エクスポートするファイルがあると、`soroe build` が止まっていた。コンストラクターで注入するサービスは、デコレーターのメタデータが
   なくても動くようになった
@@ -571,4 +575,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 11fb7e186f4a -->
+<!-- translated from: 7326f12a9cd1 -->

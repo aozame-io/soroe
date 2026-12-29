@@ -26,6 +26,8 @@ In the source, but not on npm yet.
 
 Changed:
 
+- The light catalog is a cool gray instead of white, and so is the canvas behind your components. **Light background** on the
+  [Theme page of the settings](./configure/features-and-behavior.md#theme) turns both white again. A background of your own stays as it is
 - [Comparing](./sharing/compare.md) is now a mode of its own. **Compare mode** at the top of the sidebar leads into it and back to the
   catalog as usual. The list of changed stories and its filter are only there in that mode
 - Under the search box, **All** and **Changed only** replace the button whose name changed from "Show" to "Showing"
@@ -64,6 +66,8 @@ Fixed:
 - In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
   lines. It is now below them
 - `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
+- The number on the **Actions** tab counted the rows, so clicking a button six times could show 1. It now counts
+  [the calls](./essentials/actions.md), like the number in the panel
 - [Angular](./get-started/frameworks/angular.md): `soroe build` stopped in projects where a component imports a type in the same way as a
   value, or where a file exports a type of a package. Services injected through the constructor now work without decorator metadata
 - Angular: the [settings of `angular.json`](./get-started/frameworks/angular.md#workspace-settings) are those of the project that has the

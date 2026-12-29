@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { buildStatic } from '../../../src/build/static';
+import { inShade } from '../../../src/client/lightShade';
 import { loadConfig } from '../../../src/config/config';
 import {
   create,
@@ -58,6 +59,32 @@ describe('theming', () => {
     // White written out, as Storybook themes do, beside a background of their own
     expect(panel({ base: 'light', appBg: '#f3f6fa', appContentBg: '#ffffff' })).toBe('#ffffff');
     expect(panel({ base: 'dark' })).toBe(themes.dark.appContentBg);
+  });
+});
+
+describe('the ground behind stories, and white', () => {
+  const vars = (theme: ReturnType<typeof create>) => themeToCssVars(inShade(theme, 'white'));
+
+  test('is gray with an accent of your own, white with grounds of your own, and yours when given', () => {
+    const accent = create({ base: 'light', colorSecondary: '#0a7' });
+    expect(accent.appPreviewBg).toBe(themes.light.appPreviewBg);
+    expect(create({ base: 'light', appBg: '#fee' }).appPreviewBg).toBe('#ffffff');
+    expect(create({ base: 'dark', appContentBg: '#012' }).appPreviewBg).toBe('#ffffff');
+    expect(create({ base: 'light', appBg: '#fee', appPreviewBg: '#eef' }).appPreviewBg).toBe(
+      '#eef',
+    );
+  });
+
+  test('white changes the base colors and leaves yours', () => {
+    const own = vars(create({ base: 'light', colorSecondary: '#0a7', appPreviewBg: '#eef' }));
+    expect(own['--soroe-bg']).toBe('#f6f7f9');
+    expect(own['--soroe-panel-bg']).toBe('#ffffff');
+    expect(own['--soroe-accent']).toBe('#0a7');
+    expect(own['--soroe-preview-bg']).toBe('#eef');
+    const dark = vars(themes.dark);
+    expect(dark['--soroe-preview-bg']).toBe('#ffffff');
+    expect(dark['--soroe-bg']).toBe(themes.dark.appBg);
+    expect(inShade(themes.light, 'off-white')).toBe(themes.light);
   });
 });
 

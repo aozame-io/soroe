@@ -109,6 +109,10 @@ The settings menu also has a **Theme** page, with separate choices for the UI an
   `addons.setConfig()` ([Theming](./theming.md)), or the operating system's setting without one. When a
   user picks the mode your theme was not made for, the UI keeps its brand and fonts and takes the
   built-in colors.
+- **Light background**: off-white, a cool gray that is easy on the eyes and the default, or white. It
+  colors the catalog in light and the canvas behind your components, in the dark theme too. A
+  background of your own still wins: that of the page, of the
+  [backgrounds tool](../essentials/backgrounds.md), or of your theme.
 - **Theme of the components**: the items of a `theme` toolbar menu in `globalTypes`, or the themes of the
   [themes addon](../essentials/themes.md). It works like the language of the components above.
 - **Light or dark components**: with the [dark-mode addon](../addons/bundled/dark-mode.md), a mode for

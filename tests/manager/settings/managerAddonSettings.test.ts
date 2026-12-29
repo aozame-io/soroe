@@ -32,6 +32,7 @@ async function announce(themes: string[], defaultTheme: string): Promise<void> {
 }
 
 const UI = 'Theme of the catalog UI';
+const SHADE = 'Light background';
 const CANVAS = 'Light or dark components';
 const THEME = 'Theme of the components';
 
@@ -58,7 +59,7 @@ test('themes: those the decorator announced', async () => {
   await announce(['Indigo', 'Forest'], 'Indigo');
   expect(options(THEME)).toEqual(['Indigo', 'Forest']);
   // Light or dark comes before the project's own themes
-  expect($$('.soroe-setting h2').map((el) => el.textContent)).toEqual([UI, CANVAS, THEME]);
+  expect($$('.soroe-setting h2').map((el) => el.textContent)).toEqual([UI, SHADE, CANVAS, THEME]);
   expect(checked(THEME)).toBe('Indigo');
   await pick(THEME, 'Forest');
   expect(checked(THEME)).toBe('Forest');

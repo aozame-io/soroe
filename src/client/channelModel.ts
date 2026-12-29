@@ -48,6 +48,7 @@ const GlobalTypes = tableOfObjects<GlobalType>();
 const Theme = fallback(optional(custom<ThemeVars>(isRecord)), undefined);
 
 const Mode = picklist(['light', 'dark']);
+const Shade = fallback(optional(picklist(['off-white', 'white'])), undefined);
 const ViewMode = picklist(['story', 'docs']);
 const Milliseconds = nearest('Milliseconds', { min: 0, max: 8.64e15, or: 0 });
 const StepIndex = amount('StepIndex', { min: 0, max: 1_000_000, whole: true });
@@ -74,13 +75,14 @@ export const ToPreviewModel = variant('type', [
     globals: optional(Open),
     locale: fallback(optional(picklist(LOCALES)), undefined),
     colorMode: fallback(optional(Mode), undefined),
+    colorShade: Shade,
     colorTheme: Theme,
     reveal: fallback(optional(Reveal), undefined),
   }),
   object({ type: literal('updateArgs'), args: Open }),
   object({ type: literal('resetArgs'), keys: optional(listOf(Word)) }),
   object({ type: literal('setGlobals'), globals: Open }),
-  object({ type: literal('setColorMode'), mode: Mode, theme: Theme }),
+  object({ type: literal('setColorMode'), mode: Mode, shade: Shade, theme: Theme }),
   object({ type: literal('rerun'), autoplay: optional(boolean()) }),
   object({ type: literal('indexChanged') }),
   object({

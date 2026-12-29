@@ -23,6 +23,7 @@ npm view @soroe/soroe dist-tags
 
 变更：
 
+- 浅色的目录界面和组件背后的画布，从白色改为偏冷的浅灰色。在设置的[主题页面](./configure/features-and-behavior.md#theme)用**浅色背景**可以把两者改回白色。你自己设置的背景不受影响
 - [比较更改前后](./sharing/compare.md)现在是一个单独的模式。用侧边栏顶部的**比较模式**进入，再次点击回到平常的显示。更改的故事列表及其筛选只在该模式下出现
 - 搜索框下方改用**全部**和**仅更改的**来切换。以前的按钮点击后名称会从“显示”变为“正在显示”，不容易看出当前的状态
 - 比较中的**更改前**和**更改后**与各个视图排在同一行，当前的视图始终会被标出
@@ -50,6 +51,7 @@ npm view @soroe/soroe dist-tags
 - `soroe dev` 侧边栏中更改的故事的标记，以及 `stories changed` 工具，以前不会反映样式表的更改
 - 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
 - `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
+- **操作**标签上的数字以前是行数，因此点击按钮六次也可能只显示 1。现在与面板中的数字一样，显示[调用次数](./essentials/actions.md)
 - [Angular](./get-started/frameworks/angular.md)：如果组件用与值相同的写法导入类型，或者某个文件导出了包中的类型，`soroe build` 会中断。通过构造函数注入的服务现在无需装饰器元数据也能工作
 - Angular：[`angular.json` 的设置](./get-started/frameworks/angular.md#workspace-settings)以前取自第一个应用，现在取自带有 Storybook 的项目，并会加载其 `polyfills` 中的文件
 - `.stories.ts` 文件中有 `<T>(value: T) => value` 这样的泛型箭头函数时，构建会因“Unexpected const”而中断
@@ -452,4 +454,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 11fb7e186f4a -->
+<!-- translated from: 7326f12a9cd1 -->

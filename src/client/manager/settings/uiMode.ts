@@ -11,6 +11,7 @@ import {
   toTheme,
   toThemePair,
 } from '../../../theming';
+import { inShade, type LightShade } from '../../lightShade';
 import { getConfig, registry } from '../registry';
 import { store } from '../store';
 
@@ -38,11 +39,17 @@ export function chooseMode(mode: ColorMode | undefined): void {
   else uiMode.choose(mode);
 }
 
+/** The ground of the light UI and of the canvas. */
+export const lightShade = (): LightShade => store.get('lightShade') ?? 'off-white';
+
+export const isLightShade = (value: unknown): value is LightShade =>
+  value === 'off-white' || value === 'white';
+
 /**
  * The project's theme in the mode to show. Of a pair, the one for that mode. One theme keeps its brand,
  * fonts and sizes in the mode it was not made for, and gets that mode's colors.
  */
-export function uiTheme(): { mode: ColorMode; theme: ThemeVars | undefined } {
+function givenTheme(): { mode: ColorMode; theme: ThemeVars | undefined } {
   const config = getConfig().theme;
   // The addon has put its mode into the config already
   const chosen = registry().uiMode === undefined ? chosenMode() : undefined;
@@ -56,13 +63,22 @@ export function uiTheme(): { mode: ColorMode; theme: ThemeVars | undefined } {
   return { mode, theme: theme === undefined ? undefined : inMode(theme, mode) };
 }
 
+/** The same, in the shade the user chose. */
+export function uiTheme(): { mode: ColorMode; theme: ThemeVars | undefined } {
+  const { mode, theme } = givenTheme();
+  return { mode, theme: theme === undefined ? undefined : inShade(theme, lightShade()) };
+}
+
 /**
- * What docs pages are told: the mode, and the theme of that mode when the project gave one for each
+ * What docs pages are told: the mode, the shade, and the theme of that mode when the project gave one for each
  * (a pair, or the dark mode addon's two) and it has colors of its own. One theme is for the catalog UI
  * alone, as in Storybook: docs pages get theirs from `parameters.docs.theme`.
  */
-export function docsColors(): { mode: ColorMode; theme?: ThemeVars } {
-  const { mode, theme } = uiTheme();
+export function docsColors(): { mode: ColorMode; shade: LightShade; theme?: ThemeVars } {
+  const { mode, theme } = givenTheme();
+  const shade = lightShade();
   const forBoth = registry().uiMode !== undefined || toThemePair(getConfig().theme) !== undefined;
-  return !forBoth || theme === undefined || isPlain(theme) ? { mode } : { mode, theme };
+  return !forBoth || theme === undefined || isPlain(theme)
+    ? { mode, shade }
+    : { mode, shade, theme: inShade(theme, shade) };
 }

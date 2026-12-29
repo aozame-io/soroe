@@ -95,6 +95,8 @@ _0.1.0-alpha.3 之后新增_
 
 - **目录界面的主题**：浅色、深色或自动。自动使用 `addons.setConfig()` 中的 `theme`（[界面主题](./theming.md)），没有时跟随操作系统设置。如果用户选择的模式与
   你的主题不同，界面会保留品牌和字体，颜色则使用内置的配色。
+- **浅色背景**：米白（默认，偏冷的浅灰色）或白色。用于浅色的目录界面，以及组件背后的画布；深色主题下画布也使用这个颜色。
+  页面自己的背景、[背景工具](../essentials/backgrounds.md)以及主题中设置的颜色优先。
 - **组件的主题**：`globalTypes` 中 `theme` 工具栏菜单的各项，或 [themes 插件](../essentials/themes.md)的主题。其行为与上面的组件语言相同。
 - **组件的浅色 / 深色**：使用 [dark-mode 插件](../addons/bundled/dark-mode.md)时，可以只为故事选择模式。
 
@@ -119,4 +121,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: 84ecfa932488 -->
+<!-- translated from: ccb9dbed458e -->

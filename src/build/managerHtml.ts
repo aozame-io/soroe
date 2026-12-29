@@ -6,11 +6,14 @@ import { VERSION } from './version';
 
 /**
  * Light or dark before the UI's script has run, or a dark catalog would flash white: the mode shown last
- * (src/client/manager/layout.ts keeps it), on a first visit that of the OS.
+ * (src/client/manager/layout.ts keeps it), on a first visit that of the OS. And white, where the user chose it.
  */
 export const FIRST_PAINT = `(() => {
   let mode;
-  try { mode = localStorage.getItem('soroe:shownMode'); } catch {}
+  try {
+    mode = localStorage.getItem('soroe:shownMode');
+    if (localStorage.getItem('soroe:lightShade') === '"white"') document.documentElement.dataset.soroeLight = 'white';
+  } catch {}
   const dark = mode ? mode === '"dark"' : matchMedia('(prefers-color-scheme: dark)').matches;
   document.documentElement.dataset.soroeTheme = dark ? 'dark' : 'light';
 })()`;

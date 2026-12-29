@@ -148,7 +148,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     switch (msg.type) {
       case 'selectStory': {
         showLocale(msg.locale ?? 'en');
-        docsTheme.follow(msg.colorMode ?? 'light', msg.colorTheme);
+        docsTheme.follow(msg.colorMode ?? 'light', msg.colorTheme, msg.colorShade);
         void run(() => select(msg));
         break;
       }
@@ -165,7 +165,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         break;
       }
       case 'setColorMode': {
-        docsTheme.follow(msg.mode, msg.theme);
+        docsTheme.follow(msg.mode, msg.theme, msg.shade);
         break;
       }
       case 'indexChanged': {

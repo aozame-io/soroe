@@ -234,7 +234,7 @@ describe('manager', () => {
     expect(sockets[0]?.url).toBe('ws://localhost:6006/__soroe/ws');
     // Nothing else is sent before the preview says it is ready.
     expect(preview.posted).toEqual([
-      { soroe: true, type: 'setColorMode', mode: 'light' },
+      { soroe: true, type: 'setColorMode', mode: 'light', shade: 'off-white' },
       { soroe: true, type: 'setA11y', enabled: false },
     ]);
   });
@@ -493,6 +493,8 @@ describe('manager', () => {
     const action = (args: unknown[]): void => {
       fromPreview({ type: 'action', id: onScreen(), name: 'onClick', args, time: 1000 });
     };
+    const badge = (): string | undefined =>
+      tab('Actions').querySelector('.soroe-badge')?.textContent;
     // The story that was shown before may still be running (a play function): not this story's
     fromPreview({
       type: 'action',
@@ -511,7 +513,11 @@ describe('manager', () => {
     action([{ __event: 'click', target: 'button' }]);
     expect($('.soroe-panel-header').textContent).toContain('1 call');
     expect($('.soroe-panel-header').textContent).not.toContain('1 calls');
+    expect(badge()).toBe('1');
+    // The same call again stays one row, and the tab still counts it
     action([{ __event: 'click', target: 'button' }]);
+    expect($$('.soroe-panel-list > li')).toHaveLength(1);
+    expect(badge()).toBe('2');
     action([
       { __event: 'focus' },
       { __element: 'Icon' },
@@ -527,12 +533,14 @@ describe('manager', () => {
     expect(items[1]?.textContent).toContain('focusEvent, <Icon />, undefined, {"__fn":"f"}, "xxx');
     expect(items[1]?.textContent).toContain('…');
     expect($('.soroe-panel-header').textContent).toContain('4 calls');
+    expect(badge()).toBe('4');
     range(0, 55).forEach((i) => {
       action([i]);
     });
     expect($$('.soroe-panel-list > li')).toHaveLength(50);
     $('.soroe-panel-header .soroe-button-btn').click();
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
+    expect(badge()).toBeUndefined();
   });
 
   test('Interactions tab shows play steps and errors', () => {

@@ -104,6 +104,9 @@ _0.1.0-alpha.3 より後に追加_
 - **カタログの画面のテーマ**: ライト、ダーク、自動。自動では `addons.setConfig()` の `theme`（[テーマ](./theming.md)）を使い、
   無ければ OS の設定に従います。`theme` で用意したテーマと違うモードをユーザーが選ぶと、ブランドと書体はそのままで、色は組み込みの
   テーマのものになります。
+- **明るい背景**: オフホワイト（既定。青みのある薄い灰色）か白。ライトのときのカタログの画面と、コンポーネントの後ろの
+  背景に使います。コンポーネントの後ろは、ダークのときもこの色です。ページ自身の背景、
+  [背景ツール](../essentials/backgrounds.md)、`theme` で決めた色があれば、そちらを優先します。
 - **コンポーネントのテーマ**: `globalTypes` にある `theme` のツールバーメニューの項目か、
   [themes アドオン](../essentials/themes.md)のテーマ。選び方や優先順位は、上のコンポーネントの言語と同じです。
 - **コンポーネントのライト / ダーク**: [dark-mode アドオン](../addons/bundled/dark-mode.md)があるとき、ストーリーだけの
@@ -131,4 +134,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: 84ecfa932488 -->
+<!-- translated from: ccb9dbed458e -->

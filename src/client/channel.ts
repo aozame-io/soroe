@@ -5,6 +5,7 @@ import type { ColorMode, ThemeVars } from '../theming';
 import type { ArgTypes, Args, Globals, GlobalType, Parameters } from '../types';
 import { ToManagerModel, ToPreviewModel } from './channelModel';
 import type { Locale } from './i18n';
+import type { LightShade } from './lightShade';
 
 const CHANNEL = 'soroe';
 
@@ -35,6 +36,8 @@ export type ToPreview =
       locale?: Locale | undefined;
       /** Light or dark, as the UI is, for docs pages without a theme of their own (default light). */
       colorMode?: ColorMode | undefined;
+      /** The light shade the user chose (default off-white). */
+      colorShade?: LightShade | undefined;
       /** The theme of the UI in that mode, when the project gave one for each, for the same pages. */
       colorTheme?: ThemeVars | undefined;
       reveal?: Reveal | undefined;
@@ -43,7 +46,12 @@ export type ToPreview =
   | { type: 'resetArgs'; keys?: string[] | undefined }
   | { type: 'setGlobals'; globals: Globals }
   /** The UI was switched to light or dark, or got another theme (`theme`: of a pair, for docs pages). */
-  | { type: 'setColorMode'; mode: ColorMode; theme?: ThemeVars | undefined }
+  | {
+      type: 'setColorMode';
+      mode: ColorMode;
+      shade?: LightShade | undefined;
+      theme?: ThemeVars | undefined;
+    }
   | { type: 'rerun'; autoplay?: boolean | undefined }
   /** The dev server has a new index. */
   | { type: 'indexChanged' }

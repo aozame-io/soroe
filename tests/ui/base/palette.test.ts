@@ -68,6 +68,29 @@ test('the edges of fields and switches are seen on them (3:1)', () => {
   expect(below(3, lowest(edges, grounds))).toEqual([]);
 });
 
+test('behind the components it is gray too, but lighter than the screen around them', () => {
+  const [screen, canvas, white] = ['--soroe-bg', '--soroe-preview-bg', '--soroe-surface'].map(
+    (name) => luminance(rgb('light', name)),
+  );
+  expect([white, canvas, screen].toSorted((a = 0, b = 0) => b - a)).toEqual([
+    white,
+    canvas,
+    screen,
+  ]);
+  expect(new Set([white, canvas, screen]).size).toBe(3);
+  expect(rgb('dark', '--soroe-preview-bg')).toEqual(rgb('light', '--soroe-preview-bg'));
+});
+
+test('white, where the user chose it, is as Najimu has it', () => {
+  const white = tokensOf('white');
+  expect(resolveToken(white, '--soroe-bg')).toBe('#f6f7f9');
+  expect(
+    ['--soroe-preview-bg', '--soroe-panel-bg', '--soroe-story-bg', '--soroe-bar-bg'].map((name) =>
+      resolveToken(white, name),
+    ),
+  ).toEqual(['#fff', '#fff', '#fff', '#fff']);
+});
+
 test('the dark screens keep the colors of Najimu', () => {
   const dark = tokensOf('dark');
   expect(resolveToken(dark, '--soroe-bg')).toBe('#15171b');
