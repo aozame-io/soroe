@@ -132,26 +132,43 @@ export function ViewportTools({ app }: { app: App }) {
   const { value, isRotated } = viewportGlobal({ viewport: raw });
   const size = viewportSize({ viewport: { value } }, state.parameters);
   const free = size !== undefined && value !== undefined && !Object.hasOwn(options, value);
+  const shown = viewportSize({ viewport: { value, isRotated } }, state.parameters);
+  /** The button shows no text, so the chosen name, which is in its tooltip, has the size as shown. */
+  const item = (key: string, name: string, chosen: boolean, detail?: string, group?: string) => ({
+    value: key,
+    title:
+      chosen && shown !== undefined
+        ? `${name} (${dimensions(String(shown.w), String(shown.h))})`
+        : name,
+    content: name,
+    detail,
+    group,
+  });
   return (
     <ToolSelect
       label={t('Viewport')}
       title={
         locked ? t('Set by this story (globals)') : notOnDocs(t('Change the size of the preview'))
       }
-      prefix={<Icon name={SmartphoneIcon} />}
+      prefix={<Icon name={SmartphoneIcon} size="l" />}
+      iconOnly
       items={[
         { value: '', title: t('Reset viewport') },
-        {
-          value: FREE,
-          title: t('Custom size'),
-          detail: free ? dimensions(String(size.w), String(size.h)) : undefined,
-        },
-        ...Object.entries(options).map(([key, v]) => ({
-          value: key,
-          title: nameOf(key, v),
-          detail: dimensions(v.styles.width, v.styles.height),
-          group: groupOf(v),
-        })),
+        item(
+          FREE,
+          t('Custom size'),
+          free,
+          free ? dimensions(String(size.w), String(size.h)) : undefined,
+        ),
+        ...Object.entries(options).map(([key, v]) =>
+          item(
+            key,
+            nameOf(key, v),
+            key === value,
+            dimensions(v.styles.width, v.styles.height),
+            groupOf(v),
+          ),
+        ),
       ]}
       value={free ? FREE : value}
       disabled={locked || onDocsPage()}

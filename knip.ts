@@ -22,9 +22,10 @@ export default {
         // 開発レポートの設定。site.yml が、別に取ってくる Sodatsu に読ませる
         'sodatsu.config.ts',
         // CLI（package.json の bin）と公開する入口（exports）は knip が自分で見つける。
-        // 下の 2 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
+        // 下の 3 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
         'src/client/preview/runtime.ts',
         'src/client/manager/main.ts',
+        'src/client/manager/review/docsDiff.tsx',
         // `build --mcp cloudflare` が束ねる関数。src/build/edge.ts が作る入口からだけ読まれる
         'src/tools/edge/cloudflare.ts',
         // Angular: プリセット（設定がパスで渡す）と、プラグインが変換結果の末尾に足す import の先

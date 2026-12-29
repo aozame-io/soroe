@@ -32,7 +32,7 @@ const COLORS = [
 type Props = {
   id: ThemeId;
   tagline: string;
-  /** One theme, or the pair the dark mode button switches between. */
+  /** One theme, or a pair for light and dark. */
   themes: ThemeVars[];
   /** File → what it changes. */
   files: [file: string, what: string][];

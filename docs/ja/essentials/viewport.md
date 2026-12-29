@@ -7,6 +7,9 @@
 
 <video src="../../images/ja/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="ビューポートのメニューで Phone を選び、端末の枠を付けて回転させる動画"></video>
 
+ツールバーのスマートフォンのアイコンを押すと、メニューが開きます。サイズを選んでいるあいだはアイコンに色が付き、マウスを重ねると
+名前とサイズが出ます。
+
 既定のメニューに並ぶのは、小さいモバイル（320×568）、大きいモバイル（414×896）、タブレット（834×1112）、デスクトップ（1280×1024）
 と、その下に並ぶ[実在の端末](#device-lists)です。`parameters.viewport.options` で置き換えられます。
 
@@ -127,4 +130,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: ec9c5a5a9017 -->
+<!-- translated from: f8cd3a0fcb4f -->

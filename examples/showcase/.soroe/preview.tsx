@@ -33,7 +33,7 @@ const preview = definePreview({
   parameters: {
     layout: 'centered',
     i18n,
-    // The sun / moon button also puts `dark` / `light` on the canvas's body (src/showcase.css)
+    // The sun / moon button puts `dark` / `light` on the canvas's body (src/showcase.css)
     darkMode: { stylePreview: true },
     a11y: { test: 'error' },
     // Panels that only some stories need

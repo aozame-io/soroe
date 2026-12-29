@@ -196,8 +196,8 @@ export const zhCn: Messages = {
   'Focus preview area': '聚焦预览区域',
   'Focus search': '聚焦搜索',
   'Focus sidebar': '聚焦侧边栏',
-  'For stories that follow the dark mode addon. The catalog UI is not affected.':
-    '对使用深色模式插件的故事生效，不影响目录界面。',
+  'For docs pages, and stories that follow the dark mode addon. The catalog UI is not affected.':
+    '对文档页面和使用深色模式插件的故事生效，不影响目录界面。',
   'Go back': '后退',
   'Go forward': '前进',
   'Go full screen': '全屏显示',
@@ -531,6 +531,17 @@ export const zhCn: Messages = {
   'Stop comparing': '退出比较',
   'Only the stories of this catalog can be compared. Choose one in the sidebar.':
     '只能比较此目录中的故事。请在侧边栏中选择一个。',
+  'Only stories, and docs pages written in MDX or Markdown, can be compared. Choose one in the sidebar.':
+    '只能比较故事，以及用 MDX 或 Markdown 编写的文档页面。请在侧边栏中选择。',
+  'This page has not changed since “{ref}”.': '此页面自“{ref}”以来没有更改。',
+  'How to show the page': '页面的显示方式',
+  'Changed lines': '更改的行',
+  'Lines added: {added}, removed: {removed}': '添加 {added} 行，删除 {removed} 行',
+  Deleted: '已删除',
+  'Open the page': '打开页面',
+  'Docs pages': '文档页面',
+  'Their text changed. Open one to see the lines that were added and removed.':
+    '文本已更改。展开即可查看添加和删除的行。',
   'Changed stories': '更改的故事',
   'Every story uses these changed files, so look through the others too:':
     '所有故事都使用这些已更改的文件，请也查看其他故事：',
