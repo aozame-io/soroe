@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
+import { AppBar, type AppBarProps } from '../components/AppBar';
+import { Figures } from '../components/Figures';
 import { ProgressChart } from '../components/ProgressChart';
-import { StatCard } from '../components/StatCard';
-import { TasksTable } from '../components/TasksTable';
+import { TasksTable, type TasksTableProps } from '../components/TasksTable';
+import { TeamList, type TeamListProps } from '../components/TeamList';
 import { Workload } from '../components/Workload';
-import { hours } from '../lib/projects';
 import { period, team, type Task } from '../lib/tasks';
 
 export type DashboardProps = {
@@ -16,61 +17,38 @@ export type DashboardProps = {
   tasks: Task[];
   /** Tasks done each week, oldest first */
   done: number[];
+  onOpen?: AppBarProps['onOpen'];
+  onOpenTask?: TasksTableProps['onOpenTask'];
+  onOpenMember?: TeamListProps['onOpen'];
 };
 
-const NAV = ['dashboard', 'tasks', 'projects'];
-
 /** What the team sees first: the figures, the latest tasks, the progress and who has time. */
-export function Dashboard({ appName, days, showTeam, tasks, done }: DashboardProps) {
-  const { t, i18n } = useTranslation();
-  const { rows, spent, count, average } = period(tasks, days);
+export function Dashboard({
+  appName,
+  days,
+  showTeam,
+  tasks,
+  done,
+  onOpen,
+  onOpenTask,
+  onOpenMember,
+}: DashboardProps) {
+  const { t } = useTranslation();
+  const { rows, ...figures } = period(tasks, days);
   return (
     <div className="admin">
-      <header className="admin__bar">
-        <strong>{appName}</strong>
-        <nav aria-label={t('mainMenu')}>
-          {NAV.map((name, i) => (
-            <a key={name} href="#root" aria-current={i === 0 ? 'page' : undefined}>
-              {t(name)}
-            </a>
-          ))}
-        </nav>
-      </header>
+      <AppBar appName={appName} current="dashboard" onOpen={onOpen} />
       <main className="admin__main">
-        <section className="admin__stats" aria-label={t('lastDays', { days })}>
-          <StatCard
-            label={t('hoursLogged')}
-            value={hours(spent.value, i18n.language)}
-            change={spent.change}
-          />
-          <StatCard label={t('tasks')} value={String(count.value)} change={count.change} />
-          <StatCard
-            label={t('averageTask')}
-            value={hours(average.value, i18n.language)}
-            change={average.change}
-          />
-        </section>
+        <Figures days={days} {...figures} />
         <div className={showTeam ? 'admin__columns' : undefined}>
           <section aria-label={t('recentTasks')}>
             <h2>{t('recentTasks')}</h2>
-            <TasksTable key={days} tasks={rows} />
+            <TasksTable key={days} tasks={rows} onOpenTask={onOpenTask} />
           </section>
           {showTeam ? (
             <section aria-label={t('team')}>
               <h2>{t('team')}</h2>
-              <ul className="team">
-                {team.map(({ name, role }) => (
-                  <li key={name}>
-                    <span className="team__initials" aria-hidden="true">
-                      {name.replaceAll(/(?<=\p{L})\p{L}+|\s/gu, '')}
-                    </span>
-                    <span>
-                      <strong>{name}</strong>
-                      <small>{t(role)}</small>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <TeamList members={team} onOpen={onOpenMember} />
             </section>
           ) : null}
         </div>
