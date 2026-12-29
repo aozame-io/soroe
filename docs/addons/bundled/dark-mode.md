@@ -40,6 +40,10 @@ Which mode the UI has: the one the user picked on the settings page; else `curre
 **Light or dark components** on the settings page shows that choice, and **Same as the catalog UI** there
 takes it back. The choices are saved in `localStorage`.
 
+The themes in `parameters.darkMode` come with the canvas, so the built-in one shows for a moment the first time someone
+opens the catalog. To avoid that, give the two themes
+[in `.soroe/manager.ts`](../../configure/theming.md#a-light-and-a-dark-theme) instead. They win over `dark` and `light` here.
+
 Docs pages have the colors of the theme you gave for their mode. The page behind a story that uses
 `stylePreview` or `useDarkMode()` is light or dark with it, unless your styles color it.
 

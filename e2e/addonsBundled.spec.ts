@@ -52,6 +52,20 @@ test('dark mode: should switch the story and leave the catalog as it is', async 
   await expect(catalog.page.locator('html')).toHaveCSS('color-scheme', 'light');
 });
 
+test('dark mode: should have its theme on pages without a story too', async ({ catalog }) => {
+  const { page } = catalog;
+  const openFirst = async (path: string): Promise<void> => {
+    // 前に保存したテーマではなく、いま届いたものを見る
+    await page.goto(`${catalog.url('addons')}/?path=${path}`);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Light addons' })).toBeVisible();
+  };
+  await openFirst('/grid/');
+  await openFirst('/review/');
+  await openFirst('/settings/theme');
+});
+
 test('rtl: should turn the story around, and back after a story that sets it', async ({
   catalog,
 }) => {

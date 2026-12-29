@@ -211,9 +211,10 @@ addons.setConfig({
 ```
 
 The catalog shows the one for the scheme the user picked, else for the operating system's setting, and docs pages
-follow with its colors, corner radii and fonts. With the [dark-mode addon](../addons/bundled/dark-mode.md), pass the two themes to it instead, as
-`parameters.darkMode.light` and `parameters.darkMode.dark`: its toolbar button switches docs pages
-between them, and the settings page the UI.
+follow with its colors, corner radii and fonts. With the [dark-mode addon](../addons/bundled/dark-mode.md), its toolbar
+button switches docs pages between the two, and the settings page the UI. The addon also takes the two themes as
+`parameters.darkMode.light` and `parameters.darkMode.dark`. These come with the canvas, so the built-in theme shows for a
+moment the first time someone opens the catalog. If you give both, the pair in `.soroe/manager.ts` is used.
 
 Differs from Storybook: there, `theme` is one theme.
 
