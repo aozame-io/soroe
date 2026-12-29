@@ -5,7 +5,9 @@
 import { readBody } from '../../../model/read';
 import { ChangedStories } from '../../../options/reviews';
 import { t } from '../../i18n';
+import { config } from '../state';
 import type { ChangeValues } from './changes';
+import { source, sources } from './compareSource';
 
 /** A review as the page shows it. */
 export type Review = {
@@ -17,7 +19,7 @@ export type Review = {
 };
 
 /** What a point to compare with shows when the build wrote no list for it: nothing, not another point's changes. */
-export const NO_LIST = {
+const NO_LIST = {
   since: '',
   new: [],
   modified: [],
@@ -29,13 +31,40 @@ export const NO_LIST = {
 export type ChosenList = ChangedStories | typeof NO_LIST;
 
 /** Nothing when the file is missing, for example because the host did not get it. */
-export async function loadChangedStories(file: string): Promise<ChangedStories | undefined> {
+async function loadChangedStories(file: string): Promise<ChangedStories | undefined> {
   try {
     const res = await fetch(file);
     return res.ok ? await readBody(ChangedStories, res) : undefined;
   } catch {
     return undefined;
   }
+}
+
+/** The lists of a catalog built with `--review`, by their file. `null`: on its way, or missing. */
+const lists = new Map<string, ChangedStories | null>();
+
+/**
+ * The list of the catalog that is chosen to compare with: `review.json` for the first one, and `null`
+ * for another one that the build wrote no list for. The first one's would show the wrong changes.
+ */
+export function listFile(): string | null | undefined {
+  if (!config.review) return undefined;
+  const chosen = source();
+  if (chosen === undefined || chosen === sources[0]) return 'review.json';
+  return config.reviews[chosen.id] ?? null;
+}
+
+export function changedNow(): ChosenList | undefined {
+  const file = listFile();
+  if (file === null) return NO_LIST;
+  return file === undefined ? undefined : (lists.get(file) ?? undefined);
+}
+
+/** Loads a list when it is first asked for. */
+export async function loadList(file: string | null): Promise<void> {
+  if (file === null || lists.has(file)) return;
+  lists.set(file, null);
+  lists.set(file, (await loadChangedStories(file)) ?? null);
 }
 
 /** The list in the UI's language, with the stories that changed the most first. `point` is what the UI calls the catalog it compares with. */

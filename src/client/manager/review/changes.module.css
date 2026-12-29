@@ -1,19 +1,8 @@
-/* Change detection: the "Show new and modified stories" button and the rows' two icons (./changes.ts) */
+/* Change detection: the switch between all stories and the changed ones (./changes.ts) */
 .changes {
-  display: flex;
-  gap: var(--soroe-space-xs);
-  align-items: center;
   margin: 0 var(--soroe-space-m) var(--soroe-space-m);
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-medium);
 }
 
 .changes[hidden] {
   display: none;
-}
-
-.changes-toggle {
-  flex: 1;
-  min-width: 0;
-  color: var(--soroe-accent);
 }
