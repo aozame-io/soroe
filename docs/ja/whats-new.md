@@ -102,6 +102,8 @@ npm view @soroe/soroe dist-tags
 - `(typeof SIZES)[number]` や `keyof typeof tones` のように定数から作った型の props が、
   [コントロール](./essentials/controls.md#inferred-controls)で選択式にならず、文字の入力欄になっていた
 - ドキュメントページの props の表のタブを、矢印キーで切り替えられなかった
+- `@soroe/soroe/nextjs` や `@soroe/soroe/vitest` をインポートするプロジェクトで `skipLibCheck` を無効にすると、`tsc` が
+  「Cannot find module 'valibot'」のエラーになっていた
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -659,4 +661,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 024f20f6691d -->
+<!-- translated from: c6fabedfbab2 -->

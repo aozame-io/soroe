@@ -67,6 +67,7 @@ npm view @soroe/soroe dist-tags
 - 打开目录时，第一个故事出现之前，画布有时会闪现一下淡蓝色，在深色模式下尤其明显。此外，加载期间的画布也不再先显示偏蓝的灰色再变成白色：`layout: 'fullscreen'` 的故事从白色开始，以前打开过的故事从该故事自己的背景色开始
 - 类型取自常量的属性（例如 `(typeof SIZES)[number]` 或 `keyof typeof tones`）以前在[控件](./essentials/controls.md#inferred-controls)中显示为文本框，而不是选项
 - 文档页面上属性表的标签页以前不能用方向键切换
+- 关闭 `skipLibCheck` 时，在导入 `@soroe/soroe/nextjs` 或 `@soroe/soroe/vitest` 的项目中，`tsc` 以前会报错“Cannot find module 'valibot'”
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -506,4 +507,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 024f20f6691d -->
+<!-- translated from: c6fabedfbab2 -->

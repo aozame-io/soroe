@@ -97,6 +97,8 @@ Fixed:
 - Props typed from a constant, such as `(typeof SIZES)[number]` or `keyof typeof tones`, had a text field in
   [Controls](./essentials/controls.md#inferred-controls) instead of their choices
 - The tabs of the props table on docs pages did not follow the arrow keys
+- With `skipLibCheck` off, `tsc` failed with "Cannot find module 'valibot'" in projects that import `@soroe/soroe/nextjs` or
+  `@soroe/soroe/vitest`
 
 ## 0.1.0-beta.2
 
