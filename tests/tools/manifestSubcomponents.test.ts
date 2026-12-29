@@ -7,9 +7,9 @@ import { join } from 'node:path';
 import { loadConfig } from '../../src/config/config';
 import { buildIndex } from '../../src/indexer/indexer';
 import { buildManifests } from '../../src/manifest/files';
-import { COMPONENTS_MANIFEST, MANIFEST_DEBUGGER } from '../../src/manifest/paths';
+import { loadCatalog } from '../../src/published/load';
+import { COMPONENTS_MANIFEST, MANIFEST_DEBUGGER } from '../../src/published/paths';
 import { runTools } from '../../src/tools/cli';
-import { loadCatalog } from '../../src/tools/load';
 import { pick } from '../helpers';
 
 const FILES = {

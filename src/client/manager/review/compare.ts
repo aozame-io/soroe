@@ -16,7 +16,7 @@ import { type CompareView, diffArgs, state, store } from '../state';
 import { waitsToRun } from '../toolbar/autoplay';
 import { canvas, compareBar, compareLayer, iframe, toolbar } from '../ui';
 import { iframeUrl, syncUrl } from '../url';
-import { docsParts } from './compareDocs';
+import { docsParts, madePageLines } from './compareDocs';
 import { lastView } from './compareMode';
 import { scrollTogether } from './compareScroll';
 import {
@@ -245,6 +245,7 @@ export function renderCompare(app: App): void {
     app.renderSidebar();
   };
   const docs = on ? docsParts(() => renderCompare(app), onSource) : undefined;
+  const lines = docs?.lines ?? (on ? madePageLines() : undefined);
   compareBar.hidden = !on;
   const bar = on
     ? jsx(CompareBar, {
@@ -259,9 +260,9 @@ export function renderCompare(app: App): void {
     : null;
   render(docs?.bar ?? bar, compareBar);
   // The lines cover the page: the keyboard and screen readers pass it by, too
-  iframe.inert = docs?.lines !== undefined;
+  iframe.inert = lines !== undefined;
   const frame = view !== undefined || unseen;
-  compareLayer.hidden = !frame && docs?.lines === undefined;
+  compareLayer.hidden = !frame && lines === undefined;
   toggleClass(compareLayer, s['is-unseen'], unseen);
   toggleClass(compareLayer, s['is-diff'], view === 'diff');
   const layer = frame
@@ -274,7 +275,7 @@ export function renderCompare(app: App): void {
         onLoad: scrollWith,
       })
     : null;
-  render(docs?.lines ?? layer, compareLayer);
+  render(lines ?? layer, compareLayer);
   // The other frame is new, or the frames share the canvas in another way
   if (view !== undefined || view !== drawn) applyViewport();
   drawn = view;

@@ -16,13 +16,27 @@ export type DocsDiffProps = {
   actions?: ComponentChildren;
 };
 
-type Draw = (props: DocsDiffProps) => VNode;
-let draw: Draw | undefined;
-/** What draws the lines. Only the manager of a catalog with a list has it (./docsDiff.tsx). */
-export const provideDocsDiff = (by: Draw): void => {
-  draw = by;
+export type MadePageProps = {
+  /** The id of the docs page. */
+  id: string;
+  /** The address of the catalog from before. */
+  before: string;
 };
-export const drawDocsDiff = (props: DocsDiffProps): VNode | undefined => draw?.(props);
+
+type Drawers = {
+  /** What a patch says of a written page. */
+  patch: (props: DocsDiffProps) => VNode;
+  /** The words, props and code of a page that Soroe makes, before and after. */
+  madePage: (props: MadePageProps) => VNode;
+};
+let drawers: Drawers | undefined;
+/** What draws the lines. Only the manager of a catalog with a list has it (./docsDiff.tsx). */
+export const provideDocsDiff = (by: Drawers): void => {
+  drawers = by;
+};
+export const drawDocsDiff = (props: DocsDiffProps): VNode | undefined => drawers?.patch(props);
+export const drawMadePage = (props: MadePageProps): VNode | undefined => drawers?.madePage(props);
+export const hasDocsDiff = (): boolean => drawers !== undefined;
 
 /** What the comparison knows of the docs page on screen. */
 export type DocsPage =

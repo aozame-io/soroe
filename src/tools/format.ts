@@ -1,30 +1,23 @@
+import { docsSummary } from '../manifest/text';
 /**
  * The Markdown the docs tools print. Same layout as Storybook 11's docs tools (its CLI and
  * `@storybook/mcp`), so agents and skills written for those read soroe's output the same way.
  */
-import type { InferOutput } from '#vendor/valibot.js';
-
-import { docsSummary } from '../manifest/text';
-import { read } from '../model/read';
+import {
+  docgenProps,
+  exampleLines,
+  isOther,
+  isTop,
+  propsLines,
+  subcomponentLines,
+  tagLines,
+} from '../published/componentText';
+import type { Catalog, Component, DocEntry, Story } from '../published/load';
 import { privateNotice, type Listing } from './docsSources';
-import type { Catalog, Component, DocEntry, Story, Subcomponent } from './load';
-import { PropsModel } from './manifestModel';
 
 /** Stories with code shown in full by `docs show`; the others are listed by name and id. */
 const SHOWN_STORIES = 3;
 const SUMMARY_LENGTH = 90;
-/** Tags printed before the description; tags the listing or snippets already carry are skipped. */
-const TOP_TAGS = new Set(['deprecated']);
-const SKIPPED_TAGS = new Set(['ignore', 'desc', 'description', 'describe', 'summary', 'import']);
-
-type Prop = {
-  description?: string | undefined;
-  type?: string | undefined;
-  defaultValue?: string | undefined;
-  required?: boolean | undefined;
-};
-type Props = { props: [string, Prop][]; typeParams?: string | undefined };
-
 const cut = (s: string, n = SUMMARY_LENGTH): string => (s.length > n ? `${s.slice(0, n)}...` : s);
 
 function shortText(item: {
@@ -34,119 +27,6 @@ function shortText(item: {
   if (item.summary !== undefined && item.summary !== '') return item.summary;
   if (item.description !== undefined && item.description !== '') return cut(item.description);
   return undefined;
-}
-
-type Docgen = NonNullable<InferOutput<typeof PropsModel>['props']>[string];
-
-/** A react-docgen-typescript / component-meta type: the enum members, else its raw text or name. */
-function typeOf(type: Docgen['type']): string | undefined {
-  const members = (type?.value ?? []).map((m) => m.value);
-  if (members.length > 0 && members.every((m) => m !== undefined)) return members.join(' | ');
-  return type?.raw ?? type?.name;
-}
-
-const filled = (text: string | undefined): string | undefined => (text === '' ? undefined : text);
-
-function docgenProps(c: Subcomponent): Props | undefined {
-  const doc = read(PropsModel, c['reactDocgenTypescript'] ?? c['reactComponentMeta']);
-  if (doc === undefined) return undefined;
-  const { typeParams, props = {} } = doc;
-  return {
-    typeParams: filled(typeParams),
-    props: Object.entries(props).map(([name, p]): [string, Prop] => {
-      const declared = typeParams === undefined ? undefined : filled(p.type?.declared);
-      return [
-        name,
-        {
-          description: filled(p.description),
-          type: declared ?? typeOf(p.type),
-          defaultValue: p.defaultValue?.value,
-          required: p.required,
-        },
-      ];
-    }),
-  };
-}
-
-function tagLines(
-  tags: Record<string, string[]> | undefined,
-  keep: (tag: string) => boolean,
-): string[] {
-  const out: string[] = [];
-  Object.entries(tags ?? {}).forEach(([tag, values]) => {
-    if (!keep(tag)) return;
-    const label = tag.charAt(0).toUpperCase() + tag.slice(1);
-    const described = values.filter((v) => v.trim() !== '');
-    (described.length > 0 ? described : ['']).forEach((value) => {
-      const [first = '', ...rest] = value.trim().split('\n');
-      out.push(
-        first === '' ? `> **${label}**` : `> **${label}:** ${first}`,
-        ...rest.map((line) => (line === '' ? '>' : `> ${line}`)),
-      );
-    });
-  });
-  if (out.length > 0) out.push('');
-  return out;
-}
-
-const isTop = (tag: string): boolean => TOP_TAGS.has(tag);
-const isOther = (tag: string): boolean =>
-  !TOP_TAGS.has(tag) && tag !== 'example' && !SKIPPED_TAGS.has(tag);
-
-function exampleLines(tags: Record<string, string[]> | undefined): string[] {
-  return (tags?.['example'] ?? []).flatMap((e) => ['**Example:**', '```', e, '```', '']);
-}
-
-function propsLines(doc: Props | undefined, title = '## Props', typeName = 'Props'): string[] {
-  if (doc === undefined || doc.props.length === 0) return [];
-  const params = doc.typeParams === undefined ? '' : `<${doc.typeParams}>`;
-  const out = [title, '', '```', `export interface ${typeName}${params} {`];
-  doc.props.forEach(([name, p]) => {
-    if (p.description !== undefined) {
-      if (p.description.includes('\n')) out.push('  /**', `    ${p.description}`, '  */');
-      else out.push(`  /** ${p.description} */`);
-    }
-    const optional = p.required === false ? '?' : '';
-    const fallback = p.defaultValue === undefined ? '' : ` = ${p.defaultValue}`;
-    out.push(`  ${name}${optional}: ${p.type ?? 'any'}${fallback};`);
-  });
-  out.push('}', '```', '');
-  return out;
-}
-
-/** Headings of up to 4 `#` made two levels deeper, except in code blocks. */
-function deeper(markdown: string): string {
-  let fenced = false;
-  return markdown
-    .split('\n')
-    .map((line) => {
-      if (/^\s*(?:```|~~~)/u.test(line)) fenced = !fenced;
-      return fenced ? line : line.replace(/^(?=#{1,4} )/u, '##');
-    })
-    .join('\n');
-}
-
-function subcomponentLines(subs: Record<string, Subcomponent> | undefined): string[] {
-  const all = Object.values(subs ?? {});
-  if (all.length === 0) return [];
-  const out = ['## Subcomponents', ''];
-  all.forEach((c) => {
-    out.push(`### ${c.name}`, '', ...tagLines(c.jsDocTags, isTop));
-    [c.summary, c.description].forEach((said) => {
-      if (said !== undefined && said !== '') out.push(said, '');
-    });
-    out.push(...tagLines(c.jsDocTags, isOther), ...exampleLines(c.jsDocTags));
-    if (c.import !== undefined && c.import !== '') out.push('```', c.import, '```', '');
-    if (c.error !== undefined)
-      out.push(`Error: ${c.error.name}`, '', '```', c.error.message, '```', '');
-    else if (c.apiDescription !== undefined && c.apiDescription !== '')
-      out.push(deeper(c.apiDescription), '');
-    else
-      out.push(
-        ...propsLines(docgenProps(c), '#### Props', `${c.name.replaceAll(/\W+/gu, '')}Props`),
-      );
-  });
-  return out;
 }
 
 function storyCode(story: Story, importText: string | undefined): string[] {

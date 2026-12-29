@@ -4,11 +4,11 @@
  * docgen, its stories' snippets, the source of its MDX pages).
  */
 import type { ResolvedConfig } from '../config/config';
+import { COMPONENTS_MANIFEST, DOCS_MANIFEST, MANIFEST_DEBUGGER } from '../published/paths';
 import type { StoryIndex } from '../types';
 import { collectManifest, type Collected, type DocPage } from './build';
 import { addAddonManifests } from './hook';
 import { componentsHtml } from './html';
-import { COMPONENTS_MANIFEST, DOCS_MANIFEST, MANIFEST_DEBUGGER } from './paths';
 
 /** Output path (from the catalog's root) → file contents. */
 export type ManifestFiles = Map<string, string>;

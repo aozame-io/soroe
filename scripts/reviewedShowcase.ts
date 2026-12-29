@@ -21,6 +21,21 @@ const CHANGES = [
       <p className="stat__label">{label}</p>
 `,
   },
+  // 自動で作るドキュメントのページの、説明と props の変わった行に出る
+  {
+    file: 'src/components/StatCard.tsx',
+    now: `  /** Percent, compared with the period before */
+  change?: number;
+};
+
+/** One figure of the dashboard. */
+`,
+    before: `  change: number;
+};
+
+/** A figure with its label. */
+`,
+  },
   {
     file: 'src/components/PromoBanner.tsx',
     now: `      <p className="promo__audience">{audience.join(' · ')}</p>

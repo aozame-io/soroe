@@ -7,7 +7,7 @@ import type { Ref } from '../../../options/refs';
 import { t } from '../../i18n';
 import { type CompareView, state } from '../state';
 import { isNewer, lostArgs, nameOf, source, sources } from './compareSource';
-import type { SourceStatus } from './compareStatus';
+import { canShowLines, chooseLines, showsLines, type SourceStatus } from './compareStatus';
 
 import shell from '../shell.module.css';
 import s from './compare.module.css';
@@ -92,12 +92,16 @@ function Notice({ of, status }: { of: Ref; status: SourceStatus }) {
   );
 }
 
-/** What the bar offers: the views, and each version alone, which is the slider at one of its ends. */
-type Choice = CompareView | 'before' | 'after';
+/**
+ * What the bar offers: the views, each version alone, which is the slider at one of its ends, and for a docs page
+ * that Soroe makes its changed lines.
+ */
+type Choice = CompareView | 'before' | 'after' | 'lines';
 const ENDS = { before: 100, after: 0 } as const;
 const MIDDLE = 50;
 
 function chosenOf(view: CompareView, position: number): Choice {
+  if (showsLines()) return 'lines';
   if (view !== 'slider') return view;
   if (position === ENDS.before) return 'before';
   return position === ENDS.after ? 'after' : view;
@@ -134,6 +138,7 @@ export function CompareBar({
     );
   const choice = chosenOf(view, position);
   const choices = [
+    ...(canShowLines() ? [{ id: 'lines', title: t('Changed lines') } as const] : []),
     { id: 'before', title: t('Before') },
     { id: 'slider', title: t('Slider') },
     { id: 'side', title: t('Side by side') },
@@ -141,6 +146,11 @@ export function CompareBar({
     { id: 'after', title: t('After') },
   ] as const;
   const choose = (next: Choice): void => {
+    chooseLines(next === 'lines');
+    if (next === 'lines') {
+      onView(view);
+      return;
+    }
     const alone = next === 'before' || next === 'after';
     if (alone) onPosition(ENDS[next]);
     else if (next === 'slider') onPosition(MIDDLE);

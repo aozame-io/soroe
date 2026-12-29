@@ -575,6 +575,10 @@ export const zhCn: Messages = {
     '它来自其他目录，没有可比较的对象。请在侧边栏中选择此目录的故事或文档页面。',
   'This page has not changed since “{ref}”.': '此页面自“{ref}”以来没有更改。',
   'How to show the page': '页面的显示方式',
+  'One of the two catalogs has no description, props and code of this component to compare.':
+    '两个目录之一没有此组件的说明、属性和代码记录，无法比较。',
+  'The description, the props and the code of the stories have not changed. The other views show how the page looks.':
+    '说明、属性和故事的代码没有更改。其他视图可显示页面外观的差异。',
   'Changed lines': '更改的行',
   'Lines added: {added}, removed: {removed}': '添加 {added} 行，删除 {removed} 行',
   Deleted: '已删除',

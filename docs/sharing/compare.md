@@ -46,6 +46,10 @@ _Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._ The docs page of a c
 description, table of props or code shows next to the stories. MDX and Markdown pages have them, too; in a catalog built with
 `--review`, those show [their changed lines](#the-stories-that-changed) instead.
 
+With `--review`, the docs page of a component has one more view: **Changed lines** shows the description, the props with their types
+and defaults, and the code of the stories as text, with **−** and **+**. It reads the
+[manifests](../ai/manifests.md) of both catalogs. Texts that a story file sets in `argTypes` are not part of them: they show in the other views.
+
 A catalog on another origin shows its docs pages in English and in light colors, because its address does not carry the language and
 the colors of your UI. Serve both from one origin to compare them.
 

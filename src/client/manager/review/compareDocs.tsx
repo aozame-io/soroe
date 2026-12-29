@@ -3,8 +3,11 @@
 /** What the comparison draws for a docs page: its bar, and its changed lines over the canvas. */
 import type { VNode } from '#preact';
 
-import { docsPage } from './docsChanges';
-import { DocsBar, DocsLayer, type DocsView } from './docsCompare';
+import { state } from '../state';
+import { source } from './compareSource';
+import { showsLines } from './compareStatus';
+import { docsPage, drawMadePage } from './docsChanges';
+import { DocsBar, DocsLayer, type DocsView, LinesLayer } from './docsCompare';
 
 /** It stays from page to page. */
 let view: DocsView = 'changes';
@@ -25,4 +28,12 @@ export function docsParts(
     bar: <DocsBar page={page} view={view} onView={onView} onSource={onSource} />,
     lines: isShown ? <DocsLayer change={page.change} /> : undefined,
   };
+}
+
+/** The changed lines of a page that Soroe makes, when they are chosen. */
+export function madePageLines(): VNode | undefined {
+  const { selectedId: id } = state;
+  const before = source();
+  if (id === undefined || before === undefined || !showsLines()) return undefined;
+  return <LinesLayer key={id}>{drawMadePage({ id, before: before.url })}</LinesLayer>;
 }

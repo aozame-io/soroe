@@ -1,4 +1,5 @@
-import { COMPONENTS_MANIFEST } from '../manifest/paths';
+import { loadCatalog, type ManifestReader } from '../published/load';
+import { COMPONENTS_MANIFEST } from '../published/paths';
 /**
  * An MCP server for a built catalog, from the files it publishes alone (the manifests, the story
  * index, the search texts): no sources, no browser. Runs wherever those files can be read: next
@@ -6,7 +7,6 @@ import { COMPONENTS_MANIFEST } from '../manifest/paths';
  * with only the catalog's URL (./stdio.ts). Must run without Bun and import nothing of the build.
  */
 import { docsToolset } from './docs';
-import { loadCatalog, type ManifestReader } from './load';
 import { DOCS_INSTRUCTIONS, mcpHandler, type McpHandler, type McpSources } from './mcpProtocol';
 import { publishedPreviewTool, searchTool, type PublishedFiles } from './publishedTools';
 import type { Toolset } from './toolset';

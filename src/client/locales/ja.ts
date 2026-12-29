@@ -588,6 +588,10 @@ export const ja = {
     'ほかのカタログのものなので、比べる相手がありません。サイドバーから、このカタログのストーリーかドキュメントページを選んでください。',
   'This page has not changed since “{ref}”.': 'このページは「{ref}」から変わっていません。',
   'How to show the page': 'ページの表示方法',
+  'One of the two catalogs has no description, props and code of this component to compare.':
+    '比べる片方のカタログに、このコンポーネントの説明・props・コードの記録がありません。',
+  'The description, the props and the code of the stories have not changed. The other views show how the page looks.':
+    '説明、props、ストーリーのコードは変わっていません。見た目の違いは、ほかの見方で確かめられます。',
   'Changed lines': '変わった行',
   'Lines added: {added}, removed: {removed}': '追加 {added} 行、削除 {removed} 行',
   Deleted: '削除',

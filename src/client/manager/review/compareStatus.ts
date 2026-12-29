@@ -3,7 +3,7 @@ import { refEntryOf } from '../sidebar/refs';
 import { type CompareView, state } from '../state';
 import { isListLoading } from './changedStories';
 import { sources, storiesBefore } from './compareSource';
-import { docsPage, isWritten } from './docsChanges';
+import { docsPage, hasDocsDiff, isWritten } from './docsChanges';
 
 /** The build wrote the changed lines of this page into its list: they say more than two pictures of it. */
 const isText = (): boolean =>
@@ -26,8 +26,21 @@ export function sourceStatus(): SourceStatus {
   return state.selectedId !== undefined && stories.has(state.selectedId) ? 'ready' : 'missing';
 }
 
-/** The view on screen now: nothing while the other catalog has no such story. */
+let wantsLines = false;
+/** Chooses the changed lines of the pages that Soroe makes, or their looks. It stays from page to page. */
+export function chooseLines(on: boolean): void {
+  wantsLines = on;
+}
+
+/** The page on screen is one that Soroe makes, in both catalogs, and its lines can be drawn. */
+export const canShowLines = (): boolean =>
+  hasDocsDiff() && state.viewMode === 'docs' && !isWritten() && sourceStatus() === 'ready';
+
+export const showsLines = (): boolean =>
+  wantsLines && state.compare !== undefined && canShowLines();
+
+/** The view on screen now: nothing while the other catalog has no such story, or the changed lines are shown. */
 export const comparing = (): CompareView | undefined =>
-  canCompare() && state.compare !== undefined && sourceStatus() === 'ready'
+  canCompare() && state.compare !== undefined && sourceStatus() === 'ready' && !showsLines()
     ? state.compare
     : undefined;
