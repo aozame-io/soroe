@@ -7,6 +7,7 @@ import { LANGUAGE_KEY } from '../../firstLanguage';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import type { ThemeConfig } from '../config';
 import { Gallery } from './Gallery';
+import { MeaningResults } from './MeaningResults';
 import { NotFound } from './NotFound';
 import { Overview } from './Overview';
 
@@ -67,6 +68,7 @@ const Layout = defineComponent(() => {
       'home-hero-before': () => [channelNotice(), outdated()],
       'home-hero-after': () => h(Overview),
       'doc-before': () => [channelNotice(), outdated()],
+      'layout-bottom': () => h(MeaningResults),
       'not-found': () => h(NotFound),
     });
 });

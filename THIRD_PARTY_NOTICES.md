@@ -18,6 +18,13 @@ weights 400 to 700), renamed "Soroe Sans" and "Soroe Mono" in the stylesheet. So
 <https://github.com/vercel/geist-font>, SIL Open Font License 1.1, Copyright (c) 2023 Vercel, in
 collaboration with basement.studio. The license is in `vendor/ui/fonts/OFL.txt`.
 
+## bekko-embedding-v1-a8m and ONNX Runtime Web
+
+The search of the guide site finds pages by meaning in the reader's browser. `site/search/model/` holds
+`hotchpotch/bekko-embedding-v1-a8m`, made smaller by `scripts/searchModel.ts` (fewer words, in 4 bits each). Source:
+<https://huggingface.co/hotchpotch/bekko-embedding-v1-a8m>, MIT License. The site runs it with ONNX Runtime Web
+(<https://github.com/microsoft/onnxruntime>, MIT License, Copyright (c) Microsoft Corporation). Neither is in the npm packages.
+
 ## storybook-addon-tag-badges
 
 `src/addons/tagBadges/shared.ts` follows `storybook-addon-tag-badges` (the default badge config, tag
