@@ -33,7 +33,6 @@ export {
   panelHeader,
   selectField,
   selectTab,
-  setColor,
   setInvalid,
   setToolActive,
   switchField,
