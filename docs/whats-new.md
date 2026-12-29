@@ -14,7 +14,7 @@ To see which version you have, and which ones npm has:
 
 ```sh
 bunx soroe --version
-npm view @soroe/soroe dist-tags
+bun info @soroe/soroe dist-tags
 ```
 
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).

@@ -11,7 +11,7 @@ bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
 
 ```sh
 bunx soroe --version
-npm view @soroe/soroe dist-tags
+bun info @soroe/soroe dist-tags
 ```
 
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
@@ -536,4 +536,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f7e52662bfa6 -->
+<!-- translated from: 836eb4e29af0 -->
