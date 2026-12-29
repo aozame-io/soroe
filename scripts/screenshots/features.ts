@@ -30,7 +30,7 @@ export const FEATURES: Feature[] = [
     name: 'tag-filter',
     query: story('components-promobanner--playground'),
     async act({ page }) {
-      await page.locator('aside button[aria-haspopup="dialog"]').click();
+      await page.locator('aside button[aria-haspopup="dialog"]').last().click();
     },
   },
   {
