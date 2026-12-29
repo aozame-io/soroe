@@ -3,7 +3,8 @@
  * (vue-component-meta) lists it: `defineModel` (a prop and its `update:` event), the slots
  * (`defineSlots<…>()` and the `<slot>` tags of the template) and what `defineExpose` exposes.
  */
-import { describeType, matching, splitMembers, squash, stripComments } from './source';
+import { typeOf } from './enums';
+import { matching, splitMembers, squash, stripComments } from './source';
 import { propsOfType, type DocgenProp } from './types';
 
 type Described = Record<string, { description: string }>;
@@ -33,7 +34,7 @@ const RUNTIME_TYPES: Record<string, string> = {
 };
 
 /** Every `defineModel` of the script: the prop's name and what the docs say about it. */
-export function modelsOf(src: string): Map<string, DocgenProp> {
+export function modelsOf(src: string, path: string): Map<string, DocgenProp> {
   const out = new Map<string, DocgenProp>();
   [...src.matchAll(/\bdefineModel\s*(?=[<(])/gu)].forEach((m) => {
     let at = m.index + m[0].length;
@@ -52,7 +53,7 @@ export function modelsOf(src: string): Map<string, DocgenProp> {
       out.set(named ?? 'modelValue', {
         required: option(options, 'required') === 'true',
         description: '',
-        type: describeType(squash(type ?? runtime ?? 'unknown')),
+        type: typeOf(type ?? runtime ?? 'unknown', { path, src, depth: 0 }),
         ...(value === undefined ? {} : { defaultValue: { value } }),
       });
     }

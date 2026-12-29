@@ -2,7 +2,8 @@
 import { blank } from './blank';
 import type { CemAttribute, CemItem, CemMember, CemParameter } from './cem';
 import { valueEnd, type ClassText, type Raw } from './classSource';
-import { aliasText, type FileCtx } from './declarations';
+import { aliasText, withConstValues } from './constValues';
+import type { FileCtx } from './declarations';
 import { jsDoc } from './jsDoc';
 import { isArrow, matching, splitMembers, splitTop, squash } from './source';
 
@@ -75,7 +76,7 @@ export const unquoted = (text: string | undefined): string | undefined =>
 /** A type with the project's aliases looked up (`Tone | undefined` → `'info' | 'warning'`). */
 function expanded(type: string, ctx: FileCtx, depth = 0): string {
   if (depth > 5 || isArrow(type)) return type;
-  return splitTop(type, '|')
+  return splitTop(withConstValues(type, ctx), '|')
     .map((part) => {
       if (!/^[A-Z][\w$]*(?:\[\])?$/u.test(part)) return part;
       const name = part.replace('[]', '');

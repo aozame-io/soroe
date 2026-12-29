@@ -245,19 +245,6 @@ export function substitute(text: string, params: string, args: readonly string[]
   return out;
 }
 
-/** The right-hand side of `type Name = …` (here or where it is imported from), or undefined. */
-export function aliasText(name: string, ctx: FileCtx): string | undefined {
-  return locate(name, ctx, (n, c) => {
-    const alias = new RegExp(
-      String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${escapeRe(n)}\b\s*=`,
-      'u',
-    ).exec(c.src);
-    if (alias === null) return undefined;
-    const start = alias.index + alias[0].length;
-    return c.src.slice(start, typeEnd(c.src, start));
-  });
-}
-
 /** The `{` of an interface body, after its `extends` list (whose type arguments may hold `{`). */
 export function bodyStart(src: string, from: number): number {
   // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets, strings and comments

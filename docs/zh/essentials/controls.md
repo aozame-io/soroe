@@ -23,7 +23,7 @@
 | 带有 `options` 的 arg   | 4 个选项以内为单选按钮，更多则为下拉选择 |
 
 与 Storybook 一样，Soroe 还会读取 meta 的 `component` 的 props（docgen），因此 `args` 中没有值的 prop 也会根据其类型获得控件：`'sm' | 'md' | 'lg'` 这样的字符串字面量
-联合类型为单选按钮（5 个值以内，更多则为下拉选择），TypeScript 的 `enum` 以及 `boolean | null` 这样包含 `null` 的联合类型也是如此，`boolean` 为开关，`number` 和 `string` 为输入框，对象和数组为 树形编辑器，函数则为编写 JavaScript 的输入框。读取的内容参见
+联合类型为单选按钮（5 个值以内，更多则为下拉选择），TypeScript 的 `enum` 以及 `boolean | null` 这样包含 `null` 的联合类型也是如此，由 `as const` 的数组或对象得到的联合类型（如 `(typeof SIZES)[number]`、`keyof typeof tones`，常量在另一个文件中也可以）同样如此，`boolean` 为开关，`number` 和 `string` 为输入框，对象和数组为 树形编辑器，函数则为编写 JavaScript 的输入框。读取的内容参见
 [Docgen](../writing-docs/autodocs.md#docgen)。你写的 `argTypes` 始终优先。
 
 与 Storybook 一样，对象和数组以树的形式显示。点击某个值即可就地编辑：输入的内容按 JSON 解析（`41`、`true`、`null`、`["a"]`），
@@ -133,4 +133,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 要隐藏单个控件，请使用 `argTypes.<name>.control: false` 或 `table: { disable: true }`。
 
-<!-- translated from: eba8919ac631 -->
+<!-- translated from: f581f157cc93 -->

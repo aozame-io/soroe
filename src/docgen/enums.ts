@@ -1,6 +1,7 @@
-/** Props typed with a TypeScript `enum`: its values as the choices, and a default written as `Tone.Neutral`. */
+/** The type of a prop with its names looked up. For a TypeScript `enum`: its values as the choices, and a default written as `Tone.Neutral`. */
+import { aliasText, withConstValues } from './constValues';
 import { escapeRe, locate, type FileCtx } from './declarations';
-import { matching, splitMembers, stripComments } from './source';
+import { describeType, matching, splitMembers, stripComments } from './source';
 import type { DocgenType } from './types';
 
 /**
@@ -61,4 +62,14 @@ export function enumType(type: DocgenType, ctx: FileCtx): DocgenType {
   };
   membersOf.set(made, found);
   return made;
+}
+
+/** A member's type as written: an alias of a union (`status: OrderStatus`), an `enum` or a union made from a constant shows its values, as Storybook does. */
+export function typeOf(written: string, ctx: FileCtx): DocgenType {
+  const type = describeType(withConstValues(written, ctx));
+  if (type.raw !== type.name || !/^[A-Z][\w$]*$/u.test(type.name)) return type;
+  const text = aliasText(type.name, ctx);
+  if (text === undefined) return enumType(type, ctx);
+  const resolved = describeType(text);
+  return resolved.name === 'enum' ? resolved : type;
 }
