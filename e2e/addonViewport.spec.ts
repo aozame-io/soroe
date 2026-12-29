@@ -7,7 +7,9 @@ test.describe('addon-viewport', () => {
   });
 
   test('should have viewport button in the toolbar', async ({ catalog }) => {
-    await expect(catalog.toolSelect('Viewport')).toHaveText('Viewport');
+    // アイコンだけのボタン。名前は読み上げとツールチップにある
+    await expect(catalog.toolSelect('Viewport')).toHaveText('');
+    await expect(catalog.toolSelect('Viewport')).toHaveAccessibleName('Viewport');
   });
 
   test('iframe width should be changed when a mobile viewport is selected', async ({ catalog }) => {
@@ -37,7 +39,10 @@ test.describe('addon-viewport', () => {
     await expect(list.getByRole('group', { name: 'iPad' }).getByRole('option')).not.toHaveCount(0);
     await list.getByRole('option', { name: 'iPhone 17 402×874' }).click();
     await expect(catalog.iframe()).toHaveCSS('width', '402px');
-    await expect(catalog.toolSelect('Viewport')).toHaveText('iPhone 17');
+    const tool = catalog.toolSelect('Viewport');
+    await expect(tool).toHaveText('');
+    await expect(tool).toHaveAccessibleName('Viewport: iPhone 17 (402×874)');
+    await expect(tool).toHaveAttribute('title', 'Viewport: iPhone 17 (402×874)');
   });
 
   test('should follow the drag of an edge and of the corner', async ({ catalog }) => {

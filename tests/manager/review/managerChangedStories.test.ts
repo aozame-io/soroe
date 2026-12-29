@@ -108,11 +108,14 @@ test('a story opens in the comparison, and going back shows the same list', asyn
   expect(texts('.soroe-review-cell')).toEqual(cards);
 });
 
-test('a story chosen in the sidebar has its place in the list, too', async () => {
+test('a story chosen in the sidebar has the bar, too, which counts nothing', async () => {
   $('.soroe-leaf[data-id="button--secondary"]').click();
   await flush();
   expect($('.soroe-review-bar').hidden).toBe(false);
-  expect($('.soroe-review-progress').textContent).toBe('3 of 3');
+  // The last of the list
+  expect($('.soroe-review-bar [aria-label="Next story"]')).toHaveProperty('disabled', true);
+  expect(document.querySelector('.soroe-review-progress')).toBeNull();
+  expect($('.soroe-review-bar').textContent).not.toMatch(/\d/u);
 });
 
 test('the mode button goes back to usual browsing: every story, and nothing of the comparison', async () => {

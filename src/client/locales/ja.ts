@@ -551,6 +551,17 @@ export const ja = {
   'Stop comparing': '比較をやめる',
   'Only the stories of this catalog can be compared. Choose one in the sidebar.':
     '比較できるのは、このカタログのストーリーだけです。サイドバーから選んでください。',
+  'Only stories, and docs pages written in MDX or Markdown, can be compared. Choose one in the sidebar.':
+    '比較できるのは、ストーリーと、MDX か Markdown で書いたドキュメントページだけです。サイドバーから選んでください。',
+  'This page has not changed since “{ref}”.': 'このページは「{ref}」から変わっていません。',
+  'How to show the page': 'ページの表示方法',
+  'Changed lines': '変わった行',
+  'Lines added: {added}, removed: {removed}': '追加 {added} 行、削除 {removed} 行',
+  Deleted: '削除',
+  'Open the page': 'ページを開く',
+  'Docs pages': 'ドキュメントページ',
+  'Their text changed. Open one to see the lines that were added and removed.':
+    '文章が変わりました。開くと、追加した行と削除した行が見られます。',
   'Changed stories': '変わったストーリー',
   'Every story uses these changed files, so look through the others too:':
     '次のファイルはすべてのストーリーに関わります。ほかのストーリーも確認してください:',

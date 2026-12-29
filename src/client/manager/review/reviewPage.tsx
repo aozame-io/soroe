@@ -18,6 +18,7 @@ import { ago } from '../relativeTime';
 import { copy } from '../ui';
 import type { Review } from './changedStories';
 import { Points } from './compareView';
+import { DocsRows } from './docsCompare';
 
 import s from './review.module.css';
 
@@ -129,7 +130,7 @@ function Group({ view, group, first }: GroupProps) {
     >
       <header>
         <h2 id={`${id}-title`}>{group.title}</h2>
-        <span class={s['review-count']}>{group.storyIds.length}</span>
+        <span class={s['review-count']}>{(group.docs ?? group.storyIds).length}</span>
         <Tool
           className={s['review-toggle']}
           aria-expanded={collapsed ? 'false' : 'true'}
@@ -141,15 +142,23 @@ function Group({ view, group, first }: GroupProps) {
         </Tool>
       </header>
       <p class={s['review-rationale']}>{group.rationale}</p>
-      <div id={id} class={s['review-grid']}>
-        {cards.map(({ storyId, place }) => (
-          <Card
-            key={place}
-            entry={view.index.entries[storyId]}
-            id={storyId}
-            onOpen={() => view.open(place)}
+      <div id={id} class={group.docs === undefined ? s['review-grid'] : s['review-rows']}>
+        {group.docs === undefined ? (
+          cards.map(({ storyId, place }) => (
+            <Card
+              key={place}
+              entry={view.index.entries[storyId]}
+              id={storyId}
+              onOpen={() => view.open(place)}
+            />
+          ))
+        ) : (
+          <DocsRows
+            docs={group.docs}
+            index={view.index}
+            open={(docsId) => view.open(first + group.storyIds.indexOf(docsId))}
           />
-        ))}
+        )}
       </div>
     </section>
   );
@@ -197,7 +206,7 @@ function useSteadyScroll(): void {
 
 function Review({ view, review }: { view: ReviewView; review: NonNullable<ReviewView['review']> }) {
   useSteadyScroll();
-  const n = count(review.collections);
+  const n = count(review.collections.filter((c) => c.docs === undefined));
   const groups = review.collections.map((group, i) => ({
     group,
     first: count(review.collections.slice(0, i)),

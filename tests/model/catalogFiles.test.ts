@@ -61,8 +61,21 @@ test('a list of changed stories keeps what fits, and is empty where the file has
     affected: [],
     shared: [],
     unreachable: [],
+    docs: [],
   } as unknown as ChangedStories);
   expect(read(ChangedStories, '<!doctype html>')).toBeUndefined();
+});
+
+test('a changed docs page needs an id, unless it was deleted', () => {
+  const page = { file: 'docs/a.mdx', patch: '' };
+  const docs = [
+    { ...page, status: 'modified', id: 'a--docs' },
+    { ...page, status: 'modified' },
+    { ...page, status: 'deleted' },
+    { ...page, status: 'moved', id: 'a--docs' },
+  ];
+  const list = read(ChangedStories, { since: 'main', docs });
+  expect(list?.docs.map((d): string => d.status)).toEqual(['modified', 'deleted']);
 });
 
 test('a review state from the dev server is taken whole or not at all', () => {

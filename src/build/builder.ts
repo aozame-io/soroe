@@ -238,14 +238,16 @@ export function invalidateManager(): void {
 /**
  * The manager only depends on the addon list, so it is built once per process for each list. Script
  * and stylesheet are separate, content-hashed files, so browsers keep them across catalog rebuilds.
+ * `reviewed`: the catalog has a list of changes (`--review`).
  */
-export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
-  const key = [config.cacheDir, config.managerMode, ...addonManagers(config)].join('\0');
+export function buildManager(config: ResolvedConfig, reviewed = false): Promise<ManagerBundle> {
+  const { cacheDir, managerMode } = config;
+  const key = [cacheDir, managerMode, String(reviewed), ...addonManagers(config)].join('\0');
   const cached = managerCache.get(key);
   if (cached !== undefined) return cached;
   const built = (async () => {
     const result = await Bun.build({
-      entrypoints: [await writeManagerEntry(config)],
+      entrypoints: [await writeManagerEntry(config, reviewed)],
       target: 'browser',
       format: 'esm',
       minify: true,
@@ -259,7 +261,9 @@ export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
     if (!result.success) throw new BuildError(result.logs.map((l) => formatLog(l)));
     const files = await resolveAssetUrls(result.outputs);
     const find = (ext: string): string => {
-      const path = [...files.keys()].find((p) => p.endsWith(ext));
+      const path = [...files.keys()].find(
+        (p) => p.startsWith('assets/manager-') && p.endsWith(ext),
+      );
       if (path === undefined) throw new BuildError([`the manager build emitted no ${ext} file`]);
       return path;
     };

@@ -3,7 +3,7 @@
  * build wrote (src/review/changed.ts) as a review.
  */
 import { readBody } from '../../../model/read';
-import { ChangedStories } from '../../../options/reviews';
+import { ChangedStories, type ChangedDoc } from '../../../options/reviews';
 import { t } from '../../i18n';
 import { config } from '../state';
 import type { ChangeValues } from './changes';
@@ -13,19 +13,27 @@ import { source, sources } from './compareSource';
 export type Review = {
   title: string;
   description: string;
-  collections: { title: string; rationale: string; storyIds: string[] }[];
+  collections: {
+    title: string;
+    rationale: string;
+    /** The pages of the catalog in it: stories, or docs pages when it has `docs`. */
+    storyIds: string[];
+    /** The group is of docs pages, also of deleted ones, which have no page to open. */
+    docs?: ChangedDoc[];
+  }[];
   createdAt?: number | undefined;
   stale?: boolean | undefined;
 };
 
 /** What a point to compare with shows when the build wrote no list for it: nothing, not another point's changes. */
-const NO_LIST = {
+export const NO_LIST = {
   since: '',
   new: [],
   modified: [],
   affected: [],
   shared: [],
   unreachable: [],
+  docs: [],
 } satisfies Record<keyof ChangedStories, string | never[]>;
 /** The list of the chosen point. */
 export type ChosenList = ChangedStories | typeof NO_LIST;
@@ -89,11 +97,17 @@ export function reviewOf(list: ChosenList, point: string): Review {
       storyIds: list.modified,
     },
     {
+      title: t('Docs pages'),
+      rationale: t('Their text changed. Open one to see the lines that were added and removed.'),
+      storyIds: list.docs.flatMap((d) => (d.status === 'deleted' ? [] : [d.id])),
+      docs: list.docs,
+    },
+    {
       title: t('Related stories'),
       rationale: t('They use something that changed.'),
       storyIds: list.affected,
     },
-  ].filter((c) => c.storyIds.length > 0);
+  ].filter((c) => (c.docs ?? c.storyIds).length > 0);
   const since = { ref: list.since };
   return {
     title,
@@ -105,10 +119,17 @@ export function reviewOf(list: ChosenList, point: string): Review {
   };
 }
 
-/** The list as the sidebar's change statuses (story id → value). */
-export const changesOf = (list: ChosenList): ChangeValues =>
-  Object.fromEntries(
-    (['affected', 'modified', 'new'] as const).flatMap((status) =>
-      list[status].map((id) => [id, `status-value:${status}` as const]),
-    ),
-  );
+const pagesOf = (list: ChosenList, status: 'modified' | 'new'): string[] =>
+  list.docs.flatMap((d) => (d.status === status ? [d.id] : []));
+
+const values = (status: 'affected' | 'modified' | 'new', ids: string[]): ChangeValues =>
+  Object.fromEntries(ids.map((id) => [id, `status-value:${status}` as const]));
+
+/** The list as the sidebar's change statuses (id of a story or docs page → value). */
+export function changesOf(list: ChosenList): ChangeValues {
+  return {
+    ...values('affected', list.affected),
+    ...values('modified', [...list.modified, ...pagesOf(list, 'modified')]),
+    ...values('new', [...list.new, ...pagesOf(list, 'new')]),
+  };
+}

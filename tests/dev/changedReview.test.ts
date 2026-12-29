@@ -4,7 +4,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { parse } from '#vendor/valibot.js';
+
 import { buildStatic } from '../../src/build/static';
+import { ChangedStories } from '../../src/options/reviews';
+import { changedFiles } from '../../src/project/git';
+import { changedDocs } from '../../src/review/changedDocs';
+import type { StoryIndex } from '../../src/types';
 
 /**
  * Card.stories → card.ts → card.module.css → tokens.css (`@import`) and base.module.css (`composes`)
@@ -34,6 +40,12 @@ const files: Record<string, string> = {
   'src/Card.stories.ts': story('card'),
   'src/Page.stories.ts': story('page'),
   'src/unused.css': 'p { margin: 0; }',
+  'docs/guide.md': '# Guide\n\nOld words.\n',
+  'docs/gone.md': '# Gone\n',
+  'notes/gone.md': 'no page of the catalog\n',
+  'pages/Made.mdx': "import Ja from './ja/Made.mdx';\n\n# Made\n",
+  'pages/ja/Made.mdx': 'まえ\n',
+  'pages/日本 語.mdx': 'one\n',
 };
 
 const write = (path: string, text: string): Promise<number> => Bun.write(join(root, path), text);
@@ -80,6 +92,7 @@ describe('soroe build --review', () => {
       affected: ['page--basic'],
       shared: [],
       unreachable: [],
+      docs: [],
     });
   });
 
@@ -154,5 +167,87 @@ describe('soroe build --review', () => {
     const outDir = join(root, 'out-unknown');
     const built = buildStatic({ cwd: root, outDir, quiet: true, review: 'nope' });
     expect(await built.catch(String)).toContain('--review: `nope` is not a git ref');
+  });
+});
+
+describe('the docs pages in the list', () => {
+  test('a changed, a new and a deleted page, each with its lines', async () => {
+    await git('checkout', '-q', '-b', 'pages', 'main');
+    await git('rm', '-q', 'docs/gone.md', 'notes/gone.md');
+    await writeAll({ 'docs/guide.md': '# Guide\n\nNew words.\n', 'docs/new.md': '# New\n' });
+    await commit('pages');
+    const outDir = join(root, 'out-pages');
+    await buildStatic({ cwd: root, outDir, quiet: true, review: 'main' });
+    const list = parse(ChangedStories, await Bun.file(join(outDir, 'review.json')).json());
+    expect(list).toMatchObject({ modified: [], unreachable: [] });
+    expect(list.docs.map((d): string[] => [d.status, d.file])).toEqual([
+      ['modified', 'docs/guide.md'],
+      ['new', 'docs/new.md'],
+      ['deleted', 'docs/gone.md'],
+    ]);
+    const [guide = '', added = '', gone = ''] = list.docs.map((d): string => d.patch);
+    expect(guide).toContain('\n-Old words.\n+New words.\n');
+    expect(added).toContain('\n+# New\n');
+    expect(gone).toContain('\n-# Gone\n');
+    // What draws them brings its own styles: the page still links those of the whole manager
+    const page = await Bun.file(join(outDir, 'index.html')).text();
+    expect(page).toMatch(/<link rel="stylesheet" href="\.\/assets\/manager-\w+\.css">/u);
+  });
+
+  test('the words of comments stay out of the catalog', async () => {
+    await git('checkout', '-q', 'main');
+    await writeAll({
+      'docs/noted.md': '# Noted\n\n<!-- secret -->\n\nOld.\n',
+      'docs/quiet.md': '# Quiet\n\n<!-- secret -->\n',
+    });
+    await commit('notes');
+    await git('checkout', '-q', '-b', 'comments', 'main');
+    await writeAll({
+      'docs/noted.md': '# Noted\n\n<!-- secret,\nlonger -->\n\nNew. {/* secret */}\n',
+      'docs/quiet.md': '# Quiet\n\n<!-- another secret -->\n\n<!-- secret -->\n',
+      'docs/zero.md': '<!-- secret -->\n',
+    });
+    await commit('comments');
+    const outDir = join(root, 'out-comments');
+    await buildStatic({ cwd: root, outDir, quiet: true, review: 'main' });
+    const text = await Bun.file(join(outDir, 'review.json')).text();
+    expect(text).not.toContain('secret');
+    // Nothing that shows changed in the other page
+    const { docs } = parse(ChangedStories, JSON.parse(text));
+    expect(docs.map((d): string => d.file)).toEqual(['docs/noted.md', 'docs/zero.md']);
+    expect(docs[0]?.patch).toMatch(/^-Old\.\n(?:\+\n)*\+New\.$/mu);
+  });
+
+  test('a page has the changes to the pages it imports, whatever the git settings', async () => {
+    await git('checkout', '-q', '-b', 'imported', 'main');
+    // They change what `git diff` writes
+    await git('config', 'diff.noprefix', 'true');
+    await git('config', 'color.ui', 'always');
+    await writeAll({ 'pages/ja/Made.mdx': 'あと\n', 'pages/日本 語.mdx': 'two\n' });
+    await commit('imported');
+    await write('pages/Untracked.mdx', '# Not added\n');
+    const entries = ['Made', '日本 語', 'Untracked'].map((name) => ({
+      id: name,
+      title: name,
+      name: 'Docs',
+      exportName: '',
+      importPath: `./pages/${name}.mdx`,
+      type: 'docs' as const,
+      tags: [],
+    }));
+    const index: StoryIndex = { v: 5, entries: Object.fromEntries(entries.map((e) => [e.id, e])) };
+    const changed = await changedFiles(root, 'main');
+    if (typeof changed === 'string') throw new Error(changed);
+    const docs = await changedDocs({ root, stories: ['pages/*.mdx'], docs: [] }, index, changed);
+    expect(docs.map((d) => [d.status, d.file])).toEqual([
+      ['modified', 'pages/Made.mdx'],
+      ['modified', 'pages/日本 語.mdx'],
+      ['new', 'pages/Untracked.mdx'],
+    ]);
+    const [made, spaced, untracked] = docs.map((d) => d.patch);
+    expect(made).toContain('--- a/pages/ja/Made.mdx\n+++ b/pages/ja/Made.mdx\n@@');
+    expect(made).toContain('\n-まえ\n+あと\n');
+    expect(spaced).toContain('\n-one\n+two\n');
+    expect(untracked).toContain('\n+# Not added\n');
   });
 });
