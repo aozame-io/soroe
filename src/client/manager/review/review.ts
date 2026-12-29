@@ -16,9 +16,9 @@ import { t } from '../../i18n';
 import { icon } from '../../icons';
 import type { App } from '../app';
 import { addPage, showPage } from '../settings/pages';
-import { config, state } from '../state';
+import { config, REVIEW_PATH, state } from '../state';
 import { canvas, notify, sidebarHead } from '../ui';
-import { syncUrl } from '../url';
+import { previewGlobals, syncUrl } from '../url';
 import { changedNow, changesOf, listFile, loadList, reviewOf, type Review } from './changedStories';
 import { applyChanges, showOnlyChanged, showsOnlyChanged } from './changes';
 import { ModeButton } from './changesSwitch';
@@ -29,7 +29,6 @@ import { ReviewPage, type ReviewView } from './reviewPage';
 
 import s from './review.module.css';
 
-const REVIEW_PATH = '/review/';
 const ENDPOINT = '__soroe/review';
 
 let review: ReviewState = { current: null, pending: null };
@@ -213,6 +212,7 @@ function view(app: App): ReviewView {
     loading: config.review && changed === undefined,
     pending: review.pending !== null,
     index: state.index,
+    globals: previewGlobals(),
     open: (index) => {
       // To see what changed, not only how it looks now
       if (changed !== undefined) startCompare();

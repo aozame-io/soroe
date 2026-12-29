@@ -47,6 +47,34 @@ test('should put the note of the difference view below the views, not in a thin 
   expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
 });
 
+test('should show the whole name of a story opened from a review', async ({ catalog }) => {
+  test.skip(catalog.mode !== 'dev', 'only the dev server has reviews');
+  const { page } = catalog;
+  const collections = [
+    { title: 'Buttons', rationale: 'Changed.', storyIds: ['components-button--primary'] },
+  ];
+  const current = {
+    title: 'Buttons',
+    description: 'New color.',
+    changedFiles: [],
+    collections,
+    createdAt: Date.now(),
+  };
+  await page.route('**/__soroe/review', (route) =>
+    route.fulfill({ json: { current, pending: null } }),
+  );
+  await page.goto(`${urlOf('react', catalog.mode)}/?path=/review/`);
+  await page.getByRole('button', { name: 'Review story Button / Primary' }).tap();
+  const bar = page.getByRole('toolbar').filter({ hasText: 'Exit review' });
+  const name = bar.getByText('Button / Primary');
+  await expect(name).toBeVisible();
+  expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  const back = await bar.getByRole('button', { name: 'Back to review' }).boundingBox();
+  const above = await name.boundingBox();
+  if (back === null || above === null) throw new Error('the bar is not shown');
+  expect(above.y + above.height).toBeLessThanOrEqual(back.y + 1);
+});
+
 test('should drag the panel by a finger next to its thin edge', async ({
   catalog,
   browserName,

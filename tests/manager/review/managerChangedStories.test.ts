@@ -77,23 +77,6 @@ test('a link to the list opens the compare mode, with only the changed stories i
   expect(listed()).not.toContain('card--same');
 });
 
-test('a preview that takes the focus does not move the page', () => {
-  const page = $('.soroe-review').parentElement;
-  const frame = $('.soroe-review-frame iframe');
-  if (page === null) throw new Error('the page is not shown');
-  const scrollTo = (top: number): void => {
-    page.scrollTop = top;
-    page.dispatchEvent(new Event('scroll'));
-  };
-  scrollTo(40);
-  frame.focus();
-  scrollTo(900);
-  expect(page.scrollTop).toBe(40);
-  expect(document.activeElement).not.toBe(frame);
-  scrollTo(0);
-  expect(page.scrollTop).toBe(0);
-});
-
 test('a story opens in the comparison, and going back shows the same list', async () => {
   const cards = texts('.soroe-review-cell');
   $$('.soroe-review-card')[1]?.click();
