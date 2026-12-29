@@ -11,6 +11,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 
 import { copyFolder } from './copyFolder';
+import { dropRefs } from './dropRefs';
 
 /** コミットの後で手を入れるファイル。サイドバーでは、このコンポーネントのストーリーに「変更」の印が付く */
 const EDITED = 'src/components/StatCard.tsx';
@@ -48,16 +49,7 @@ export async function startDevShowcase(root: string): Promise<DevShowcase> {
   };
   await rm(dir, { recursive: true, force: true });
   await cp(from, dir, { recursive: true });
-  // 隣のカタログ（refs）は dev サーバーには無く、サイドバーに「読み込めません」と出るので外す
-  const config = Bun.file(join(dir, 'soroe.config.ts'));
-  const withRefs = await config.text();
-  const withoutRefs = withRefs.replace(/\n {2}refs: \{\n(?: {4}.*\n)+ {2}\},\n/u, '\n');
-  if (withoutRefs === withRefs) {
-    throw new Error(
-      'examples/showcase/soroe.config.ts の refs の書き方が変わった。devShowcase.ts も直す',
-    );
-  }
-  await config.write(withoutRefs);
+  await dropRefs(dir);
   await rm(join(dir, ADDED));
   await git('init', '--quiet', '--initial-branch=main');
   await git('add', '--all');
