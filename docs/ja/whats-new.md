@@ -41,6 +41,8 @@ npm view @soroe/soroe dist-tags
   警告なしに無視していました。500 文字より長いタイトルは切り詰めます
 - ストーリーとドキュメントページは、タイトルと名前が 500 文字まで、説明が 20,000 文字までになりました。長いものは切り詰め、
   `soroe dev` と `soroe build` がファイルとエクスポートの名前を警告に出します。ID とリンクは変わりません
+- [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)は、名前で絞り込めるようになりました。
+  グループは 1 つずつでも、まとめてでも開閉できます。サイドバーのボタンをもう一度押すと、元のストーリーに戻ります
 - `env`、`define`、設定の一覧に合わない値が 1 つあっても、ほかの値は有効なままです
 - `--port` は 0 から 65535 までの整数だけを受け付けます。値の要るオプションに空の値を渡すとエラーになります
 - [AI エージェント向けのツール](./ai/tools.md)はすべての引数を検査し、合わない箇所とその理由を返します。これまでは `stories` に
@@ -556,4 +558,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c76f2ca2ae44 -->
+<!-- translated from: 03a3d1cad1ec -->

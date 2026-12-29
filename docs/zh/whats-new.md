@@ -32,6 +32,7 @@ npm view @soroe/soroe dist-tags
   没有任何提示。超过 500 个字符的标题会被截断
 - 故事和文档页面的标题与名称最多 500 个字符，描述最多 20,000 个字符。超出的部分会被截断，`soroe dev` 和 `soroe build` 会指出所在的文件和导出。
   ID 和链接保持不变
+- [列出所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)可以按名称筛选，分组可以逐个或全部折叠和展开。再次按下侧边栏中的按钮，会回到之前的故事
 - `env`、`define` 或配置列表中有一个值不符合要求时，其他值仍然有效
 - `--port` 只接受 0 到 65535 的整数；需要值的选项不再接受空值
 - [面向 AI 代理的工具](./ai/tools.md)会检查每个参数，并指出哪一处不符合要求以及原因。以前，`stories` 中无法确定故事的条目会被直接跳过
@@ -443,4 +444,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c76f2ca2ae44 -->
+<!-- translated from: 03a3d1cad1ec -->

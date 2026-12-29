@@ -22,6 +22,7 @@ export {
   MenuSeparator,
   Muted,
   PanelHeader,
+  SearchField,
   SegmentedControl,
   Select,
   Switch,
