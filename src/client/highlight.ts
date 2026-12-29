@@ -15,33 +15,33 @@ const KEYWORDS = String.raw`\b(?:as|async|await|break|case|catch|class|const|con
 /** A backtick can't be escaped inside String.raw without the escape reaching the regex (invalid with the u flag). */
 const TICK = '`';
 
-const SCRIPT = new RegExp(
-  [
-    String.raw`(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)`,
-    String.raw`(?<string>'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|${TICK}(?:\\.|[^${TICK}\\])*${TICK})`,
-    String.raw`(?<tag><\/?[A-Za-z][\w.:-]*|\/?>)`,
-    String.raw`(?<attr>[A-Za-z_:][\w:.-]*(?==[{"']))`,
-    String.raw`(?<prop>[A-Za-z_$][\w$-]*(?=\s*:(?!:)))`,
-    `(?<keyword>${KEYWORDS})`,
-    String.raw`(?<number>\b(?:0x[\da-fA-F]+|\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?n?)\b|#[\da-fA-F]{3,8}\b)`,
-  ].join('|'),
-  'gu',
-);
+/** What a snippet is colored as. In `js` a `<` compares and a `>` ends an arrow: there are no tags. */
+export type CodeLanguage = 'tsx' | 'js';
 
-const KINDS: readonly TokenKind[] = [
-  'comment',
-  'string',
-  'tag',
-  'attr',
-  'prop',
-  'keyword',
-  'number',
-];
+const PATTERNS: Record<Exclude<TokenKind, 'plain'>, string> = {
+  comment: String.raw`(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)`,
+  string: String.raw`(?<string>'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|${TICK}(?:\\.|[^${TICK}\\])*${TICK})`,
+  tag: String.raw`(?<tag><\/?[A-Za-z][\w.:-]*|\/?>)`,
+  attr: String.raw`(?<attr>[A-Za-z_:][\w:.-]*(?==[{"']))`,
+  prop: String.raw`(?<prop>[A-Za-z_$][\w$-]*(?=\s*:(?!:)))`,
+  keyword: `(?<keyword>${KEYWORDS})`,
+  number: String.raw`(?<number>\b(?:0x[\da-fA-F]+|\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?n?)\b|#[\da-fA-F]{3,8}\b)`,
+};
 
-export function tokenize(code: string): Token[] {
+const KINDS = ['comment', 'string', 'tag', 'attr', 'prop', 'keyword', 'number'] as const;
+
+const patternOf = (kinds: readonly (typeof KINDS)[number][]): RegExp =>
+  new RegExp(kinds.map((kind) => PATTERNS[kind]).join('|'), 'gu');
+
+const LANGUAGES: Record<CodeLanguage, RegExp> = {
+  tsx: patternOf(KINDS),
+  js: patternOf(KINDS.filter((kind) => kind !== 'tag' && kind !== 'attr')),
+};
+
+export function tokenize(code: string, language: CodeLanguage = 'tsx'): Token[] {
   const tokens: Token[] = [];
   let last = 0;
-  [...code.matchAll(SCRIPT)].forEach((m) => {
+  [...code.matchAll(LANGUAGES[language])].forEach((m) => {
     const kind = KINDS.find((k) => m.groups?.[k] !== undefined) ?? 'plain';
     if (m.index > last) tokens.push({ kind: 'plain', text: code.slice(last, m.index) });
     tokens.push({ kind, text: m[0] });
@@ -55,9 +55,13 @@ export function tokenize(code: string): Token[] {
 const COLORED = 100_000;
 
 /** Fills `target` (usually a `<code>`) with highlighted spans. What comes after `COLORED` is plain. */
-export function highlightInto(target: HTMLElement, code: string): HTMLElement {
+export function highlightInto(
+  target: HTMLElement,
+  code: string,
+  language: CodeLanguage = 'tsx',
+): HTMLElement {
   const nodes = document.createDocumentFragment();
-  tokenize(code.slice(0, COLORED)).forEach((t) => {
+  tokenize(code.slice(0, COLORED), language).forEach((t) => {
     if (t.kind === 'plain') {
       nodes.append(t.text);
       return;

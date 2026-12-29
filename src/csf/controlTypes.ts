@@ -13,6 +13,7 @@ export type ControlType =
   | 'check'
   | 'inline-check'
   | 'object'
+  | 'function'
   | 'file';
 
 export type ControlConfig = {

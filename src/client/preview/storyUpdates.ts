@@ -5,6 +5,7 @@
 import { RESET_STORY_ARGS, UPDATE_GLOBALS, UPDATE_STORY_ARGS } from '../../coreEvents';
 import { isRecord, stringArray } from '../../guards';
 import { on } from '../../story/hub';
+import type { ToPreview } from '../channel';
 import type { Controller } from './controller';
 
 export function followStoryUpdates(
@@ -32,6 +33,16 @@ export function followStoryUpdates(
     });
     void run(() => controller.setGlobals(globals));
   });
+}
+
+/** What the user does in the Controls panel. */
+export function editArgs(
+  controller: Controller,
+  msg: Extract<ToPreview, { type: 'updateArgs' | 'setCode' | 'resetArgs' }>,
+): Promise<void> {
+  if (msg.type === 'updateArgs') return controller.updateArgs(msg.args);
+  if (msg.type === 'setCode') return controller.setCode(msg.arg, msg.code);
+  return controller.resetArgs(msg.keys);
 }
 
 /**

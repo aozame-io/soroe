@@ -21,7 +21,7 @@ the meta, a story or the preview; they merge per arg and per field.
 | `table.disable`              | Hide the row                                                                                    |
 
 Control types: `text`, `number`, `range`, `boolean`, `color`, `date`, `object`, `select`,
-`multi-select`, `radio`, `inline-radio`, `check`, `inline-check`, `file`.
+`multi-select`, `radio`, `inline-radio`, `check`, `inline-check`, `function`, `file`.
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';

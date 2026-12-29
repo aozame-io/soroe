@@ -22,6 +22,8 @@ export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
     'should draw on a docs page, and scroll with it',
     'should write over a modal dialog of the story',
   ],
+  // 透明な欄の上でのキー入力と Undo（`execCommand` の動きはエンジンごとに違う）
+  'addonControls.spec.ts': ['should write code with the keyboard, undo it, and leave the field'],
   'compare.spec.ts': ['should keep the width of the canvas side by side, and scroll both'],
   // スタイルシートを JS から読み書きする所（ルールの種類と、プロパティの名前の並びがエンジンで違う）
   'addonElements.spec.ts': 'all',

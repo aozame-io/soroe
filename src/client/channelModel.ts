@@ -28,6 +28,7 @@ import { amount, nearest, shownText, text } from '../model/text';
 import type { ThemeVars } from '../theming';
 import type { ArgType, Args, GlobalType } from '../types';
 import { LOCALES } from './i18n';
+import { MAX_CODE } from './writtenCode';
 
 const Open = custom<Args>(isRecord);
 /** What a catalog of an older version did not send yet is empty. */
@@ -63,6 +64,13 @@ const AddonEvent = object({
   args: fallback(array(unknown()), []),
 });
 
+/** Code that someone wrote in Controls: refused when it is too long, as a cut one is another program. */
+const Written = text('Written', { min: 0, max: MAX_CODE });
+const WrittenArgs = fallback(
+  optional(tableOf(Word, object({ text: Written, error: shown }))),
+  undefined,
+);
+
 export const ToPreviewModel = variant('type', [
   object({
     type: literal('selectStory'),
@@ -71,6 +79,7 @@ export const ToPreviewModel = variant('type', [
     given: optional(Open),
     args: optional(Open),
     urlArgs: optional(Open),
+    code: fallback(optional(tableOf(Word, Written)), undefined),
     autoplay: optional(boolean()),
     globals: optional(Open),
     locale: fallback(optional(picklist(LOCALES)), undefined),
@@ -80,6 +89,7 @@ export const ToPreviewModel = variant('type', [
     reveal: fallback(optional(Reveal), undefined),
   }),
   object({ type: literal('updateArgs'), args: Open }),
+  object({ type: literal('setCode'), arg: Word, code: Written }),
   object({ type: literal('resetArgs'), keys: optional(listOf(Word)) }),
   object({ type: literal('setGlobals'), globals: Open }),
   object({ type: literal('setColorMode'), mode: Mode, shade: Shade, theme: Theme }),
@@ -128,6 +138,7 @@ export const ToManagerModel = variant('type', [
     type: literal('storyPrepared'),
     id: StoryId,
     args: Values,
+    code: WrittenArgs,
     initialArgs: Values,
     argTypes: ArgTypes,
     parameters: Values,
@@ -163,6 +174,7 @@ export const ToManagerModel = variant('type', [
     type: literal('argsUpdated'),
     id: StoryId,
     args: Values,
+    code: WrittenArgs,
     source: Source,
     argTypes: optional(ArgTypes),
   }),

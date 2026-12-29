@@ -25,6 +25,7 @@ npm view @soroe/soroe dist-tags
 
 - devtools 插件的[检查](./addons/bundled/devtools.md#change-styles-and-html)会在右侧打开面板，显示故事的 HTML 和元素的 CSS。两者都可以当场修改，也可以添加
   CSS 属性，故事会立即随之变化。通过工具栏中的**编辑中**可以查看更改前后的内容，**清除**会撤销所有更改。不会改动你的文件
+- 可以在控件面板中为 `onClick` 等[函数编写 JavaScript](./essentials/controls.md#writing-javascript-for-a-function)，并立即运行。代码有语法颜色，按 Tab 插入两个空格，并有按钮可以恢复原样。写下的代码不会放进链接
 
 修复：
 
@@ -479,4 +480,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1861bf689882 -->
+<!-- translated from: e932670d6ef2 -->

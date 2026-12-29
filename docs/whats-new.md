@@ -29,6 +29,8 @@ Added:
 - [Inspect](./addons/bundled/devtools.md#change-styles-and-html) of the devtools addon opens a panel on the right with the HTML
   of the story and the CSS of the element. Both can be changed there, properties can be added, and the story shows it at once.
   A sign in the toolbar leads to the differences, and **Clear** takes them back. Your files stay as they are
+- [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
+  panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
 
 Fixed:
 
