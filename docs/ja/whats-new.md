@@ -35,6 +35,8 @@ npm view @soroe/soroe dist-tags
 - 変わったストーリーだけを見るかどうかは、検索欄の下の**すべて**と**変わったものだけ**で切り替えます。これまでのボタンは押すと名前が
   「表示」から「表示中」に変わり、今どちらなのかが分かりにくいものでした
 - 比較の**変更前**と**変更後**を、見方の切り替えと同じ並びに置きました。今の見方に必ず印が付きます
+- 比較中のストーリーの上に出るバーから、「7 / 15」のような番号と進み具合の線を外しました。どこまで確認したかは記録していないのに、
+  記録しているように見えたためです
 - [変わったストーリーの一覧](./sharing/compare.md#the-stories-that-changed)は、ストーリーがインポートしている名前までたどります。
   `components/index.ts` のような 1 つの入口からコンポーネントを読み込むライブラリで、1 つを変えただけでほかのコンポーネントのストーリーまで
   並ぶことがなくなりました。変わったコンポーネント自身のストーリーが先に並び、コメント、型、整形だけの変更では何も並びません。
@@ -55,6 +57,11 @@ npm view @soroe/soroe dist-tags
 - ツールバーの[ビューポート](./essentials/viewport.md)のボタンはアイコンだけになりました。サイズを選んでいるあいだはボタンに色が付き、
   マウスを重ねると名前とサイズが出ます
 
+次の機能を追加しました。
+
+- [ドキュメントページの比較](./sharing/compare.md#the-stories-that-changed)。`soroe build --review` の一覧に、変わった MDX と Markdown の
+  ページも並びます。比較モードで開くと、変わった行をプルリクエストの画面のように **+** と **−** で表示します
+
 次の機能を外しました。
 
 - `soroe figma pull` と、[デザインパネル](./addons/bundled/design.md)でデザインをストーリーに重ねるスイッチ。デザインは
@@ -71,6 +78,8 @@ npm view @soroe/soroe dist-tags
 - 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
   下に出る
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
+- **アクション**タブの数字が行の数だったため、ボタンを 6 回押しても 1 のままになることがありました。パネルの中の数字と同じ、
+  [呼び出しの回数](./essentials/actions.md)になりました
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -565,4 +574,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: e25ca2b9bebf -->
+<!-- translated from: 2a1df63e7bc6 -->

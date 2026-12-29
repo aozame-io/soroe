@@ -32,6 +32,8 @@ Changed:
   catalog as usual. The list of changed stories and its filter are only there in that mode
 - Under the search box, **All** and **Changed only** replace the button whose name changed from "Show" to "Showing"
 - **Before** and **After** stand in one row with the views of the comparison, so one of them is always marked
+- The bar over a compared story no longer shows its number and a progress bar. They looked like a record of what was reviewed,
+  which Soroe does not keep
 - The [list of changed stories](./sharing/compare.md#the-stories-that-changed) follows the names that stories import. In a library with
   one entry, such as `components/index.ts`, a change to one component no longer lists the stories of all the others. The stories of the
   changed component itself come first, and comments, types and formatting list nothing. The marks in the sidebar of `soroe dev` and the
@@ -52,6 +54,11 @@ Changed:
 - The [viewport](./essentials/viewport.md) tool in the toolbar is only an icon. It is highlighted while a size is chosen, and its tooltip
   has the name and the size
 
+Added:
+
+- [Docs pages in the comparison](./sharing/compare.md#the-stories-that-changed): `soroe build --review` also lists the MDX and Markdown
+  pages that changed. The compare mode shows their lines as a pull request does, with **+** and **−**
+
 Removed:
 
 - `soroe figma pull`, and the switch in the [Design panel](./addons/bundled/design.md) that laid a design over the story. The
@@ -68,6 +75,8 @@ Fixed:
 - In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
   lines. It is now below them
 - `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
+- The number on the **Actions** tab counted the rows, so clicking a button six times could show 1. It now counts
+  [the calls](./essentials/actions.md), like the number in the panel
 
 ## 0.1.0-beta.1
 

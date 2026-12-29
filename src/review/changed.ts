@@ -12,6 +12,7 @@ import { listChanged, partsOfChange, storyUsage } from '../project/listChanged';
 import { usageGraph } from '../project/usage';
 import type { Project } from '../tools/toolset';
 import type { StoryIndex } from '../types';
+import { changedDocs, type ChangedDoc } from './changedDocs';
 
 export type ChangedReview = {
   /** The ref the branch is compared with, as given. */
@@ -25,6 +26,8 @@ export type ChangedReview = {
   shared: string[];
   /** Changed components and style sheets of the project that no story imports. */
   unreachable: string[];
+  /** The MDX and Markdown pages that changed, with their changed lines. */
+  docs: ChangedDoc[];
 };
 
 const STYLE_SHEET = /\.(?:css|scss|sass|less|styl|pcss)$/u;
@@ -58,9 +61,10 @@ async function changedSince(
 ): Promise<ChangedReview> {
   const files = await changedFiles(config.root, since);
   if (typeof files === 'string') throw new Error(`--review: ${files}`);
-  const [found, parts] = await Promise.all([
+  const [found, parts, docs] = await Promise.all([
     listChanged(project, since),
     partsOfChange(files, common),
+    changedDocs(config, project.index, files),
   ]);
   if (typeof found === 'string') throw new Error(`--review: ${found}`);
   const absolute = (file: string): string => changedPath(files, file);
@@ -80,6 +84,7 @@ async function changedSince(
     unreachable: [...new Set([...found.unreachable, ...styles])].filter(
       (f) => !common.files.has(absolute(f)) && absolute(f).startsWith(config.root + sep),
     ),
+    docs,
   };
 }
 
