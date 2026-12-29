@@ -140,6 +140,32 @@ describe('docs args tables', () => {
     expect(panels[2]?.textContent).toBe('No inputs found for this component.');
   });
 
+  test('arrow keys, Home and End move between the tabs, of which one is in the tab order', () => {
+    const el = docsArgTypes({
+      argTypes: ARG_TYPES,
+      parameters: {},
+      component: 'a',
+      subcomponents: { Icon: 'i', Label: 'b' },
+    });
+    document.body.replaceChildren(el);
+    const tabs = [...el.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const shown = (): (string | null)[] =>
+      [...el.querySelectorAll<HTMLElement>('[role="tabpanel"]')]
+        .filter((panel) => panel.hidden === false)
+        .map((panel) => panel.getAttribute('aria-label'));
+    const press = (key: string): (string | null)[] => {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      return [document.activeElement?.textContent ?? null, ...shown()];
+    };
+    tabs[0]?.focus();
+    expect(press('ArrowLeft')).toEqual(['Label', 'Label']);
+    expect(press('ArrowRight')).toEqual(['Main', 'Main']);
+    expect(press('End')).toEqual(['Label', 'Label']);
+    expect(press('Home')).toEqual(['Main', 'Main']);
+    expect(press('a')).toEqual(['Main', 'Main']);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+  });
+
   test('the main tab falls back to the name, then to Main', () => {
     const tabsOf = (component: unknown): string | null | undefined =>
       docsArgTypes({

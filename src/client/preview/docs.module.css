@@ -153,37 +153,11 @@
   margin-left: auto;
 }
 
-.docs-toolbar :is(button, a) {
-  display: inline-flex;
-  padding: var(--soroe-space-xs);
-  color: var(--soroe-text-muted);
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: var(--soroe-radius-s);
-}
-
-.docs-toolbar :is(button, a):hover {
-  color: var(--soroe-text);
-  background: var(--soroe-surface);
-}
-
 /* `dark` of <Source> and of docs.source: the tokens of that theme, whatever the page's is */
 .docs-code-block[data-soroe-theme] pre,
 .docs-source[data-soroe-theme] {
   color: var(--soroe-text);
   background: var(--soroe-surface-hover);
-}
-
-.docs-actions button,
-.docs-copy {
-  padding: var(--soroe-space-xs) var(--soroe-space-m);
-  font: inherit;
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text-muted);
-  cursor: pointer;
-  background: none;
-  border: 0;
 }
 
 .docs-code-block {

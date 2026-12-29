@@ -1,4 +1,6 @@
 /** DOM building blocks for the auto-generated docs page. */
+import { button as drawButton } from '#ui';
+
 import { groupByCategory, groupBySubcategory, includeConditionalArg } from '../../csf/argTypes';
 import type { ArgType, Args } from '../../types';
 import { t, uiLang } from '../i18n';
@@ -124,7 +126,7 @@ export function markdownish(text: string): HTMLElement {
 
 /** A "Copy" button for code (Storybook's source blocks have one). */
 export function copyButton(code: string, label = t('Copy')): HTMLButtonElement {
-  const button = h('button', { type: 'button', class: s['docs-copy'], ...uiLang() }, label);
+  const button = drawButton({ quiet: true, class: s['docs-copy'], ...uiLang() }, label);
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(code);
@@ -147,11 +149,7 @@ export function actionBar(actions: readonly CanvasAction[] | undefined): HTMLEle
   if (actions === undefined || actions.length === 0) return null;
   const bar = h('div', { class: s['docs-actions'] });
   actions.forEach((action) => {
-    const button = h('button', { type: 'button' }, action.title);
-    button.addEventListener('click', () => {
-      action.onClick();
-    });
-    bar.append(button);
+    bar.append(drawButton({ quiet: true, onClick: () => action.onClick() }, action.title));
   });
   return bar;
 }
