@@ -69,6 +69,9 @@ npm view @soroe/soroe dist-tags
 - 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
   下に出る
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
+- サイドバーの一覧をスクロールしても、表示中のストーリーの位置に戻されることがあった。カタログを開いて数秒のうちにスクロールバーで
+  動かしたときと、すべてのコンポーネントが並ぶページなどから戻ったときに起きていた。検索のあとは一番上に戻っていた。今はスクロールした位置に
+  とどまる
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -563,4 +566,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a95255da8999 -->
+<!-- translated from: 1314064aaa0a -->
