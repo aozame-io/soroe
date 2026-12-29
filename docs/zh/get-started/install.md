@@ -11,7 +11,7 @@ bunx soroe init
 
 | 文件                              | 用途                                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `soroe.config.ts`                 | 故事的位置、使用的渲染器、目录标题（[参考](../api/main-config.md)）                               |
+| `soroe.config.ts`                 | 故事的位置、使用的渲染器、目录标题、侧边栏的顺序（[参考](../api/main-config.md)）                 |
 | `.soroe/preview.ts`               | 所有故事共用的设置：parameters、装饰器、全局 CSS（[参考](../api/preview.md)）                     |
 | `src/stories/Example.stories.tsx` | 带有两个故事的示例按钮，按你的渲染器编写（Vue、Svelte、Lit、Angular、Astro 和纯 HTML 时为 `.ts`） |
 | `src/stories/Button.vue`          | 示例的组件，仅用于组件单独成文件的渲染器（`Button.svelte`、`Button.astro`）                       |
@@ -88,4 +88,4 @@ Bun 的二进制文件是可选的 peer dependency，因此包管理器不会自
 
 Soroe 读取同样的故事文件。让 `stories` 指向它们，把 `.storybook/preview.ts` 的内容移到 `.soroe/preview.ts`，并更改导入即可。完整步骤见[迁移指南](../migration.md)。
 
-<!-- translated from: f10a856a21b7 -->
+<!-- translated from: 65c123d47b45 -->

@@ -6,4 +6,5 @@ export default defineConfig({
   stories: ['src/**/*.stories.tsx'],
   docs: ['docs/**/*.mdx'],
   addons: ['@soroe/addon-a11y', '@soroe/addon-mdx'],
+  storySort: { order: ['Guides', 'Components'] },
 });

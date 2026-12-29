@@ -43,6 +43,8 @@ npm view @soroe/soroe dist-tags
 
 次の動作が変わりました。
 
+- `soroe init` が作る設定に [`storySort`](./configure/sidebar-and-urls.md#order) が入ります。案内のページ、コンポーネント、画面の順に
+  並びます。すでにある設定ファイルは書き換えません
 - [検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)が専用の窓で開くようになりました。`⌘ K` / `Ctrl K` か、
   サイドバーの上のボタンで開きます。結果は**もっと見る**を押さなくても 1 つの一覧に並び、選んだもののプレビューが隣に出ます。
   サイドバーの欄はコンポーネントの絞り込みだけに使います
@@ -635,4 +637,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: d8c677c9c499 -->
+<!-- translated from: 2030cd0907af -->
