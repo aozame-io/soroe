@@ -42,6 +42,7 @@ export function requestSelected(app: App, includeDiff: boolean): void {
     globals: state.globals,
     locale: currentLocale(),
     colorMode: colors.mode,
+    colorShade: colors.shade,
     ...(colors.theme === undefined ? {} : { colorTheme: colors.theme }),
     ...(reveal?.id === state.selectedId ? { reveal } : {}),
   });

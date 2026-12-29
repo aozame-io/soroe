@@ -11,7 +11,7 @@ import type { LayoutState } from './managerConfig';
 import { hasBottomBar, isNarrow, storeOpen } from './narrow';
 import { onRight, syncPanelValue } from './panels/panelSize';
 import { getConfig } from './registry';
-import { DARK, docsColors, uiTheme } from './settings/uiMode';
+import { DARK, docsColors, lightShade, uiTheme } from './settings/uiMode';
 import { syncNavValue } from './sidebar/navSize';
 import { config, state, store } from './state';
 import { withoutStory } from './storyOnly';
@@ -44,6 +44,8 @@ export function applyTheme(app: App): void {
   themed = [];
   const { mode, theme } = uiTheme();
   html.dataset['soroeTheme'] = mode;
+  if (lightShade() === 'white') html.dataset['soroeLight'] = 'white';
+  else delete html.dataset['soroeLight'];
   // For the first paint of the next visit (../../managerHtml.ts)
   store.set('shownMode', mode);
   // Docs pages follow: the mode, and of a pair of themes the one shown

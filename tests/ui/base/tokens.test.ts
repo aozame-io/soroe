@@ -1,6 +1,7 @@
 /** The base themes of `@soroe/soroe/theming` are public, so they hold the colors of the screens once more. */
 import { expect, test } from 'bun:test';
 
+import { inShade } from '../../../src/client/lightShade';
 import { create, themes, themeToCssVars } from '../../../src/theming';
 import { resolveToken, tokensOf } from '../readTokens';
 
@@ -17,15 +18,17 @@ function mixed(value: string): string {
   return `#${sums.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
 }
 
-test.each(['light', 'dark'] as const)(
+test.each(['light', 'white', 'dark'] as const)(
   'the %s theme of `@soroe/soroe/theming` has the same values',
   (theme) => {
-    const vars = create({ base: theme });
-    expect(vars).toEqual(themes[theme]);
+    const base = theme === 'dark' ? 'dark' : 'light';
+    expect(create({ base })).toEqual(themes[base]);
+    const vars = inShade(themes[base], theme === 'white' ? 'white' : 'off-white');
     const pairs: Record<string, string> = {
       '--soroe-bg': vars.appBg,
       '--soroe-surface': vars.appContentBg,
       '--soroe-panel-bg': themeToCssVars(vars)['--soroe-panel-bg'] ?? '',
+      '--soroe-story-bg': themeToCssVars(vars)['--soroe-story-bg'] ?? '',
       '--soroe-surface-hover': vars.appHoverBg,
       '--soroe-border': vars.appBorderColor,
       '--soroe-text': vars.textColor,

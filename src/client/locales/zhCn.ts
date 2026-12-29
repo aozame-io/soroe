@@ -446,6 +446,10 @@ export const zhCn: Messages = {
   'What the story writes to the console is shown here.': '故事写入控制台的内容会显示在这里。',
   'You are on soroe {version}.': '当前版本为 soroe {version}。',
   'Your components are not affected.': '不影响组件。',
+  'Light background': '浅色背景',
+  'For the light theme, and behind your components in the dark theme too.':
+    '用于浅色主题；深色主题下，组件背后也使用这个颜色。',
+  'Off-white': '米白',
   'Your components have a setting of their own.': '组件的主题可单独设置。',
   'Zoom in': '放大',
   'Zoom out': '缩小',

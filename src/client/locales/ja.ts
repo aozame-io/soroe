@@ -458,6 +458,10 @@ export const ja = {
     'ストーリーがコンソールに書いた内容が、ここに表示されます。',
   'You are on soroe {version}.': 'soroe {version} を使っています。',
   'Your components are not affected.': 'コンポーネントは変わりません。',
+  'Light background': '明るい背景',
+  'For the light theme, and behind your components in the dark theme too.':
+    'ライトのテーマの色です。ダークのときも、コンポーネントの後ろに使います。',
+  'Off-white': 'オフホワイト',
   'Your components have a setting of their own.': 'コンポーネントのテーマは別に設定できます。',
   'Zoom in': '拡大',
   'Zoom out': '縮小',

@@ -31,6 +31,8 @@ const PREFERENCES = {
   expanded: listOf(text('TreeKey', { min: 1, max: 1000 })),
   gridOf: picklist(['components', 'stories']),
   gridSize: picklist(['s', 'm', 'l']),
+  /** Read by the page itself before any script (src/build/managerHtml.ts). */
+  lightShade: picklist(['off-white', 'white']),
   locale: nullable(picklist(LOCALES)),
   navSize: amount('NavSize', { min: 0, max: 100_000, whole: false }),
   panelH: CssPixels,

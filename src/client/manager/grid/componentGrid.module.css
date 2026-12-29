@@ -73,7 +73,7 @@
   position: relative;
   min-width: 0;
   margin: 0 -1px -1px 0;
-  background: var(--soroe-surface);
+  background: var(--soroe-story-bg);
   border: 1px solid var(--soroe-border);
 }
 

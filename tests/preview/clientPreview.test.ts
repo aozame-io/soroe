@@ -517,6 +517,12 @@ describe('preview runtime', () => {
     await docsRendered(4);
     expect(docs.dataset['soroeTheme']).toBeUndefined();
 
+    // White, where the user chose it for the UI, is for the tokens of the whole page
+    deliver({ type: 'setColorMode', mode: 'light', shade: 'white' });
+    expect(document.documentElement.dataset['soroeLight']).toBe('white');
+    deliver({ type: 'setColorMode', mode: 'light', shade: 'off-white' });
+    expect(document.documentElement.dataset['soroeLight']).toBeUndefined();
+
     // A theme of the UI with colors of its own colors the page too, but not its sizes: those would
     // reach into the stories. The box of a story stays as its components are.
     const acme = { ...themes.dark, appContentBg: '#012345', fontSize: 18 };

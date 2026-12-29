@@ -23,7 +23,7 @@ import {
 import { gridFrames, type GridFrames } from '../grid/gridFrames';
 import { GridPage, type GridSize } from '../grid/gridPage';
 import { addPage, renderPage, showPage } from '../settings/pages';
-import { uiTheme } from '../settings/uiMode';
+import { lightShade, uiTheme } from '../settings/uiMode';
 import { isShowingRef, refEntryOf, rootRules } from '../sidebar/refs';
 import { sidebarData } from '../sidebar/sidebarData';
 import { leafOrder } from '../sidebar/sidebarTree';
@@ -86,6 +86,7 @@ const messageFor = (id: string): ToPreview | undefined =>
         globals: globalsHere(state.globals),
         locale: currentLocale(),
         colorMode: uiTheme().mode,
+        colorShade: lightShade(),
       }
     : undefined;
 

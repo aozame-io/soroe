@@ -232,6 +232,19 @@ describe('theme', () => {
     expect([mode(), checked(UI_THEME), checked(THEME)]).toEqual(['dark', 'Dark', 'Light']);
   });
 
+  test('white or off-white is a choice apart, told to the canvas', async () => {
+    const SHADE = 'Light background';
+    const { dataset } = document.documentElement;
+    expect(options(SHADE)).toEqual(['Off-white', 'White']);
+    expect([dataset['soroeLight'], checked(SHADE)]).toEqual([undefined, 'Off-white']);
+    await pick(SHADE, 'White');
+    expect([dataset['soroeLight'], checked(SHADE), mode()]).toEqual(['white', 'White', 'dark']);
+    expect(localStorage.getItem('soroe:lightShade')).toBe('"white"');
+    expect(booted.preview.posted.at(-1)).toMatchObject({ type: 'setColorMode', shade: 'white' });
+    await pick(SHADE, 'Off-white');
+    expect([dataset['soroeLight'], checked(SHADE)]).toEqual([undefined, 'Off-white']);
+  });
+
   test("dark for a project with a light theme keeps the project's brand, not its colors", async () => {
     const { addons } = await import('../../../src/client/manager/storybookApi');
     const { create } = await import('../../../src/theming');

@@ -6,8 +6,16 @@ import type { App } from '../app';
 import { themeSettings } from '../componentSettings';
 import { docsUrl } from '../docsUrl';
 import { applyTheme } from '../layout';
+import { store } from '../store';
 import { NothingDeclared, SettingChoice } from './settingChoice';
-import { automaticMode, chooseMode, chosenMode, isColorMode } from './uiMode';
+import {
+  automaticMode,
+  chooseMode,
+  chosenMode,
+  isColorMode,
+  isLightShade,
+  lightShade,
+} from './uiMode';
 
 import s from './settings.module.css';
 
@@ -31,6 +39,20 @@ export function ThemePage({ app }: { app: App }) {
           chooseMode(isColorMode(value) ? value : undefined);
           applyTheme(app);
           app.renderToolbar();
+        }}
+      />
+      <SettingChoice
+        name="soroe-light-shade"
+        label={t('Light background')}
+        description={t('For the light theme, and behind your components in the dark theme too.')}
+        options={[
+          { value: 'off-white', title: t('Off-white') },
+          { value: 'white', title: t('White') },
+        ]}
+        value={lightShade()}
+        choose={(value) => {
+          if (isLightShade(value)) store.set('lightShade', value);
+          applyTheme(app);
         }}
       />
       {components.map((setting, i) => (
