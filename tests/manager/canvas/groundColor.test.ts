@@ -1,7 +1,7 @@
-/** Which colors the wait for the canvas may start with (src/client/manager/canvas/firstCanvas.ts). */
+/** Which colors the wait for the canvas may start with (src/client/manager/canvas/groundColor.ts). */
 import { expect, test } from 'bun:test';
 
-import { suits } from '../../src/client/manager/canvas/groundColor';
+import { suits } from '../../../src/client/manager/canvas/groundColor';
 
 test('a color on which the words of the wait can be read', () => {
   expect(suits('rgb(255, 255, 255)', 'light')).toBe(true);
