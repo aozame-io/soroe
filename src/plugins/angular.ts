@@ -27,6 +27,7 @@ import { dirname, resolve } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
+import { withoutBrandFields } from '../angular/brandFields';
 import { angularDocgen } from '../angular/docgen';
 import { jitSource, RESOURCE } from '../angular/jit';
 import { angularProject, emitsMetadata } from '../angular/project';
@@ -92,9 +93,10 @@ export function setupAngular(build: PluginBuilder): void {
 
   build.onLoad({ filter: /(?<!\.d)\.ts$/u }, async ({ path }) => {
     if (path.includes('/node_modules/')) return undefined;
-    const source = await Bun.file(path).text();
+    const written = await Bun.file(path).text();
+    const source = withoutBrandFields(written);
     if (!DECORATED.test(source)) {
-      if (!metadata || !ANY_DECORATOR.test(source)) return undefined;
+      if (source === written && (!metadata || !ANY_DECORATOR.test(source))) return undefined;
       // oxlint-disable-next-line node/no-sync -- 型を外すだけ
       const contents = hotStory(transpiler.transformSync(source), path, source);
       return { contents, loader: 'ts' };

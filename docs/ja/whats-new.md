@@ -90,6 +90,8 @@ npm view @soroe/soroe dist-tags
 - Sass と Less の `url()` で、パッケージのファイル（`~pkg/a.woff2`）と、`url()` を書いたパーシャルの隣のファイルが見つからなかった
 - preview ファイルに `export const tags = ['autodocs']` と書いても、ドキュメントページが作られなかった
 - ストーリーファイルからエクスポートしたクラスと enum が、ストーリーとして並んでいた
+- `soroe dev` で、最初のページのファイルをまとめるのに 10 秒より長くかかると接続が切れ、キャンバスが空のままになっていた
+- `parameters.fileName` に、Storybook と同じようにストーリーファイルのパスが入っていなかった
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -584,4 +586,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 46439a390cd9 -->
+<!-- translated from: 9849c943a0a7 -->

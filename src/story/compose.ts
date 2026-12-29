@@ -132,6 +132,8 @@ export type PrepareOptions = {
   rendered?: RendererModule['rendered'];
   /** Keeps the preview hooks of this story apart from those of others on the same screen. */
   hookScope?: string | undefined;
+  /** The story's file, from the project's root: `parameters.fileName`, as in Storybook. */
+  fileName?: string | undefined;
 };
 
 function toRegex(v: unknown): RegExp | undefined {
@@ -176,7 +178,9 @@ export function prepareStory(
   const title = titleArg ?? meta.title ?? 'Untitled';
 
   const initialArgs: Args = Object.fromEntries(layers.flatMap((l) => Object.entries(l.args)));
-  const parameters = deepMerge(...layers.map((l) => l.parameters));
+  // Between the preview's and the meta's
+  const file = { fileName: options.fileName };
+  const parameters = deepMerge(...layers.map((l) => l.parameters).toSpliced(1, 0, file));
   const actions = isRecord(parameters['actions']) ? parameters['actions'] : {};
   const explicit: ArgTypes = Object.fromEntries(
     Object.entries(

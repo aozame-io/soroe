@@ -31,11 +31,19 @@ function zoneModule({ root }: Options): string[] {
  */
 export async function previewAnnotations(entries: string[], options: Options): Promise<string[]> {
   const { zone, polyfills, styles } = projectOf(options);
-  const imports = [...(zone ? zoneModule(options) : []), ...polyfills, ...styles];
-  if (imports.length === 0) return entries;
+  // In a package without side effects (`sideEffects: false`), Bun drops a file that nothing uses.
+  // The polyfills are entries of the application, which run whatever that says
+  const lines = [
+    ...(zone ? zoneModule(options) : []).map((path) => `import ${JSON.stringify(path)};`),
+    ...polyfills.map(
+      (path, i) => `import * as p${i} from ${JSON.stringify(path)};\nObject(p${i});`,
+    ),
+    ...styles.map((path) => `import ${JSON.stringify(path)};`),
+  ];
+  if (lines.length === 0) return entries;
   const root = typeof options.root === 'string' ? options.root : process.cwd();
   const file = join(root, 'node_modules', '.cache', 'soroe', 'angular-project.js');
-  const code = `${imports.map((path) => `import ${JSON.stringify(path)};`).join('\n')}\nexport {};\n`;
+  const code = `${lines.join('\n')}\nexport {};\n`;
   const before = await Bun.file(file)
     .text()
     .catch(() => '');

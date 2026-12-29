@@ -86,6 +86,8 @@ Fixed:
 - `url()` in Sass and Less finds files of packages (`~pkg/a.woff2`), and files next to the partial that names them
 - `export const tags = ['autodocs']` in the preview file gives docs pages, as in Storybook
 - Exported classes and enums of a story file were listed as stories
+- `soroe dev` closed the connection of the first page when its files took more than 10 seconds to bundle, and the canvas stayed empty
+- `parameters.fileName` has the path of the story file, as in Storybook
 
 ## 0.1.0-beta.1
 

@@ -66,6 +66,8 @@ npm view @soroe/soroe dist-tags
 - Sass 和 Less 中的 `url()` 现在能找到包中的文件（`~pkg/a.woff2`），以及写有该 `url()` 的局部文件旁边的文件
 - 预览文件中的 `export const tags = ['autodocs']` 以前不会生成文档页面
 - 故事文件中导出的类和枚举以前会被列为故事
+- 在 `soroe dev` 中，如果首个页面的文件打包超过 10 秒，连接会被关闭，画布一直是空白
+- `parameters.fileName` 现在与 Storybook 一样，包含故事文件的路径
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -461,4 +463,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 46439a390cd9 -->
+<!-- translated from: 9849c943a0a7 -->
