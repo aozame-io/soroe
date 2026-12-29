@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-beta.1 包含以上全部功能，它是用 `@beta` 安装的预发布版本。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-beta.2 包含以上全部功能，以及标有“0.1.0-beta.1 之后新增”的功能，它是用 `@beta` 安装的预发布版本。普通安装得到的是 0.0.5：
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.1
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.2
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -17,11 +17,9 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-beta.1 之后 {#after-010-beta1}
+## 0.1.0-beta.2 {#010-beta2}
 
-已在源代码中，但尚未发布到 npm。
-
-变更：
+自 0.1.0-beta.1 以来的变更：
 
 - 浅色的目录界面和组件背后的画布，从白色改为偏冷的浅灰色。在设置的[主题页面](./configure/features-and-behavior.md#theme)用**浅色背景**可以把两者改回白色。你自己设置的背景不受影响
 - [比较更改前后](./sharing/compare.md)现在是一个单独的模式。用侧边栏顶部的**比较模式**进入，再次点击回到平常的显示。更改的故事列表及其筛选只在该模式下出现
@@ -135,7 +133,7 @@ npm view @soroe/soroe dist-tags
 自 0.0.5 以来，目录的新增内容：
 
 - [导出](./addons/bundled/export.md)：新增的插件，可以将故事或文档页保存为 PNG、WebP、SVG 或 PDF，并将构建好的目录保存为一个 ZIP 文件
-- `soroe figma pull` 会保存故事中写明的 Figma 画框，设计面板无需令牌即可显示它们（已在 [0.1.0-beta.1 之后](#after-010-beta1)移除）
+- `soroe figma pull` 会保存故事中写明的 Figma 画框，设计面板无需令牌即可显示它们（已在 [0.1.0-beta.2](#010-beta2) 中移除）
 - [比较](./sharing/compare.md#several-points-in-the-past)可以选择过去的多个时间点，例如某个分支和之前的几个版本，并为每个时间点列出有变更的故事
 - 主题可以设置文字、间距和圆角的[尺寸](./configure/theming.md#sizes)、[图标的样式](./configure/theming.md#icons)，以及[浅色和深色两个版本](./configure/theming.md#a-light-and-a-dark-theme)。新增[十个示例主题](./examples.md#themes-for-the-catalog-ui)
 - [绘制](./addons/bundled/draw.md)现在可用于比较画面、并排显示所有组件的页面，以及没有工具栏的页面
@@ -275,7 +273,7 @@ npm view @soroe/soroe dist-tags
 - [并排查看组件](./get-started/browse-stories.md#see-components-side-by-side)：一个实时绘制所有组件的页面，跟随工具栏的主题、语言、背景和视口
 - [绘制](./addons/bundled/draw.md)：在共享屏幕的评审中，可在故事和文档页面上使用激光笔、画笔、图形、文字、橡皮擦以及撤销和重做
 - [图钉备注](./addons/bundled/pin-notes.md)：指向元素，写下需要更改的内容，并将备注复制为 Markdown，交给 pull request 或 AI 代理
-- 将设计稿叠加到故事上：以半透明或差异的方式，将图片或 Figma 画框叠加到组件上（已在 [0.1.0-beta.1 之后](#after-010-beta1)移除）
+- 将设计稿叠加到故事上：以半透明或差异的方式，将图片或 Figma 画框叠加到组件上（已在 [0.1.0-beta.2](#010-beta2) 中移除）
 - 渲染菜单中的[放大文字和浏览器缩放](./addons/bundled/devtools.md#text-size-and-browser-zoom)，按浏览器和手机提供的档位模拟
 - `soroe test` 会在故事的[每个模式](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages)（例如深色或其他语言）下运行 play 函数和无障碍检查
 - 即使故事没有 play 函数，`soroe test` 也会因[未处理的错误](./writing-tests/interaction-testing.md#unhandled-errors)判定它失败
@@ -457,4 +455,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 4821736f16cb -->
+<!-- translated from: 2967b1f15af3 -->
