@@ -20,6 +20,15 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-beta.2
+
+In the source, but not on npm yet.
+
+Added:
+
+- [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
+  panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
+
 ## 0.1.0-beta.2
 
 Changed since 0.1.0-beta.1:

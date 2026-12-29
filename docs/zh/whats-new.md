@@ -17,6 +17,14 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0-beta.2 之后 {#after-010-beta2}
+
+已在源代码中，但尚未发布到 npm。
+
+新增：
+
+- 可以在控件面板中为 `onClick` 等[函数编写 JavaScript](./essentials/controls.md#writing-javascript-for-a-function)，并立即运行。代码有语法颜色，按 Tab 插入两个空格，并有按钮可以恢复原样。写下的代码不会放进链接
+
 ## 0.1.0-beta.2 {#010-beta2}
 
 自 0.1.0-beta.1 以来的变更：
@@ -455,4 +463,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2967b1f15af3 -->
+<!-- translated from: bc2c3b6576a7 -->

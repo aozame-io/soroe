@@ -22,6 +22,15 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-beta.2 より後 {#after-010-beta2}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の機能を追加しました。
+
+- コントロールパネルで、`onClick` などの[関数の JavaScript](./essentials/controls.md#writing-javascript-for-a-function) を書いて、
+  その場で動かせます。コードには色が付き、Tab で空白が 2 つ入り、ボタンで元に戻せます。書いたコードはリンクに入りません
+
 ## 0.1.0-beta.2 {#010-beta2}
 
 0.1.0-beta.1 から、次の動作が変わりました。
@@ -578,4 +587,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2967b1f15af3 -->
+<!-- translated from: bc2c3b6576a7 -->
