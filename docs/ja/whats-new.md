@@ -5,11 +5,11 @@
 「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
 「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 以降が、
 「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 以降が必要です。
-0.1.0-beta.1 には、そのすべてが入っています。`@beta` で入れるプレリリースです。普通に入れると 0.0.5 になります。
+0.1.0-beta.2 には、そのすべてと、「0.1.0-beta.1 より後に追加」の節の機能が入っています。`@beta` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.1
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.2
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -22,11 +22,18 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-beta.1 より後 {#after-010-beta1}
+## 0.1.0-beta.2 より後 {#after-010-beta2}
 
 ソースには入っていますが、npm にはまだありません。
 
-次の動作が変わりました。
+次の機能を追加しました。
+
+- [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)のリスト表示。1 行に 1 つずつ、名前と
+  グループが並びます。コンポーネントを描画しないので、大きなカタログでも軽く動きます
+
+## 0.1.0-beta.2 {#010-beta2}
+
+0.1.0-beta.1 から、次の動作が変わりました。
 
 - ライトのカタログの画面と、コンポーネントの後ろの背景が、白から青みのある薄い灰色になりました。設定の
   [テーマのページ](./configure/features-and-behavior.md#theme)の**明るい背景**で、どちらも白に戻せます。自分で決めた背景はそのままです
@@ -64,8 +71,6 @@ npm view @soroe/soroe dist-tags
 
 - [ドキュメントページの比較](./sharing/compare.md#the-stories-that-changed)。`soroe build --review` の一覧に、変わった MDX と Markdown の
   ページも並びます。比較モードで開くと、変わった行をプルリクエストの画面のように **+** と **−** で表示します
-- [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)のリスト表示。1 行に 1 つずつ、名前と
-  グループが並びます。コンポーネントを描画しないので、大きなカタログでも軽く動きます
 
 次の機能を外しました。
 
@@ -79,12 +84,12 @@ npm view @soroe/soroe dist-tags
 - 別のストーリーやドキュメントページを開くたびに、空のキャンバスや、ストーリーがまだ入っていないドキュメントページが一瞬見えて
   いた。いまは次の画面を描き終えるまで前の画面を残し、ツールバーとパネルも一緒に切り替える。回線が遅いときも同じ。ページ内の
   View Transitions に対応していないブラウザー（144 より前の Firefox など）では、途中の画面が見えることがある
-- `soroe dev` のサイドバーで変わったストーリーに付く印と `stories changed` ツールに、スタイルシートの変更が反映されませんでした
+- `soroe dev` のサイドバーで変わったストーリーに付く印と `stories changed` ツールに、スタイルシートの変更が反映されていなかった
 - 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
   下に出る
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
-- **アクション**タブの数字が行の数だったため、ボタンを 6 回押しても 1 のままになることがありました。パネルの中の数字と同じ、
-  [呼び出しの回数](./essentials/actions.md)になりました
+- **アクション**タブの数字が行の数だったため、ボタンを 6 回押しても 1 のままになることがあった。いまはパネルの中の数字と同じ、
+  [呼び出しの回数](./essentials/actions.md)が出る
 - サイドバーの一覧をスクロールしても、表示中のストーリーの位置に戻されることがあった。カタログを開いて数秒のうちにスクロールバーで
   動かしたときと、すべてのコンポーネントが並ぶページなどから戻ったときに起きていた。検索のあとは一番上に戻っていた。今はスクロールした位置に
   とどまる
@@ -179,7 +184,7 @@ npm view @soroe/soroe dist-tags
 
 - [書き出し](./addons/bundled/export.md)のアドオンが増えました。ストーリーやドキュメントページを PNG・WebP・SVG・PDF で、
   ビルドしたカタログを 1 つの ZIP で保存できます
-- `soroe figma pull` で、ストーリーに書いた Figma のフレームを保存できます。デザインパネルはトークンなしでそのフレームを出します（[0.1.0-beta.1 より後](#after-010-beta1)に外しました）
+- `soroe figma pull` で、ストーリーに書いた Figma のフレームを保存できます。デザインパネルはトークンなしでそのフレームを出します（[0.1.0-beta.2](#010-beta2) で外しました）
 - [比較](./sharing/compare.md#several-points-in-the-past)の相手に、ブランチや前のリリースなど、過去の時点をいくつも選べます。
   変更のあったストーリーの一覧も時点ごとに出ます
 - テーマで、文字・余白・角丸の[大きさ](./configure/theming.md#sizes)、[アイコンのスタイル](./configure/theming.md#icons)、
@@ -367,7 +372,7 @@ npm view @soroe/soroe dist-tags
 - [ピン留めメモ](./addons/bundled/pin-notes.md)。要素を指して直したいことを書き、Markdown でコピーして、プルリクエストや
   AI エージェントに渡せます
 - デザインをストーリーに重ねる機能。画像や Figma のフレームを、透かすか差分にして、
-  コンポーネントに重ねられます（[0.1.0-beta.1 より後](#after-010-beta1)に外しました）
+  コンポーネントに重ねられます（[0.1.0-beta.2](#010-beta2) で外しました）
 - 表示環境メニューの[大きな文字とブラウザーのズーム](./addons/bundled/devtools.md#text-size-and-browser-zoom)。
   ブラウザーやスマートフォンで選べる段階で再現します
 - `soroe test` が、ダークや別の言語などの[モードごと](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages)に、
@@ -582,4 +587,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 81171150e58a -->
+<!-- translated from: 3a4abcc32658 -->

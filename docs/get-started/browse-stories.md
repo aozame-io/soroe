@@ -93,7 +93,7 @@ At the top of the page, choose:
 
 ![The same page as a list: a line for each component with its name and its group, and no previews](../images/grid-list.webp)
 
-The list draws no component, so it stays light in a large catalog. The toolbar's theme, language and other choices
+The list (added after 0.1.0-beta.2) draws no component, so it stays light in a large catalog. The toolbar's theme, language and other choices
 do not show in it, but they are kept for the story you open. Groups, the filter by name and the tag filters work as with the cards. Your browser remembers
 which of the two you chose.
 
