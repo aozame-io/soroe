@@ -86,14 +86,22 @@ test('the slider moves with the keyboard and stops at the edges', async () => {
   expect(position()).toBe('0');
 });
 
-test('a name shows its version alone, then both again', async () => {
-  button('main').click();
+/** The choice of the bar that is marked. */
+const chosen = (): string | undefined =>
+  $$('.soroe-bar label').find((l) => l.querySelector('input')?.checked === true)?.textContent;
+
+test('each version can be shown alone, and the bar says which one is', async () => {
+  expect(chosen()).toBe('After'); // the slider is at its left end
+  button('Before').click();
   await flush();
   expect(position()).toBe('100');
-  expect(button('main').getAttribute('aria-pressed')).toBe('true');
-  button('main').click();
+  expect(chosen()).toBe('Before');
+  expect(bar().textContent).not.toContain('main'); // no names over the sides: there is one
+  button('Slider').click();
   await flush();
   expect(position()).toBe('50');
+  expect(chosen()).toBe('Slider');
+  expect(bar().textContent).toContain('main');
 });
 
 test('dragging the line moves it', async () => {

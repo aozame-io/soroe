@@ -34,6 +34,8 @@ export type ReviewView = {
     | undefined;
   /** Chooses the point in the past whose changes are listed, when the catalog has several. */
   points?: ((id: string) => void) | undefined;
+  /** The page belongs to the comparison: closing it ends the comparison. */
+  comparing?: boolean;
   /** The list of changes is still on its way. */
   loading?: boolean;
   /** A newer review waits. */
@@ -202,14 +204,11 @@ function Review({ view, review }: { view: ReviewView; review: NonNullable<Review
   }));
   const when = ago(review.createdAt);
   const { changed } = view;
+  const leave = t(view.comparing === true ? 'Stop comparing' : 'Close review screen');
   return (
     <div class={s['review']}>
       <header class={s['review-header']}>
-        <Tool
-          title={t('Close review screen')}
-          aria-label={t('Close review screen')}
-          onClick={view.close}
-        >
+        <Tool title={leave} aria-label={leave} onClick={view.close}>
           <Icon name={ChevronLeftIcon} size="l" />
         </Tool>
         <div>

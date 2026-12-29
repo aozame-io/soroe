@@ -18,6 +18,7 @@ import { type CompareView, diffArgs, state, store } from '../state';
 import { waitsToRun } from '../toolbar/autoplay';
 import { canvas, compareBar, compareLayer, iframe, toolbar } from '../ui';
 import { iframeUrl, syncUrl } from '../url';
+import { lastView } from './compareMode';
 import { scrollTogether } from './compareScroll';
 import {
   canCompare,
@@ -226,7 +227,10 @@ export function renderCompare(app: App): void {
   const chosen = source();
   if (chosen === undefined) return;
   drawer = app;
-  const on = canCompare() && state.compare !== undefined;
+  const on = state.page === undefined && state.compare !== undefined;
+  // The next comparison starts in the middle, and loads ahead again
+  if (state.compare === undefined) position = MIDDLE;
+  else ahead = false;
   const view = comparing();
   unseen = view === undefined && loadsAhead();
   if ((on || ahead) && sourceStatus() === 'loading') void showOnceLoaded(app);
@@ -282,17 +286,4 @@ function setView(app: App, view: CompareView | undefined): void {
   if (view !== undefined) store.set('compareView', view);
   syncUrl();
   app.renderToolbar();
-}
-
-const lastView = (): CompareView => store.get('compareView') ?? 'slider';
-
-/** The next story opens in the comparison, when there is a catalog to compare with. */
-export function startCompare(): void {
-  if (sources.length > 0) state.compare ??= lastView();
-}
-
-export function toggleCompare(app: App): void {
-  position = MIDDLE;
-  ahead = false;
-  setView(app, state.compare === undefined ? lastView() : undefined);
 }

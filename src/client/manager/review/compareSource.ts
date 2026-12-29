@@ -8,7 +8,7 @@ import { toCompareRefs, type Ref } from '../../../options/refs';
 import { t } from '../../i18n';
 import { pageConfig } from '../pageConfig';
 import { fetchRefIndex, refEntryOf } from '../sidebar/refs';
-import { type CompareView, diffArgs, state } from '../state';
+import { config, type CompareView, diffArgs, state } from '../state';
 
 /** In the order of the config: the first is the one a comparison opens with. */
 export const sources: readonly Ref[] = toCompareRefs(pageConfig.compare);
@@ -21,6 +21,9 @@ export const source = (): Ref | undefined =>
 export function chooseSource(id: string): void {
   state.compareWith = id === sources[0]?.id ? undefined : id;
 }
+
+/** The build listed what changed, and there is a catalog to compare with: the list belongs to the comparison. */
+export const hasComparedList = (): boolean => config.review && sources.length > 0;
 
 /** What the UI calls a catalog. Without a title, one of several is known by its address. */
 export function nameOf(one: Ref): string {
@@ -80,9 +83,11 @@ export const canCompare = (): boolean =>
   state.selectedId !== undefined &&
   refEntryOf(state.selectedId) === undefined;
 
-export type SourceStatus = 'loading' | 'failed' | 'missing' | 'ready';
+/** `unfit`: what is on screen has no other version to compare with, such as a docs page. */
+export type SourceStatus = 'loading' | 'failed' | 'missing' | 'unfit' | 'ready';
 
 export function sourceStatus(): SourceStatus {
+  if (!canCompare()) return 'unfit';
   const from = source();
   const found = from === undefined ? undefined : catalogs.get(from);
   if (found === undefined || found === 'loading') return 'loading';

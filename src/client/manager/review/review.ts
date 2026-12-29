@@ -11,7 +11,7 @@ import { jsx, render } from '#preact';
 import { h, toggleClass } from '#ui';
 
 import { readBody } from '../../../model/read';
-import { ReviewState, type ChangedStories } from '../../../options/reviews';
+import { ReviewState } from '../../../options/reviews';
 import { t } from '../../i18n';
 import { icon } from '../../icons';
 import type { App } from '../app';
@@ -19,17 +19,11 @@ import { addPage, showPage } from '../settings/pages';
 import { config, state } from '../state';
 import { canvas, notify, sidebarHead } from '../ui';
 import { syncUrl } from '../url';
-import {
-  changesOf,
-  loadChangedStories,
-  NO_LIST,
-  reviewOf,
-  type ChosenList,
-  type Review,
-} from './changedStories';
-import { applyChanges } from './changes';
-import { startCompare } from './compare';
-import { chooseSource, nameOf, source, sources } from './compareSource';
+import { changedNow, changesOf, listFile, loadList, reviewOf, type Review } from './changedStories';
+import { applyChanges, showOnlyChanged, showsOnlyChanged } from './changes';
+import { ModeButton } from './changesSwitch';
+import { showCompare, startCompare, stopCompare } from './compareMode';
+import { chooseSource, hasComparedList, nameOf, source, sources } from './compareSource';
 import { ReviewBar } from './reviewBar';
 import { ReviewPage, type ReviewView } from './reviewPage';
 
@@ -39,29 +33,10 @@ const REVIEW_PATH = '/review/';
 const ENDPOINT = '__soroe/review';
 
 let review: ReviewState = { current: null, pending: null };
-/** The lists of a catalog built with `--review`, by their file. `null`: on its way, or missing. */
-const lists = new Map<string, ChangedStories | null>();
 /** The file whose stories the sidebar marks. `null`: the chosen catalog has none, and nothing is marked. */
 let marked: string | null | undefined;
 /** The place in the review of the story opened from it. */
 let slot: number | undefined;
-
-/**
- * The list of the catalog that is chosen to compare with: `review.json` for the first one, and `null`
- * for another one that the build wrote no list for. The first one's would show the wrong changes.
- */
-function listFile(): string | null | undefined {
-  if (!config.review) return undefined;
-  const chosen = source();
-  if (chosen === undefined || chosen === sources[0]) return 'review.json';
-  return config.reviews[chosen.id] ?? null;
-}
-
-function changedNow(): ChosenList | undefined {
-  const file = listFile();
-  if (file === null) return NO_LIST;
-  return file === undefined ? undefined : (lists.get(file) ?? undefined);
-}
 
 function current(): Review | null {
   const changed = changedNow();
@@ -88,6 +63,9 @@ const entryButton = h(
   h('span'),
 );
 sidebarHead.after(entryButton);
+/** Beside the button of the grid: the way into the comparison and out of it. */
+const mode = h('div', { hidden: sources.length === 0 });
+sidebarHead.firstElementChild?.after(mode);
 
 const bar = h('div', { class: s['review-bar'], role: 'toolbar', hidden: true });
 // floats over the canvas so the toolbar and the canvas keep their place in the grid
@@ -116,8 +94,53 @@ function openReview(app: App): void {
   syncUrl(false);
 }
 
+/** From usual browsing to the comparison: the story on screen if it changed, else the list of those that did. */
+function enterCompare(app: App): void {
+  startCompare();
+  if (!config.review) {
+    showCompare(app);
+    return;
+  }
+  const all = slots();
+  showOnlyChanged(all.length > 0);
+  const onStory = state.page === undefined && state.viewMode === 'story';
+  if (onStory && all.some(({ storyId }) => storyId === state.selectedId)) showCompare(app);
+  else openReview(app);
+}
+
+/** Back to usual browsing, at the story that was looked at last. */
+function leaveCompare(app: App): void {
+  slot = undefined;
+  stopCompare();
+  if (state.page === REVIEW_PATH && state.selectedId !== undefined) app.select(state.selectedId);
+  else showCompare(app);
+}
+
+function renderMode(app: App): void {
+  if (sources.length === 0) return;
+  // A link to the list opens the comparison
+  if (config.review && state.page === REVIEW_PATH) startCompare();
+  render(
+    jsx(ModeButton, {
+      comparing: state.compare !== undefined,
+      onChange: (on) => (on ? enterCompare(app) : leaveCompare(app)),
+    }),
+    mode,
+  );
+}
+
+/** While comparing, a story chosen in the sidebar has its place in the list, too. */
+function placeOfSelected(all: { storyId: string }[]): number | undefined {
+  const isHere = slot !== undefined && all[slot]?.storyId === state.selectedId;
+  if (!hasComparedList() || isHere) return slot;
+  const found = all.findIndex(({ storyId }) => storyId === state.selectedId);
+  return found === -1 ? undefined : found;
+}
+
 function renderBar(app: App): void {
   const all = slots();
+  const comparing = hasComparedList();
+  slot = comparing && state.compare === undefined ? undefined : placeOfSelected(all);
   const at = slot === undefined ? undefined : all[slot];
   const showing = at !== undefined && state.page === undefined && at.storyId === state.selectedId;
   bar.hidden = !showing;
@@ -128,9 +151,14 @@ function renderBar(app: App): void {
       entry: state.index.entries[at.storyId],
       index: slot,
       count: all.length,
+      comparing,
       onOpen: (index) => openSlot(app, index),
       onBack: () => openReview(app),
       onExit: () => {
+        if (comparing) {
+          leaveCompare(app);
+          return;
+        }
         slot = undefined;
         renderBar(app);
       },
@@ -144,12 +172,13 @@ let appRef: App | undefined;
 /** The sidebar button and the bar over a story opened from the review (with the sidebar). */
 export function renderReviewChrome(app: App): void {
   if (config.review) void showChanged();
+  renderMode(app);
   const count = slots().length;
-  entryButton.hidden = current() === null && review.pending === null;
+  const inOtherMode = hasComparedList() && state.compare === undefined;
+  entryButton.hidden = inOtherMode || (current() === null && review.pending === null);
   toggleClass(entryButton, s['is-active'], state.page === REVIEW_PATH);
-  entryButton.lastElementChild?.replaceChildren(
-    count > 0 ? `${t('Review')} · ${String(count)}` : t('Review'),
-  );
+  const label = t(hasComparedList() ? 'List of changes' : 'Review');
+  entryButton.lastElementChild?.replaceChildren(count > 0 ? `${label} · ${String(count)}` : label);
   renderBar(app);
 }
 
@@ -180,6 +209,7 @@ function view(app: App): ReviewView {
             shared: changed.shared,
             unreachable: changed.unreachable,
           },
+    comparing: hasComparedList(),
     loading: config.review && changed === undefined,
     pending: review.pending !== null,
     index: state.index,
@@ -189,6 +219,10 @@ function view(app: App): ReviewView {
       openSlot(app, index);
     },
     close: () => {
+      if (hasComparedList()) {
+        leaveCompare(app);
+        return;
+      }
       slot = undefined;
       const back = state.selectedId;
       if (back === undefined) return;
@@ -235,14 +269,13 @@ async function loadReview(): Promise<void> {
 async function showChanged(): Promise<void> {
   const file = listFile();
   if (file === undefined || file === marked) return;
-  if (file !== null && !lists.has(file)) {
-    lists.set(file, null);
-    lists.set(file, (await loadChangedStories(file)) ?? null);
-    // Another catalog may have been chosen meanwhile
-    if (file !== listFile()) return;
-  }
-  const changed = file === null ? NO_LIST : lists.get(file);
-  if (changed === null || changed === undefined) return;
+  await loadList(file);
+  const changed = changedNow();
+  // Another catalog may have been chosen meanwhile
+  if (changed === undefined || file !== listFile()) return;
+  // A link that opens the list, not one that says what the sidebar shows
+  if (marked === undefined && state.page === REVIEW_PATH && !showsOnlyChanged() && file !== null)
+    showOnlyChanged(hasComparedList() && Object.keys(changesOf(changed)).length > 0);
   marked = file;
   // The story opened from the other list has another place in this one, or none
   slot = undefined;
