@@ -98,7 +98,7 @@ _0.1.0-alpha.3 之后新增_
 - **浅色背景**：米白（默认，偏冷的浅灰色）或白色。用于浅色的目录界面，以及组件背后的画布；深色主题下画布也使用这个颜色。
   页面自己的背景、[背景工具](../essentials/backgrounds.md)以及主题中设置的颜色优先。
 - **组件的主题**：`globalTypes` 中 `theme` 工具栏菜单的各项，或 [themes 插件](../essentials/themes.md)的主题。其行为与上面的组件语言相同。
-- **组件的浅色 / 深色**：使用 [dark-mode 插件](../addons/bundled/dark-mode.md)时，可以只为故事选择模式。
+- **组件的浅色 / 深色**：使用 [dark-mode 插件](../addons/bundled/dark-mode.md)时，可以只为故事和文档页面选择模式。插件的工具栏按钮也会设置它。
 
 **与 Storybook 的区别**：Storybook 没有这个页面。
 
@@ -121,4 +121,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: ccb9dbed458e -->
+<!-- translated from: 465c58f65558 -->

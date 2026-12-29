@@ -11,7 +11,7 @@ import { showViewport } from './canvas/viewportResize';
 import type { LayoutState } from './managerConfig';
 import { hasBottomBar, isNarrow, isSlim, storeOpen } from './narrow';
 import { onRight, syncPanelValue } from './panels/panelSize';
-import { getConfig } from './registry';
+import { getConfig, registry } from './registry';
 import { DARK, docsColors, lightShade, uiTheme } from './settings/uiMode';
 import { syncNavValue } from './sidebar/navSize';
 import { config, state, store } from './state';
@@ -34,6 +34,11 @@ import s from './shell.module.css';
 
 let themed: string[] = [];
 
+/** Docs pages follow: the mode, and of a pair of themes the one shown. */
+function sendCanvasColors(app: App): void {
+  app.post({ type: 'setColorMode', ...docsColors() });
+}
+
 /**
  * Applies the user's choice of light or dark and `addons.setConfig({ theme })`. Without either the
  * UI follows the OS setting, like Storybook's default "normal" theme.
@@ -51,8 +56,7 @@ export function applyTheme(app: App): void {
   else delete html.dataset['soroeLight'];
   // For the first paint of the next visit (../../managerHtml.ts)
   store.set('shownMode', mode);
-  // Docs pages follow: the mode, and of a pair of themes the one shown
-  app.post({ type: 'setColorMode', ...docsColors() });
+  sendCanvasColors(app);
   if (theme !== undefined) {
     const touch = matchMedia('(pointer: coarse)').matches;
     const vars = { ...themeToCssVars(theme), ...themeSizeVars(theme, touch) };
@@ -69,7 +73,9 @@ export function applyTheme(app: App): void {
   });
 }
 
+/** Draws the colors again when something else than the user's choice changes them. */
 export function watchSystemTheme(app: App): void {
+  registry().sendCanvasColors = () => sendCanvasColors(app);
   matchMedia(DARK).addEventListener('change', () => applyTheme(app));
 }
 

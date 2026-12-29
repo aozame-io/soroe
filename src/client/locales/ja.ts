@@ -223,8 +223,8 @@ export const ja = {
   'Focus preview area': 'プレビューにフォーカス',
   'Focus search': '検索にフォーカス',
   'Focus sidebar': 'サイドバーにフォーカス',
-  'For stories that follow the dark mode addon. The catalog UI is not affected.':
-    'ダークモードのアドオンに対応したストーリーに効きます。カタログの画面は変わりません。',
+  'For docs pages, and stories that follow the dark mode addon. The catalog UI is not affected.':
+    'ドキュメントのページと、ダークモードのアドオンに対応したストーリーに効きます。カタログの画面は変わりません。',
   'Go back': '1 つ戻る',
   'Go forward': '1 つ進む',
   'Go full screen': '全画面表示',

@@ -138,7 +138,7 @@ export const ADDONS: Feature[] = [
     query: story('pages-projects--default', '&panel=false'),
     region: 'main',
     async act({ tool }) {
-      await tool('Change theme to dark mode').click();
+      await tool('Change components to dark mode').click();
     },
   },
   { name: 'rtl', query: story('pages-projects--arabic-right-to-left'), region: 'main' },

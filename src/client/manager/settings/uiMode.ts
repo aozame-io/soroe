@@ -1,7 +1,7 @@
 /**
  * Light or dark for the UI itself: the user's choice on the settings pages, else the project's
  * `setConfig({ theme })` (a pair of themes leaves it open), else the OS setting. With the dark mode addon, its saved mode is the one
- * that counts (`registry().uiMode`), so its toolbar button and the settings show the same.
+ * that counts (`registry().uiMode`), so the addon and the settings show the same.
  */
 import {
   type ColorMode,
@@ -70,14 +70,15 @@ export function uiTheme(): { mode: ColorMode; theme: ThemeVars | undefined } {
 }
 
 /**
- * What docs pages are told: the mode, the shade, and the theme of that mode when the project gave one for each
+ * What docs pages are told: the mode (with the dark mode addon, that of the canvas), the shade, and the theme of that mode when the project gave one for each
  * (a pair, or the dark mode addon's two) and it has colors of its own. One theme is for the catalog UI
  * alone, as in Storybook: docs pages get theirs from `parameters.docs.theme`.
  */
 export function docsColors(): { mode: ColorMode; shade: LightShade; theme?: ThemeVars } {
-  const { mode, theme } = givenTheme();
+  const { uiMode } = registry();
+  const { mode, theme } = uiMode?.canvas() ?? givenTheme();
   const shade = lightShade();
-  const forBoth = registry().uiMode !== undefined || toThemePair(getConfig().theme) !== undefined;
+  const forBoth = uiMode !== undefined || toThemePair(getConfig().theme) !== undefined;
   return !forBoth || theme === undefined || isPlain(theme)
     ? { mode, shade }
     : { mode, shade, theme: inShade(theme, shade) };
