@@ -1,5 +1,6 @@
 /** What the grid page shows: the components of the sidebar, or all their stories, in sections. */
 import type { IndexEntry } from '../../../types';
+import { filterEntries } from '../sidebar/sidebarTree';
 
 export type GridOf = 'components' | 'stories';
 
@@ -29,6 +30,13 @@ export function gridGroups(entries: readonly IndexEntry[]): string[] {
   const groups = new Set(entries.map(({ title }) => groupOf(title)));
   groups.delete('');
   return [...groups];
+}
+
+/** Every word of the search is in the title or the story's name, as in the sidebar's search. */
+export function searchedEntries(entries: readonly IndexEntry[], query: string): IndexEntry[] {
+  const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
+  const matches = filterEntries({ v: 5, entries: byId }, query);
+  return entries.filter(({ id }) => matches?.has(id) !== false);
 }
 
 /** Docs pages and tests have no picture of their own here. */

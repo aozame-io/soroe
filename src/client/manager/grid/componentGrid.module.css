@@ -35,19 +35,38 @@
   max-width: 220px;
 }
 
+.grid-search {
+  width: 220px;
+}
+
+.grid-folds {
+  display: flex;
+  gap: var(--soroe-space-s);
+  padding: var(--soroe-space-m) var(--soroe-space-xl) 0;
+}
+
 .grid-body {
   position: relative;
   padding: var(--soroe-space-l) var(--soroe-space-xl) var(--soroe-space-3xl);
 }
 
 .grid-section + .grid-section {
-  margin-top: var(--soroe-space-2xl);
+  margin-top: var(--soroe-space-l);
 }
 
 .grid-section h2 {
-  margin: 0 0 var(--soroe-space-m);
+  margin: 0 0 var(--soroe-space-s);
   font-size: var(--soroe-text-m);
+}
+
+.grid-chevron {
+  display: inline-flex;
   color: var(--soroe-text-muted);
+  transition: rotate var(--soroe-motion-fast);
+}
+
+.grid-chevron.is-open {
+  rotate: 90deg;
 }
 
 .grid-cells {
@@ -134,12 +153,17 @@
 /* Phones: a fixed number of columns, as wide as the screen allows */
 @container (width < 600px) {
   .grid-head,
+  .grid-folds,
   .grid-body {
     padding-inline: var(--soroe-space-m);
   }
 
   .grid-choices {
     margin-inline-start: 0;
+  }
+
+  .grid-search {
+    width: 100%;
   }
 
   .grid-cells {
