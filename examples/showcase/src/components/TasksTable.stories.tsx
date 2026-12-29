@@ -1,3 +1,4 @@
+import { Card } from '@najimu/ui/react';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 
@@ -7,6 +8,13 @@ import { TasksTable } from './TasksTable';
 const meta = {
   title: 'Components/TasksTable',
   component: TasksTable,
+  decorators: [
+    (Story) => (
+      <Card>
+        <Story />
+      </Card>
+    ),
+  ],
   args: { tasks: tasks.slice(0, 12), pageSize: 5, onOpenTask: fn() },
   argTypes: { pageSize: { control: { type: 'range', min: 1, max: 12 } } },
   parameters: {

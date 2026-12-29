@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 import { join, resolve } from 'node:path';
 
+import { soroeTokens } from '../../examples/apps/shared/soroeTheme';
 import { docsTexts } from '../../examples/showcase/.soroe/docsTexts';
 import { inWordsOf, sampleTexts } from '../../examples/showcase/.soroe/sampleTexts';
 import { translations } from '../../examples/showcase/addons/try-this/translations';
@@ -163,4 +164,23 @@ test('アプリのメニュー・タスク・チームの人から開く先の�
   ];
   const entries = Object.values(index.entries);
   expect(targets.filter((target) => resolveStoryId(entries, target) === undefined)).toEqual([]);
+});
+
+test('ショーケースのテーマは、Soroe の画面と同じ色と大きさを使う', async () => {
+  const palette = await Bun.file(join(root, '../../scripts/vendor/palette.css')).text();
+  const written = (name: string) =>
+    new RegExp(String.raw`--soroe-${name}: (?<color>#\w+);`, 'u').exec(palette)?.groups?.['color'];
+  const { accent, border, success, warning, danger } = soroeTokens;
+  Object.entries({ accent, border, success, warning, danger }).forEach(([name, color]) => {
+    expect(color).toMatchObject({ light: written(name) ?? 'not in palette.css' });
+  });
+  const sizes = await Bun.file(join(root, '../../scripts/vendor/sizes.css')).text();
+  const px = (name: string) =>
+    Number(new RegExp(String.raw`--soroe-${name}: (?<px>\d+)px;`, 'u').exec(sizes)?.groups?.['px']);
+  const { controlHeight, fontSize, headingSize } = soroeTokens;
+  expect({ controlHeight, fontSize, headingSize }).toEqual({
+    controlHeight: px('control-m'),
+    fontSize: px('text-m'),
+    headingSize: px('text-xl'),
+  });
 });

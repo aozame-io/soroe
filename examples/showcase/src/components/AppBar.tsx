@@ -1,8 +1,10 @@
+import { ButtonLink, Stack } from '@najimu/ui/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PAGES, type Page } from '../lib/pages';
-import { OpenLink } from './OpenLink';
+import { Mark } from './Mark';
+import { opens } from './opens';
 
 export type AppBarProps = {
   appName: string;
@@ -18,18 +20,24 @@ export function AppBar({ appName, current, onOpen, children }: AppBarProps) {
   const { t } = useTranslation();
   return (
     <header className="bar">
-      <strong>{appName}</strong>
+      <Stack row gap="m">
+        <Mark />
+        <strong className="bar__name">{appName}</strong>
+      </Stack>
       <nav aria-label={t('mainMenu')}>
-        {PAGES.map((page) => (
-          <OpenLink
-            key={page}
-            className="bar__link"
-            current={page === current}
-            onOpen={() => onOpen?.(page)}
-          >
-            {t(page)}
-          </OpenLink>
-        ))}
+        <Stack row gap="s">
+          {PAGES.map((page) => (
+            <ButtonLink
+              key={page}
+              quiet
+              className="bar__link"
+              aria-current={page === current ? 'page' : undefined}
+              {...opens(() => onOpen?.(page))}
+            >
+              {t(page)}
+            </ButtonLink>
+          ))}
+        </Stack>
       </nav>
       {children}
     </header>

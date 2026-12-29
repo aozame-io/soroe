@@ -1,3 +1,4 @@
+import { Button } from '@najimu/ui/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -30,17 +31,17 @@ export function Projects({ projects, onPin, onOpen }: ProjectsProps) {
             <p>{t('lead')}</p>
             <div className="filter" role="group" aria-label={t('filter')}>
               {(['all', ...PHASES] as const).map((value) => (
-                <button
+                <Button
                   key={value}
-                  type="button"
-                  className="button button--small"
+                  size="s"
+                  tone={phase === value ? 'primary' : 'neutral'}
                   aria-pressed={phase === value}
                   onClick={() => {
                     setPhase(value);
                   }}
                 >
                   {t(value)}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

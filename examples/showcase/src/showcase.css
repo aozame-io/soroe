@@ -1,75 +1,29 @@
 /*
- * Tokens and styles of the task app. Neutral grays and one accent: <html data-brand> picks the
- * accent, body.dark (the dark-mode addon) the grays. Only the status of an order has other colors.
+ * Layout of the task app, and the parts Najimu has none for. Colors, corners and sizes are Najimu's
+ * tokens in Soroe's look (../../apps/shared/soroeTheme.ts). `<html data-brand>` is the Theme menu.
  */
+
+/* The bar on top is dark in both modes: white text on it */
 :root {
-  --brand: #5b5bd6;
-  --brand-strong: #4646b8;
-  --brand-on-dark: #b3b3f7;
+  --bar: #4444ac;
 }
 
 :root[data-brand="forest"] {
-  --brand: #1f7a4d;
-  --brand-strong: #145c38;
-  --brand-on-dark: #8fd9b0;
+  --bar: #145c38;
 }
 
 :root[data-brand="sunset"] {
-  --brand: #b8420f;
-  --brand-strong: #8f3009;
-  --brand-on-dark: #ffb38f;
-}
-
-body {
-  --page: #fff;
-  --text: #1b1f29;
-  --muted: #5d6573;
-  --line: #dfe2e8;
-  --surface: #f6f7f9;
-  --accent: var(--brand-strong);
-  --good: #1d6b3a;
-  --good-soft: #e0efe5;
-  --wait: #855600;
-  --wait-soft: #f5ecd9;
-  --bad: #b3261e;
-  --bad-soft: #f8e4e2;
-}
-
-body.dark {
-  --page: #14161b;
-  --text: #e8eaee;
-  --muted: #a3a9b4;
-  --line: #343944;
-  --surface: #1f232b;
-  --accent: var(--brand-on-dark);
-  --good: #8fd9a8;
-  --good-soft: #1d3327;
-  --wait: #f5c869;
-  --wait-soft: #392f1b;
-  --bad: #ffb4ab;
-  --bad-soft: #402523;
-
-  background: var(--page);
-}
-
-/* The docs pages turn dark too */
-body.dark #docs-root {
-  --soroe-surface: var(--page);
-  --soroe-surface-hover: var(--surface);
-  --soroe-text: var(--text);
-  --soroe-text-muted: var(--muted);
-  --soroe-border: var(--line);
-  --soroe-accent: var(--accent);
-
-  background: var(--page);
+  --bar: #8f3009;
 }
 
 .app {
-  font:
-    14px/1.5 "Noto Sans JP Variable",
-    system-ui,
-    sans-serif;
-  color: var(--text);
+  --page: var(--najimu-bg);
+  --text: var(--najimu-text);
+  --muted: var(--najimu-text-muted);
+  --line: var(--najimu-border);
+  --surface: var(--najimu-surface);
+  --accent: var(--najimu-accent-text);
+  --bad: var(--najimu-danger);
 }
 
 .app h1,
@@ -93,102 +47,6 @@ body.dark #docs-root {
   stroke-linejoin: round;
 }
 
-/* Button */
-
-.button {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 14px;
-  font: inherit;
-  font-weight: 600;
-  color: var(--text);
-  white-space: nowrap;
-  cursor: pointer;
-  background: var(--page);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.button--small {
-  min-height: 28px;
-  padding: 0 10px;
-  font-size: 13px;
-}
-
-.button--large {
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 20px;
-  font-size: 16px;
-}
-
-.button--primary {
-  color: #fff;
-  background: var(--brand);
-  border-color: var(--brand);
-}
-
-.button--ghost {
-  color: var(--accent);
-  background: transparent;
-  border-color: transparent;
-}
-
-.button--danger {
-  color: var(--bad);
-}
-
-.button:hover {
-  background: var(--surface);
-}
-
-.button--primary:hover {
-  background: var(--brand-strong);
-}
-
-.button--danger:hover {
-  background: var(--bad-soft);
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.button:active {
-  transform: scale(0.97);
-}
-
-.button[aria-busy="true"] {
-  cursor: progress;
-}
-
-.button:disabled {
-  color: var(--muted);
-  cursor: not-allowed;
-  background: var(--surface);
-  border-color: var(--line);
-  transform: none;
-}
-
-.button__spinner {
-  width: 1em;
-  height: 1em;
-  border: 2px solid currentcolor;
-  border-inline-end-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    rotate: 1turn;
-  }
-}
-
 /* The button's overview */
 
 .sheet {
@@ -206,7 +64,7 @@ body.dark #docs-root {
   place-items: center;
   min-height: 120px;
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .sheet h2 {
@@ -256,59 +114,63 @@ body.dark #docs-root {
   background: var(--page);
 }
 
+.admin {
+  container-type: inline-size;
+}
+
 /* On a docs page they are as tall as what is in them */
 #docs-root :is(.admin, .projects, .sheet) {
   min-height: 0;
 }
 
 .bar {
+  --najimu-accent-text: #fff;
+  --najimu-surface-hover: rgb(255 255 255 / 18%);
+
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 8px 32px;
   align-items: center;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px max(24px, calc((100% - 1200px) / 2));
+  color: #fff;
+  background: var(--bar);
 }
 
-.bar strong {
-  font-size: 16px;
-}
-
-.bar nav {
-  display: flex;
-  gap: 16px;
-}
-
-.bar__link {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.bar__link:hover {
-  color: var(--text);
+.bar__name {
+  font-size: 18px;
 }
 
 .bar__link[aria-current="page"] {
   font-weight: 600;
-  color: var(--text);
+  background: var(--najimu-surface-hover);
 }
 
 .bar [role="status"] {
   margin-inline-start: auto;
 }
 
+.mark {
+  width: 28px;
+  height: 28px;
+  fill: var(--bar);
+}
+
+.mark__tile {
+  fill: #fff;
+}
+
 .admin__main {
+  box-sizing: border-box;
   display: grid;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1248px;
   padding: 24px;
+  margin-inline: auto;
 }
 
 .admin__main section {
   min-width: 0;
-}
-
-.admin__main h2 {
-  margin-block-end: 12px;
 }
 
 .admin__head {
@@ -326,16 +188,40 @@ body.dark #docs-root {
 
 .admin__stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 16px;
+}
+
+/* The figures stand on a shelf, as the parts of Soroe's mark do. The first one is the tall part */
+.admin__stats::after {
+  grid-column: 1 / -1;
+  height: 8px;
+  content: "";
+  background: var(--najimu-accent);
+  border-radius: 4px;
+}
+
+.admin__stats > :first-child {
+  --najimu-text-muted: var(--najimu-on-accent);
+
+  color: var(--najimu-on-accent);
+  background: var(--najimu-accent);
 }
 
 .admin__columns {
   display: grid;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
 }
 
-@media (width >= 760px) {
+@container (width >= 640px) {
+  .admin__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* By the room of the page itself: on a docs page it is narrower than the window */
+@container (width >= 960px) {
   .admin__columns {
     grid-template-columns: minmax(0, 7fr) minmax(200px, 3fr);
   }
@@ -343,69 +229,10 @@ body.dark #docs-root {
 
 .stat {
   min-width: 170px;
-  padding: 16px;
-  background: var(--surface);
-  border-radius: 12px;
-}
-
-.stat__label,
-.stat__change {
-  color: var(--muted);
-}
-
-.stat__value {
-  font-size: 24px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.4;
-}
-
-.stat__change {
-  font-size: 13px;
-}
-
-.badge {
-  display: inline-block;
-  padding: 1px 8px;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 999px;
-}
-
-.badge--done {
-  color: var(--good);
-  background: var(--good-soft);
-}
-
-.badge--review {
-  color: var(--wait);
-  background: var(--wait-soft);
-}
-
-.badge--blocked {
-  color: var(--bad);
-  background: var(--bad-soft);
-}
-
-.tasks {
-  overflow-x: auto;
 }
 
 .tasks table {
-  width: 100%;
   white-space: nowrap;
-  border-collapse: collapse;
-}
-
-.tasks th,
-.tasks td {
-  padding: 8px 10px;
-  text-align: start;
-  border-bottom: 1px solid var(--line);
-}
-
-.tasks tr > :first-child {
-  padding-inline-start: 0;
 }
 
 /* On a phone the status matters more than the day */
@@ -413,15 +240,6 @@ body.dark #docs-root {
   .tasks tr > :nth-child(3) {
     display: none;
   }
-}
-
-.tasks__link {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.tasks__link:hover {
-  text-decoration: underline;
 }
 
 .tasks .number {
@@ -437,21 +255,9 @@ body.dark #docs-root {
   padding: 10px 2px 2px;
 }
 
-.empty {
-  color: var(--muted);
-}
-
-.team {
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
 .team__link {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   color: inherit;
   text-decoration: none;
@@ -461,27 +267,21 @@ body.dark #docs-root {
   text-decoration: underline;
 }
 
-.initials {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff;
-  background: var(--brand);
-  border-radius: 50%;
-}
-
-.team strong,
-.team small {
+.team__link strong,
+.team__link small {
   display: block;
   line-height: 1.35;
 }
 
-.team small {
-  font-size: 13px;
+.team__link small {
+  font-size: var(--najimu-text-s);
   color: var(--muted);
+}
+
+/* Faces in the accent, with the corners of the mark */
+.team__link,
+.person {
+  --najimu-surface-hover: var(--najimu-accent-soft);
 }
 
 .person {
@@ -492,12 +292,6 @@ body.dark #docs-root {
 
 .person p {
   color: var(--muted);
-}
-
-.person .initials {
-  width: 56px;
-  height: 56px;
-  font-size: 20px;
 }
 
 /* Chart and workload */
@@ -523,43 +317,21 @@ body.dark #docs-root {
   color: var(--text);
 }
 
+.chart__shelf {
+  fill: var(--najimu-accent);
+}
+
 .chart svg {
   display: block;
   width: 100%;
 }
 
-.workload {
-  display: grid;
-  gap: 12px;
-  min-width: min(300px, 85vw);
+.workload__action {
+  margin-block-start: 16px;
 }
 
-.admin .workload {
-  min-width: 0;
-}
-
-.workload ul {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.workload li {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.workload .low,
 .notice {
   color: var(--bad);
-}
-
-.skeleton {
-  height: 24px;
-  background: var(--surface);
-  border-radius: 8px;
 }
 
 /* The projects */
@@ -569,7 +341,7 @@ body.dark #docs-root {
   width: min(560px, 85vw);
   padding: 28px;
   color: #fff;
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .promo .promo__title {
@@ -591,7 +363,7 @@ body.dark #docs-root {
   color: #1b1f29;
   text-decoration: none;
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--najimu-radius-s);
 }
 
 .cover {
@@ -601,7 +373,7 @@ body.dark #docs-root {
 
 .cover__picture {
   fill: none;
-  stroke: var(--brand);
+  stroke: var(--najimu-accent);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -620,7 +392,7 @@ body.dark #docs-root {
 .card__picture {
   padding: 16px;
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .card h2 {
@@ -645,6 +417,11 @@ body.dark #docs-root {
 .card__foot strong {
   font-size: 16px;
   font-variant-numeric: tabular-nums;
+}
+
+.projects main {
+  max-width: 1248px;
+  margin-inline: auto;
 }
 
 .projects__hero {
@@ -672,12 +449,6 @@ body.dark #docs-root {
   gap: 8px;
 }
 
-.filter button[aria-pressed="true"] {
-  color: var(--page);
-  background: var(--text);
-  border-color: var(--text);
-}
-
 .projects__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -703,9 +474,9 @@ body.dark #docs-root {
   gap: 16px;
   width: min(420px, 85vw);
   padding: 24px;
-  background: var(--page);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .wizard ol {
@@ -727,7 +498,7 @@ body.dark #docs-root {
 .wizard ol li[aria-current="step"] {
   font-weight: 600;
   color: var(--text);
-  border-color: var(--brand);
+  border-color: var(--najimu-accent);
 }
 
 .field {
@@ -741,9 +512,9 @@ body.dark #docs-root {
   font: inherit;
   font-weight: 400;
   color: var(--text);
-  background: var(--page);
+  background: var(--surface);
   border: 1px solid var(--muted);
-  border-radius: 8px;
+  border-radius: var(--najimu-radius-s);
 }
 
 /* One task */
@@ -776,7 +547,7 @@ body.dark #docs-root {
   margin-block-end: -1px;
   font-weight: 600;
   color: var(--text);
-  border-block-end: 2px solid var(--brand);
+  border-block-end: 2px solid var(--najimu-accent);
 }
 
 .task__facts {
@@ -795,7 +566,7 @@ body.dark #docs-root {
   padding: 16px;
   color: #4b5563;
   background: #fff;
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .hint--faint {
@@ -828,7 +599,7 @@ body.dark #docs-root {
   width: 96px;
   height: 96px;
   border: 8px solid var(--line);
-  border-block-start-color: var(--brand);
+  border-block-start-color: var(--najimu-accent);
   border-radius: 50%;
 }
 
@@ -842,10 +613,6 @@ body.dark #docs-root {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button__spinner {
-    animation-duration: 4s;
-  }
-
   .timer__ring--running {
     animation: none;
   }
