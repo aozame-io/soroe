@@ -27,6 +27,7 @@ results by words; for a single short word, or words that stand in a title, it st
 - With the browser's data saver on, or on a 2G line, the addon does nothing: only words are searched.
 - `soroe build` writes those 16 MB to `soroe-search/`. In a catalog of about 20 components the first build took 2.5 seconds
   instead of 0.25; later ones took 0.3 to 0.4, because what has not changed is kept in `node_modules/.cache`.
+- They are also in the ZIP that the export addon makes of the catalog.
 - `onnxruntime-web` takes 145 MB in `node_modules`. The catalog gets one part of it (3.8 MB).
 
 ## Limits
