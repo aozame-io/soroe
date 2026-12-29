@@ -9,7 +9,8 @@ import { loadConfig, type ConfigOverrides } from '../../src/config/config';
 import { startDevServer } from '../../src/dev/server';
 import { buildIndex } from '../../src/indexer/indexer';
 import { collectSearch } from '../../src/manifest/searchBuild';
-import { SEARCH_FILE, toParts } from '../../src/search/parts';
+import { SEARCH_FILE } from '../../src/search/parts';
+import { toParts } from '../../src/search/partsModel';
 
 const root = join(tmpdir(), `soroe-search-${process.pid}`);
 const options: ConfigOverrides = { renderer: 'react' };

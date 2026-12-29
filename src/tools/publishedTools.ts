@@ -10,7 +10,8 @@ import { StoryId } from '../model/names';
 import { readJson } from '../model/read';
 import { nearest, text as limited } from '../model/text';
 import type { ManifestReader } from '../published/load';
-import { compose, fold, SEARCH_FILE, SearchModel, type SearchPart } from '../search/parts';
+import { compose, fold, SEARCH_FILE, type SearchPart } from '../search/parts';
+import { SearchModel } from '../search/partsModel';
 import { PublishedInputs } from './args';
 import { defineTool, type Tool, type ToolContext } from './toolset';
 

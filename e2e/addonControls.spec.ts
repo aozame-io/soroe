@@ -108,9 +108,11 @@ test.describe('addon-controls', () => {
     await field.fill('(event) => nothing.here');
     await expect(async () => {
       await button.click();
-      await expect(row.getByRole('alert')).toContainText('nothing is not defined', {
-        timeout: 200,
-      });
+      // Each engine has its own words for it (Chromium, then WebKit)
+      await expect(row.getByRole('alert')).toContainText(
+        /nothing is not defined|Can't find variable: nothing/u,
+        { timeout: 200 },
+      );
     }).toPass();
     await expect(button).toBeVisible();
     await field.fill('(event) => {');

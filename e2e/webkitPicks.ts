@@ -23,7 +23,12 @@ export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
     'should write over a modal dialog of the story',
   ],
   // 透明な欄の上でのキー入力と Undo（`execCommand` の動きはエンジンごとに違う）
-  'addonControls.spec.ts': ['should write code with the keyboard, undo it, and leave the field'],
+  'addonControls.spec.ts': [
+    'should write code with the keyboard, undo it, and leave the field',
+    // エラーの文言もエンジンで違う（WebKit でだけ落ちたことがある）
+    'should run the JavaScript written for a function, and go back',
+  ],
+  'addonCode.spec.ts': ['should draw the edited tags, say what is wrong, and go back'],
   'compare.spec.ts': ['should keep the width of the canvas side by side, and scroll both'],
   // スタイルシートを JS から読み書きする所（ルールの種類と、プロパティの名前の並びがエンジンで違う）
   'addonElements.spec.ts': 'all',

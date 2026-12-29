@@ -3,19 +3,13 @@
  * names and descriptions of components, props and stories. Written by the build and the dev server
  * (./build.ts), read by the manager when someone searches. Runs in both: no DOM, no Bun.
  */
-import { literal, object, picklist } from '#vendor/valibot.js';
-
-import { listOf } from '../model/lists';
-import { StoryId } from '../model/names';
-import { read } from '../model/read';
-import { cutText } from '../model/text';
-
 /** Next to `index.json`. Not a plain `search.json`: a project may have a file of that name in `staticDirs`. */
 export const SEARCH_FILE = 'soroe-search.json';
 /** The folder of what addons add to the search (`experimental_searchFiles`). */
 export const SEARCH_DIR = 'soroe-search';
 
-const KINDS = ['page', 'component', 'prop', 'story'] as const;
+/** What a part can be of. */
+export const KINDS = ['page', 'component', 'prop', 'story'] as const;
 
 export type SearchPart = {
   /** `page`: one section of a Markdown or MDX page. */
@@ -29,22 +23,6 @@ export type SearchPart = {
 };
 
 export type SearchFile = { v: 1; parts: SearchPart[] };
-
-/** The model of the file. */
-export const SearchModel = object({
-  v: literal(1),
-  parts: listOf(
-    object({
-      kind: picklist(KINDS),
-      id: StoryId,
-      name: cutText('PartName', { max: 1000 }),
-      text: cutText('PartText', { max: 1_000_000 }),
-    }),
-  ),
-});
-
-/** The parts in a downloaded file. Any other shape (another catalog's file) has none. */
-export const toParts = (data: unknown): SearchPart[] => read(SearchModel, data)?.parts ?? [];
 
 /**
  * Text as the search compares it: upper and lower case, and full-width and normal letters, are the

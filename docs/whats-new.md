@@ -3,11 +3,11 @@
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
 "Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later,
-"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-beta.2 has all of it, and what is marked with "Added after 0.1.0-beta.1". It is a pre-release that you install as `@beta`. A plain install gives you 0.0.5:
+"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-beta.3 has all of it, and what is marked with "Added after 0.1.0-beta.1" and "Added after 0.1.0-beta.2". It is a pre-release that you install as `@beta`. A plain install gives you 0.0.5:
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.2
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.3
 ```
 
 To see which version you have, and which ones npm has:
@@ -20,11 +20,9 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-beta.2
+## 0.1.0-beta.3
 
-In the source, but not on npm yet.
-
-Added:
+Added since 0.1.0-beta.2:
 
 - The code in the [Code tab](./writing-docs/code-panel.md#editing-the-code) can be edited, and the story follows. **Undo all edits** brings
   the story's own code back. Nothing is saved, and links do not carry the code
@@ -99,6 +97,8 @@ Fixed:
 - Props typed from a constant, such as `(typeof SIZES)[number]` or `keyof typeof tones`, had a text field in
   [Controls](./essentials/controls.md#inferred-controls) instead of their choices
 - The tabs of the props table on docs pages did not follow the arrow keys
+- With `skipLibCheck` off, `tsc` failed with "Cannot find module 'valibot'" in projects that import `@soroe/soroe/nextjs` or
+  `@soroe/soroe/vitest`
 
 ## 0.1.0-beta.2
 
