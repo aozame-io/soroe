@@ -30,6 +30,8 @@ npm view @soroe/soroe dist-tags
 
 - [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)のリスト表示。1 行に 1 つずつ、名前と
   グループが並びます。コンポーネントを描画しないので、大きなカタログでも軽く動きます
+- コントロールパネルで、`onClick` などの[関数の JavaScript](./essentials/controls.md#writing-javascript-for-a-function) を書いて、
+  その場で動かせます。コードには色が付き、Tab で空白が 2 つ入り、ボタンで元に戻せます。書いたコードはリンクに入りません
 
 次の不具合を直しました。
 
@@ -605,4 +607,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f9feac5f9bae -->
+<!-- translated from: b2d3d0824e9c -->

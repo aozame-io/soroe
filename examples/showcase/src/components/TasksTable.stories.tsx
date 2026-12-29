@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn } from '@soroe/soroe/test';
 
 import { tasks } from '../lib/tasks';
 import { TasksTable } from './TasksTable';
@@ -6,7 +7,7 @@ import { TasksTable } from './TasksTable';
 const meta = {
   title: 'Components/TasksTable',
   component: TasksTable,
-  args: { tasks: tasks.slice(0, 12), pageSize: 5 },
+  args: { tasks: tasks.slice(0, 12), pageSize: 5, onOpenTask: fn() },
   argTypes: { pageSize: { control: { type: 'range', min: 1, max: 12 } } },
   parameters: {
     layout: 'padded',
@@ -28,4 +29,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+export const OpensATask: Story = {
+  // The test looks for English words
+  globals: { locale: 'en' },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('link', { name: 'Redraw the icons' }));
+    await expect(args.onOpenTask).toHaveBeenCalledWith('#1417');
+  },
+};
 export const Empty: Story = { args: { tasks: [] } };
