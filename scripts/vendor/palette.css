@@ -4,7 +4,7 @@
  *
  * ライトには 2 つある。
  * - オフホワイト（はじめの状態）: 青みのある灰色。背景を濃くした分だけ、文字と線も濃い
- * - 白: Najimu の色のまま。設定で選ぶと `<html data-soroe-light="white">` になる
+ * - 白: 青みの少ない白。設定で選ぶと `<html data-soroe-light="white">` になる
  *
  * 明るさの差は tests/ui/base/palette.test.ts が見る。同じ値が src/theming.ts（公開しているテーマ）と
  * src/request/reportStyle.ts にもあり、ずれると試験が落ちる。
@@ -13,11 +13,62 @@
  * `:root` だけだと、うしろにある分ダークの値にも勝ってしまうので、テーマの付いた `:root` には効かせない。
  */
 
+/*
+ * 青みのある灰色と、状態の色。Najimu は 0.2.0-alpha.6 で黄みのある灰色と墨の主色に替えたので、Soroe の色はここで決める。
+ * 「白」のライトとダークが、この値を使う
+ */
+:root {
+  --soroe-base-gray-25: #fff;
+  --soroe-base-gray-50: #f6f7f9;
+  --soroe-base-gray-100: #f0f2f5;
+  --soroe-base-gray-150: #e6e8eb;
+  --soroe-base-gray-200: #e3e6ea;
+  --soroe-base-gray-400: #bbc0c8;
+  --soroe-base-gray-500: #7f8691;
+  --soroe-base-gray-600: #4c525b;
+  --soroe-base-gray-750: #3a3f48;
+  --soroe-base-gray-800: #2c2f35;
+  --soroe-base-gray-850: #1c1f24;
+  --soroe-base-gray-900: #1d2330;
+  --soroe-base-gray-950: #15171b;
+  --soroe-base-gray-1000: #0f1012;
+  --soroe-base-red-100: #fdecee;
+  --soroe-base-red-300: #ff93a9;
+  --soroe-base-red-600: #991e3b;
+  --soroe-base-red-900: #3d1f26;
+  --soroe-base-green-100: #e6f6ec;
+  --soroe-base-green-300: #7fd4a0;
+  --soroe-base-green-600: #075d36;
+  --soroe-base-green-900: #17382a;
+  --soroe-base-amber-100: #fff3d6;
+  --soroe-base-amber-300: #f2b26b;
+  --soroe-base-amber-700: #724a00;
+  --soroe-base-amber-900: #3a2e14;
+}
+
+/* 主色の紫。Najimu の主色は墨 */
+:root,
+[data-soroe-theme="light"],
+[data-soroe-theme="system"] {
+  --soroe-accent: #5b5bd6;
+  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 8%, transparent);
+  --soroe-preview-bg: var(--soroe-base-gray-0);
+}
+
+[data-soroe-theme="dark"] {
+  --soroe-accent: #8f8ff0;
+  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 14%, transparent);
+}
+
 /* パネル・設定・一覧の背景と、Docs のページと一覧でストーリーを囲む箱の背景。オフホワイトのほかは、カードと同じ */
 :root,
 [data-soroe-theme] {
   --soroe-panel-bg: var(--soroe-surface);
   --soroe-story-bg: var(--soroe-surface);
+  --soroe-button-border: var(--soroe-border);
+
+  /* 塗ったボタンに重ねたときに混ぜる色。Najimu の灰色を混ぜると、紫がくすむ */
+  --soroe-accent-hover-tint: var(--soroe-text);
 }
 
 /* ストーリーの後ろ。ダークの画面でも、部品はライトの背景に置く */

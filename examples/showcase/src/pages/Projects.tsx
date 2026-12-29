@@ -34,7 +34,7 @@ export function Projects({ projects, onPin, onOpen }: ProjectsProps) {
                 <Button
                   key={value}
                   size="s"
-                  tone={phase === value ? 'primary' : 'neutral'}
+                  emphasis={phase === value ? 'strong' : 'normal'}
                   aria-pressed={phase === value}
                   onClick={() => {
                     setPhase(value);

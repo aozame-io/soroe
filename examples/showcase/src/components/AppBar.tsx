@@ -29,7 +29,7 @@ export function AppBar({ appName, current, onOpen, children }: AppBarProps) {
           {PAGES.map((page) => (
             <ButtonLink
               key={page}
-              quiet
+              emphasis="quiet"
               className="bar__link"
               aria-current={page === current ? 'page' : undefined}
               {...opens(() => onOpen?.(page))}

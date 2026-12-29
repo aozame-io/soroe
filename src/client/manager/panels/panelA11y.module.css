@@ -2,7 +2,6 @@
   margin-top: var(--soroe-space-s);
   font-size: var(--soroe-text-s);
   color: var(--soroe-text-muted);
-  cursor: pointer;
 }
 
 .a11y-list {

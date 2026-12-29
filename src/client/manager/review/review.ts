@@ -8,7 +8,7 @@
  * sidebar and on the grid page (./comparedList.ts).
  */
 import { jsx, render } from '#preact';
-import { h, toggleClass } from '#ui';
+import { button, h, toggleClass } from '#ui';
 
 import { readBody } from '../../../model/read';
 import { ReviewState } from '../../../options/reviews';
@@ -42,15 +42,7 @@ function slots(): { storyId: string; collection: number }[] {
   );
 }
 
-const entryButton = h(
-  'button',
-  {
-    class: s['review-entry'],
-    hidden: true,
-  },
-  icon('eye'),
-  h('span'),
-);
+const entryButton = button({ class: s['review-entry'], hidden: true }, icon('eye'), h('span'));
 sidebarHead.after(entryButton);
 
 const bar = h('div', { class: s['review-bar'], role: 'toolbar', hidden: true });

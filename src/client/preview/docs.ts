@@ -1,4 +1,6 @@
 /** Auto-generated docs page: description, every story rendered inline, args table, source. */
+import { disclosure } from '#ui';
+
 import { readAnnotations } from '../../csf/annotations';
 import { csfMeta } from '../../csf/factoryTags';
 import { inferredComponent } from '../../docgen/registry';
@@ -187,16 +189,18 @@ function appendSource(
   prepared: PreparedStory,
   open: boolean,
 ): () => Promise<void> {
-  const details = h('details', { class: css['docs-source'] });
-  details.open = open;
+  const code = h('div');
+  const details = disclosure({ title: t('Show code'), open, class: css['docs-source'] }, code);
+  // Only the title is in the language of the UI, not the code
+  const { lang } = uiLang();
+  if (lang !== undefined) details.querySelector('summary')?.setAttribute('lang', lang);
   return async () => {
     const args = o.args.of(prepared);
     try {
       const info = await sourceFor(prepared, s, args, o.renderer);
       if (info === undefined || info.code === '') return;
       if (info.dark !== undefined) details.dataset['soroeTheme'] = info.dark ? 'dark' : 'light';
-      details.replaceChildren(
-        h('summary', uiLang(), t('Show code')),
+      code.replaceChildren(
         copyButton(info.code),
         h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
       );

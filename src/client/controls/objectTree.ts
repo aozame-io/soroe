@@ -2,8 +2,7 @@
  * The control of an object or array arg, as in Storybook: a tree whose values are edited in place,
  * with buttons that add and remove entries, and a button that switches to the JSON text.
  */
-import { button, h, toggleClass, textField } from '#ui';
-import b from '#ui/styles/button';
+import { button, h, iconButton, textField, toggleClass } from '#ui';
 
 import { t, uiLang } from '../i18n';
 import { icon } from '../icons';
@@ -37,24 +36,13 @@ type Tree = {
   redraw: (focus?: string) => void;
 };
 
-function iconButton(
+function rowButton(
   label: string,
   name: 'plus' | 'clear',
   key: string,
   onClick: () => void,
 ): HTMLElement {
-  return h(
-    'button',
-    {
-      type: 'button',
-      class: b['icon-btn'],
-      title: label,
-      'aria-label': label,
-      'data-at': key,
-      onClick,
-    },
-    icon(name, 's'),
-  );
+  return iconButton({ icon: icon(name, 's'), label, size: 's', 'data-at': key, onClick });
 }
 
 /** A field in place of `shown`: Enter or leaving it applies, Escape gives up. */
@@ -131,7 +119,7 @@ function addForm(tree: Tree, path: Path, isArray: boolean): HTMLElement {
 }
 
 function removeButton(tree: Tree, path: Path, name: string): HTMLElement {
-  return iconButton(t('Remove {name}', { name }), 'clear', at(path, 'remove'), () => {
+  return rowButton(t('Remove {name}', { name }), 'clear', at(path, 'remove'), () => {
     tree.change(removeAt(tree.value(), path), at(path.slice(0, -1), 'toggle'));
   });
 }
@@ -180,7 +168,7 @@ function branch(tree: Tree, path: Path, name: string, value: Container): HTMLEle
     tree.redraw(at(path, 'toggle'));
   });
   const list = h('ul', { class: s['list'] });
-  const add = iconButton(
+  const add = rowButton(
     t(isArray ? 'Add an item to {name}' : 'Add a property to {name}', { name }),
     'plus',
     at(path, 'add'),
@@ -238,21 +226,16 @@ export function objectTree(input: Input, raw: (input: Input) => HTMLElement): HT
     },
     redraw: (key) => {
       const label = t('Edit {name} as JSON', { name: input.name });
-      const mode = h(
-        'button',
-        {
-          type: 'button',
-          class: b['icon-btn'],
-          title: label,
-          'aria-label': label,
-          'aria-pressed': String(view.raw),
-          'data-at': 'mode',
+      const mode = iconButton({
+        icon: icon('editor', 's'),
+        label,
+        pressed: view.raw,
+        size: 's',
+        'data-at': 'mode',
+        onClick: () => {
+          view.raw = !view.raw;
+          tree.redraw('mode');
         },
-        icon('editor', 's'),
-      );
-      mode.addEventListener('click', () => {
-        view.raw = !view.raw;
-        tree.redraw('mode');
       });
       const body =
         view.raw || !isContainer(value)

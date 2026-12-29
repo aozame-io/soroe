@@ -168,8 +168,10 @@ test('アプリのメニュー・タスク・チームの人から開く先の�
 
 test('ショーケースのテーマは、Soroe の画面と同じ色と大きさを使う', async () => {
   const palette = await Bun.file(join(root, '../../scripts/vendor/palette.css')).text();
+  // いちばん下が、はじめの状態のオフホワイト
   const written = (name: string) =>
-    new RegExp(String.raw`--soroe-${name}: (?<color>#\w+);`, 'u').exec(palette)?.groups?.['color'];
+    [...palette.matchAll(new RegExp(String.raw`--soroe-${name}: (?<color>#\w+);`, 'gu'))].at(-1)
+      ?.groups?.['color'];
   const { accent, border, success, warning, danger } = soroeTokens;
   Object.entries({ accent, border, success, warning, danger }).forEach(([name, color]) => {
     expect(color).toMatchObject({ light: written(name) ?? 'not in palette.css' });

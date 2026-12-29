@@ -21,6 +21,9 @@
   --text: var(--najimu-text);
   --muted: var(--najimu-text-muted);
   --surface: var(--najimu-surface);
+
+  /* Darker purple under the pointer, not a grayer one */
+  --najimu-accent-hover-tint: var(--najimu-text);
 }
 
 .app h1,
@@ -135,6 +138,10 @@
 
 .bar__name {
   font-size: 18px;
+}
+
+.bar__link {
+  --najimu-text: #fff;
 }
 
 .bar__link[aria-current="page"] {
@@ -365,10 +372,12 @@
   stroke-linejoin: round;
 }
 
+/* The border keeps the card a card on a white page too */
 .project {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  border-color: var(--najimu-border);
 }
 
 .project:only-child {
@@ -445,6 +454,7 @@
   box-sizing: border-box;
   width: min(470px, 85vw);
   padding: 24px;
+  border-color: var(--najimu-border);
 }
 
 /* One task */

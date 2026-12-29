@@ -1,5 +1,5 @@
-import { cx, h, toggleClass, empty } from '#ui';
-import b from '#ui/styles/button';
+import { cx, empty, h, iconButton, tableSection, toggleClass } from '#ui';
+import tableStyles from '#ui/styles/table';
 
 /** The controls table (the Controls panel, `<Controls>` on docs pages): one row per arg, grouped by `table.category`. */
 import {
@@ -55,10 +55,15 @@ function typeSummary(at: ArgType): string {
 }
 
 function resetButton(title: string, onClick: () => void): HTMLElement {
-  const button = h('button', { class: b['icon-btn'], title, ...uiLang() }, icon('reset'));
-  button.addEventListener('click', () => {
-    button.focus(); // Safari leaves the focus in the input, which would then keep its old value
-    onClick();
+  const button = iconButton({
+    icon: icon('reset'),
+    label: title,
+    size: 's',
+    ...uiLang(),
+    onClick: () => {
+      button.focus(); // Safari leaves the focus in the input, which would then keep its old value
+      onClick();
+    },
   });
   return button;
 }
@@ -206,7 +211,7 @@ export function renderControls(p: ControlsProps): HTMLElement {
   const table = h(
     'table',
     {
-      class: cx(s['controls'], expanded && s['is-expanded']),
+      class: cx(tableStyles.table, s['controls'], expanded && s['is-expanded']),
       'data-rows': rowKeys(rows),
     },
     h('thead', null, head),
@@ -214,13 +219,11 @@ export function renderControls(p: ControlsProps): HTMLElement {
   groupByCategory(sortArgTypes(rows, sort)).forEach((items, cat) => {
     const body = h('tbody');
     if (cat !== '')
-      body.append(
-        h('tr', { class: s['category'] }, h('td', { colspan: expanded ? '5' : '3' }, cat)),
-      );
+      body.append(tableSection({ columns: expanded ? 5 : 3, class: s['category'] }, cat));
     groupBySubcategory(items).forEach((rowsOfSub, sub) => {
       if (sub !== '')
         body.append(
-          h('tr', { class: s['subcategory'] }, h('td', { colspan: expanded ? '5' : '3' }, sub)),
+          tableSection({ columns: expanded ? 5 : 3, nested: true, class: s['category'] }, sub),
         );
       rowsOfSub.forEach(([key, at]) => {
         body.append(row(p, key, withPresetColors(at, presetColors), expanded));

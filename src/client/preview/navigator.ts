@@ -2,6 +2,8 @@
  * The story list of `iframe.html?navigator=true`: what `--preview-only` opens in place of the
  * manager UI, as in Storybook. Plain links, so every story is a fresh page load.
  */
+import { disclosure } from '#ui';
+
 import type { IndexEntry } from '../../types';
 import { addFonts } from '../fonts';
 
@@ -37,14 +39,9 @@ function listOf(nodes: (Branch | IndexEntry)[], current: string): HTMLUListEleme
   nodes.forEach((node) => {
     const item = document.createElement('li');
     if (isBranch(node)) {
-      const details = document.createElement('details');
-      details.open = node.active;
-      const summary = document.createElement('summary');
-      summary.textContent = node.title;
       const children = listOf(node.children, current);
       children.setAttribute('aria-label', node.title);
-      details.append(summary, children);
-      item.append(details);
+      item.append(disclosure({ title: node.title, open: node.active }, children));
     } else {
       const link = document.createElement('a');
       link.href = pageOf(node);

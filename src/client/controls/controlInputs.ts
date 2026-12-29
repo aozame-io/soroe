@@ -1,7 +1,6 @@
 import {
   choice,
   choices,
-  cx,
   h,
   muted,
   selectField,
@@ -17,19 +16,13 @@ import { unknown } from '#vendor/valibot.js';
 import { readJson } from '../../model/read';
 import type { ArgType, ControlConfig } from '../../types';
 import { t, uiLang } from '../i18n';
+import { colorInput } from './colorInput';
 import { functionInput, type FunctionInput } from './functionInput';
 import { objectTree } from './objectTree';
-import { dateInput, fileInput, type Input, type Set } from './pickers';
+import { dateInput, fileInput, text, type Input, type Set } from './pickers';
 import { unsetButton } from './unset';
 
 import s from './controls.module.css';
-
-const HEX = /^#[0-9a-f]{6}$/iu;
-
-function text(value: unknown): string {
-  if (value === undefined || value === null) return '';
-  return typeof value === 'string' ? value : JSON.stringify(value);
-}
 
 function label(config: ControlConfig, option: unknown): string {
   const key = String(option);
@@ -73,39 +66,6 @@ function numberInput({ id, name, value, config, set }: Input): HTMLElement {
     },
   });
   return h('div', { class: s['row'] }, input, out);
-}
-
-function colorInput({ id, name, value, config, set }: Input): HTMLElement {
-  const hex = typeof value === 'string' && HEX.test(value) ? value : '#000000';
-  const field = textField({
-    id,
-    'aria-label': name,
-    value: text(value),
-    placeholder: '#rrggbb',
-    onChange: (e) => set(valueOf(e)),
-  });
-  const picker = h('input', {
-    type: 'color',
-    'aria-label': t('Color picker for {name}', { name }),
-    ...uiLang(),
-    value: hex,
-    onInput: (e) => {
-      field.value = valueOf(e);
-      set(field.value);
-    },
-  });
-  const swatches = (config.presetColors ?? []).map((pc) => {
-    const { color, title } = typeof pc === 'string' ? { color: pc, title: pc } : pc;
-    return h('button', {
-      type: 'button',
-      class: s['swatch'],
-      style: `background:${color}`,
-      title: title ?? color,
-      'aria-label': title ?? color,
-      onClick: () => set(color),
-    });
-  });
-  return h('div', { class: cx(s['row'], s['color']) }, picker, field, ...swatches);
 }
 
 function selectInput({ id, name, value, config, options, set }: Input): HTMLElement {

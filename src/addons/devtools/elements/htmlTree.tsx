@@ -137,7 +137,7 @@ export function HtmlEditor({
         }}
       />
       <div class={s['actions']}>
-        <Button tone="primary" onClick={() => save(text)}>
+        <Button emphasis="strong" onClick={() => save(text)}>
           {t('Apply')}
         </Button>
         <Button onClick={cancel}>{t('Cancel')}</Button>

@@ -1,45 +1,11 @@
-/* The controls table: the Controls panel, and <Controls> on docs pages */
-.controls {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.controls th {
+/* The controls table (Najimu's table): the Controls panel, and <Controls> on docs pages */
+.controls thead th {
   position: sticky;
   top: 0;
   z-index: var(--soroe-layer-raised);
-  padding: var(--soroe-space-m) var(--soroe-space-l);
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
-  color: var(--soroe-text-muted);
-  text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 
   /* `--docs-ground`: of a light docs page (../preview/styles.css) */
   background: var(--docs-ground, var(--soroe-surface));
-  border-bottom: 1px solid var(--soroe-border);
-}
-
-.controls td {
-  padding: var(--soroe-space-m) var(--soroe-space-l);
-  vertical-align: middle;
-  border-bottom: 1px solid var(--soroe-border);
-}
-
-.controls .category td {
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
-  color: var(--soroe-text-muted);
-  text-transform: uppercase;
-  background: var(--soroe-surface-hover);
-}
-
-/* The second level, under a category */
-.controls .subcategory td {
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
-  color: var(--soroe-text-muted);
 }
 
 .controls .col-name {
@@ -137,14 +103,6 @@ tbody tr:not(.is-changed) .col-reset button {
   font-family: var(--soroe-font-mono);
 }
 
-.swatch {
-  width: 20px;
-  height: 20px;
-  cursor: pointer;
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
-}
-
 /* The panel at the side, or in a narrow window, and a narrow docs page: a column takes the width it is
    given, however long the names in it are, and nothing scrolls sideways. */
 @container (width <= 640px) {
@@ -153,7 +111,7 @@ tbody tr:not(.is-changed) .col-reset button {
     & thead,
     & tbody,
     & .category,
-    & .category td {
+    & .category th {
       display: block;
     }
 

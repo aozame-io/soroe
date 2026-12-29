@@ -20,7 +20,14 @@ const SELECTORS: Record<Theme, string[]> = {
     ':where(:root:not([data-soroe-light="white"])):not([data-soroe-theme])',
   ],
   white: [':root'],
-  dark: [':root', '[data-soroe-theme]', OFF_WHITE, '[data-soroe-theme=dark]'],
+  // 引用符の付くほうは palette.css（書いたまま足す）、付かないほうは Najimu（縮めてある）
+  dark: [
+    ':root',
+    '[data-soroe-theme]',
+    OFF_WHITE,
+    '[data-soroe-theme=dark]',
+    '[data-soroe-theme="dark"]',
+  ],
 };
 
 const css = await Bun.file(join(import.meta.dir, '../../vendor/ui/tokens.css')).text();

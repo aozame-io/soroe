@@ -1,5 +1,5 @@
 /*
- * Soroe の画面の大きさ。Najimu のトークンのうち、文字・アイコン・ボタンと入力欄の高さだけを大きくする。
+ * Soroe の画面の大きさ。Najimu のトークンのうち、文字・アイコン・ボタンと入力欄の高さと、角の丸みだけを替える。
  * scripts/vendor/najimu.ts が vendor/ui/tokens.css の終わりに足す。
  *
  * 本文 16px・補足 14px。アイコンは文字と一緒に 2px、高さは 4px 大きい。src/client/themeSizes.ts（テーマの `fontSize` など）に
@@ -18,6 +18,9 @@
   --soroe-control-m: 32px;
   --soroe-control-l: 36px;
   --soroe-control-xl: 44px;
+  --soroe-radius-s: 4px;
+  --soroe-radius-m: 6px;
+  --soroe-radius-input: 4px;
 }
 
 /* 指で触る画面の高さは、Najimu の値がもう足りている。上の :root がうしろにあって勝つので、書き直す */

@@ -31,7 +31,7 @@ export function ReviewBar(props: ReviewBarProps) {
   const comparing = props.comparing === true;
   return (
     <div class={s['review-bar-box']}>
-      <Button quiet className={s['review-back']} onClick={onBack}>
+      <Button emphasis="quiet" className={s['review-back']} onClick={onBack}>
         <Icon name={ChevronLeftIcon} size="l" />
         {t(comparing ? 'See all changes' : 'Back to review')}
       </Button>

@@ -159,9 +159,15 @@ At most five results are shown.
 - `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`: the children go below the checkboxes.
 
 `@soroe/soroe/ui` has the parts for the inside of a panel or a page, the same ones that Soroe's own screens use. They follow
-the catalog's theme and work in the preview too (_added after 0.1.0-beta.2_): `button`, `tool`, `textField`, `textArea`, `selectField`,
-`switchField`, `choice` and `choices` (checkboxes and radio buttons), `setInvalid`, `badge`, `icon` with `drawing`, `panelHeader`,
-`empty`, `muted` and `errorBox`. Each returns an element, so it goes into `h` like any other child:
+the catalog's theme and work in the preview too (_added after 0.1.0-beta.2_):
+
+- Buttons and links: `button`, `buttonLink`, `iconButton`, `tool`, `toolLink`
+- Fields: `textField`, `textArea`, `selectField`, `fileField`, `switchField`, `choice` and `choices` (checkboxes and radio buttons),
+  `setInvalid`
+- Tabs: `tabList`, `tab`, `selectTab`
+- Text and data: `table`, `tableSection`, `disclosure`, `badge`, `kbd`, `muted`, `empty`, `errorBox`, `panelHeader`, `icon` with `drawing`
+
+`button` takes `emphasis` (`strong` or `quiet`), `tone: 'danger'` and `size` (`s` or `l`). Each part returns an element, so it goes into `h` like any other child:
 
 ```ts nocheck
 import { button, textField } from '@soroe/soroe/ui';

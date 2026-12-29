@@ -190,7 +190,3 @@
 .list {
   margin-top: var(--soroe-space-l);
 }
-
-.list summary {
-  cursor: pointer;
-}

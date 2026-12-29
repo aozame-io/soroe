@@ -1,5 +1,5 @@
 /** DOM building blocks for the auto-generated docs page. */
-import { button as drawButton } from '#ui';
+import { button as drawButton, table, tableSection } from '#ui';
 
 import { groupByCategory, groupBySubcategory, includeConditionalArg } from '../../csf/argTypes';
 import type { ArgType, Args } from '../../types';
@@ -67,21 +67,19 @@ export function argsTable(
   );
   const bodies = [...groupByCategory(rows)].map(([category, items]) => {
     const body = h('tbody');
-    if (category !== '')
-      body.append(h('tr', { class: a['args-category'] }, h('td', { colspan: '3' }, category)));
+    if (category !== '') body.append(tableSection({ columns: 3 }, category));
     groupBySubcategory(items).forEach((rowsOfSub, sub) => {
-      if (sub !== '')
-        body.append(h('tr', { class: a['args-subcategory'] }, h('td', { colspan: '3' }, sub)));
+      if (sub !== '') body.append(tableSection({ columns: 3, nested: true }, sub));
       rowsOfSub.forEach(([key, at]) => {
         body.append(argRow(key, at, lang));
       });
     });
     return body;
   });
-  return h(
-    'div',
-    { class: a['args-wrap'] },
-    h('table', { class: a['args-table'] }, h('thead', {}, head), ...bodies),
+  return table(
+    { label: t('Arguments'), narrow: 'stack', class: a['args-table'] },
+    h('thead', {}, head),
+    ...bodies,
   );
 }
 
@@ -91,8 +89,8 @@ function argRow(key: string, at: ArgType, lang: unknown): HTMLElement {
     'tr',
     {},
     h(
-      'td',
-      {},
+      'th',
+      { scope: 'row' },
       h('code', {}, at.name ?? key),
       isRequired(at) ? h('span', { class: a['args-required'] }, '*') : null,
     ),
@@ -126,7 +124,7 @@ export function markdownish(text: string): HTMLElement {
 
 /** A "Copy" button for code (Storybook's source blocks have one). */
 export function copyButton(code: string, label = t('Copy')): HTMLButtonElement {
-  const button = drawButton({ quiet: true, class: s['docs-copy'], ...uiLang() }, label);
+  const button = drawButton({ emphasis: 'quiet', class: s['docs-copy'], ...uiLang() }, label);
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(code);
@@ -149,7 +147,7 @@ export function actionBar(actions: readonly CanvasAction[] | undefined): HTMLEle
   if (actions === undefined || actions.length === 0) return null;
   const bar = h('div', { class: s['docs-actions'] });
   actions.forEach((action) => {
-    bar.append(drawButton({ quiet: true, onClick: () => action.onClick() }, action.title));
+    bar.append(drawButton({ emphasis: 'quiet', onClick: () => action.onClick() }, action.title));
   });
   return bar;
 }

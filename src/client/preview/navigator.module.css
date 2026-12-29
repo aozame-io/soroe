@@ -26,13 +26,8 @@
   list-style: none;
 }
 
-.navigator ul ul {
-  padding-inline-start: var(--soroe-space-xl);
-}
-
-.navigator summary {
-  padding-block: var(--soroe-space-xs);
-  cursor: pointer;
+.navigator details > div {
+  padding-block-start: 0;
 }
 
 .navigator a {

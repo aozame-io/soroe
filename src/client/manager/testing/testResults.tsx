@@ -94,7 +94,7 @@ export function Results({ app, tests, typeId, panel, name, scope }: ResultsProps
   const first = by.error[0] ?? by.warning[0] ?? by.success[0];
   return (
     <Button
-      quiet
+      emphasis="quiet"
       className={css['test-result']}
       data-key={name}
       title={label}
@@ -149,7 +149,7 @@ export function CoverageResult({ tests }: { tests: TestWidgetState }) {
   const label = t('Open coverage report ({n}% coverage)', { n: coverage.percentage });
   return (
     <ButtonLink
-      quiet
+      emphasis="quiet"
       className={css['test-result']}
       data-key="coverage-report"
       href="/coverage/index.html"

@@ -15,7 +15,7 @@ const ARG_TYPES = {
   beta: { name: 'beta' },
 };
 const names = (el: Element): string[] =>
-  [...el.querySelectorAll('tbody tr td:first-child code')].map((c) => c.textContent);
+  [...el.querySelectorAll('tbody tr th:first-child code')].map((c) => c.textContent);
 
 type Table = {
   argTypes: ArgTypes;

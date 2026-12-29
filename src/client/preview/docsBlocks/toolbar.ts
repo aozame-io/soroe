@@ -2,9 +2,8 @@
  * Storybook's `<Canvas withToolbar>` (`parameters.docs.canvas.withToolbar`): buttons over a story of
  * a docs page that zoom it and render it anew, and a link that opens it alone in a new tab.
  */
-import { drawing, icon, tool } from '#ui';
+import { drawing, icon, tool, toolLink } from '#ui';
 import { external, reload, reset, zoomIn, zoomOut } from '#ui/drawings';
-import toolbar from '#ui/styles/toolbar';
 
 import { t, uiLang } from '../../i18n';
 import { h } from '../docsParts';
@@ -34,17 +33,14 @@ export function canvasToolbar(mount: HTMLElement, storyId: string): HTMLElement 
     if (scale === 1) mount.style.removeProperty('zoom');
     else mount.style.setProperty('zoom', String(scale));
   };
-  const label = t('Open canvas in new tab');
-  const open = h('a', {
+  const open = toolLink({
+    icon: drawing(external),
+    label: t('Open canvas in new tab'),
     href: `iframe.html?viewMode=story&id=${encodeURIComponent(storyId)}`,
     target: '_blank',
     rel: 'noopener noreferrer',
-    title: label,
-    'aria-label': label,
-    class: toolbar.tool,
     ...uiLang(),
   });
-  open.append(icon(drawing(external)));
   return h(
     'div',
     { class: css['docs-toolbar'], role: 'toolbar', 'aria-label': t('Story tools'), ...uiLang() },

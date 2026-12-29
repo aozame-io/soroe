@@ -46,7 +46,7 @@ const KINDS = [
 function RunAll({ running }: { running: boolean }) {
   return (
     <Button
-      quiet
+      emphasis="quiet"
       className={s['test-run']}
       data-key="run-all"
       title={t(running ? 'Running tests…' : 'Start all tests')}
@@ -67,7 +67,7 @@ function Filter({ app, kind, count }: { app: App; kind: Kind; count: number }) {
   const active = state.testFilters.has(value);
   return (
     <ToggleButton
-      quiet
+      emphasis="quiet"
       id={`${name}-found-filter`}
       data-key={name}
       className={cx(s['test-count'], s[`is-${filter}`])}

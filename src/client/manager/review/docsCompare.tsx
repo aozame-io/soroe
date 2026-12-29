@@ -2,7 +2,7 @@
 /** @jsxImportSource #preact */
 /** Comparing docs pages: the bar and the changed lines over the canvas, and the rows in the list of changes. */
 import { type ComponentChildren, useState } from '#preact';
-import { Button, SegmentedControl, VisuallyHidden } from '#ui/jsx';
+import { Button, Disclosure, SegmentedControl, VisuallyHidden } from '#ui/jsx';
 
 import type { ChangedDoc } from '../../../options/reviews';
 import type { StoryIndex } from '../../../types';
@@ -82,28 +82,38 @@ function Row({ change, index, onOpen }: RowProps) {
   const [open, setOpen] = useState(false);
   const entry = change.status === 'deleted' ? undefined : index.entries[change.id];
   const mark = { new: t('New'), modified: undefined, deleted: t('Deleted') }[change.status];
+  const title = (
+    <span class={s['summary']}>
+      <span class={s['title']}>
+        <strong>{entry?.title ?? change.file.split('/').at(-1)}</strong>
+        {mark === undefined ? null : <span class={s['mark']}>{mark}</span>}
+        <code>{change.file}</code>
+      </span>
+      <Counts patch={change.patch} />
+    </span>
+  );
   return (
-    <details class={s['row']} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>
-        <span class={s['title']}>
-          <strong>{entry?.title ?? change.file.split('/').at(-1)}</strong>
-          {mark === undefined ? null : <span class={s['mark']}>{mark}</span>}
-          <code>{change.file}</code>
-        </span>
-        <Counts patch={change.patch} />
-      </summary>
-      {open
-        ? drawDocsDiff({
-            patch: change.patch,
-            actions:
-              onOpen === undefined ? undefined : (
-                <Button size="s" onClick={onOpen}>
-                  {t('Open the page')}
-                </Button>
-              ),
-          })
-        : null}
-    </details>
+    // `toggle` does not bubble; the box around it still sees it on its way down
+    <div
+      class={s['row']}
+      onToggleCapture={(e) => {
+        if (e.target instanceof HTMLDetailsElement) setOpen(e.target.open);
+      }}
+    >
+      <Disclosure title={title}>
+        {open
+          ? drawDocsDiff({
+              patch: change.patch,
+              actions:
+                onOpen === undefined ? undefined : (
+                  <Button size="s" onClick={onOpen}>
+                    {t('Open the page')}
+                  </Button>
+                ),
+            })
+          : null}
+      </Disclosure>
+    </div>
   );
 }
 

@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from '#preact';
 import { cx } from '#ui';
 import { CloseIcon, TrashIcon } from '#ui/icons';
-import { Dialog, Empty, IconButton, SearchField } from '#ui/jsx';
+import { Dialog, Empty, IconButton, Kbd, SearchField } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import { isSlim, watchSlim } from '../narrow';
@@ -173,7 +173,7 @@ export function SearchWindow({ start, onMove, onOpen, close }: SearchWindowProps
                 : t(n === 1 ? '{n} result' : '{n} results', { n })}
           </span>
           <span class={s['keys']} aria-hidden="true">
-            <kbd>↑</kbd> <kbd>↓</kbd> {t('to choose')} <kbd>↵</kbd> {t('to open')} <kbd>esc</kbd>{' '}
+            <Kbd>↑</Kbd> <Kbd>↓</Kbd> {t('to choose')} <Kbd>↵</Kbd> {t('to open')} <Kbd>esc</Kbd>{' '}
             {t('to close')}
           </span>
           {query.trim() === '' && n > 1 ? (

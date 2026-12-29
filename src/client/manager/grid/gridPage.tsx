@@ -96,7 +96,7 @@ function Section({ section, view, open, onFold, onOpen }: SectionProps) {
       {open === undefined ? null : (
         <h2>
           <Button
-            quiet
+            emphasis="quiet"
             aria-expanded={open ? 'true' : 'false'}
             onClick={() => onFold([title], open)}
           >

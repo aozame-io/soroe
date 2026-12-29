@@ -17,10 +17,10 @@ export type ButtonProps = {
 
 /** What each variant is in Najimu's words */
 const LOOKS = {
-  primary: { tone: 'primary' },
+  primary: { emphasis: 'strong' },
   secondary: {},
-  ghost: { quiet: true },
-  danger: { tone: 'danger' },
+  ghost: { emphasis: 'quiet' },
+  danger: { tone: 'danger', emphasis: 'strong' },
 } as const;
 const SIZES = { small: 's', medium: 'm', large: 'l' } as const;
 
