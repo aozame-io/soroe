@@ -408,11 +408,6 @@ body.dark #docs-root {
   padding-inline-start: 0;
 }
 
-/* The Density menu (.soroe/preview.tsx) */
-[data-density="compact"] :is(.tasks th, .tasks td) {
-  padding-block: 2px;
-}
-
 /* On a phone the status matters more than the day */
 @media (width < 480px) {
   .tasks tr > :nth-child(3) {
