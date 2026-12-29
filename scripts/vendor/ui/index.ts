@@ -7,6 +7,7 @@ export {
   button,
   checkedOf,
   cx,
+  deviceOf,
   drawing,
   empty,
   errorBox,
