@@ -24,6 +24,16 @@ npm view @soroe/soroe dist-tags
 新增：
 
 - 可以在控件面板中为 `onClick` 等[函数编写 JavaScript](./essentials/controls.md#writing-javascript-for-a-function)，并立即运行。代码有语法颜色，按 Tab 插入两个空格，并有按钮可以恢复原样。写下的代码不会放进链接
+- devtools 插件的[检查](./addons/bundled/devtools.md#change-styles-and-html)会在右侧打开面板，显示故事的 HTML 和元素的 CSS。两者都可以当场修改，也可以添加 CSS 属性，故事会立即随之变化。通过工具栏中的**编辑中**可以查看更改前后的内容，**清除**会撤销所有更改。不会改动你的文件
+- [显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)新增列表视图：每行一个组件，显示名称和分组。列表不渲染组件，因此在大型目录中也很轻快
+
+变更：
+
+- [搜索](./get-started/browse-stories.md#search-in-docs-and-descriptions)现在在单独的窗口中打开，按 `⌘ K` / `Ctrl K` 或点击侧边栏顶部的按钮即可。所有结果都在一个列表中，无需点击**显示更多**，旁边是所选结果的预览。侧边栏中的输入框现在只用于筛选组件
+- [`soroe build --review`](./sharing/compare.md#the-stories-that-changed) 中更改的故事不再有单独的页面，改为显示在[显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)上：可以用**仅更改的**筛选，每个组件都带有新增、已修改或相关的标记。指向 `?path=/review/` 的链接会打开筛选后的该页面
+- 如果当前故事没有更改，点击**比较模式**会打开第一个更改的故事。以前打开的是列表
+- [比画布大的视口](./essentials/viewport.md#fit-into-the-canvas)会缩小显示，无需滚动即可看到全部，没有设备边框时也一样。缩放按钮从该比例继续调整
+- 工具栏以百分比显示缩放比例。大于 100% 时放大按钮会着色，小于 100% 时缩小按钮会着色
 
 修复：
 
@@ -40,6 +50,10 @@ npm view @soroe/soroe dist-tags
   例如在模块元数据中使用 `RouterModule.forRoot()` 的故事
 - Angular：路由器显示首个页面之后，`play` 才会开始
 - 使用 zone.js 的 Angular 项目：组件在 `await` 之后更改的值现在会显示在画面上。以前画面保持不变
+- 侧边栏中，更改的故事的标记以前会与展开测试的箭头重叠
+- 侧边栏较窄时，目录的图标以前会被名称挤小。现在图标保持大小，名称会隐藏
+- [审查](./ai/tools.md#reviewing-a-change)中的小预览以前不会使用目录中所选的语言和主题
+- 在较窄的窗口中，审查中故事底部的栏以前会截断故事名称
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -479,4 +493,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 622c6a40ddc4 -->
+<!-- translated from: 9931657891af -->

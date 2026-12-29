@@ -4,10 +4,20 @@ import { withThemeByDataAttribute } from '@soroe/soroe/addons/themes';
 import { DEVICE_VIEWPORTS } from '@soroe/soroe/viewport';
 
 import '../src/showcase.css';
+import { docsTexts } from './docsTexts';
 import i18n from './i18next';
+
+type DocsWords = { kind: string; id: string; text: string };
 
 // The session is a spy in the catalog: stories choose who is signed in.
 sb.mock(import('../src/lib/session'));
+
+/** Docs pages in the language of the Locale menu. Titles and names of stories stay as in the code. */
+function translate({ kind, id, text }: DocsWords, { globals }: { globals: { locale?: string } }) {
+  if (kind === 'title' || kind === 'name') return undefined;
+  const byId = kind === 'component' || kind === 'story';
+  return docsTexts[globals.locale ?? '']?.[byId ? id : text];
+}
 
 const preview = definePreview({
   tags: ['autodocs'],
@@ -25,7 +35,7 @@ const preview = definePreview({
     // Panels that only some stories need
     reactRouter: { disable: true },
     controls: { presetColors: ['#5b5bd6', '#1f7a4d', '#b8420f', '#23262f'] },
-    docs: { toc: { headingSelector: 'h2, h3', title: 'On this page' } },
+    docs: { toc: { headingSelector: 'h2, h3', title: 'On this page' }, translate },
     backgrounds: {
       options: {
         paper: { name: 'Paper', value: '#faf6ef' },
