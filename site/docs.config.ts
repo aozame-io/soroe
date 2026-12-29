@@ -24,11 +24,18 @@ const LANGUAGES: Record<string, Words> = { en: ENGLISH, ...LOCALES };
 const each = (of: (words: Words, code: string) => string): Record<string, string> =>
   Object.fromEntries(Object.entries(LANGUAGES).map(([code, words]) => [code, of(words, code)]));
 
+/**
+ * Soroe のテーマから、部品の高さだけを外したもの。カタログの画面に合わせた 32px は、指で触るガイドには小さい。
+ * 外すと Najimu の高さ（マウスで 36px、指で 44px）になる
+ */
+const { controlHeight: _catalogHeight, ...guideTokens } = soroeTokens;
+
 export default defineDocs({
   name: 'Soroe',
   url: SITE,
   repository: REPO,
   package: '@soroe/soroe',
+  install: 'bun add -d {package}@{tag}',
   languages: Object.fromEntries(
     Object.entries(LANGUAGES).map(([code, { label, lang, description, channel, outdated }]) => [
       code,
@@ -62,9 +69,10 @@ export default defineDocs({
   // 例のカタログは、絶対 URL で書いてある。手元の preview でもそのまま開けるように、同じサイトの中へ
   resolveLink: (_, href) =>
     href.startsWith(`${SITE}${DEMO_DIR}/`) ? `/${href.slice(SITE.length)}` : undefined,
-  theme: soroeTokens,
+  theme: guideTokens,
   logo: LOGO_MARK,
   icon: LOGO_ICON,
+  image: SHARE_IMAGE,
   nav: [
     { text: each(({ nav }) => nav.docs), link: 'get-started/index.md' },
     { text: each(({ nav }) => nav.api), link: 'api/index.md' },
@@ -80,7 +88,6 @@ export default defineDocs({
   head: ({ base }) => [
     // 日本語の書体。guide/build.ts がビルドの最後に作る（guide:dev には無く、端末のフォントになる）
     `<link rel="stylesheet" href="${base}${FONT_CSS}">`,
-    `<meta property="og:image" content="${SHARE_IMAGE}">`,
   ],
   pages: { index: './site/guide/Home.tsx' },
   blocks: { CatalogGallery: './site/guide/Gallery.tsx' },
