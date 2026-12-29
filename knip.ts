@@ -125,8 +125,6 @@ export default {
         'vue-router',
         'axe-core',
         /^@fontsource-variable\//u,
-        // トークンと書体。scripts/vendor/najimu.ts が node_modules のファイルをパスで読む
-        '@najimu/theme',
       ],
       // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する。
       // #app/*・#build/* と vue-router は、利用者のプロジェクトの Nuxt が持つ（型は types/nuxt.d.ts）
