@@ -1,10 +1,11 @@
+import { Empty, Link, Table } from '@najimu/ui/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { hours as inHours } from '../lib/projects';
 import type { Task } from '../lib/tasks';
 import { Button } from './Button';
-import { OpenLink } from './OpenLink';
+import { opens } from './opens';
 import { StatusBadge } from './StatusBadge';
 
 export type TasksTableProps = {
@@ -19,7 +20,7 @@ export type TasksTableProps = {
 export function TasksTable({ tasks, pageSize = 5, onOpenTask }: TasksTableProps) {
   const { t, i18n } = useTranslation();
   const [page, setPage] = useState(0);
-  if (tasks.length === 0) return <p className="empty">{t('noTasks')}</p>;
+  if (tasks.length === 0) return <Empty>{t('noTasks')}</Empty>;
   const day = new Intl.DateTimeFormat(i18n.language, {
     month: 'short',
     day: 'numeric',
@@ -29,7 +30,7 @@ export function TasksTable({ tasks, pageSize = 5, onOpenTask }: TasksTableProps)
   const end = Math.min(start + pageSize, tasks.length);
   return (
     <div className="tasks">
-      <table>
+      <Table label={t('tasks')}>
         <thead>
           <tr>
             <th>{t('task')}</th>
@@ -42,20 +43,19 @@ export function TasksTable({ tasks, pageSize = 5, onOpenTask }: TasksTableProps)
         <tbody>
           {tasks.slice(start, end).map(({ id, title, assignee, date, hours, status }) => (
             <tr key={id}>
-              <td>
+              <th scope="row">
                 {onOpenTask === undefined ? (
                   t(title)
                 ) : (
-                  <OpenLink
-                    className="tasks__link"
-                    onOpen={() => {
+                  <Link
+                    {...opens(() => {
                       onOpenTask(id);
-                    }}
+                    })}
                   >
                     {t(title)}
-                  </OpenLink>
+                  </Link>
                 )}
-              </td>
+              </th>
               <td>{assignee}</td>
               <td>{day.format(new Date(date))}</td>
               <td className="number">{inHours(hours, i18n.language)}</td>
@@ -65,7 +65,7 @@ export function TasksTable({ tasks, pageSize = 5, onOpenTask }: TasksTableProps)
             </tr>
           ))}
         </tbody>
-      </table>
+      </Table>
       <div className="tasks__pages">
         <span role="status">{t('range', { start: start + 1, end, total: tasks.length })}</span>
         <Button

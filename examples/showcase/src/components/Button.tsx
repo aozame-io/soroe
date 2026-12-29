@@ -1,3 +1,4 @@
+import { Button as UiButton } from '@najimu/ui/react';
 import type { ReactNode } from 'react';
 
 export type ButtonProps = {
@@ -14,6 +15,15 @@ export type ButtonProps = {
   onClick?: () => void;
 };
 
+/** What each variant is in Najimu's words */
+const LOOKS = {
+  primary: { tone: 'primary' },
+  secondary: {},
+  ghost: { quiet: true },
+  danger: { tone: 'danger' },
+} as const;
+const SIZES = { small: 's', medium: 'm', large: 'l' } as const;
+
 export function Button({
   label,
   variant = 'secondary',
@@ -24,18 +34,17 @@ export function Button({
   onClick,
 }: ButtonProps) {
   return (
-    <button
+    <UiButton
       type="button"
-      className={`button button--${variant} button--${size}`}
+      className="button"
+      {...LOOKS[variant]}
+      size={SIZES[size]}
+      busy={loading}
       disabled={disabled}
-      aria-disabled={loading || undefined}
-      aria-busy={loading || undefined}
-      onClick={() => {
-        if (!loading) onClick?.();
-      }}
+      onClick={() => onClick?.()}
     >
-      {loading ? <span className="button__spinner" /> : icon}
+      {icon}
       {label}
-    </button>
+    </UiButton>
   );
 }

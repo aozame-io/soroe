@@ -15,11 +15,11 @@ import { dropRefs } from './screenshots/dropRefs';
 const CHANGES = [
   {
     file: 'src/components/StatCard.tsx',
-    now: `      <p className="stat__label">{label}</p>
-      <p className="stat__value">{value}</p>
+    now: `        label={<span className="stat__label">{label}</span>}
+        value={<span className="stat__value">{value}</span>}
 `,
-    before: `      <p className="stat__value">{value}</p>
-      <p className="stat__label">{label}</p>
+    before: `        label={<span className="stat__value">{value}</span>}
+        value={<span className="stat__label">{label}</span>}
 `,
   },
   // 自動で作るドキュメントのページの、説明と props の変わった行に出る

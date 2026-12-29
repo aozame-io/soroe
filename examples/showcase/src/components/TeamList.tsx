@@ -1,8 +1,8 @@
+import { Avatar, List } from '@najimu/ui/react';
 import { useTranslation } from 'react-i18next';
 
 import type { Member } from '../lib/tasks';
-import { Initials } from './Initials';
-import { OpenLink } from './OpenLink';
+import { opens } from './opens';
 
 export type TeamListProps = {
   members: Member[];
@@ -13,18 +13,16 @@ export type TeamListProps = {
 export function TeamList({ members, onOpen }: TeamListProps) {
   const { t } = useTranslation();
   return (
-    <ul className="team">
-      {members.map(({ name, role }) => (
-        <li key={name}>
-          <OpenLink className="team__link" onOpen={() => onOpen?.(name)}>
-            <Initials name={name} />
-            <span>
-              <strong className="team__name">{name}</strong>
-              <small>{t(role)}</small>
-            </span>
-          </OpenLink>
-        </li>
-      ))}
-    </ul>
+    <List label={t('team')} items={members.map((member) => ({ id: member.name, ...member }))}>
+      {({ name, role }) => (
+        <a className="team__link" {...opens(() => onOpen?.(name))}>
+          <Avatar name={name} isNamed square />
+          <span>
+            <strong className="team__name">{name}</strong>
+            <small>{t(role)}</small>
+          </span>
+        </a>
+      )}
+    </List>
   );
 }

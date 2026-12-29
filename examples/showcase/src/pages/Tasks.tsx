@@ -1,3 +1,4 @@
+import { Button } from '@najimu/ui/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -23,17 +24,17 @@ export function Tasks({ tasks, onOpen, onOpenTask }: TasksProps) {
           <h1>{t('tasks')}</h1>
           <div className="filter" role="group" aria-label={t('status')}>
             {(['all', ...STATUSES] as const).map((value) => (
-              <button
+              <Button
                 key={value}
-                type="button"
-                className="button button--small"
+                size="s"
+                tone={status === value ? 'primary' : 'neutral'}
                 aria-pressed={status === value}
                 onClick={() => {
                   setStatus(value);
                 }}
               >
                 {t(value)}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { Card } from '@najimu/ui/react';
 import { useTranslation } from 'react-i18next';
 
 import { AppBar, type AppBarProps } from '../components/AppBar';
@@ -41,26 +42,22 @@ export function Dashboard({
       <main className="admin__main">
         <Figures days={days} {...figures} />
         <div className={showTeam ? 'admin__columns' : undefined}>
-          <section aria-label={t('recentTasks')}>
-            <h2>{t('recentTasks')}</h2>
+          <Card title={t('recentTasks')} level={2}>
             <TasksTable key={days} tasks={rows} onOpenTask={onOpenTask} />
-          </section>
+          </Card>
           {showTeam ? (
-            <section aria-label={t('team')}>
-              <h2>{t('team')}</h2>
+            <Card title={t('team')} level={2}>
               <TeamList members={team} onOpen={onOpenMember} />
-            </section>
+            </Card>
           ) : null}
         </div>
         <div className="admin__columns">
-          <section aria-label={t('progress')}>
-            <h2>{t('progress')}</h2>
+          <Card title={t('progress')} level={2}>
             <ProgressChart done={done} />
-          </section>
-          <section aria-label={t('workload')}>
-            <h2>{t('workload')}</h2>
+          </Card>
+          <Card title={t('workload')} level={2}>
             <Workload />
-          </section>
+          </Card>
         </div>
       </main>
     </div>

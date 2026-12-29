@@ -19,7 +19,7 @@ export function ProgressChart({
   done,
   weeks = 12,
   kind = 'bars',
-  color = 'var(--brand)',
+  color = 'var(--najimu-accent)',
   showAverage = true,
 }: ProgressChartProps) {
   const { t } = useTranslation();
@@ -36,7 +36,7 @@ export function ProgressChart({
         <strong>{t('onAverage', { average: Math.round(average) })}</strong>
       </figcaption>
       <svg
-        viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+        viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT + 10)}`}
         role="img"
         aria-label={t('doneOfWeeks', { weeks: shown.length })}
       >
@@ -49,8 +49,10 @@ export function ProgressChart({
               y={y(n)}
               width={step * 0.7}
               height={HEIGHT - y(n)}
-              rx="4"
+              rx="6"
               fill={color}
+              // The latest week stands out
+              opacity={i === shown.length - 1 ? 1 : 0.55}
             />
           ))
         ) : (
@@ -63,6 +65,7 @@ export function ProgressChart({
             strokeLinecap="round"
           />
         )}
+        <rect className="chart__shelf" y={HEIGHT + 4} width={WIDTH} height="6" rx="3" />
         {showAverage ? (
           <line
             x1="0"

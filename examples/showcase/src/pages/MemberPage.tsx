@@ -1,8 +1,8 @@
+import { Avatar, Card } from '@najimu/ui/react';
 import { useTranslation } from 'react-i18next';
 
 import { AppBar, type AppBarProps } from '../components/AppBar';
 import { Figures } from '../components/Figures';
-import { Initials } from '../components/Initials';
 import { TasksTable, type TasksTableProps } from '../components/TasksTable';
 import { period, type Member, type Task } from '../lib/tasks';
 
@@ -28,17 +28,16 @@ export function MemberPage({ member: { name, role }, tasks, onOpen, onOpenTask }
       <AppBar appName={t('app')} onOpen={onOpen} />
       <main className="admin__main">
         <div className="person">
-          <Initials name={name} />
+          <Avatar name={name} isNamed square size="l" />
           <div>
             <h1>{name}</h1>
             <p>{t(role)}</p>
           </div>
         </div>
         <Figures days={DAYS} {...figures} />
-        <section aria-label={t('recentTasks')}>
-          <h2>{t('recentTasks')}</h2>
+        <Card title={t('recentTasks')} level={2}>
           <TasksTable key={name} tasks={rows} pageSize={8} onOpenTask={onOpenTask} />
-        </section>
+        </Card>
       </main>
     </div>
   );
