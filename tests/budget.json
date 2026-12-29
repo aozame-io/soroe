@@ -16,9 +16,9 @@
       "packedKB": 19
     },
     "@soroe/soroe": {
-      "files": 1250,
+      "files": 1254,
       "unpackedKB": 6234,
-      "packedKB": 1685
+      "packedKB": 1690
     }
   },
   "build": {
