@@ -21,14 +21,9 @@ npm view @soroe/soroe dist-tags
 
 已在源代码中，但尚未发布到 npm。
 
-更改：
-
-- [`soroe build --review`](./sharing/compare.md#the-stories-that-changed) 找出的更改的故事不再有单独的页面，改为显示在[显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)上：用**仅更改的**筛选，每个组件都带有新增、已修改或相关的标记。指向 `?path=/review/` 的链接会打开筛选后的该页面
-- 如果当前故事没有更改，点击**比较模式**会打开第一个更改的故事。以前打开的是列表
-
 新增：
 
-- [显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)新增列表视图：每行一个组件，显示名称和分组。列表不渲染组件，因此在大型目录中也很轻快
+- 可以在控件面板中为 `onClick` 等[函数编写 JavaScript](./essentials/controls.md#writing-javascript-for-a-function)，并立即运行。代码有语法颜色，按 Tab 插入两个空格，并有按钮可以恢复原样。写下的代码不会放进链接
 
 修复：
 
@@ -483,4 +478,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 3c6151fdbb18 -->
+<!-- translated from: 46b412b820b5 -->

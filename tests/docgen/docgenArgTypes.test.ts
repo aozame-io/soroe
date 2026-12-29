@@ -219,7 +219,7 @@ describe('componentArgTypes and prepareStory', () => {
     expect(argTypes['label']?.control).toEqual({ type: 'text' });
     expect(argTypes['count']?.control).toEqual({ type: 'range' });
     expect(argTypes['items']?.control).toEqual({ type: 'object' });
-    expect(argTypes['onClick']?.control).toBe(false);
+    expect(argTypes['onClick']?.control).toEqual({ type: 'function' });
   });
 
   test('more than 5 enum values give a select', () => {

@@ -116,7 +116,7 @@ describe('inferControls', () => {
     expect(at['d']?.control).toEqual({ type: 'date' });
     expect(at['e']?.control).toEqual({ type: 'text' });
     expect(at['onClick']?.action).toBe('onClick');
-    expect(at['onClick']?.control).toBe(false);
+    expect(at['onClick']?.control).toEqual({ type: 'function' });
   });
 
   test('a declared type without a value: the type decides, and unknown types get the object control', () => {

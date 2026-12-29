@@ -4,16 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { hours as inHours } from '../lib/projects';
 import type { Task } from '../lib/tasks';
 import { Button } from './Button';
+import { OpenLink } from './OpenLink';
 import { StatusBadge } from './StatusBadge';
 
 export type TasksTableProps = {
   tasks: Task[];
   /** Tasks on one page */
   pageSize?: number;
+  /** Makes each title a link to the task */
+  onOpenTask?: ((id: Task['id']) => void) | undefined;
 };
 
 /** Tasks, newest first, a page at a time. */
-export function TasksTable({ tasks, pageSize = 5 }: TasksTableProps) {
+export function TasksTable({ tasks, pageSize = 5, onOpenTask }: TasksTableProps) {
   const { t, i18n } = useTranslation();
   const [page, setPage] = useState(0);
   if (tasks.length === 0) return <p className="empty">{t('noTasks')}</p>;
@@ -39,7 +42,20 @@ export function TasksTable({ tasks, pageSize = 5 }: TasksTableProps) {
         <tbody>
           {tasks.slice(start, end).map(({ id, title, assignee, date, hours, status }) => (
             <tr key={id}>
-              <td>{t(title)}</td>
+              <td>
+                {onOpenTask === undefined ? (
+                  t(title)
+                ) : (
+                  <OpenLink
+                    className="tasks__link"
+                    onOpen={() => {
+                      onOpenTask(id);
+                    }}
+                  >
+                    {t(title)}
+                  </OpenLink>
+                )}
+              </td>
               <td>{assignee}</td>
               <td>{day.format(new Date(date))}</td>
               <td className="number">{inHours(hours, i18n.language)}</td>

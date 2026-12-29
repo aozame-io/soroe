@@ -117,6 +117,29 @@ describe('the autodocs page', () => {
     });
   });
 
+  test('runs the JavaScript written for a function, and goes back', async () => {
+    const mod = csf();
+    const meta = mod['default'] as Record<string, unknown>;
+    meta['args'] = { label: 'Go', say: () => 'mine' };
+    meta['argTypes'] = { say: { control: 'function' } };
+    meta['render'] = (args: Args) => `<b>${String((args['say'] as () => unknown)())}</b>`;
+    const el = await docs(mod);
+    expect(shown(el)[0]).toBe('mine');
+    find(el, '[data-arg="say"] button').click();
+    const field = find(el, '[data-arg="say"] textarea') as HTMLTextAreaElement;
+    field.value = "() => 'written'";
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('blur'));
+    await rendered(() => {
+      expect(shown(el)[0]).toBe('written');
+    });
+    find(el, '[data-arg="say"] .soroe-col-reset button').click();
+    await rendered(() => {
+      expect(shown(el)[0]).toBe('mine');
+    });
+    expect(el.querySelector('[data-arg="say"] textarea')).toBeNull();
+  });
+
   test('a render that fails shows its error until the next one', async () => {
     const el = await docs(csf());
     type(input(el, 'label'), 'boom');
