@@ -1,8 +1,8 @@
-/** What the hooks of a Vite plugin get as `this`. */
-import type { ViteProject } from '.';
 import { isRecord, stringOr } from '../guards';
 import { log } from '../log';
 import type { Plugin } from './filter';
+/** What the hooks of a Vite plugin get as `this`. */
+import type { ViteProject } from './types';
 
 export type Loaded = { code: string; moduleType?: string | undefined };
 

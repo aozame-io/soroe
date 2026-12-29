@@ -1,9 +1,9 @@
-/** The last steps of a module: the project's Vite plugins, then Vite's own syntax written out. */
-import type { ViteProject } from '.';
 import { setComponentSteps } from '../plugins/componentSteps';
 import { directAliases } from './aliasImports';
 import { type Container, containerOf, nativeFile } from './container';
 import { plainSyntax } from './syntax';
+/** The last steps of a module: the project's Vite plugins, then Vite's own syntax written out. */
+import type { ViteProject } from './types';
 
 /** A compiled module, after the plugins and with Vite's syntax written out. */
 async function finishModule(container: Container, code: string, path: string): Promise<string> {

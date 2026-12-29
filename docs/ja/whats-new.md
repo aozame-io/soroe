@@ -22,6 +22,15 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-beta.3 より後 {#after-010-beta3}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の不具合を直しました。
+
+- `@types/bun` を入れずに `@soroe/soroe/vitest` をインポートするプロジェクトで `skipLibCheck` を無効にすると、`tsc` が
+  「Cannot find module 'bun'」のエラーになっていた
+
 ## 0.1.0-beta.3 {#010-beta3}
 
 0.1.0-beta.2 から、次の機能を追加しました。
@@ -661,4 +670,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c6fabedfbab2 -->
+<!-- translated from: a85c387815df -->

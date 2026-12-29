@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { prune, unclosed } from '../../scripts/declarationImports';
+import { prune, readsBun, unclosed } from '../../scripts/declarationImports';
 
 let dir = '';
 
@@ -142,5 +142,34 @@ describe('宣言が宣言だけを読む', () => {
       ].join('\n'),
     );
     expect(await unclosed(dir)).toEqual([`${join(dir, 'dts/src/index.d.ts')}: valibot`]);
+  });
+
+  test('Bun の型は、Bun のプラグインの入口からだけ読める', async () => {
+    await put(
+      'package.json',
+      JSON.stringify({
+        name: 'made-up',
+        exports: {
+          '.': './src/index.ts',
+          './vue/plugin': './src/plugin.ts',
+          './compat': './src/compat.ts',
+        },
+      }),
+    );
+    await put('dts/src/index.d.ts', "export type { Options } from './options.js';\n");
+    await put('dts/src/options.d.ts', "import type { BunPlugin } from 'bun';\n");
+    await put('dts/src/plugin.d.ts', "import type { BunPlugin } from 'bun';\n");
+    await put(
+      'dts/src/compat.d.ts',
+      '/** Runs `Bun.build` */\ndeclare const plugin: Bun.BunPlugin;\n',
+    );
+    const found = await readsBun(dir);
+    expect(found.toSorted()).toEqual([
+      `${join(dir, 'dts/src/compat.d.ts')}: bun`,
+      `${join(dir, 'dts/src/options.d.ts')}: bun`,
+    ]);
+    await put('dts/src/options.d.ts', '/** For `Bun.build` */\nexport type Options = string;\n');
+    await put('dts/src/compat.d.ts', 'export {};\n');
+    expect(await readsBun(dir)).toEqual([]);
   });
 });
