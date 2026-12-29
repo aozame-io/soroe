@@ -42,7 +42,7 @@ one on turns the other off.
 
 ![The Elements panel with two changes: the rules of a card, a changed value, and the sign that something is being edited](../../images/elements.webp)
 
-Added after 0.1.0-beta.1.
+Added after 0.1.0-beta.2.
 
 Click a value in the Elements panel and type another. The story shows it at once.
 

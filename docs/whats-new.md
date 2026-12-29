@@ -3,11 +3,11 @@
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
 "Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later,
-"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-beta.1 has all of it. It is a pre-release that you install as `@beta`. A plain install gives you 0.0.5:
+"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-beta.2 has all of it, and what is marked with "Added after 0.1.0-beta.1". It is a pre-release that you install as `@beta`. A plain install gives you 0.0.5:
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.1
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.2
 ```
 
 To see which version you have, and which ones npm has:
@@ -20,11 +20,19 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-beta.1
+## After 0.1.0-beta.2
 
 In the source, but not on npm yet.
 
-Changed:
+Added:
+
+- [Inspect](./addons/bundled/devtools.md#change-styles-and-html) of the devtools addon opens a panel on the right with the HTML
+  of the story and the CSS of the element. Both can be changed there, properties can be added, and the story shows it at once.
+  A sign in the toolbar leads to the differences, and **Clear** takes them back. Your files stay as they are
+
+## 0.1.0-beta.2
+
+Changed since 0.1.0-beta.1:
 
 - The light catalog is a cool gray instead of white, and so is the canvas behind your components. **Light background** on the
   [Theme page of the settings](./configure/features-and-behavior.md#theme) turns both white again. A background of your own stays as it is
@@ -61,9 +69,6 @@ Added:
 
 - [Docs pages in the comparison](./sharing/compare.md#the-stories-that-changed): `soroe build --review` also lists the MDX and Markdown
   pages that changed. The compare mode shows their lines as a pull request does, with **+** and **−**
-- [Inspect](./addons/bundled/devtools.md#change-styles-and-html) of the devtools addon opens a panel on the right with the HTML
-  of the story and the CSS of the element. Both can be changed there, properties can be added, and the story shows it at once.
-  A sign in the toolbar leads to the differences, and **Clear** takes them back. Your files stay as they are
 
 Removed:
 
@@ -83,6 +88,8 @@ Fixed:
 - `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
 - The number on the **Actions** tab counted the rows, so clicking a button six times could show 1. It now counts
   [the calls](./essentials/actions.md), like the number in the panel
+- The list in the sidebar jumped back to the story on screen when you scrolled with the scrollbar in the first seconds, and when
+  you left a page such as the one with all components. After a search it started from the top. It now stays where you left it
 
 ## 0.1.0-beta.1
 
@@ -175,7 +182,7 @@ Added to the catalog since 0.0.5:
 - [Export](./addons/bundled/export.md): a new addon that saves a story or a docs page as a PNG, WebP, SVG or PDF, and a
   built catalog as one ZIP archive
 - `soroe figma pull` saves the Figma frames that stories name, so
-  that the Design panel shows them without a token (removed [after 0.1.0-beta.1](#after-010-beta1))
+  that the Design panel shows them without a token (removed in [0.1.0-beta.2](#010-beta2))
 - [Compare](./sharing/compare.md#several-points-in-the-past) takes several points in the past, such as a branch and the last
   releases, with a list of the changed stories for each
 - A theme can set the [sizes](./configure/theming.md#sizes) of the text, the spacing and the corners, the
@@ -370,7 +377,7 @@ Added since 0.1.0-alpha.5:
 - [Pin notes](./addons/bundled/pin-notes.md): point at an element, write what should change, and copy the notes as
   Markdown for a pull request or an AI agent
 - The design over the story: lay an image or a Figma frame
-  over the component, faded or as the difference (removed [after 0.1.0-beta.1](#after-010-beta1))
+  over the component, faded or as the difference (removed in [0.1.0-beta.2](#010-beta2))
 - [Larger text and browser zoom](./addons/bundled/devtools.md#text-size-and-browser-zoom) in the Rendering menu, in the
   steps that browsers and phones offer
 - `soroe test` runs every story in [each of its modes](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages),

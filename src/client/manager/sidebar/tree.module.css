@@ -1,5 +1,6 @@
 .tree {
-  --row-h: 28px;
+  /* What a row really takes: rows out of view count as this high, and the list must not grow while it scrolls */
+  --row-h: 29px;
 }
 
 .node {

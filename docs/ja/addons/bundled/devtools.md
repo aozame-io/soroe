@@ -41,7 +41,7 @@ globals の名前は `inspect` です。検査と[計測（Measure）](../../ess
 
 ![変更が 2 件ある要素パネル。カードのルールと、変えた値と、編集中の表示が見えている](../../../images/ja/elements.webp)
 
-0.1.0-beta.1 より後に追加しました。
+0.1.0-beta.2 より後に追加しました。
 
 **要素**パネルで値をクリックして書き換えると、ストーリーの表示がすぐに変わります。
 
@@ -178,4 +178,4 @@ CPU やネットワークを遅くするには、DevTools そのものが必要�
 
 `parameters: { devtools: { disable: true } }` で、2 つのツールとパネルを隠します。
 
-<!-- translated from: a7c7be250352 -->
+<!-- translated from: cde5bdb911d0 -->

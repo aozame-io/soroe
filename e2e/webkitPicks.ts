@@ -39,6 +39,8 @@ export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
     // 別の窓
     'should show the speaker notes in a window of their own',
   ],
+  // スクロールバーを動かしたときのイベントが違う（Safari は pointerdown を送らない）
+  'sidebarScroll.spec.ts': ['should not go back to the selected story when the list grows'],
   // iframe をまたぐドラッグと、はみ出しのスクロール
   'sidebarResize.spec.ts': [
     'should follow the drag over the canvas and survive a reload',

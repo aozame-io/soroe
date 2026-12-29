@@ -35,7 +35,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ![有两处更改的元素面板：卡片的规则、改过的值，以及编辑中的标志](../../../images/zh/elements.webp)
 
-0.1.0-beta.1 之后新增。
+0.1.0-beta.2 之后新增。
 
 在**元素**面板中点击一个值并输入新的值，故事会立即随之变化。
 
@@ -161,4 +161,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: a7c7be250352 -->
+<!-- translated from: cde5bdb911d0 -->
