@@ -12,6 +12,7 @@ import { SHOWCASE_EXAMPLE } from './feature';
 import { startFilm } from './film';
 import { createHand, drawPointer, type Hand } from './hand';
 import { createUi, LOCALES, saveData, waitForPreview, type Locale, type Ui } from './ui';
+import { checkFonts, injectWebFonts } from './webFonts';
 
 export type Video = {
   /** docs/images/<name>.mp4（訳のページ用は docs/images/ja/ と docs/images/zh/ の同じ名前） */
@@ -140,6 +141,7 @@ export async function record(
   const context = await browser.newContext({ viewport: SIZE, locale: LOCALES[locale].browser });
   try {
     await context.addInitScript(saveData);
+    await injectWebFonts(context, locale);
     await context.addInitScript(drawPointer, 20);
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
@@ -152,6 +154,7 @@ export async function record(
     const film = await startFilm(page);
     await page.waitForTimeout(500);
     await video.act(ui, createHand(page, CENTER));
+    await checkFonts(page);
     const file = `docs/images/${locale === 'en' ? '' : `${locale}/`}${video.name}.mp4`;
     await film.save(join(root, file));
     return file;

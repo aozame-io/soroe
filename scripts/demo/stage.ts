@@ -1,6 +1,7 @@
 /** デモの舞台。台本（chapters/）に渡す道具をまとめる。画面に足す絵は overlay.ts。 */
 import { createHand, type Hand } from '../screenshots/hand';
 import type { Locale, Ui } from '../screenshots/ui';
+import { checkFonts } from '../screenshots/webFonts';
 import { revealRow, showCard, type Card } from './card';
 import { addBand, frameTarget } from './overlay';
 
@@ -92,6 +93,7 @@ export async function createStage({ ui, start, speed, speak }: StageOptions): Pr
       await page.locator('#demo-caption').evaluate((caption, shown) => {
         caption.textContent = shown;
       }, words);
+      await checkFonts(page);
       const reading = Math.max(SHORTEST, words.length * PER_LETTER[locale]) / speed;
       const spoken = await speak(text[locale]);
       if (spoken === undefined) {

@@ -365,7 +365,7 @@ describe('manager', () => {
     change(picker, 'input');
     expect(updates()).toEqual({ color: '#0000ff' });
     field.value = 'red';
-    change(field);
+    change(field, 'input');
     expect(updates()).toEqual({ color: 'red' });
     (row('color').querySelector('[role="radio"]') as HTMLElement).click();
     expect(updates()).toEqual({ color: '#ff0000' });

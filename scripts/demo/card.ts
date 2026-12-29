@@ -21,7 +21,7 @@ const STYLE = `
   #demo-card {
     position: fixed; inset: 0 0 ${String(BAND)}px; z-index: 2147483644; box-sizing: border-box; padding: 40px 140px;
     display: grid; align-content: center; gap: 36px; background: #fff; color: #17171c; pointer-events: none;
-    font: 600 26px/1.3 system-ui, "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+    font: 600 26px/1.3 var(--soroe-font);
   }
   #demo-card section { display: grid; gap: 8px; transition: opacity .3s; }
   #demo-card section[data-waiting] { opacity: 0; }

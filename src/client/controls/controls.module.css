@@ -87,20 +87,9 @@ tbody tr:not(.is-changed) .col-reset button {
   color: var(--soroe-text-muted);
 }
 
-.color input[type="color"] {
-  flex: none;
-  width: 32px;
-  height: var(--soroe-control-m);
-  padding: 0;
-  cursor: pointer;
-  background: none;
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
-}
-
-.color input:not([type="color"]) {
-  max-width: 140px;
-  font-family: var(--soroe-font-mono);
+/* The code of a color stays beside its patch in a panel at the side */
+.controls .color > :has(> input) {
+  flex-basis: 9em;
 }
 
 /* The panel at the side, or in a narrow window, and a narrow docs page: a column takes the width it is
@@ -145,10 +134,6 @@ tbody tr:not(.is-changed) .col-reset button {
        column broke after every few letters. */
     & tr:not(.category) :is(.col-name, .col-desc, .col-default, .col-control, .col-reset) {
       width: auto;
-    }
-
-    & .color {
-      flex-wrap: wrap;
     }
   }
 

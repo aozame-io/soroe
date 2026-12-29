@@ -41,6 +41,7 @@ import { drawPointer } from './screenshots/hand';
 import { serveFolder } from './screenshots/serveFolder';
 import { secondsOf, toWav } from './screenshots/sound';
 import { createUi, LOCALES, saveData, waitForPreview, type Locale } from './screenshots/ui';
+import { injectWebFonts } from './screenshots/webFonts';
 
 const root = resolve(import.meta.dir, '..');
 const { values, positionals } = parseArgs({
@@ -142,6 +143,7 @@ async function openScreen(browser: Browser, language: Locale): Promise<Screen> {
     colorScheme: 'light',
   });
   await context.addInitScript(saveData);
+  await injectWebFonts(context, language);
   await context.addInitScript(coverPage, DARK);
   await context.addInitScript(drawPointer, 42);
   await context.addInitScript(drawClicks);

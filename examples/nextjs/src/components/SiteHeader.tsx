@@ -9,7 +9,13 @@ import logo from '@/assets/logo.svg';
 
 import styles from './SiteHeader.module.css';
 
-const inter = Inter({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-inter' });
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-inter',
+  // Inter に無い日本語の書体
+  fallback: ['Noto Sans JP Variable', 'sans-serif'],
+});
 
 const LINKS = [
   { href: '/', label: 'ホーム' },

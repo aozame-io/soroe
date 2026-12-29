@@ -17,7 +17,7 @@ const ACCENTS = {
 };
 
 /** The look without a menu of brands: Soroe's purple. */
-export const soroeTokens: Tokens = {
+export const soroeTokens: Tokens & { font: string } = {
   accent: ACCENTS.Indigo,
   // The gray behind stories, so that a page and a single component stand on the same ground
   bg: { light: light.appPreviewBg, dark: dark.appBg },
@@ -40,8 +40,23 @@ export const soroeTokens: Tokens = {
   headingSize: 22,
 };
 
-/** The tokens by the name in the Theme menu: one object each, so that a story drawn again gets the same. */
-const TOKENS = new Map<unknown, Tokens>(
-  Object.entries(ACCENTS).map(([name, accent]) => [name, { ...soroeTokens, accent }]),
+/** Chinese in a typeface for Chinese: the Japanese one has only a part of its characters, in other shapes. */
+const chineseFont = soroeTokens.font.replace(
+  "'Noto Sans JP Variable',",
+  "'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',",
 );
-export const tokensOf = (theme: unknown): Tokens => TOKENS.get(theme) ?? soroeTokens;
+
+/** The tokens by the name in the Theme menu: one object each, so that a story drawn again gets the same. */
+const byTheme = (tokens: Tokens) => ({
+  other: tokens,
+  named: new Map<unknown, Tokens>(
+    Object.entries(ACCENTS).map(([name, accent]) => [name, { ...tokens, accent }]),
+  ),
+});
+const TOKENS = byTheme(soroeTokens);
+const CHINESE = byTheme({ ...soroeTokens, font: chineseFont });
+
+export function tokensOf(theme: unknown, locale?: unknown): Tokens {
+  const { named, other } = locale === 'zh-CN' ? CHINESE : TOKENS;
+  return named.get(theme) ?? other;
+}
