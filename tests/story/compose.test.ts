@@ -27,6 +27,17 @@ describe('prepareStory', () => {
     decorators: [((Story) => wrapped('preview', Story())) as Decorator],
   };
 
+  test("the story's file is in `parameters.fileName`, unless the story file sets it", () => {
+    const parameters = (own: object): unknown => {
+      const story = prepareStory('A', {}, { parameters: own }, preview, 'T', {
+        fileName: './src/a.stories.ts',
+      });
+      return story.parameters;
+    };
+    expect(parameters({})).toEqual({ docs: { b: 2 }, fileName: './src/a.stories.ts' });
+    expect(parameters({ fileName: 'mine' })).toEqual({ docs: { b: 2 }, fileName: 'mine' });
+  });
+
   test('merges args, parameters and decorators in order', () => {
     const story = prepareStory(
       'Primary',

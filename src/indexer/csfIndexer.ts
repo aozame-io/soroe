@@ -2,6 +2,7 @@
 import { inNamedOrder, isExportStory, sanitize, storyNameFromExport, toId } from '../csf/csf';
 import { topLevelProps } from '../csf/csfObject';
 import {
+  classesAndEnums,
   exportPosition,
   extractMetaSource,
   extractStorySource,
@@ -83,8 +84,9 @@ export function analyzeCsf(
     excludeStories: matchStoryFilter(metaSrc, 'excludeStories'),
   };
   const tests = findStoryTests(code);
+  const others = classesAndEnums(code);
   const inFile = exports
-    .filter((key) => isExportStory(key, metaFilter))
+    .filter((key) => !others.has(key) && isExportStory(key, metaFilter))
     .toSorted((a, b) => exportPosition(code, a) - exportPosition(code, b));
   const stories = inNamedOrder(inFile, namedExportsOrder(code)).map((exportName) => {
     const source = extractStorySource(code, exportName);

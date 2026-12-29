@@ -20,7 +20,7 @@ export default defineConfig({ renderer: 'angular', stories: ['src/**/*.stories.t
 
 Soroe uses the Angular packages of your project: `@angular/core`, `@angular/common`,
 `@angular/compiler` and `@angular/platform-browser`, version 20 or later. It is tested with
-Angular 22. The Angular CLI and its builders are not used, so nothing else has to be installed.
+Angular 20, 21 and 22. The Angular CLI and its builders are not used, so nothing else has to be installed.
 
 Standalone components and components declared in an NgModule both work, as do the signal APIs
 (`input()`, `model()`, `output()`, `viewChild()` and the others), `templateUrl`, `styleUrl` and
@@ -134,18 +134,25 @@ warning that points to `applicationConfig`.
 
 ## Workspace settings
 
-When the project has an `angular.json`, these build options of its application are applied:
+When the project has an `angular.json`, these build options are applied:
 
 | Option                                  | In the catalog                                                 |
 | --------------------------------------- | -------------------------------------------------------------- |
 | `styles`                                | Loaded on the canvas, before the preview file                  |
 | `polyfills` with `zone.js`              | zone.js is loaded, and change detection uses it                |
+| `polyfills` (files)                     | Loaded on the canvas, before the styles                        |
 | `assets` (folders)                      | Served as [static files](../../configure/images-and-assets.md) |
 | `stylePreprocessorOptions.includePaths` | Sass looks for `@use` and `@import` there                      |
 
-The first application of the workspace is read. Name another project with
-`framework: { name: '@storybook/angular', options: { project: 'docs' } }`. Without zone.js on the
-page, stories run with zoneless change detection.
+They come from the project that has a target of `@storybook/angular`, such as
+`@storybook/angular:start-storybook`. Its options are read together with those of the build that its
+`browserTarget` names, and win over them. A workspace without such a target is read from its first
+application. Name another project with
+`framework: { name: '@storybook/angular', options: { project: 'docs' } }`.
+
+Without zone.js on the page, stories run with zoneless change detection. As in Storybook, a project
+with a target of `@storybook/angular` gets zone.js in Angular 20 even when `polyfills` does not list
+it, and `experimentalZoneless` turns that on or off.
 
 ## Args table
 
@@ -190,6 +197,10 @@ compiled, so they cannot be swapped in place.
   built.
 - Sass or Less in the inline `styles` of a component (`inlineStyleLanguage`). Use `styleUrl`.
 - `assets` entries with a `glob`. Only whole folders are served.
+- An `extends` without the file's ending in `tsconfig.json` (`"extends": "../../tsconfig.base"`). Bun
+  reads neither `paths` nor `experimentalDecorators` from it. Write `../../tsconfig.base.json`.
+- Tailwind without a PostCSS config. The Angular CLI looks for `tailwind.config.js` by itself; here,
+  add a [PostCSS config](../../configure/styling-and-css.md#postcss) with the plugin.
 - Nx workspaces (`project.json`). Put the styles in the [preview file](../../configure/index.md) instead.
 - Running Compodoc for you (`compodoc: true` of Storybook's builder). Soroe's own docgen is used, or
   the JSON you pass to `setCompodocJson`.
