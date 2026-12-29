@@ -1,5 +1,6 @@
 /** The props of the selected part, as fields of the panel. */
-import { h, icon } from '@soroe/soroe/manager';
+import { h } from '@soroe/soroe/manager';
+import { muted, selectField, setInvalid, switchField, textArea, textField } from '@soroe/soroe/ui';
 
 import type { Field } from './layouts';
 import { anyJson } from './model/values';
@@ -10,29 +11,27 @@ import { button } from './widgets';
 
 import s from './panel.module.css';
 
-type Row = { el: HTMLElement; show: (value: unknown, changed: boolean) => void };
+/** `box`: what goes on the panel, where the control is only a part of it. */
+type Row = { el: HTMLElement; box?: HTMLElement; show: (value: unknown, changed: boolean) => void };
 
 /** The control of a field. It tells its value with `set`, and nothing for a text that is no JSON. */
 function control(field: Field, id: string, set: (value: unknown) => void): Row {
-  const common = { id, class: s['input'] };
   const { kind, options = [] } = field;
   if (kind === 'boolean') {
-    const el = h('input', { id, type: 'checkbox' });
-    el.addEventListener('change', () => {
-      set(el.checked);
-    });
+    const box = switchField({ id, checked: false, onChange: set });
+    const el = box.querySelector('input') ?? h('input');
     return {
       el,
+      box,
       show: (value) => {
         el.checked = value === true;
       },
     };
   }
   if (kind === 'select') {
-    const el = h(
-      'select',
-      common,
-      options.map((option, i) => h('option', { value: String(i) }, String(option))),
+    const el = selectField(
+      { id },
+      ...options.map((option, i) => h('option', { value: String(i) }, String(option))),
     );
     el.addEventListener('change', () => {
       set(options[Number(el.value)]);
@@ -45,11 +44,11 @@ function control(field: Field, id: string, set: (value: unknown) => void): Row {
     };
   }
   if (kind === 'json') {
-    const el = h('textarea', { ...common, rows: 4, spellcheck: 'false' });
+    const el = textArea({ id, code: true, rows: 4, spellcheck: 'false' });
     el.addEventListener('input', () => {
       const typed = anyJson(el.value);
       el.setCustomValidity(typed === undefined ? t('This is not valid JSON.') : '');
-      el.setAttribute('aria-invalid', String(typed === undefined));
+      setInvalid(el, typed === undefined);
       if (typed !== undefined) set(typed.value);
     });
     return {
@@ -57,11 +56,11 @@ function control(field: Field, id: string, set: (value: unknown) => void): Row {
       show: (value) => {
         el.value = value === undefined ? '' : JSON.stringify(value, null, 2);
         el.setCustomValidity('');
-        el.removeAttribute('aria-invalid');
+        setInvalid(el, false);
       },
     };
   }
-  const el = h('input', { ...common, type: kind === 'number' ? 'number' : 'text' });
+  const el = textField({ id, type: kind === 'number' ? 'number' : 'text' });
   el.addEventListener('input', () => {
     if (kind === 'text') set(el.value);
     else if (el.value !== '' && Number.isFinite(el.valueAsNumber)) set(el.valueAsNumber);
@@ -73,10 +72,6 @@ function control(field: Field, id: string, set: (value: unknown) => void): Row {
     },
   };
 }
-
-/** Our own arrow over a `<select>`: some browsers draw theirs right at the border. */
-const withArrow = (select: HTMLElement): HTMLElement =>
-  h('span', { class: s['select'] }, select, icon('chevron'));
 
 /** `indexOf` wants the type of the options; a value of another type is just not among them. */
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 上のとおり、比べるだけ
@@ -95,10 +90,10 @@ export function propsView(state: State, key: string, actions: Actions): PropsVie
   const { fields, why } = fieldsOf(state, node);
   const rows = new Map<string, Row>();
   if ('story' in node.part && state.parts[node.part.story] === undefined && why === undefined)
-    return { key, rows, nodes: [h('p', { class: s['note'] }, t('Drawing the screen…'))] };
+    return { key, rows, nodes: [muted(t('Drawing the screen…'))] };
   if (why !== undefined) {
     const id = 'story' in node.part ? node.part.story : '';
-    return { key, rows, nodes: [h('p', { class: s['note'] }, t(NOTES[why], { id }))] };
+    return { key, rows, nodes: [muted(t(NOTES[why], { id }))] };
   }
   const nodes = fields.map((field) => {
     const id = `soroe-compose-${field.name}`;
@@ -121,8 +116,13 @@ export function propsView(state: State, key: string, actions: Actions): PropsVie
         reset.hidden = !changed;
       },
     });
-    const el = field.kind === 'select' ? withArrow(row.el) : row.el;
-    return h('div', { class: s['field'] }, h('label', { for: id }, field.name), el, reset);
+    return h(
+      'div',
+      { class: s['field'] },
+      h('label', { for: id }, field.name),
+      row.box ?? row.el,
+      reset,
+    );
   });
   return { key, rows, nodes };
 }

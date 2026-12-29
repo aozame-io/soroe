@@ -9,6 +9,7 @@ Soroe の画面（マネージャーとプレビュー）の部品・アイコ�
 2. `src/` からは別名で読む。JSX の画面は `#ui/jsx`、DOM の部品は `#ui`、ページを測る・描く道具は `#ui/rulers` などから
 3. Najimu に無い、または直したいときは Najimu に頼む。待つあいだの一時しのぎは Soroe 側に置き、直った版が出たら消す
 4. アイコンの絵は `#ui/drawings`。どの絵が「ストーリー」や「ドキュメント」かは `src/client/icons.ts` が決める
+5. アドオン（`packages/addon-*`）は `#ui` を読めないので、`@soroe/soroe/ui`（`src/ui.ts`）から読む。足りない部品は `src/ui.ts` に足す
 
 束ねるときに変えることは 5 つある（理由は `scripts/vendor/najimu.ts`）。
 

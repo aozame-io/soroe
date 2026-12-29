@@ -113,6 +113,18 @@ addons.register('acme/lint', () => {
   is on or off.
 - `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`: the children go below the checkboxes.
 
+`@soroe/soroe/ui` has the parts for the inside of a panel or a page, the same ones that Soroe's own screens use. They follow
+the catalog's theme and work in the preview too (_added after 0.1.0-beta.2_): `button`, `tool`, `textField`, `textArea`, `selectField`,
+`switchField`, `choice` and `choices` (checkboxes and radio buttons), `setInvalid`, `badge`, `icon` with `drawing`, `panelHeader`,
+`empty`, `muted` and `errorBox`. Each returns an element, so it goes into `h` like any other child:
+
+```ts nocheck
+import { button, textField } from '@soroe/soroe/ui';
+
+const name = textField({ 'aria-label': 'Name' });
+h('div', {}, name, button({ onClick: () => save(name.value) }, 'Save'));
+```
+
 To use a framework, create an element and mount into it yourself.
 
 ## Preview

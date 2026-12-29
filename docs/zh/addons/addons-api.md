@@ -104,6 +104,17 @@ addons.register('acme/lint', () => {
 - `toolButton({ icon, label, onClick, pressed, disabled })`：`label` 是按钮的名称和提示。只有可以开启和关闭的工具才需要传入 `pressed`。
 - `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`：`children` 显示在复选框下方。
 
+面板或页面的内容可以使用 `@soroe/soroe/ui` 中的部件（_0.1.0-beta.2 之后新增_）。它们与 Soroe 自身界面使用的部件相同，会跟随目录的主题，也可以在预览中
+使用：`button`、`tool`、`textField`、`textArea`、`selectField`、`switchField`、`choice` 和 `choices`（复选框和单选按钮）、`setInvalid`、`badge`、
+`icon` 与 `drawing`、`panelHeader`、`empty`、`muted` 和 `errorBox`。每个函数都返回一个元素，因此可以像其他子元素一样传给 `h`：
+
+```ts nocheck
+import { button, textField } from '@soroe/soroe/ui';
+
+const name = textField({ 'aria-label': 'Name' });
+h('div', {}, name, button({ onClick: () => save(name.value) }, 'Save'));
+```
+
 如果要使用框架，请创建一个元素，并自行挂载到其中。
 
 ## 预览 {#preview}
@@ -177,4 +188,4 @@ resetFrameArgs(frame, ['disabled']);
 - 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
 - 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
 
-<!-- translated from: dfa8c50abb4a -->
+<!-- translated from: 45da76b2260d -->

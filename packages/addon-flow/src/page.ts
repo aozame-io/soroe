@@ -1,5 +1,6 @@
 /** The docs page of a flow: the diagram, with the real stories in its boxes. Plain DOM, for every renderer. */
 import { indexEntries } from '@soroe/soroe/preview-api';
+import { button as drawButton, selectField } from '@soroe/soroe/ui';
 
 import { h, svg } from './dom';
 import { type Flow, onPath, readFlow, type Screen, type ScreenStory } from './flow';
@@ -7,11 +8,8 @@ import { cls, emptyFrame, openStory, smallScreen } from './frame';
 import { type Box, DIAMOND, layoutFlow } from './layout';
 import { t, uiLanguage } from './texts';
 
-function button(text: string, onClick: () => void, label = text): HTMLButtonElement {
-  const el = h('button', { type: 'button', class: cls('button'), 'aria-label': label }, text);
-  el.addEventListener('click', onClick);
-  return el;
-}
+const button = (text: string, onClick: () => void, label = text): HTMLButtonElement =>
+  drawButton({ class: cls('button'), 'aria-label': label, onClick }, text);
 
 function place(el: HTMLElement, { x, y, width, height }: Box): HTMLElement {
   Object.assign(el.style, {
@@ -35,16 +33,6 @@ function decisionBox(label: string): HTMLElement {
     shape,
   );
   return h('div', { class: cls('box', 'decision') }, back, h('p', {}, label));
-}
-
-/** Our own arrow over a `<select>`: some browsers draw theirs right at the border. */
-function withArrow(select: HTMLSelectElement): HTMLElement {
-  const arrow = svg(
-    'svg',
-    { viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-    svg('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }),
-  );
-  return h('span', { class: cls('pick') }, select, arrow);
 }
 
 function screenBox(screen: Screen, names: ReadonlyMap<string, string>): HTMLElement {
@@ -79,9 +67,8 @@ function screenBox(screen: Screen, names: ReadonlyMap<string, string>): HTMLElem
     const options = screen.stories.map((s) =>
       h('option', { value: s.id }, s.label ?? names.get(s.id) ?? s.id),
     );
-    pick = h(
-      'select',
-      { 'aria-label': t('Story of {screen}', { screen: screen.label }) },
+    pick = selectField(
+      { class: cls('pick'), 'aria-label': t('Story of {screen}', { screen: screen.label }) },
       ...options,
     );
     pick.addEventListener('change', (e) => {
@@ -89,12 +76,7 @@ function screenBox(screen: Screen, names: ReadonlyMap<string, string>): HTMLElem
       show(screen.stories[e.currentTarget.selectedIndex] ?? first);
     });
   }
-  return h(
-    'div',
-    { class: cls('box') },
-    h('div', { class: cls('head') }, link, pick && withArrow(pick)),
-    body,
-  );
+  return h('div', { class: cls('box') }, h('div', { class: cls('head') }, link, pick), body);
 }
 
 /** Every arrow in words: for screen readers, and for a flow too large to follow with the eyes. */
