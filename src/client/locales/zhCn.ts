@@ -47,6 +47,8 @@ export const zhCn: Messages = {
     '“{title}”中的 {args} 可能仍是原来的值：向其他网站传值要通过地址，有些值无法传递。',
   'This story is not in “{title}”: it is new, or was renamed.':
     '“{title}”中没有此故事：它是新增的，或已重命名。',
+  'This page is not in “{title}”: it is new, or was renamed.':
+    '“{title}”中没有此页面：它是新增的，或已重命名。',
   '(excluded)': '（已排除）',
   '(fails soroe test)': '（soroe test 会失败）',
   '0.0001% of users': '0.0001% 的用户',
@@ -569,10 +571,8 @@ export const zhCn: Messages = {
   'Compare mode': '比较模式',
   'See all changes': '并排查看所有更改',
   'Stop comparing': '退出比较',
-  'Only the stories of this catalog can be compared. Choose one in the sidebar.':
-    '只能比较此目录中的故事。请在侧边栏中选择一个。',
-  'Only stories, and docs pages written in MDX or Markdown, can be compared. Choose one in the sidebar.':
-    '只能比较故事，以及用 MDX 或 Markdown 编写的文档页面。请在侧边栏中选择。',
+  'This comes from another catalog, so there is nothing to compare it with. Choose a story or a docs page of this catalog in the sidebar.':
+    '它来自其他目录，没有可比较的对象。请在侧边栏中选择此目录的故事或文档页面。',
   'This page has not changed since “{ref}”.': '此页面自“{ref}”以来没有更改。',
   'How to show the page': '页面的显示方式',
   'Changed lines': '更改的行',

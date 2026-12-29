@@ -28,6 +28,12 @@ export function statusesParam(): string | undefined {
   ].join(';');
 }
 
+/** A docs page that Soroe makes, not one written in MDX or Markdown. */
+export const isMadeOfStories = (e: IndexEntry): boolean =>
+  e.type === 'docs' && !/\.mdx?$/u.test(e.importPath);
+
+const CHANGED_ITSELF = new Set<StatusValue>(['status-value:new', 'status-value:modified']);
+
 const statusValuesOf = (id: string, all = fullStatusStore.getAll()): StatusValue[] =>
   Object.values(all[id] ?? {}).map((s) => s.value);
 
@@ -45,6 +51,24 @@ export function matchesStatuses(e: IndexEntry): boolean {
     (included.length === 0 || included.some((v) => values.includes(v))) &&
     excluded.every((v) => !values.includes(v))
   );
+}
+
+/**
+ * While comparing, the page that Soroe makes for a component stays listed with its stories that changed:
+ * what they say of the component may have changed, too. It gets no mark and no place in the count.
+ */
+export function describesChanged(passed: readonly IndexEntry[]): (e: IndexEntry) => boolean {
+  const { statusFilters, testFilters } = state;
+  const changed = statusFilters.included.filter((v) => CHANGED_ITSELF.has(v));
+  if (state.compare === undefined || changed.length === 0 || testFilters.size > 0)
+    return () => false;
+  const all = fullStatusStore.getAll();
+  const titles = new Set(
+    passed
+      .filter((e) => statusValuesOf(e.id, all).some((v) => changed.includes(v)))
+      .map(({ title }) => title),
+  );
+  return (e) => isMadeOfStories(e) && titles.has(e.title);
 }
 
 const isValue = (v: string): v is StatusValue =>

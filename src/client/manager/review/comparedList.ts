@@ -11,6 +11,7 @@ import type { App } from '../app';
 import { addPage, showPage } from '../settings/pages';
 import { rootRules } from '../sidebar/refs';
 import { leafOrder } from '../sidebar/sidebarTree';
+import { isMadeOfStories } from '../sidebar/statuses';
 import { config, GRID_PATH, state } from '../state';
 import { onGrid } from '../storyOnly';
 import { canvas, sidebarHead } from '../ui';
@@ -73,6 +74,17 @@ function openChanges(app: App): void {
   syncUrl(false);
 }
 
+/** On screen is the page that Soroe makes for a component, one of whose stories changed. */
+function isPageOf(ids: readonly string[]): boolean {
+  const { entries } = state.index;
+  const here = entries[state.selectedId ?? ''];
+  return (
+    here !== undefined &&
+    isMadeOfStories(here) &&
+    ids.some((id) => entries[id]?.title === here.title)
+  );
+}
+
 /**
  * From usual browsing to the comparison. What is on screen stays when it changed, and so does the grid. Else
  * the first story that changed opens, or the grid, which says why there is none.
@@ -86,7 +98,8 @@ function enterCompare(app: App): void {
   narrow();
   const ids = changedIds();
   const first = ids[0];
-  const isHere = state.page === undefined && ids.includes(state.selectedId ?? '');
+  const isHere =
+    state.page === undefined && (ids.includes(state.selectedId ?? '') || isPageOf(ids));
   if (isHere || onGrid()) showCompare(app);
   else if (first === undefined) openChanges(app);
   else app.select(first);

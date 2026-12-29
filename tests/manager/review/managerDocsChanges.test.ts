@@ -42,7 +42,14 @@ const LIST = {
 beforeAll(async () => {
   await bootManager({
     url: '/?path=/docs/guide--docs',
-    entries: [entry('Button', 'Primary'), page('Guide'), page('Same')],
+    entries: [
+      entry('Button', 'Primary'),
+      entry('Button', 'Docs', { type: 'docs' }),
+      entry('Card', 'Basic'),
+      entry('Card', 'Docs', { type: 'docs' }),
+      page('Guide'),
+      page('Same'),
+    ],
     fetchOther: (url) => (url.includes('review.json') ? Response.json(LIST) : undefined),
   });
   // The build adds it to the manager of a catalog with a list
@@ -142,4 +149,29 @@ test('a row opens to its lines, and to the page', async () => {
   expect(path()).toBe('/docs/guide--docs');
   expect($('.soroe-review-bar-title').textContent).toContain('Guide');
   expect(layer().hidden).toBe(false);
+});
+
+const listed = async (): Promise<(string | undefined)[]> => {
+  $$('.soroe-branch').forEach((branch) => {
+    if (branch.closest('li')?.getAttribute('aria-expanded') === 'false') branch.click();
+  });
+  await flush();
+  return $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id']);
+};
+
+test('among the changed stories, a component that changed keeps the page made of them', async () => {
+  expect(await listed()).toEqual(['button--primary', 'button--docs', 'guide--docs']);
+});
+
+test('the mode button leaves the reader on such a page, and takes them away from an unchanged one', async () => {
+  const mode = (): Promise<void> => press($('.soroe-sidebar [aria-label="Compare mode"]'));
+  await press($('.soroe-leaf[data-id="button--docs"]'));
+  await mode();
+  await mode();
+  expect(path()).toBe('/docs/button--docs');
+  await mode();
+  await listed();
+  await press($('.soroe-leaf[data-id="card--docs"]'));
+  await mode();
+  expect(path()).toBe('/story/button--primary');
 });

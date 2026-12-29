@@ -5,8 +5,9 @@ import { SegmentedControl, ToolSelect } from '#ui/jsx';
 
 import type { Ref } from '../../../options/refs';
 import { t } from '../../i18n';
-import { config, type CompareView } from '../state';
-import { isNewer, lostArgs, nameOf, source, sources, type SourceStatus } from './compareSource';
+import { type CompareView, state } from '../state';
+import { isNewer, lostArgs, nameOf, source, sources } from './compareSource';
+import type { SourceStatus } from './compareStatus';
 
 import shell from '../shell.module.css';
 import s from './compare.module.css';
@@ -75,12 +76,13 @@ function Notice({ of, status }: { of: Ref; status: SourceStatus }) {
   const text = {
     loading: t('Loading “{title}”…', { title }),
     failed: t('Could not load “{title}” from {url}.', { title, url: of.url }),
-    missing: t('This story is not in “{title}”: it is new, or was renamed.', { title }),
-    unfit: config.review
-      ? t(
-          'Only stories, and docs pages written in MDX or Markdown, can be compared. Choose one in the sidebar.',
-        )
-      : t('Only the stories of this catalog can be compared. Choose one in the sidebar.'),
+    missing:
+      state.viewMode === 'docs'
+        ? t('This page is not in “{title}”: it is new, or was renamed.', { title })
+        : t('This story is not in “{title}”: it is new, or was renamed.', { title }),
+    unfit: t(
+      'This comes from another catalog, so there is nothing to compare it with. Choose a story or a docs page of this catalog in the sidebar.',
+    ),
     ready: '',
   }[status];
   return (

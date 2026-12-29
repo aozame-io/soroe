@@ -40,6 +40,15 @@ The other version gets the same args, globals (theme, locale and so on), viewpor
 scroll together. `compare=slider`, `compare=side` or `compare=diff` in the address opens a view, so
 **Copy link** gives reviewers exactly what you see.
 
+### Docs pages
+
+_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._ The docs page of a component has the same three views, so a changed
+description, table of props or code shows next to the stories. MDX and Markdown pages have them, too; in a catalog built with
+`--review`, those show [their changed lines](#the-stories-that-changed) instead.
+
+A catalog on another origin shows its docs pages in English and in light colors, because its address does not carry the language and
+the colors of your UI. Serve both from one origin to compare them.
+
 ## Several points in the past
 
 _Added after 0.0.5 ([what's new](../whats-new.md))._
@@ -195,6 +204,7 @@ the catalog. Link to `?path=/review/` from the pull request: it opens the
 - **Compare mode** at the top of the sidebar compares the story on screen right away if it changed, and opens the first one
   that changed if not. The same button leads back to the catalog as usual.
 - In the compare mode, the sidebar lists the changed stories only. Choose **All** under the filter field to see the others too.
+  A component with a new or modified story keeps its docs page there, without a mark.
 
 ![The changed lines of a docs page: removed ones in red with a minus, added ones in green with a plus](../images/compare-docs.webp)
 
@@ -229,8 +239,8 @@ git needs the history back to where the branch forked. In GitHub Actions, get it
 - The other catalog must allow cross-origin requests for its `index.json`, as in
   [composition](./composition.md). The Soroe dev server and `soroe preview` do.
 - A story that the other catalog does not have, because it is new or was renamed, says so and is shown
-  alone. Stories of composed catalogs and docs pages that Soroe generates are not compared, nor are docs pages written in
-  MDX or Markdown without `--review`: the compare mode stays on, and the bar says so.
+  alone; docs pages do the same. Stories and docs pages of composed catalogs are not compared: the compare mode stays on, and
+  the bar says so.
 - Args that cannot be written in an address, such as functions, keep the value they have in the other
   version.
 - A catalog on the same origin as yours, such as the `before` folder above, scrolls in step with yours,

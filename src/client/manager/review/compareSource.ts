@@ -7,8 +7,8 @@ import type { Maker } from '../../../options/catalogIndex';
 import { toCompareRefs, type Ref } from '../../../options/refs';
 import { t } from '../../i18n';
 import { pageConfig } from '../pageConfig';
-import { fetchRefIndex, refEntryOf } from '../sidebar/refs';
-import { config, type CompareView, diffArgs, state } from '../state';
+import { fetchRefIndex } from '../sidebar/refs';
+import { config, diffArgs, state } from '../state';
 
 /** In the order of the config: the first is the one a comparison opens with. */
 export const sources: readonly Ref[] = toCompareRefs(pageConfig.compare);
@@ -76,29 +76,9 @@ export async function loadSource(): Promise<boolean> {
   return true;
 }
 
-/** Only stories of this catalog: composed ones have no earlier version there. */
-export const canCompare = (): boolean =>
-  sources.length > 0 &&
-  state.viewMode === 'story' &&
-  state.selectedId !== undefined &&
-  refEntryOf(state.selectedId) === undefined;
-
-/** `unfit`: what is on screen has no other version to compare with, such as a docs page. */
-export type SourceStatus = 'loading' | 'failed' | 'missing' | 'unfit' | 'ready';
-
-export function sourceStatus(): SourceStatus {
-  if (!canCompare()) return 'unfit';
+/** The stories and docs pages of the chosen catalog, by id, or why they are not known. */
+export function storiesBefore(): ReadonlySet<string> | 'loading' | 'failed' {
   const from = source();
-  const found = from === undefined ? undefined : catalogs.get(from);
-  if (found === undefined || found === 'loading') return 'loading';
-  if (found === 'failed') return 'failed';
-  return state.selectedId !== undefined && found.stories.has(state.selectedId)
-    ? 'ready'
-    : 'missing';
+  const found = (from === undefined ? undefined : catalogs.get(from)) ?? 'loading';
+  return typeof found === 'string' ? found : found.stories;
 }
-
-/** The view on screen now: nothing while the other catalog has no such story. */
-export const comparing = (): CompareView | undefined =>
-  canCompare() && state.compare !== undefined && sourceStatus() === 'ready'
-    ? state.compare
-    : undefined;

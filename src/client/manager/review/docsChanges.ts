@@ -30,7 +30,9 @@ export type DocsPage =
   /** It has the same text as before. */
   | { kind: 'same'; since: string };
 
-const WRITTEN = /\.mdx?$/u;
+/** The page on screen is an MDX or Markdown file, not one that Soroe makes of the stories. */
+export const isWritten = (): boolean =>
+  /\.mdx?$/u.test(state.index.entries[state.selectedId ?? '']?.importPath ?? '');
 
 /** Nothing for a story, a generated docs page, one of another catalog, and without a list. */
 export function docsPage(): DocsPage | undefined {
@@ -40,8 +42,7 @@ export function docsPage(): DocsPage | undefined {
     return undefined;
   const change = list.docs.find((d) => d.status !== 'deleted' && d.id === id);
   if (change !== undefined) return { kind: 'changed', change };
-  const path = state.index.entries[id]?.importPath ?? '';
-  return refEntryOf(id) === undefined && WRITTEN.test(path)
+  return refEntryOf(id) === undefined && isWritten()
     ? { kind: 'same', since: list.since }
     : undefined;
 }
