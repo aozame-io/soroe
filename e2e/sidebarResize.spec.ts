@@ -160,8 +160,8 @@ test.describe('sidebar width', () => {
     await sidebar.locator('[data-id="components-button--danger"]').click();
     await expect(page).toHaveURL(/components-button--danger/u);
     await expect(sidebar).toBeVisible();
-    await drag(page, 300, 330);
-    expect(await sidebarWidth(page)).toBe(330);
+    await drag(page, await sidebarWidth(page), 290);
+    expect(await sidebarWidth(page)).toBe(290);
 
     // hidden and shown from the top left, as in a wide window
     await catalog.tool('Toggle sidebar').click();

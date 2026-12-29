@@ -162,7 +162,8 @@ test.describe('addon-draw', () => {
     // 閉じると隠れ、開くと戻る
     await press(catalog, 'Close');
     await expect(layer(catalog)).toHaveCount(0);
-    await expect(catalog.tool('Draw')).toBeFocused();
+    // Draw のボタン。「…」の箱に入っているときは「…」
+    await expect(catalog.toolbar().locator(':focus')).toBeVisible();
     await catalog.page.keyboard.press('d');
     await expect(shapes(catalog)).toHaveCount(1);
   });

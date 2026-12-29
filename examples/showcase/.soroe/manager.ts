@@ -36,7 +36,7 @@ const word = (text: string): string => BADGES[String(locale())]?.[text] ?? text;
 
 addons.setConfig({
   // Room for the name beside the icon: a narrower sidebar has only the icon
-  navSize: 300,
+  navSize: 330,
   bottomPanelHeight: 270,
   // A first visit shows the components in the reader's language, where there is a translation
   componentLocale: 'browser',

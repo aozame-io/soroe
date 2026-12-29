@@ -15,7 +15,7 @@ const ICONS: Record<HighlightIcon, string> = {
 };
 
 const MENU_CSS = `
-#${MENU_ID}{position:absolute;z-index:${String(MAX_Z_INDEX)};inset:auto;width:300px;height:auto;overflow:visible;margin:15px 0 0;padding:0;border:none;transform:translateX(-50%);font:12px system-ui,sans-serif;background:#fff;color:#2e3438;border-radius:6px;box-shadow:0 2px 5px rgb(0 0 0/5%),0 5px 15px rgb(0 0 0/10%)}
+#${MENU_ID}{position:absolute;z-index:${String(MAX_Z_INDEX)};inset:auto;width:300px;height:auto;overflow:visible;margin:15px 0 0;padding:0;border:none;transform:translateX(-50%);font:14px system-ui,sans-serif;background:#fff;color:#2e3438;border-radius:6px;box-shadow:0 2px 5px rgb(0 0 0/5%),0 5px 15px rgb(0 0 0/10%)}
 #${MENU_ID} ul{list-style:none;margin:0;padding:0}
 #${MENU_ID}>ul{max-height:300px;overflow-y:auto;padding:4px 0}
 #${MENU_ID} li{padding:0 4px;margin:0}
@@ -24,7 +24,7 @@ const MENU_CSS = `
 #${MENU_ID} button:hover{background:rgb(2 156 253/7%);color:#0b5cad}
 #${MENU_ID} button:focus-visible,#${MENU_ID}:focus-visible{outline:2px solid #0b5cad;outline-offset:-2px}
 [data-highlight-id]:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px #0b5cad!important}
-#${MENU_ID} code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:16px}
+#${MENU_ID} code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:18px}
 #${MENU_ID} svg{flex-shrink:0;color:#73828c}
 #${MENU_ID} .menu-list{border-top:1px solid rgb(38 85 115/15%)}
 #${MENU_ID} .menu-list>li:not(:last-child){padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid rgb(38 85 115/15%)}

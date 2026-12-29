@@ -32,7 +32,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { bundleTypes } from './bundleTypes';
-import { PALETTE, vendorNajimu } from './vendor/najimu';
+import { PALETTE, SIZES, vendorNajimu } from './vendor/najimu';
 
 const OUT = 'vendor';
 const ENTRY = 'scripts/vendor/testing.ts';
@@ -56,6 +56,7 @@ async function stamp(): Promise<string> {
     'scripts/bundleTypes.ts',
     'scripts/vendor/najimu.ts',
     PALETTE,
+    SIZES,
     ...parts.map((name) => `scripts/vendor/ui/${name}`),
     ENTRY,
     TYPES_ENTRY,

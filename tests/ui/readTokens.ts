@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const DECLARATION = /(?<name>--[\w-]+)\s*:\s*(?<value>[^;]+)(?:;|$)/gu;
 const BLOCK = /(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/gu;
 /** `@media` の中。指で触る画面の大きさなど */
-const MEDIA = /@media ?(?<query>[^{]+)\{(?<rules>(?:[^{}]+\{[^{}]*\})*)\}/gu;
+const MEDIA = /@media ?(?<query>[^{]+)\{(?<rules>(?:[^{}]+\{[^{}]*\}\s*)*)\}/gu;
 
 export type Tokens = ReadonlyMap<string, string>;
 export type Theme = 'light' | 'white' | 'dark';
@@ -49,8 +49,9 @@ export const tokensOf = (theme: Theme): Tokens => read(outside, SELECTORS[theme]
 
 /** 指で触る画面で、ふつうの値と替わるもの */
 export function touchTokens(): Tokens {
-  const rules = Array.from(css.matchAll(MEDIA), ({ groups }) => groups).find(
-    (groups) => groups?.['query'] === '(pointer:coarse)',
+  // Najimu のもののうしろに Soroe の大きさ（scripts/vendor/sizes.css）があり、あとのものが勝つ
+  const rules = Array.from(css.matchAll(MEDIA), ({ groups }) => groups).findLast(
+    (groups) => groups?.['query']?.replaceAll(/\s/gu, '') === '(pointer:coarse)',
   );
   return read(rules?.['rules'] ?? '', [':root']);
 }

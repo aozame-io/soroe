@@ -108,6 +108,7 @@
 /* Safari zooms the page in on a field with smaller text */
 @media (pointer: coarse) {
   .frame {
-    font-size: var(--soroe-text-l);
+    /* stylelint-disable-next-line soroe/token-values -- 16px is the limit of Safari, whatever size a theme sets */
+    font-size: max(16px, var(--soroe-text-m));
   }
 }

@@ -72,8 +72,8 @@
 }
 
 /* Next to the buttons of a narrow sidebar only the mark stays. The title is still the link's name.
-   At the default width of the sidebar, three buttons leave 159px, and the title shows */
-@container (width < 158px) {
+   At 300px, the default until 0.1.0-beta.2 and so what a user may have kept, three buttons leave 147px, and the title shows */
+@container (width < 146px) {
   .logo-title {
     position: absolute;
     width: 1px;

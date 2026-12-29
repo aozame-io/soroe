@@ -1,6 +1,6 @@
 .app {
   /* The sizes the user can drag; navSize.ts and managerLayout.ts set them */
-  --sidebar-w: 300px;
+  --sidebar-w: 330px;
   --panel-h: 280px;
   --panel-w: 400px;
   --toolbar-h: 40px;
@@ -17,7 +17,7 @@
 
 /* The toolbar and the settings pages still fit beside the sidebar (navSize.ts too) */
 .app.is-slim {
-  grid-template-columns: minmax(0, var(--sidebar-w)) minmax(164px, 1fr);
+  grid-template-columns: minmax(0, var(--sidebar-w)) minmax(180px, 1fr);
 }
 
 .app.no-sidebar {
@@ -540,7 +540,7 @@
   position: fixed;
   inset: 0 auto 0 0;
   z-index: var(--soroe-layer-menu);
-  width: min(86vw, 340px);
+  width: min(92vw, 380px);
   box-shadow: var(--soroe-shadow-m);
 }
 
