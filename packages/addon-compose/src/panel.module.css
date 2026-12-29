@@ -85,21 +85,7 @@
   padding-bottom: var(--soroe-space-s);
 }
 
-.button {
-  min-height: var(--soroe-control-s);
-  padding: var(--soroe-space-xs) var(--soroe-space-s);
-  font: inherit;
-  color: var(--soroe-text);
-  cursor: pointer;
-  background: var(--soroe-button-bg);
-  border: 1px solid var(--soroe-button-border);
-  border-radius: var(--soroe-radius-s);
-}
-
-.button:hover {
-  background: var(--soroe-surface-hover);
-}
-
+/* `aria-disabled`: the button keeps the focus when it has nothing to do any more (widgets.ts) */
 .button[aria-disabled="true"] {
   cursor: default;
   opacity: 0.5;
@@ -173,54 +159,7 @@
   overflow-wrap: anywhere;
 }
 
-.field input[type="checkbox"] {
-  justify-self: start;
-  accent-color: var(--soroe-accent);
-}
-
-.input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--soroe-control-s);
-  padding: var(--soroe-space-xs) var(--soroe-space-s);
-  font: inherit;
-  color: var(--soroe-input-text);
-  background: var(--soroe-input-bg);
-  border: 1px solid var(--soroe-input-border);
-  border-radius: var(--soroe-radius-input);
-}
-
-.input[aria-invalid="true"] {
-  border-color: var(--soroe-danger);
-}
-
-textarea.input {
-  font-family: var(--soroe-font-mono);
-  font-size: var(--soroe-text-s);
-  resize: vertical;
-}
-
-.select {
-  position: relative;
-  display: grid;
-}
-
-.select > select {
-  padding-inline-end: var(--soroe-space-2xl);
-  appearance: none;
-}
-
-.select > svg {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: var(--soroe-space-s);
-  margin-block: auto;
-  color: var(--soroe-text-muted);
-  pointer-events: none;
-  transform: rotate(90deg);
-}
-
-.as .input {
+.as input {
   width: 200px;
 }
 

@@ -1,5 +1,6 @@
 /** The small parts of the panel. */
 import { h } from '@soroe/soroe/manager';
+import { button as drawButton } from '@soroe/soroe/ui';
 
 import { DRAG_TYPE, type Drag } from './shared';
 
@@ -9,10 +10,8 @@ export type ButtonProps = { onClick: () => void; disabled?: boolean; class?: str
 
 /** `aria-disabled`, not `disabled`: the button keeps the focus when it has nothing to do any more. */
 export function button(text: string, { onClick, disabled = false, class: name }: ButtonProps) {
-  return h(
-    'button',
+  return drawButton(
     {
-      type: 'button',
       class: `${s['button'] ?? ''} ${name ?? ''}`,
       'aria-disabled': disabled ? 'true' : undefined,
       onClick: () => {

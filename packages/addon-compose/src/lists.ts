@@ -9,6 +9,7 @@ import {
   dropPlace,
 } from '@najimu/ui/drag';
 import { h } from '@soroe/soroe/manager';
+import { muted } from '@soroe/soroe/ui';
 
 import { LAYOUTS, type LayoutName } from './layouts';
 import type { Actions } from './panel';
@@ -71,9 +72,7 @@ export function palette(state: State, query: string, actions: Actions): (Node | 
         stories.map(({ id, name }) => paletteButton(name, { story: id }, id, actions)),
       ),
     ),
-    found.length === 0 && words.length > 0
-      ? h('p', { class: s['note'] }, t('No component has this name.'))
-      : null,
+    found.length === 0 && words.length > 0 ? muted(t('No component has this name.')) : null,
   ];
 }
 

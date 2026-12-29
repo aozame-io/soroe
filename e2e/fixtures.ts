@@ -199,12 +199,14 @@ export const test = base.extend<{ catalog: CatalogPage }, CatalogOptions>({
   },
 });
 
-/** セレクトに重ねた矢印と、右の枠とのあいだ（px）。矢印は、セレクトのすぐ後ろの svg。 */
+/** セレクトの矢印と、右の枠とのあいだ（px）。矢印は、右端からの距離で置いた背景の絵。 */
 export async function arrowGap(select: Locator): Promise<number> {
-  const [frame, arrow] = await Promise.all([
-    select.boundingBox(),
-    select.locator('xpath=following-sibling::*[name()="svg"]').locator('path').boundingBox(),
-  ]);
-  if (frame === null || arrow === null) throw new Error('セレクトか矢印が見えない');
-  return frame.x + frame.width - (arrow.x + arrow.width);
+  const position = await select.evaluate((el) => {
+    const { backgroundImage, backgroundPositionX } = getComputedStyle(el);
+    return backgroundImage === 'none' ? 'none' : backgroundPositionX;
+  });
+  // ブラウザーによって「right 9px」か「calc(100% - 9px)」
+  const gap = /(?:right |100% - )([\d.]+)px/u.exec(position)?.[1];
+  if (gap === undefined) throw new Error(`矢印が右端から置かれていない: ${position}`);
+  return Number(gap);
 }

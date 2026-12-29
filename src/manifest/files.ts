@@ -138,7 +138,7 @@ async function coreManifests(collected: Promise<Collected>): Promise<ManifestFil
     DOCS_MANIFEST,
     json({ v: 1, docs: Object.fromEntries(docs.map((d) => [d.id, docPointer(d, d.id)])) }),
   );
-  files.set(MANIFEST_DEBUGGER, componentsHtml(components, docs));
+  files.set(MANIFEST_DEBUGGER, await componentsHtml(components, docs));
   return files;
 }
 

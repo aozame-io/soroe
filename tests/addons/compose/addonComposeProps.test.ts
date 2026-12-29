@@ -29,10 +29,14 @@ import { range } from '../../range';
 
 setupPanel();
 
+/** The names of the fields. A switch is a label of its own, without a text. */
+const fieldNames = (): string[] =>
+  [...section('Props').querySelectorAll('label')].map((l) => l.textContent).filter(Boolean);
+
 test('the props of the selected part are fields; a change is kept, and can be taken back', () => {
   open();
   button('Tag: New', section('On the screen')).click();
-  const names = [...section('Props').querySelectorAll('label')].map((l) => l.textContent);
+  const names = fieldNames();
   expect(names).toEqual(['text', 'size', 'tone', 'pill', 'data']);
   expect(field('text').value).toBe('New');
   expect(field('size').value).toBe('1');
@@ -71,7 +75,7 @@ test('the props of the selected part are fields; a change is kept, and can be ta
   expect(data.getAttribute('aria-invalid')).toBe('true');
   expect(drafts()).toHaveLength(before);
   type(data, '{"a": 1}');
-  expect(data.getAttribute('aria-invalid')).toBe('false');
+  expect(data.getAttribute('aria-invalid')).toBeNull();
   expect(lastDraft().root.children[2]?.props).not.toHaveProperty('data');
 
   button('Reset text').click();
@@ -99,10 +103,7 @@ test('a part without fields says why', () => {
   button('Card: Plain', section('On the screen')).click();
   expect(props()).toBe('Nothing to change here.');
   button('Heading “Hi”', section('On the screen')).click();
-  expect([...section('Props').querySelectorAll('label')].map((l) => l.textContent)).toEqual([
-    'text',
-    'level',
-  ]);
+  expect(fieldNames()).toEqual(['text', 'level']);
   button('Add Sale').click();
   expect(props()).toBe('Drawing the screen…');
   canvasDrew({

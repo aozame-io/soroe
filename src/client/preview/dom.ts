@@ -1,4 +1,5 @@
 /** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
+import { button } from '#ui';
 import { errorArtSvg } from '#ui/errorArt';
 
 import { THEME_GLOBAL } from '../../addons/themes/shared';
@@ -64,14 +65,8 @@ function reloadCatalog(): void {
 }
 
 /** The button under the hint of a story whose file did not come. */
-function reloadButton(): HTMLElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.id = 'error-reload';
-  button.textContent = 'Reload the page';
-  button.addEventListener('click', reloadCatalog);
-  return button;
-}
+const reloadButton = (): HTMLElement =>
+  button({ id: 'error-reload', onClick: reloadCatalog }, 'Reload the page');
 
 /** Shows the error in place of the story, and returns what it shows. */
 export function showError(errorEl: HTMLElement, e: unknown): { message: string; stack: string } {

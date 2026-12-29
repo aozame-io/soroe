@@ -457,32 +457,8 @@
   text-align: center;
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--soroe-control-l);
-  height: var(--soroe-control-l);
-  padding: 0;
-  color: var(--soroe-text);
-  cursor: pointer;
-  background: var(--soroe-surface);
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
-}
-
-.button[hidden] {
+.bar button[hidden] {
   display: none;
-}
-
-.button:disabled {
-  color: var(--soroe-text-muted);
-  cursor: default;
-  opacity: 0.5;
-}
-
-.button:hover:not(:disabled) {
-  background: var(--soroe-surface-hover);
 }
 
 .empty {

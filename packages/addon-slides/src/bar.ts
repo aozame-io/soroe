@@ -1,9 +1,7 @@
 /** The buttons of the bar under the slide. */
+import { drawing, icon, tool } from '@soroe/soroe/ui';
+
 import { t, type Text } from './texts';
-
-import css from './deck.module.css';
-
-const cls = (name: string): string => css[name] ?? '';
 
 const ICONS = {
   previous: 'M10 3 5 8l5 5',
@@ -14,45 +12,15 @@ const ICONS = {
   notes: 'M2.5 3h11v7.5H7L4 13v-2.5H2.5zM5 5.5h6M5 8h4',
 };
 
-function icon(name: keyof typeof ICONS): SVGElement {
-  const ns = 'http://www.w3.org/2000/svg';
-  const el = document.createElementNS(ns, 'svg');
-  Object.entries({
-    viewBox: '0 0 16 16',
-    width: '16',
-    height: '16',
-    fill: 'none',
-    stroke: 'currentColor',
-    'stroke-width': '1.5',
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
-    'aria-hidden': 'true',
-  }).forEach(([k, v]) => {
-    el.setAttribute(k, v);
-  });
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', ICONS[name]);
-  el.append(path);
-  return el;
-}
-
-export function button(
+export const button = (
   name: keyof typeof ICONS,
   label: Text,
   onClick: () => void,
-): HTMLButtonElement {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = cls('button');
-  el.append(icon(name));
-  el.title = t(label);
-  el.setAttribute('aria-label', t(label));
-  el.addEventListener('click', onClick);
-  return el;
-}
+): HTMLButtonElement =>
+  tool({ title: t(label), 'aria-label': t(label), onClick }, icon(drawing(ICONS[name]), 'l'));
 
 export function relabel(el: HTMLButtonElement, name: keyof typeof ICONS, label: Text): void {
-  el.replaceChildren(icon(name));
+  el.replaceChildren(icon(drawing(ICONS[name]), 'l'));
   el.title = t(label);
   el.setAttribute('aria-label', t(label));
 }

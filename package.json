@@ -52,6 +52,7 @@
     "./blocks": "./src/client/preview/mdx/blocks.ts",
     "./manager": "./src/manager.ts",
     "./preview-api": "./src/previewApi.ts",
+    "./ui": "./src/ui.ts",
     "./core-events": "./src/coreEvents.ts",
     "./core-server": "./src/coreServer.ts",
     "./viewport": "./src/viewport.ts",

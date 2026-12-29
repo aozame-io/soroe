@@ -1,5 +1,6 @@
 /** The Baseline panel: draws one report. */
 import { h } from '@soroe/soroe/manager';
+import { badge, button, muted, panelHeader } from '@soroe/soroe/ui';
 
 import type { FeatureResult, Report, Status, Target, Use } from './shared';
 import { t } from './texts';
@@ -10,14 +11,14 @@ import s from './panel.module.css';
 const MAX_USES = 5;
 
 function statusBadge(status: Status): HTMLElement {
-  const [name, text] = (
+  const [tone, text] = (
     [
-      ['limited', t('Limited')],
-      ['newly', t('Newly available')],
-      ['widely', t('Widely available')],
+      ['danger', t('Limited')],
+      ['warning', t('Newly available')],
+      ['success', t('Widely available')],
     ] as const
   )[status];
-  return h('span', { class: `${s['status'] ?? ''} ${s[name] ?? ''}` }, text);
+  return badge({ tone }, text);
 }
 
 function useLine({ code, cover }: Use): HTMLElement {
@@ -65,11 +66,9 @@ function featureItem(feature: FeatureResult, { toggle, shown }: PanelActions): H
         id,
       ),
       since === '' ? null : h('span', { class: s['where'] }, t('since {date}', { date: since })),
-      h(
-        'button',
+      button(
         {
-          type: 'button',
-          class: s['button'],
+          class: s['show'],
           'aria-pressed': shown === id ? 'true' : 'false',
           'aria-label': `${t('Show on the canvas')}: ${name}`,
           onClick: () => {
@@ -105,24 +104,21 @@ function targetText(target: Target): string {
   return target === 'newly' ? t('Target: newly available') : t('Target: widely available');
 }
 
-export const note = (text: string): HTMLElement =>
-  h('div', { class: s['head'] }, h('p', { class: s['note'] }, text));
+export const note = (text: string): HTMLElement => panelHeader(muted(text));
 
 export function reportView(report: Report, actions: PanelActions): HTMLElement {
   const { target, strict, outside, covered } = report;
   return h(
     'div',
     null,
-    h(
-      'div',
-      { class: s['head'] },
+    panelHeader(
       h(
         'span',
         null,
         targetText(target),
         strict && outside.length > 0 ? ` ${t('(fails soroe test)')}` : '',
       ),
-      h('button', { type: 'button', class: s['button'], onClick: actions.rerun }, t('Rerun')),
+      button({ onClick: actions.rerun }, t('Rerun')),
     ),
     outside.length === 0
       ? h(

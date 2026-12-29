@@ -1,5 +1,6 @@
 /** The Compose panel: the parts to add, what is on the screen, the props of the selected part, and the code. */
 import { h } from '@soroe/soroe/manager';
+import { textField } from '@soroe/soroe/ui';
 
 import { type PropsView, propsView } from './fields';
 import { writeScreen } from './file';
@@ -52,7 +53,7 @@ export function createPanel(actions: Actions): View {
   /** What the list of the screen was last drawn from. */
   let listedBefore = '';
 
-  const search = h('input', { type: 'search', class: s['input'] });
+  const search = textField({ type: 'search' });
   const parts = h('div', { class: s['scroll'] });
   const tree = h('div', { class: s['scroll'] });
   sortLayers(tree, actions);
@@ -60,7 +61,7 @@ export function createPanel(actions: Actions): View {
   const code = h('pre', { class: s['code'], tabindex: '0' });
   const head = h('div', { class: s['head'] });
   const status = h('p', { class: s['status'], role: 'status' });
-  const name = h('input', { type: 'text', class: s['input'], 'data-at': 'name' });
+  const name = textField({ 'data-at': 'name' });
   const waiting = h('p', { class: s['note'] });
   const sections: [Text, HTMLElement][] = [
     ['Parts', section(search, parts)],
