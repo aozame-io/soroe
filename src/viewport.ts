@@ -5,11 +5,17 @@
  *   import { INITIAL_VIEWPORTS } from '@soroe/soroe/viewport';
  *   parameters: { viewport: { options: INITIAL_VIEWPORTS } }
  */
-import type { Viewport } from './client/addons';
+import type { DeviceName, Viewport } from './client/addons';
 
-export { MINIMAL_VIEWPORTS, type Viewport } from './client/addons';
+export { MINIMAL_VIEWPORTS, type DeviceName, type Viewport } from './client/addons';
 /** Soroe's own, longer list: the devices of the default menu. */
 export { DEVICE_VIEWPORTS } from './client/viewportDevices';
+
+/** All that Storybook's list has are iPhones, iPads and phones with Android. */
+const nameOf = (name: string): DeviceName => {
+  if (name.startsWith('iPhone')) return 'iphone';
+  return name.startsWith('iPad') ? 'ipad' : 'android';
+};
 
 const device = (
   name: string,
@@ -20,9 +26,10 @@ const device = (
   name,
   styles: { width: `${String(width)}px`, height: `${String(height)}px` },
   type,
+  device: nameOf(name),
 });
 
-/** Real devices, with the ids and sizes of Storybook's list. */
+/** Real devices, with the ids and sizes of Storybook's list. Soroe adds what the browser says it is. */
 export const INITIAL_VIEWPORTS = {
   iphone5: device('iPhone 5', 320, 568, 'mobile'),
   iphone6: device('iPhone 6', 375, 667, 'mobile'),

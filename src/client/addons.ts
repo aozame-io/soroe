@@ -4,6 +4,7 @@
  * - `parameters.backgrounds = { options: { dark: { name: 'Dark', value: '#333' } }, default?, disable?, grid? }`
  * - `globals.backgrounds = { value: 'dark', grid: true }` (a plain string means `{ value }`)
  * - `parameters.viewport = { options: { mobile1: { name, styles: { width: '320px', height: '568px' } } }, disable? }`
+ *   (an option of Soroe's own shape can have `device: 'iphone'` too)
  * - `globals.viewport = { value: 'mobile1', isRotated: false }` (value may also be `'320-568'`)
  */
 import { isRecord, stringOr } from '../guards';
@@ -11,10 +12,24 @@ import type { Globals, Parameters } from '../types';
 import { DEVICE_VIEWPORTS } from './viewportDevices';
 
 export type Background = { name: string; value: string };
+/** What the browser in a viewport can say it is (`navigator.userAgent` and the like, src/story/pageDevice.ts). */
+const DEVICE_NAMES = [
+  'iphone',
+  'ipad',
+  'android',
+  'android-tablet',
+  'mac',
+  'windows',
+  'windows-tablet',
+] as const;
+export type DeviceName = (typeof DEVICE_NAMES)[number];
+
 export type Viewport = {
   name: string;
   styles: { width: string; height: string };
   type?: string;
+  /** What the browser says it is while the viewport is chosen. Without one, only the size changes. */
+  device?: DeviceName;
   /** The heading it is listed under in the toolbar's menu. */
   group?: string;
 };
@@ -162,4 +177,15 @@ export function viewportSize(
   if (w === undefined || h === undefined) return undefined;
   if (option === undefined) [w, h] = [Math.max(w, MIN_SIDE), Math.max(h, MIN_SIDE)];
   return isRotated ? { w: h, h: w } : { w, h };
+}
+
+/** What the browser has to say it is in the selected viewport; `undefined` for itself. */
+export function viewportDeviceName(
+  globals: Globals,
+  parameters: Parameters,
+): DeviceName | undefined {
+  const { value = '' } = viewportGlobal(globals);
+  const options = viewportOptions(parameters);
+  if (viewportDisabled(parameters) || !Object.hasOwn(options, value)) return undefined;
+  return DEVICE_NAMES.find((name) => name === options[value]?.device);
 }

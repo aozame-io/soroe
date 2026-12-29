@@ -34,6 +34,7 @@ const BIG_STEP = 50;
 let app: App | undefined;
 /** What is on screen: during a drag it is ahead of the global. */
 let shown: Size | undefined;
+let isDragged = false;
 /** The last size picked from the menu, to go back to. */
 let lastPicked: string | undefined;
 /** The ratio that is kept, and the size it belongs to: another size from elsewhere ends it. */
@@ -130,6 +131,8 @@ function tellZoom(): void {
 
 /** Shows the preview at `size`, or as large as the canvas. */
 export function showViewport(size: Size | undefined): void {
+  // The canvas can come back as another device meanwhile; the end of the drag sets the global
+  if (isDragged) return;
   shown = size;
   const { value } = current();
   keepZoom(size, value);
@@ -218,6 +221,7 @@ function startDrag(side: Side, e: PointerEvent): void {
   const top = edge.top - canvas.getBoundingClientRect().top + canvas.scrollTop;
   const before = shown;
   setDragging(true);
+  isDragged = true;
   const drag = new AbortController();
   const { signal } = drag;
   const move = (ev: PointerEvent): void => {
@@ -230,6 +234,7 @@ function startDrag(side: Side, e: PointerEvent): void {
   const end = (): void => {
     drag.abort();
     setDragging(false);
+    isDragged = false;
     if (shown !== undefined && !sameSize(shown, before)) commit(shown);
   };
   handle.addEventListener('pointermove', move, { signal });

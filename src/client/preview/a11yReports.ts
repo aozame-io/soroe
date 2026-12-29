@@ -8,6 +8,8 @@ export type A11yReports = {
   enabled: boolean;
   /** `mine`: the token of the render whose result it is. */
   report: (mine: number, prepared: PreparedStory) => Promise<void>;
+  /** Turns checks on (and checks the story on screen, if there is one) or off. */
+  turn: (on: boolean, mine: number, shown: PreparedStory | undefined) => Promise<void>;
 };
 
 export function createA11yReports(
@@ -27,6 +29,10 @@ export function createA11yReports(
       if (!reports.enabled) return;
       const results = await checkA11y(root, prepared.parameters);
       if (isCurrent(mine)) post({ type: 'a11yResults', id: prepared.id, mode, ...results });
+    },
+    turn: async (on, mine, shown) => {
+      reports.enabled = on;
+      if (on && shown !== undefined) await reports.report(mine, shown);
     },
   };
   return reports;

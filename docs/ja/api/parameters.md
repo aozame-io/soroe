@@ -14,7 +14,7 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                                  | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `backgrounds.grid`                                       | `{ cellSize?, cellAmount?, opacity?, offsetX?, offsetY?, disable? }`                         | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `backgrounds.disable`                                    | `true` でツールを消す                                                                        | [Backgrounds](../essentials/backgrounds.md)                                                               |
-| `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type, group } }`                                 | [ビューポート](../essentials/viewport.md)                                                                 |
+| `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type, group, device } }`                         | [ビューポート](../essentials/viewport.md)                                                                 |
 | `viewport.disable`                                       | `true` でツールを消す                                                                        | [ビューポート](../essentials/viewport.md)                                                                 |
 | `controls`                                               | `{ expanded, sort, include, exclude, matchers, … }`                                          | [コントロール](../essentials/controls.md#configuring-the-panel)                                           |
 | `highlight.disable`                                      | `true` でハイライトを無効にする                                                              | [Highlight](../essentials/highlight.md)                                                                   |
@@ -78,4 +78,4 @@ export const German: StoryObj<typeof meta> = {
 };
 ```
 
-<!-- translated from: c61aa910d061 -->
+<!-- translated from: 4176eac6995d -->

@@ -38,7 +38,7 @@ export function createController(o: ControllerOptions) {
   let resetPage: (() => void) | undefined;
   const docsEdits = createDocsEdits();
   let token = 0;
-  let opening = false; // an entry is being loaded, and the one before is still on the page
+  let opening = false; // an entry is being loaded (it is drawn with what is set by then), the last is still on the page
   const a11y = createA11yReports(root, post, (mine) => mine === token);
   const beforeEachCleanup = cleanupSlot(); // what the story's beforeEach hooks returned
   const plays = createPlaySession();
@@ -82,7 +82,12 @@ export function createController(o: ControllerOptions) {
   /** Something about the args changed that needs no drawing. */
   const retell = (): void => void (current && tell(current, 'argsUpdated'));
 
+  /** The page is loaded again, to come back as another device. */
+  const leaves = (story: Current['prepared']): boolean =>
+    o.device?.leaves(globals, story, () => current && renderer.unmount(root)) === true;
+
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
+    if (o.device?.leaves() === true) return;
     await loadDocs(entry, o);
     if (!(await makeRoom(mine, 'docs'))) return;
     showDocsRoot(root, docsRoot);
@@ -183,9 +188,10 @@ export function createController(o: ControllerOptions) {
   }
 
   async function showStory(entry: IndexEntry, mine: number, over: Overrides): Promise<void> {
+    if (current === undefined) o.device?.expect(globals);
     const mod = await load(entry.importPath);
     const { prepared, written, error } = await prepareWritten(entry, mod, o, over.storyCode);
-    if (mine !== token) return;
+    if (mine !== token || leaves(prepared)) return;
     if (current?.entry.id !== entry.id && !(await makeRoom(mine, 'story'))) return;
     opening = false;
     docsRoot.hidden = true;
@@ -228,7 +234,7 @@ export function createController(o: ControllerOptions) {
   }
 
   function rerender(): Promise<void> {
-    if (opening) return Promise.resolve(); // it is drawn with what is set by then
+    if (opening || (current && leaves(current.prepared))) return Promise.resolve();
     if (first?.token === token) return first.redraws.ask();
     token += 1;
     return render(token, false);
@@ -268,13 +274,11 @@ export function createController(o: ControllerOptions) {
       else if (current !== undefined) await select(current.entry.id, 'story');
     },
     async rerun(autoplay = true): Promise<void> {
-      if (current === undefined) return;
-      await select(current.entry.id, 'story', { ...editsOf(current), autoplay });
+      if (current) await select(current.entry.id, 'story', { ...editsOf(current), autoplay });
     },
     /** Interactions debugger (Storybook's ⏮ ◀ ▶ ⏭): replays the story and pauses before interaction N. */
     async playControl(action: PlayAction, at?: number): Promise<void> {
-      if (current === undefined) return;
-      const to = plays.control(action, at);
+      const to = current && plays.control(action, at);
       if (to === undefined) return;
       token += 1;
       const mine = token;
@@ -282,11 +286,8 @@ export function createController(o: ControllerOptions) {
       await render(mine, true, to.pauseAt);
     },
     /** Turn checks on (and check the story on screen) or off. */
-    async setA11y(enabled: boolean): Promise<void> {
-      a11y.enabled = enabled;
-      if (enabled && current !== undefined && docsId === undefined)
-        await a11y.report(token, current.prepared);
-    },
+    setA11y: (enabled: boolean): Promise<void> =>
+      a11y.turn(enabled, token, docsId === undefined ? current?.prepared : undefined),
     testing(reset: () => void): void {
       a11y.enabled = true;
       resetPage = reset;
