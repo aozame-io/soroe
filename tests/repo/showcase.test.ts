@@ -3,7 +3,10 @@ import { expect, test } from 'bun:test';
 import { join, resolve } from 'node:path';
 
 import { translations } from '../../examples/showcase/addons/try-this/translations';
+import { team } from '../../examples/showcase/src/lib/tasks';
+import { PAGE_TITLES } from '../../examples/showcase/src/pages/links';
 import { loadConfig } from '../../src/config/config';
+import { resolveStoryId } from '../../src/csf/storyLinks';
 import { isRecord } from '../../src/guards';
 import { buildIndex } from '../../src/indexer/indexer';
 
@@ -46,4 +49,15 @@ test('案内のページのリンクは、あるストーリーかページを�
   );
   expect(linked.length).toBeGreaterThan(20);
   expect(linked.filter((id) => id === undefined || !(id in index.entries))).toEqual([]);
+});
+
+test('アプリのメニュー・タスク・チームの人から開く先のストーリーがある', async () => {
+  const { index } = await buildIndex(await loadConfig(root));
+  const targets = [
+    ...Object.values(PAGE_TITLES).map((title) => ({ title, name: 'Default' })),
+    ...team.map(({ name }) => ({ title: 'Pages/Member', name })),
+    { title: 'Pages/Task', name: 'Details' },
+  ];
+  const entries = Object.values(index.entries);
+  expect(targets.filter((target) => resolveStoryId(entries, target) === undefined)).toEqual([]);
 });

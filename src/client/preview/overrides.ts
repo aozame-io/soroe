@@ -5,6 +5,7 @@ import type { PreparedStory } from '../../story/compose';
 import type { Args, IndexEntry } from '../../types';
 import type { Overrides } from '../channel';
 import { patchArgs } from './docsArgs';
+import { withCode } from './written';
 
 /** The story on screen. */
 export type Current = { entry: IndexEntry; prepared: PreparedStory; args: Args };
@@ -14,10 +15,12 @@ export function editsOf(current: Current): Overrides {
   return { args: argsDelta(current.prepared.initialArgs, current.args) };
 }
 
-export function overriddenArgs(prepared: PreparedStory, over: Overrides): Args {
+/** `told`: the error of a function that was written in Controls has changed. */
+export function overriddenArgs(prepared: PreparedStory, over: Overrides, told: () => void): Args {
   const { initialArgs, argTypes } = prepared;
-  return mergeArgs(
+  const args = mergeArgs(
     mergeArgs(patchArgs(initialArgs, over.given ?? {}), over.args ?? {}),
     toArgTypes(over.urlArgs ?? {}, argTypes, initialArgs),
   );
+  return withCode(args, over.code ?? {}, initialArgs, told);
 }

@@ -26,6 +26,11 @@ npm view @soroe/soroe dist-tags
 
 ソースには入っていますが、npm にはまだありません。
 
+次の機能を追加しました。
+
+- コントロールパネルで、`onClick` などの[関数の JavaScript](./essentials/controls.md#writing-javascript-for-a-function) を書いて、
+  その場で動かせます。コードには色が付き、Tab で空白が 2 つ入り、ボタンで元に戻せます。書いたコードはリンクに入りません
+
 次の不具合を直しました。
 
 - [Angular](./get-started/frameworks/angular.md) のプロジェクトで、型を値と同じ書き方でインポートするコンポーネントや、パッケージの型を
@@ -601,4 +606,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 07591c6c2cab -->
+<!-- translated from: 622c6a40ddc4 -->

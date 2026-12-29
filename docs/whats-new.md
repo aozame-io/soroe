@@ -24,6 +24,11 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
+Added:
+
+- [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
+  panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
+
 Fixed:
 
 - [Angular](./get-started/frameworks/angular.md): `soroe build` stopped in projects where a component imports a type in the same way as a
