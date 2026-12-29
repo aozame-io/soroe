@@ -38,11 +38,15 @@ Changed:
   reason. They were left out without a word before. A title of more than 500 characters is cut
 - Titles and names of stories and docs pages can have 500 characters, and descriptions 20,000. Longer ones are cut, and `soroe dev` and
   `soroe build` name the file and the export. Ids and links stay the same
+- The [page with all components](./get-started/browse-stories.md#see-components-side-by-side) can be filtered by name, and its groups open
+  and close, one by one or all at once. Pressing its button in the sidebar again goes back to the story
 - One wrong value in `env`, `define`, or a list of the config no longer turns off the others
 - `--port` refuses anything but a whole number from 0 to 65535, and options that need a value refuse an empty one
 - The [tools for AI agents](./ai/tools.md) check every argument, and say which part does not fit and why. An entry of `stories` that
   names no story was skipped before
 - `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
+- On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
+  bottom is now only for phones and tablets
 
 Added:
 
@@ -58,6 +62,9 @@ Removed:
 
 Fixed:
 
+- Opening another story or docs page no longer flashes an empty canvas, or a docs page whose stories are still missing. The
+  one before stays until the next is drawn, also on a slow connection, and the toolbar and the panel change with it. In
+  browsers without view transitions within a page, such as Firefox before 144, the steps in between can still be seen
 - The marks for changed stories in the sidebar of `soroe dev`, and the `stories changed` tool, left out changes to style sheets
 - In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
   lines. It is now below them

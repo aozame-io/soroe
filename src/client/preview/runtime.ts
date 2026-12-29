@@ -12,7 +12,7 @@ import { runBeforeAll, storiesOf, type CsfModule } from '../../story/compose';
 import { connectBridge, dispatch, renderedContext } from '../../story/hub';
 import { globalTypesOf, initialGlobalsOf } from '../../story/previewAnnotations';
 import { composeProjectAnnotations } from '../../story/projectAnnotations';
-import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
+import type { Args, RendererModule, RendererSettings } from '../../types';
 import { listenToManager, send, type ToManager } from '../channel';
 import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
@@ -28,9 +28,10 @@ import { servePage } from './embedded/frameSize';
 import { frameUrl } from './embedded/storyFrames';
 import { storyParts } from './embedded/storyParts';
 import { installHighlights } from './highlights';
-import { createLoader, embeddedIndex, fetchIndex } from './loader';
+import { createLoader, embeddedIndex, entriesOf, fetchIndex } from './loader';
 import { createRecorder, pageIsEmpty, resetPage } from './recorder';
 import { revealing } from './reveal';
+import { steadyScreen } from './steady';
 import { followStoryUpdates, reloadedFor } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
 import { unhandledDuring } from './unhandledErrors';
@@ -64,9 +65,6 @@ export type Preview = {
   hotUpdate: (updated: Record<string, CsfModule>) => Promise<void>;
 };
 
-const entriesOf = (index: StoryIndex, paths?: Set<string>): string =>
-  JSON.stringify(Object.values(index.entries).filter((e) => paths?.has(e.importPath) !== false));
-
 export async function start(options: PreviewOptions): Promise<Preview> {
   const { renderer, addons = [] } = options;
   renderer.configure?.(options.settings ?? {});
@@ -81,9 +79,11 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const recorder = createRecorder();
   // What the page holds before any story: anything a story adds to <body> later counts as its output.
   const initialBody = new Set(document.body.children);
+  const steady = steadyScreen(embedded);
   const post = (msg: ToManager) => {
     recorder.record(msg);
     if (embedded) send(globalThis.parent, msg);
+    steady.heard(msg);
   };
   // Storybook's `beforeAll`: once, before the first story renders. A failure is logged and the
   // catalog still starts, so the story that depends on it shows its own error.
@@ -95,10 +95,9 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const index = await embeddedIndex();
   const loader = createLoader(options.importers);
   // Embedded: the manager re-sends the selection with the args the user changed, as after a reload.
-  const refresh = (): Promise<void> => {
-    if (!embedded) return controller.refresh();
-    post({ type: 'storiesUpdated' });
-    return Promise.resolve();
+  const refresh = async (): Promise<void> => {
+    if (embedded) post({ type: 'storiesUpdated' });
+    else await controller.refresh();
   };
   /** Reads the index again, and shows the story again when what it says about `paths` changed. */
   const reindex = async (paths?: Set<string>): Promise<void> => {
@@ -120,6 +119,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     globals,
     load: loader.load,
     post,
+    hold: steady.hold,
   });
 
   const entries = Object.values(index.entries);

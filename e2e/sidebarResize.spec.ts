@@ -1,5 +1,5 @@
 /** サイドバーの幅を、つまみのドラッグとキーボードで変える。長い一覧はスクロールできる。 */
-import type { Page } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { part } from './part';
@@ -54,13 +54,13 @@ test.describe('sidebar width', () => {
         ['/settings/about', /^Show sidebar/u],
       ] as const;
       await page.setViewportSize({ width, height: 700 });
-      // The choice is kept for the next pages. A narrow window starts without the sidebar
-      if (width > 760) await page.locator('body').press('Alt+s');
+      // The choice is kept for the next pages
+      await page.locator('body').press('Alt+s');
       // oxlint-disable-next-line no-restricted-syntax -- 1 つのページで順番に開く
       for (const [path, name] of cases) {
         /* oxlint-disable no-await-in-loop -- 1 つのページで順番に開く */
         await page.goto(`${urlOf('react', catalog.mode)}/?path=${path}`);
-        const button = page.getByRole('button', { name: width > 760 ? name : /: Show sidebar$/u });
+        const button = page.getByRole('button', { name });
         await expect(button).toBeInViewport({ ratio: 1 });
         await expect(sidebar).toBeHidden();
         await expect(edge).toBeHidden();
@@ -106,6 +106,45 @@ test.describe('sidebar width', () => {
     await drag(page, 680, 300);
     expect(await sidebarWidth(page)).toBe(300);
   });
+
+  test('should stay on the left of the canvas however narrow the window is', async ({
+    catalog,
+  }) => {
+    const { page } = catalog;
+    const sidebar = page.locator(part('sidebar'));
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つの窓を順番に狭める
+    for (const width of [760, 500, 320]) {
+      /* oxlint-disable no-await-in-loop -- 1 つの窓を順番に狭める */
+      await page.setViewportSize({ width, height: 700 });
+      await expect(sidebar).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Navigation' })).toBeHidden(); // the bar of a phone
+      const [side, main] = [
+        await sidebar.boundingBox(),
+        await page.locator(part('main')).boundingBox(),
+      ];
+      expect(side?.x).toBe(0);
+      expect(main?.x).toBe(side?.width);
+      expect((main?.x ?? 0) + (main?.width ?? 0)).toBe(width);
+      await expect(catalog.tool('Toggle sidebar')).toBeInViewport({ ratio: 1 });
+      await expect(catalog.tool('Toggle addons panel')).toBeInViewport({ ratio: 1 });
+      /* oxlint-enable no-await-in-loop */
+    }
+    await page.setViewportSize({ width: 500, height: 700 });
+    await sidebar.locator('[data-id="components-button--danger"]').click();
+    await expect(page).toHaveURL(/components-button--danger/u);
+    await expect(sidebar).toBeVisible();
+    await drag(page, 300, 330);
+    expect(await sidebarWidth(page)).toBe(330);
+
+    // hidden and shown from the top left, as in a wide window
+    await catalog.tool('Toggle sidebar').click();
+    await expect(sidebar).toBeHidden();
+    const button = await catalog.tool('Toggle sidebar').boundingBox();
+    expect(button?.x).toBeLessThan(20);
+    expect(button?.y).toBeLessThan(20);
+    await catalog.tool('Toggle sidebar').click();
+    await expect(sidebar).toBeVisible();
+  });
 });
 
 test.describe('sidebar scrolling', () => {
@@ -117,29 +156,6 @@ test.describe('sidebar scrolling', () => {
     await list.hover();
     await page.mouse.wheel(0, 200);
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  });
-
-  test('should lie over the canvas on a narrow screen only while it is in use', async ({
-    catalog,
-  }) => {
-    const { page } = catalog;
-    const sidebar = page.locator(part('sidebar'));
-    await catalog.open('react', 'path=/story/components-button--primary');
-    await page.setViewportSize({ width: 600, height: 500 });
-    await expect(sidebar).toBeHidden();
-    const main = await page.locator(part('main')).boundingBox();
-    expect(main?.width).toBe(600);
-    const toggle = page.getByRole('button', { name: /: Show sidebar$/u });
-    await toggle.click();
-    await expect(sidebar).toBeVisible();
-    await page.mouse.click(560, 300);
-    await expect(sidebar).toBeHidden();
-    await toggle.click();
-    await sidebar.locator('[data-id="components-button--danger"]').click();
-    await expect(sidebar).toBeHidden();
-    await expect(page).toHaveURL(/components-button--danger/u);
-    await page.setViewportSize({ width: 1280, height: 500 });
-    await expect(sidebar).toBeVisible();
   });
 
   test('should keep the page in place when scrolling past its end', async ({ catalog }) => {
@@ -176,5 +192,30 @@ test.describe('sidebar scrolling', () => {
       // oxlint-disable-next-line no-await-in-loop -- 同上
       expect(await tabs.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
     }
+  });
+});
+
+test.describe('sidebar on a phone', () => {
+  test.use({ userAgent: devices['iPhone 13'].userAgent });
+
+  test('should lie over the canvas only while it is in use', async ({ catalog }) => {
+    const { page } = catalog;
+    const sidebar = page.locator(part('sidebar'));
+    await catalog.open('react', 'path=/story/components-button--primary');
+    await page.setViewportSize({ width: 600, height: 500 });
+    await expect(sidebar).toBeHidden();
+    const main = await page.locator(part('main')).boundingBox();
+    expect(main?.width).toBe(600);
+    const toggle = page.getByRole('button', { name: /: Show sidebar$/u });
+    await toggle.click();
+    await expect(sidebar).toBeVisible();
+    await page.mouse.click(560, 300);
+    await expect(sidebar).toBeHidden();
+    await toggle.click();
+    await sidebar.locator('[data-id="components-button--danger"]').click();
+    await expect(sidebar).toBeHidden();
+    await expect(page).toHaveURL(/components-button--danger/u);
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await expect(sidebar).toBeVisible();
   });
 });

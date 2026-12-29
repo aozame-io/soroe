@@ -8,7 +8,7 @@ import { docsTimer, markdownArticle } from './controllerParts';
 import { renderDocs } from './docs';
 import { applyToDocs } from './docsGlobals';
 import { loadTitleModules } from './loader';
-import { docsPage, isMdxEntry, renderMdxDocs } from './mdx/mdxDocs';
+import { docsPage, isMdxEntry, loadMdxDocs, renderMdxDocs } from './mdx/mdxDocs';
 
 type DocsView = {
   index: StoryIndex;
@@ -24,6 +24,21 @@ type DocsView = {
   /** Nothing else was opened meanwhile. */
   isCurrent: () => boolean;
 };
+
+/**
+ * Loads what `drawDocs` reads, so that the page before stays until then. What does not come is left to
+ * `drawDocs`, which asks for it again and says so in place of the page.
+ */
+export async function loadDocs(
+  entry: IndexEntry,
+  { index, load }: Pick<DocsView, 'index' | 'load'>,
+): Promise<void> {
+  if (entry.html !== undefined && !isMdxEntry(entry)) return;
+  const files = isMdxEntry(entry)
+    ? loadMdxDocs({ index, load, entry })
+    : loadTitleModules(index, entry, load);
+  await Promise.allSettled([files, localeReady()]);
+}
 
 /** Returns what takes the page down again (nothing for a page without stories, or one no longer wanted). */
 export async function drawDocs(

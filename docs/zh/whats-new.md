@@ -32,10 +32,12 @@ npm view @soroe/soroe dist-tags
   没有任何提示。超过 500 个字符的标题会被截断
 - 故事和文档页面的标题与名称最多 500 个字符，描述最多 20,000 个字符。超出的部分会被截断，`soroe dev` 和 `soroe build` 会指出所在的文件和导出。
   ID 和链接保持不变
+- [列出所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)可以按名称筛选，分组可以逐个或全部折叠和展开。再次按下侧边栏中的按钮，会回到之前的故事
 - `env`、`define` 或配置列表中有一个值不符合要求时，其他值仍然有效
 - `--port` 只接受 0 到 65535 的整数；需要值的选项不再接受空值
 - [面向 AI 代理的工具](./ai/tools.md)会检查每个参数，并指出哪一处不符合要求以及原因。以前，`stories` 中无法确定故事的条目会被直接跳过
 - `soroeTest()` 的选项和 Next.js 预设读取的 `next.config` 中的值，如果无法使用，也会给出警告
+- 在电脑上，无论窗口多窄，[侧边栏都会留在左侧](./get-started/browse-stories.md#phones-and-tablets)。底部的栏现在只在手机和平板电脑上显示
 
 新增：
 
@@ -49,6 +51,7 @@ npm view @soroe/soroe dist-tags
 
 修复：
 
+- 打开另一个故事或文档页面时，不再闪现空白画布，也不再闪现故事尚未出现的文档页面。在下一个画面绘制完成之前，会保留上一个画面，工具栏和面板也随之一起切换，网络较慢时也是如此。在不支持页面内 View Transitions 的浏览器（例如 144 之前的 Firefox）中，仍可能看到中间的画面
 - `soroe dev` 侧边栏中更改的故事的标记，以及 `stories changed` 工具，以前不会反映样式表的更改
 - 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
 - `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
@@ -447,4 +450,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: dff7b461ec8a -->
+<!-- translated from: 3692bf374332 -->

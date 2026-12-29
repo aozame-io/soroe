@@ -3,14 +3,26 @@ import { csfMeta, storyExportFor } from '../../csf/factoryTags';
 import { prepareStory, type CsfModule, type PreparedStory } from '../../story/compose';
 import { runDocsHooks } from '../../story/hub';
 import { rendererOptions } from '../../story/rendererOptions';
-import type { Globals, IndexEntry, Parameters, RendererModule } from '../../types';
+import type { Globals, IndexEntry, Parameters, RendererModule, StoryIndex } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { translateArgTypes, translator } from './docsTranslate';
 import type { Current } from './overrides';
 import { sourceFor } from './source';
+import type { Steady } from './steady';
 
 import s from './docs.module.css';
+
+export type ControllerOptions = {
+  index: StoryIndex;
+  renderer: RendererModule;
+  preview: unknown;
+  globals: Globals;
+  load: (importPath: string) => Promise<CsfModule>;
+  post: (msg: ToManager) => void;
+  /** In the canvas: keeps the last story on the screen until the next one is drawn. */
+  hold?: Steady['hold'];
+};
 
 /** Holds one pending async cleanup (e.g. what the story's beforeEach hooks returned). */
 export function cleanupSlot(): {

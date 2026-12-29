@@ -40,6 +40,14 @@ const choose = async (title: string): Promise<void> => {
   label?.querySelector('input')?.click();
   await flush();
 };
+const searchFor = async (words: string): Promise<void> => {
+  const input = $('.soroe-grid-search input');
+  if (!(input instanceof HTMLInputElement)) throw new Error('no search box');
+  input.value = words;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  await Bun.sleep(80); // it waits for the next key
+  await flush();
+};
 const tool = (label: string): HTMLButtonElement => {
   const found = $$('.soroe-toolbar button').find((b) =>
     (b.getAttribute('aria-label') ?? '').startsWith(label),
@@ -132,12 +140,57 @@ describe('the grid page', () => {
     expect([path(), names()]).toEqual(['/grid/Pages', ['Basic']]);
   });
 
+  test('closes and opens a section, or all of them', async () => {
+    const section = (title: string): HTMLElement => {
+      const found = $$('.soroe-grid-section h2 button').find((b) =>
+        b.textContent.startsWith(title),
+      );
+      if (found === undefined) throw new Error(title);
+      return found;
+    };
+    const press = async (button: HTMLElement | undefined): Promise<void> => {
+      button?.click();
+      await flush();
+    };
+    const all = (title: string) =>
+      $$('.soroe-grid-folds button').find((b) => b.textContent === title);
+    await choose('Components');
+    const select = $('.soroe-grid-choices select');
+    if (!(select instanceof HTMLSelectElement)) throw new Error('no select');
+    select.value = '';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    await press(section('Forms'));
+    expect(names()).toEqual(['Home']);
+    expect(section('Forms').getAttribute('aria-expanded')).toBe('false');
+    expect(section('Forms').textContent).toBe('Forms1');
+    await press(all('Collapse all'));
+    expect(names()).toEqual([]);
+    expect(localStorage.getItem('soroe:gridClosed')).toBe('["Forms","Pages"]');
+
+    // What is found shows, and the sections are as before afterwards
+    await searchFor('secondary');
+    expect(names()).toEqual(['Button']);
+    expect($('.soroe-grid-name').getAttribute('href')).toBe('?path=/story/forms/button--secondary');
+    await press(section('Forms'));
+    expect(names()).toEqual([]);
+    await searchFor('nothing like it');
+    expect($('.soroe-grid').textContent).toContain('No stories match your search.');
+    await searchFor('');
+    expect($$('.soroe-grid-section')).toHaveLength(2);
+    expect(names()).toEqual([]);
+
+    await press(all('Expand all'));
+    expect(names()).toEqual(['Button', 'Home']);
+    await choose('Stories');
+  });
+
   test('a cell opens its story; the button and Back show the grid again', async () => {
     const page = $('.soroe-grid').parentElement;
     if (page === null) throw new Error('no page');
     page.scrollTop = 120;
     page.dispatchEvent(new Event('scroll'));
-    $('.soroe-grid-name').click();
+    $$('.soroe-grid-name').at(-1)?.click();
     await flush();
     expect([isOpen(), path()]).toEqual([false, '/story/pages/home--basic']);
     expect($$('.soroe-grid')).toHaveLength(0);
@@ -149,6 +202,34 @@ describe('the grid page', () => {
     expect([isOpen(), path()]).toEqual([true, '/grid/']);
     expect(open?.getAttribute('aria-pressed')).toBe('true');
     expect(page.scrollTop).toBe(120);
+  });
+
+  test('the button leads back to the story when the grid is open', async () => {
+    const button = $$('.soroe-sidebar button').find(
+      (b) => b.getAttribute('aria-label')?.includes('grid') === true,
+    );
+    button?.click();
+    await flush();
+    expect([isOpen(), path()]).toEqual([false, '/story/pages/home--basic']);
+    expect(button?.getAttribute('aria-pressed')).toBe('false');
+    button?.click();
+    await flush();
+    expect([isOpen(), path()]).toEqual([true, '/grid/']);
+  });
+
+  test('leaves the grid also when no story was shown before', async () => {
+    const { state } = await import('../../../src/client/manager/state');
+    const { backToStory } = await import('../../../src/client/manager/settings/backToStory');
+    const { selectedId } = state;
+    state.selectedId = undefined;
+    backToStory({} as never);
+    expect([isOpen(), path()]).toEqual([false, null]);
+    state.selectedId = selectedId;
+    $$('.soroe-sidebar button')
+      .find((b) => b.getAttribute('aria-label')?.includes('grid') === true)
+      ?.click();
+    await flush();
+    expect(isOpen()).toBe(true);
   });
 
   test('follows the filters of the sidebar', async () => {

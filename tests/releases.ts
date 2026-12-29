@@ -138,12 +138,12 @@ async function fromNow(page: Page, { now, before, id, near }: Pair): Promise<voi
 
   // 別のオリジンのスクロールは、相手の版が知っているときだけ揃う（0.0.4 から）
   if (!near) return;
-  await page
-    .frames()
-    .find((f) => f.url().startsWith(`${now}/iframe.html`))
-    ?.evaluate(() => {
-      scrollTo(0, 500);
-    });
+  // 比べる相手が先に移ることがある。移る前にスクロールすると、次のストーリーは一番上から始まるので戻る
+  const canvas = screen(page, now);
+  await canvas.shows('キャンバスが別のストーリーに移らない', 'Second');
+  await canvas.frame()?.evaluate(() => {
+    scrollTo(0, 500);
+  });
   await until(
     'スクロールが揃わない',
     async () => String(await s.frame()?.evaluate(() => scrollY)),

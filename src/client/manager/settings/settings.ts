@@ -12,6 +12,7 @@ import { focusTree } from '../sidebar/treeKeys';
 import { state } from '../state';
 import { iframe } from '../ui';
 import { syncUrl } from '../url';
+import { backToStory } from './backToStory';
 import { addPage, renderPage, showPage } from './pages';
 import { SettingsPage, type SettingsTab } from './settingsPage';
 
@@ -42,11 +43,7 @@ export function refreshSettings(): void {
 /** Back to the story that was shown before. */
 export function closeSettings(app: App): void {
   if (!isSettings(state.page)) return;
-  if (state.selectedId === undefined) {
-    state.page = undefined;
-    renderPage();
-    syncUrl(false);
-  } else app.select(state.selectedId);
+  backToStory(app);
   // The page is gone, and the focus with it
   if (document.activeElement === document.body && !(shownParts().sidebar && focusTree()))
     iframe.focus();

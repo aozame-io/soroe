@@ -4,6 +4,10 @@ import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 import { flush, setupDom } from '../dom';
 import { $, bootManager, entry, key, managerConfigScript, path, type Boot } from '../managerBoot';
 
+const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
+const COMPUTER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+let userAgent = PHONE;
+
 setupDom(managerConfigScript());
 
 let booted: Boot;
@@ -22,6 +26,7 @@ function resize(toNarrow: boolean): void {
 }
 
 beforeAll(async () => {
+  Object.defineProperty(navigator, 'userAgent', { get: () => userAgent, configurable: true });
   const original = globalThis.matchMedia.bind(globalThis);
   spyOn(globalThis, 'matchMedia').mockImplementation((query) => {
     const list = original(query);
@@ -45,6 +50,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  userAgent = PHONE;
   resize(true);
 });
 
@@ -135,6 +141,23 @@ test('a wide window has no bar, and its panel is back', () => {
   expect(bar()).toEqual([]);
   expect(has('no-panel')).toBe(false);
   expect(inToolbar('Toggle sidebar')).not.toBeNull();
+});
+
+test('a slim window of a computer keeps the sidebar on the left, and the panel goes below', () => {
+  userAgent = COMPUTER;
+  resize(false);
+  if (!has('panel-right')) booted.api.togglePanelPosition('right');
+  expect(has('panel-right')).toBe(true);
+  resize(true);
+  expect(isHidden()).toBe(false);
+  expect(has('is-narrow')).toBe(false);
+  expect(bar()).toEqual([]);
+  expect(has('panel-right')).toBe(false);
+  $('[data-id="button--danger"]').click();
+  expect(isHidden()).toBe(false);
+  resize(false);
+  expect(has('panel-right')).toBe(true);
+  booted.api.togglePanelPosition('bottom');
 });
 
 test('on its side a phone has the panel beside the canvas', () => {

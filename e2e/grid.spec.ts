@@ -1,5 +1,5 @@
 /** コンポーネントを並べて見る画面: 全部が本物で、ツールバーの選択でまとめて変わる。 */
-import type { Page } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { part } from './part';
@@ -69,6 +69,41 @@ test.describe('grid of components', () => {
     await expect(page).toHaveURL(/path=\/story\//u);
   });
 
+  test('should close groups, find components by name, and lead back with its button', async ({
+    catalog,
+  }) => {
+    const { page } = catalog;
+    await catalog.open('react', 'path=/story/components-button--primary');
+    const button = page.getByRole('button', { name: 'Show all components in a grid' });
+    await button.click();
+    const links = page.locator(part('grid-name'));
+    const count = await links.count();
+    await expect(previews(page)).toHaveCount(count);
+    const grid = page.locator(`section${part('over-canvas')}`);
+    const groups = grid.locator('h2').getByRole('button');
+    await groups.first().click();
+    await expect(groups.first()).toHaveAttribute('aria-expanded', 'false');
+    // Its previews are gone with it, and none is left over another group
+    await expect(previews(page)).toHaveCount(await links.count());
+    expect(await links.count()).toBeLessThan(count);
+
+    await page.getByRole('searchbox', { name: 'Filter by name' }).fill('button');
+    await expect(links.first()).toHaveText('Button');
+    await expect(previews(page).first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await grid.getByRole('button', { name: 'Expand all' }).click();
+    await expect(links).toHaveCount(count);
+
+    await button.click();
+    await expect(grid).toBeHidden();
+    await expect(page).toHaveURL(/path=\/story\/components-button--primary/u);
+
+    await button.click();
+    await groups.first().click();
+    await page.reload();
+    await expect(groups.first()).toHaveAttribute('aria-expanded', 'false');
+  });
+
   test('should zoom every component as a zoomed browser does', async ({ catalog }) => {
     const { page } = catalog;
     const width = (of: Page): Promise<number> =>
@@ -103,16 +138,20 @@ test.describe('grid of components', () => {
     await expect(previews(page).first()).toBeVisible({ timeout: 20_000 });
   });
 
-  test('should fit a phone without scrolling sideways', async ({ catalog }) => {
-    const { page } = catalog;
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${catalog.url('react')}/?${GRID}`);
-    await expect(previews(page).first()).toBeVisible();
-    const grid = page.locator(`section${part('over-canvas')}`);
-    expect(await grid.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
-    const [first, second] = await Promise.all(
-      [0, 1].map((i) => page.locator(part('grid-cell')).nth(i).boundingBox()),
-    );
-    expect(second?.y).toBe(first?.y);
+  test.describe('on a phone', () => {
+    test.use({ userAgent: devices['iPhone 13'].userAgent });
+
+    test('should fit a phone without scrolling sideways', async ({ catalog }) => {
+      const { page } = catalog;
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${catalog.url('react')}/?${GRID}`);
+      await expect(previews(page).first()).toBeVisible();
+      const grid = page.locator(`section${part('over-canvas')}`);
+      expect(await grid.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      const [first, second] = await Promise.all(
+        [0, 1].map((i) => page.locator(part('grid-cell')).nth(i).boundingBox()),
+      );
+      expect(second?.y).toBe(first?.y);
+    });
   });
 });
