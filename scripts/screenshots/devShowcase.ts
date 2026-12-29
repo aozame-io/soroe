@@ -13,8 +13,12 @@ import { join } from 'node:path';
 import { copyFolder } from './copyFolder';
 import { dropRefs } from './dropRefs';
 
-/** コミットの後で手を入れるファイル。サイドバーでは、このコンポーネントのストーリーに「変更」の印が付く */
+/**
+ * コミットの後で手を入れるファイル。サイドバーでは、このコンポーネントのストーリーに「変更」の印が付く。
+ * コメントだけの変更には印が付かないので、見た目に出ない属性を足す
+ */
 const EDITED = 'src/components/StatCard.tsx';
+const EDIT = { from: '<div className="stat">', to: '<div className="stat" data-stat>' };
 /** コミットの後で足すファイル。サイドバーでは「新規」の印が付く */
 const ADDED = 'src/components/QuantityPicker.stories.tsx';
 
@@ -56,7 +60,11 @@ export async function startDevShowcase(root: string): Promise<DevShowcase> {
   await git('commit', '--quiet', '--message=before');
   await cp(join(from, ADDED), join(dir, ADDED));
   const edited = Bun.file(join(dir, EDITED));
-  await edited.write(`${await edited.text()}\n// edited\n`);
+  const committed = await edited.text();
+  if (!committed.includes(EDIT.from)) {
+    throw new Error(`${EDITED} が変わった。devShowcase.ts の EDIT も直す`);
+  }
+  await edited.write(committed.replace(EDIT.from, EDIT.to));
 
   const port = await freePort();
   const url = `http://localhost:${String(port)}`;

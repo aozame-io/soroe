@@ -73,10 +73,10 @@ export function createUi(page: Page, locale: Locale): Ui {
     async openPanel(id) {
       const tab = page.locator(`[role="tab"][data-panel="${id}"]`);
       if (!(await tab.isVisible())) {
-        // 幅が足りないと、後ろのタブは「ほかのパネル」のメニューに入る
+        // 幅が足りないと、後ろのタブは「ほかのパネル」の一覧に入る
+        const name = (await tab.textContent()) ?? '';
         await page.getByRole('button', { name: t('More panels') }).click();
-        await page.getByRole('menuitemradio').or(page.getByRole('menuitem')).first().waitFor();
-        await page.locator(`[data-panel="${id}"]`).last().click();
+        await page.getByRole('option', { name }).click();
         return;
       }
       await tab.click();

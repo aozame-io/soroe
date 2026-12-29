@@ -1,6 +1,6 @@
 /** Tasks of the last 60 days, the same on every run. */
-export const STATUSES = ['done', 'review', 'blocked'] as const;
-export type TaskStatus = (typeof STATUSES)[number];
+export type TaskStatus = 'done' | 'review' | 'blocked';
+export const STATUSES: readonly TaskStatus[] = ['done', 'review', 'blocked'];
 export type Task = {
   id: string;
   /** A key of src/lib/messages.ts */
