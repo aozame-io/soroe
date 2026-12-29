@@ -83,6 +83,8 @@ Fixed:
 - `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
 - The number on the **Actions** tab counted the rows, so clicking a button six times could show 1. It now counts
   [the calls](./essentials/actions.md), like the number in the panel
+- The list in the sidebar jumped back to the story on screen when you scrolled with the scrollbar in the first seconds, and when
+  you left a page such as the one with all components. After a search it started from the top. It now stays where you left it
 
 ## 0.1.0-beta.1
 
