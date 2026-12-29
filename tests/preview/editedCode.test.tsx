@@ -181,11 +181,30 @@ test('what the code cannot do is said: imports, and no story at all', async () =
 });
 
 test('a story is opened with the code written before, or as it is when that has an error', async () => {
-  await controller.select(ID, 'story', { code: '<Icon name="kept" />' });
+  await controller.select(ID, 'story', { storyCode: '<Icon name="kept" />' });
   expect(html()).toBe('<i>kept</i>');
-  await controller.select(ID, 'story', { code: '<Icon' });
+  await controller.select(ID, 'story', { storyCode: '<Icon' });
   expect(html()).toContain('Hi');
   expect(checked()).toBeDefined();
+});
+
+test('a function written in Controls stays while the code is edited, and also after going back', async () => {
+  const called: unknown[] = [];
+  Reflect.set(globalThis, 'told', (value: unknown) => called.push(value));
+  await controller.select(ID, 'story');
+  const code = source()?.code ?? '';
+  await controller.setCode('onClick', '() => globalThis.told("written")');
+  await controller.editCode(ID, code.replace('label="Hi"', 'label="Changed"'));
+  expect(html()).toContain('Changed');
+  button()?.click();
+  await controller.editCode(ID);
+  expect(html()).toContain('Hi');
+  button()?.click();
+  expect(called).toEqual(['written', 'written']);
+  expect(clicks).toEqual([]);
+  expect(last('storyPrepared')?.code).toEqual({
+    onClick: { text: '() => globalThis.told("written")' },
+  });
 });
 
 test('code for a story that is gone, or that was written on, is not drawn', async () => {

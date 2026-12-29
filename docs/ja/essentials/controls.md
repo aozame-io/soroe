@@ -19,18 +19,43 @@
 | 色に見える文字列        | カラーピッカー                                    |
 | `Date`                  | 日付と時刻の選択                                  |
 | オブジェクトか配列      | 木の形のエディター（JSON の文字に切り替えられる） |
-| 関数（`fn()` のスパイ） | 無し（アクションに記録）                          |
+| 関数（`fn()` のスパイ） | アクションに記録。JavaScript を書く欄も開ける     |
 | `options` のある arg    | 4 個まではラジオボタン、それより多ければセレクト  |
 
 Storybook と同じく、Soroe は meta の `component` の props も読みます（docgen）。`args` に値の無い props にも、型から
 コントロールが付きます。`'sm' | 'md' | 'lg'` のような文字列リテラルのユニオンはラジオボタン（5 個まで。それより多ければ
-セレクト）になります。TypeScript の `enum` と、`boolean | null` のように `null` を含むユニオンも同じです。`boolean` はトグル、`number` と `string` は入力欄、オブジェクトと配列は 木の形のエディターになり、関数には
-付きません。何を読むかは [Docgen](../writing-docs/autodocs.md#docgen) を見てください。自分で書いた `argTypes` が常に
+セレクト）になります。TypeScript の `enum` と、`boolean | null` のように `null` を含むユニオンも同じです。`boolean` はトグル、`number` と `string` は入力欄、オブジェクトと配列は 木の形のエディター、関数は
+JavaScript を書く欄になります。何を読むかは [Docgen](../writing-docs/autodocs.md#docgen) を見てください。自分で書いた `argTypes` が常に
 優先されます。
 
 オブジェクトと配列は、Storybook と同じく木の形で出ます。値をクリックすると、その場で直せます。入力した文字は JSON として
 読み取り（`41`、`true`、`null`、`["a"]`）、JSON でなければ文字列として扱います。オブジェクトや配列の **+** ボタンは項目を足し、
 ごみ箱のボタンは項目を消します。鉛筆のボタンを押すと、値の全体を JSON の文字で編集する表示に切り替わります（もう一度押すと戻ります）。
+
+## 関数の JavaScript を書く {#writing-javascript-for-a-function}
+
+`onClick` のような関数の arg には、**JavaScript を書く**ボタンが付きます。押すと、空の関数が入った欄が開きます。
+書いたコードは、入力の手を止めるとすぐにストーリーで使われます。
+
+```js nocheck
+(event) => {
+  event.currentTarget.textContent = 'Saved';
+};
+```
+
+- 呼び出しは、これまでどおり[アクション](./actions.md)に並びます。`fn()` のスパイにも記録されます。
+- コードには色が付きます。<kbd>Tab</kbd> で空白を 2 つ足し、<kbd>Shift</kbd>+<kbd>Tab</kbd> で減らします。改行しても字下げは保たれます。
+  キーボードで欄の外へ出るには、<kbd>Esc</kbd> を押してから <kbd>Tab</kbd> を押します。
+- **元に戻す**を押すと、ストーリーがもともと渡していた関数に戻ります。ブラウザーの「元に戻す」（Undo）では、1 段階ずつ戻せます。
+- コードの書き間違いと、呼び出したときのエラーは、欄の下に表示されます。コンポーネントは表示されたままで、呼び出しは
+  `undefined` を返します。失敗したときのコンポーネントの動きを見るには、拒否される Promise を返します（`async () => { throw new Error('no') }`）。
+- 書けるのは JavaScript です。TypeScript と JSX は書けません。`document`、`fetch`、`console` のようにページにあるものは使えますが、
+  ストーリーのファイルでインポートしたものは使えません。
+- コードは URL に入りません。リンクを開いただけで他人のコードが動くのを防ぐためです。別のストーリーを開くか、ページを
+  再読み込みすると消えます。残したいコードは、ストーリーに書き写してください。
+- Content-Security-Policy で `unsafe-eval` を禁じているページでは、コードを実行できません。そのことが欄の下に表示されます。
+
+`control: false` か `table: { readonly: true }` を書くと、ボタンは出ません。
 
 ## argTypes でコントロールを選ぶ {#choosing-controls-with-argtypes}
 
@@ -59,7 +84,7 @@ export const Playground: StoryObj<typeof meta> = {};
 ```
 
 コントロールの種類は、`text`、`number`、`range`（`min`、`max`、`step`）、`boolean`、`color`（`presetColors`）、`date`、`object`、
-`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`、`file`（`accept`。選んだファイルは、オブジェクト URL の配列で arg に入ります）です。`labels` は UI での選択肢の名前を変えます。
+`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`、`function`、`file`（`accept`。選んだファイルは、オブジェクト URL の配列で arg に入ります）です。`labels` は UI での選択肢の名前を変えます。
 `control: false` は、その arg のコントロールを隠します。
 
 - **グループ**: `table.category` を書くと、見出しの下に行をまとめます。`table.subcategory` を書くと、その中に 2 段目の見出しが付きます。
@@ -119,4 +144,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 コントロールを 1 つだけ隠すには、`argTypes.<name>.control: false` か `table: { disable: true }` を使います。
 
-<!-- translated from: 6c2417c27765 -->
+<!-- translated from: eba8919ac631 -->

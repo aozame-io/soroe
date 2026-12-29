@@ -6,6 +6,7 @@ import type { ArgTypes, Args, Globals, GlobalType, Parameters } from '../types';
 import { ToManagerModel, ToPreviewModel } from './channelModel';
 import type { Locale } from './i18n';
 import type { LightShade } from './lightShade';
+import type { WrittenCode } from './writtenCode';
 
 const CHANNEL = 'soroe';
 
@@ -19,10 +20,12 @@ export type Overrides = {
   args?: Args | undefined;
   /** Args from the URL, not yet in the types of the story's args. */
   urlArgs?: Args | undefined;
+  /** What the user wrote for function args, by the arg. Never from the URL: it runs. */
+  code?: Readonly<Record<string, string>> | undefined;
   /** `false`: the story opens as it is before its play function, which waits for the user. */
   autoplay?: boolean | undefined;
   /** What the reader wrote in the Code tab, in the place of the story's own code. Never from the URL. */
-  code?: string | undefined;
+  storyCode?: string | undefined;
 };
 
 /** Words found by the search on docs page `id`, under a heading or a prop's name (or neither). */
@@ -45,6 +48,8 @@ export type ToPreview =
       reveal?: Reveal | undefined;
     })
   | { type: 'updateArgs'; args: Args }
+  /** The code that the user wrote for a function arg. */
+  | { type: 'setCode'; arg: string; code: string }
   | { type: 'resetArgs'; keys?: string[] | undefined }
   /** The reader edited the code of story `id` in the Code tab; without `code`, the story's own is back. */
   | { type: 'editCode'; id: string; code?: string | undefined }
@@ -124,6 +129,7 @@ export type ToManager =
       type: 'storyPrepared';
       id: string;
       args: Args;
+      code?: Record<string, WrittenCode> | undefined;
       initialArgs: Args;
       argTypes: ArgTypes;
       parameters: Parameters;
@@ -164,6 +170,8 @@ export type ToManager =
       type: 'argsUpdated';
       id: string;
       args: Args;
+      /** What was written for function args: not in `args`, whose values may come from a URL. */
+      code?: Record<string, WrittenCode> | undefined;
       source?: StorySource | undefined;
       argTypes?: ArgTypes | undefined;
     }

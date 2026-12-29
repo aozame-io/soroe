@@ -1,13 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { ResetIcon, ZoomInIcon, ZoomOutIcon } from '#ui/icons';
+import { ToolButton } from '#ui/jsx';
+
 /**
  * Built-in panels (Controls, Actions, Interactions, Accessibility with @soroe/addon-a11y, Code) and toolbar tools
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
  * addons use the public `addons.add()` on top of the same registry.
  */
-import { ResetIcon, ZoomInIcon, ZoomOutIcon } from '#ui/icons';
-import { ToolButton } from '#ui/jsx';
-
+import { hasValueControl } from '../../../csf/argTypes';
 import { isRecord } from '../../../guards';
 import { t } from '../../i18n';
 import type { App } from '../app';
@@ -37,7 +38,7 @@ function registerPanels(app: App): void {
       // As in Storybook: the rows that have a control (not actions, events or disabled rows)
       badge: (ctx) =>
         Object.values(ctx.argTypes).filter(
-          (at) => at.control !== undefined && at.control !== false && at.table?.disable !== true,
+          (at) => hasValueControl(at) && at.table?.disable !== true,
         ).length,
       render: () => <ControlsPanel app={app} />,
     });

@@ -39,9 +39,10 @@ export function requestSelected(app: App, includeDiff: boolean): void {
     id: state.selectedId,
     viewMode: state.viewMode,
     args: includeDiff ? diffArgs() : {},
+    ...(includeDiff ? { code: writtenTexts() } : {}),
     ...(urlArgs === undefined ? {} : { urlArgs }),
     ...(state.autoplay ? {} : { autoplay: false }),
-    code: state.viewMode === 'story' ? editOf(state.selectedId)?.code : undefined,
+    storyCode: state.viewMode === 'story' ? editOf(state.selectedId)?.code : undefined,
     globals: state.globals,
     locale: currentLocale(),
     colorMode: colors.mode,
@@ -51,10 +52,14 @@ export function requestSelected(app: App, includeDiff: boolean): void {
   });
 }
 
+const writtenTexts = (): Record<string, string> =>
+  Object.fromEntries(Object.entries(state.code).map(([arg, { text }]) => [arg, text]));
+
 /** Another entry is selected: nothing is known of its story yet. */
 export function resetStoryState(): void {
   urlArgsApplied();
   state.args = {};
+  state.code = {};
   state.initialArgs = {};
   state.argTypes = {};
   if (!keepActions) state.actions = [];
@@ -117,6 +122,7 @@ export function handlePreviewMessage(
       if (msg.id !== state.selectedId) return;
       partsKnown();
       state.args = msg.args;
+      state.code = msg.code ?? {};
       state.initialArgs = msg.initialArgs;
       state.argTypes = msg.argTypes;
       state.parameters = msg.parameters;
@@ -140,6 +146,7 @@ export function handlePreviewMessage(
     case 'argsUpdated': {
       if (msg.id !== state.selectedId) return;
       state.args = msg.args;
+      state.code = msg.code ?? {};
       state.argTypes = msg.argTypes ?? state.argTypes;
       state.source = msg.source;
       syncUrl();

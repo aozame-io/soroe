@@ -425,6 +425,31 @@ describe('preview runtime', () => {
     expect(calls).toEqual([[7]]);
   });
 
+  test('JavaScript written for a function runs in its place, and is told to the manager', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--clickable', viewMode: 'story' });
+    await flush();
+    const code = "(n) => { document.title = 'written ' + n; }";
+    deliver({ type: 'setCode', arg: 'onClick', code });
+    await flush();
+    (root().querySelector('button') as HTMLElement).click();
+    expect(document.title).toBe('written 7');
+    expect(posted('action').at(-1)).toMatchObject({ name: 'clicked', args: [7] });
+    expect(posted('argsUpdated').at(-1)).toMatchObject({ code: { onClick: { text: code } } });
+
+    // An addon that asks for another render keeps it
+    const { rerender } = await import('../../src/previewApi');
+    const before = posted('storyRendered').length;
+    rerender();
+    await flush();
+    expect(posted('storyRendered').length).toBeGreaterThan(before);
+    expect(posted('argsUpdated').at(-1)).toMatchObject({ code: { onClick: { text: code } } });
+
+    deliver({ type: 'resetArgs', keys: ['onClick'] });
+    await flush();
+    expect(posted('argsUpdated').at(-1)).not.toHaveProperty('code.onClick');
+  });
+
   test('MDX docs pages mount their stories', async () => {
     posts = [];
     const start = performance.now();

@@ -11,12 +11,12 @@ import { showDocsRoot } from '../fonts';
 import { createA11yReports } from './a11yReports';
 import { createActions } from './actions';
 import { cleanupSlot, storyMessage, type ControllerOptions } from './controllerParts';
-import { createDocsEdits, patchArgs, resetArgs } from './docsArgs';
+import { createDocsEdits } from './docsArgs';
 import { drawDocs, loadDocs } from './docsPage';
 import { isTranslated } from './docsTranslate';
 import { applyGlobals, mustFind, showError, startPage, StoryNotFoundError } from './dom';
 import { createEditing, prepareWritten } from './edited/prepare';
-import { editsOf, overriddenArgs, type Current } from './overrides';
+import { argEdits, editsOf, overriddenArgs, type Current } from './overrides';
 import { createPlaySession, type PlayAction } from './play/session';
 import { createRedraws, type Redraws } from './redraws';
 import { watchUnhandledErrors } from './unhandledErrors';
@@ -78,6 +78,9 @@ export function createController(o: ControllerOptions) {
   const tell = async (c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> => {
     post(await storyMessage(c, type, renderer, globals));
   };
+
+  /** Something about the args changed that needs no drawing. */
+  const retell = (): void => void (current && tell(current, 'argsUpdated'));
 
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
     await loadDocs(entry, o);
@@ -181,18 +184,18 @@ export function createController(o: ControllerOptions) {
 
   async function showStory(entry: IndexEntry, mine: number, over: Overrides): Promise<void> {
     const mod = await load(entry.importPath);
-    const { prepared, written, error } = await prepareWritten(entry, mod, o, over.code);
+    const { prepared, written, error } = await prepareWritten(entry, mod, o, over.storyCode);
     if (mine !== token) return;
     if (current?.entry.id !== entry.id && !(await makeRoom(mine, 'story'))) return;
     opening = false;
     docsRoot.hidden = true;
     root.hidden = false;
-    const c: Current = { entry, prepared, args: overriddenArgs(prepared, over), written };
+    const c: Current = { entry, prepared, args: overriddenArgs(prepared, over, retell), written };
     current = c;
     startPage('story', entry.id, prepared.parameters['layout']);
     await tell(c, 'storyPrepared');
     if (mine !== token) return;
-    if (over.code !== undefined) post({ type: 'codeChecked', id: entry.id, error });
+    if (over.storyCode !== undefined) post({ type: 'codeChecked', id: entry.id, error });
     const held = over.autoplay === false && prepared.play !== undefined;
     // A play that renders the story itself runs up to its first interaction
     if (!held || prepared.usesMount) return render(mine, true, held ? 0 : undefined);
@@ -231,31 +234,27 @@ export function createController(o: ControllerOptions) {
     return render(token, false);
   }
 
+  /** The user, or the story itself, changes the args of the story on screen. */
+  async function edit(change: (c: Current) => Args): Promise<void> {
+    if (current === undefined) return;
+    current.args = change(current);
+    await tell(current, 'argsUpdated');
+    await rerender();
+  }
+
   return {
     select,
-    async updateArgs(patch: Args): Promise<void> {
-      if (current === undefined) return;
-      current.args = patchArgs(current.args, patch);
-      await tell(current, 'argsUpdated');
-      await rerender();
-    },
-    async resetArgs(keys?: string[]): Promise<void> {
-      if (current === undefined) return;
-      current.args = resetArgs(current.args, current.prepared.initialArgs, keys);
-      await tell(current, 'argsUpdated');
-      await rerender();
-    },
-    editCode: createEditing(
-      o,
-      () => current,
-      async (next) => {
+    ...argEdits(edit, retell),
+    editCode: createEditing(o, {
+      current: () => current,
+      retell,
+      show: async (next) => {
         current = next;
         await tell(next, 'storyPrepared');
-        if (current !== next) return;
-        token += 1; // not a redraw of the story as it was first drawn: that one has the code before
-        await render(token, false);
+        first = undefined; // a redraw of the story as it was first drawn has the code before
+        if (current === next) await rerender();
       },
-    ),
+    }),
     async setGlobals(patch: Globals): Promise<void> {
       globals = { ...globals, ...patch };
       if (current && isTranslated(current.prepared.parameters)) await tell(current, 'argsUpdated');

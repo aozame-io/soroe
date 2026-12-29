@@ -27,14 +27,20 @@ export async function prepareWritten(
   }
 }
 
+type Screen = {
+  current: () => Current | undefined;
+  /** Something about the args changed that needs no drawing. */
+  retell: () => void;
+  show: (next: Current) => Promise<void>;
+};
+
 /**
  * Takes the reader's code for the story on screen, or its own again (without `code`). Code with an error
  * changes nothing on screen.
  */
 export function createEditing(
   o: ControllerOptions,
-  current: () => Current | undefined,
-  show: (next: Current) => Promise<void>,
+  { current, retell, show }: Screen,
 ): (id: string, code?: string) => Promise<void> {
   let turn = 0;
   return async (id, code) => {
@@ -50,6 +56,6 @@ export function createEditing(
     o.post({ type: 'codeChecked', id, error });
     if (error !== undefined) return;
     const { args } = editsOf(before);
-    await show({ entry, prepared, args: overriddenArgs(prepared, { args }), written });
+    await show({ entry, prepared, args: overriddenArgs(prepared, { args }, retell), written });
   };
 }

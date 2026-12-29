@@ -20,20 +20,45 @@ Each arg gets a control based on its value:
 | string that looks like a color | color picker                                  |
 | `Date`                         | date and time picker                          |
 | object or array                | tree editor, with a button for the JSON text  |
-| function (`fn()` spies)        | none (logged in Actions)                      |
+| function (`fn()` spies)        | logged in Actions, and a field for JavaScript |
 | arg with `options`             | radio buttons up to 4 options, a select above |
 
 Like Storybook, Soroe also reads the props of the meta's `component` (docgen), so a prop with
 no value in `args` still gets a control from its type: a union of string literals such as
 `'sm' | 'md' | 'lg'` becomes radio buttons (up to 5 values, a select above), and so do a TypeScript
 `enum` and a union that includes `null`, such as `boolean | null`. `boolean` becomes a toggle,
-`number` and `string` inputs, objects and arrays the tree editor, and functions none. See
+`number` and `string` inputs, objects and arrays the tree editor, and functions a field for JavaScript. See
 [Docgen](../writing-docs/autodocs.md#docgen) for what is read. `argTypes` you write always win.
 
 An object or an array is shown as a tree, as in Storybook. Click a value to edit it in place: what you
 type is read as JSON (`41`, `true`, `null`, `["a"]`), and as text where it is not JSON. The **+** button
 of an object or array adds an entry, the bin button removes one, and the pencil button switches to the
 whole value as JSON text and back.
+
+## Writing JavaScript for a function
+
+A function arg such as `onClick` has a **Write JavaScript** button. It opens a field with an empty function, and
+the story uses what you write there as soon as you stop typing:
+
+```js nocheck
+(event) => {
+  event.currentTarget.textContent = 'Saved';
+};
+```
+
+- The calls are still listed in [Actions](./actions.md), and a `fn()` spy still records them.
+- The code is colored. <kbd>Tab</kbd> adds two spaces, <kbd>Shift</kbd>+<kbd>Tab</kbd> takes them away, and a new line keeps the
+  indentation. To leave the field with the keyboard, press <kbd>Esc</kbd>, then <kbd>Tab</kbd>.
+- **Back to the original** gives the arg the story's own function again. The undo of your browser works step by step.
+- A mistake in the code, and an error when it is called, are shown under the field. The component stays on the page: the call
+  returns `undefined` instead. To see how a component handles a failure, return a rejected promise (`async () => { throw new Error('no') }`).
+- Write JavaScript, not TypeScript or JSX. The code can use what the page has (`document`, `fetch`, `console`), but not the imports
+  of the story file.
+- The code is never put in the URL, so that opening a link cannot run someone else's code. It is gone when you
+  open another story or reload the page. Copy it into the story to keep it.
+- A page with a Content-Security-Policy that forbids `unsafe-eval` cannot run the code, and the field says so.
+
+`control: false` takes the button away, and `table: { readonly: true }` as well.
 
 ## Choosing controls with argTypes
 
@@ -63,7 +88,7 @@ export const Playground: StoryObj<typeof meta> = {};
 
 Control types: `text`, `number`, `range` (with `min`, `max`, `step`), `boolean`, `color` (with
 `presetColors`), `date`, `object`, `select`, `multi-select`, `radio`, `inline-radio`, `check`,
-`inline-check`, `file` (with `accept`; the arg gets the picked files as an array of object URLs).
+`inline-check`, `function`, `file` (with `accept`; the arg gets the picked files as an array of object URLs).
 `labels` renames options in the UI. `control: false` hides an arg's control.
 
 - **Groups**: `table.category` groups rows under a heading, and `table.subcategory` adds a second

@@ -99,7 +99,7 @@ test('each story keeps its edit, which is sent along when it is opened again', a
   expect(undo()).toBeUndefined();
   booted.preview.posted.length = 0;
   await pick(ONE);
-  expect(sent('selectStory')).toMatchObject([{ id: ONE, code: '<Button label="New" />' }]);
+  expect(sent('selectStory')).toMatchObject([{ id: ONE, storyCode: '<Button label="New" />' }]);
   expect(area().value).toBe('<Button label="New" />');
 });
 

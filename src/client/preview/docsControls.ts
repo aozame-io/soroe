@@ -17,6 +17,7 @@ import {
 } from './argTypesTables';
 import type { DocsPage } from './docs';
 import { h } from './docsParts';
+import { codeOf, withCode } from './written';
 
 import s from './argsTable.module.css';
 
@@ -37,11 +38,15 @@ function interactive(o: DocsPage, prepared: PreparedStory, argTypes: ArgTypes): 
         presetColors: isRecord(controls) ? controls['presetColors'] : undefined,
       },
       args: serializeArgs(o.args.of(prepared)),
+      code: codeOf(o.args.of(prepared)),
       initialArgs,
       argTypes: shown,
       globals: { ...o.globals, ...prepared.storyGlobals },
       onChange: (patch) => {
         o.args.update(prepared.id, patch);
+      },
+      onCode: (key, text) => {
+        o.args.update(prepared.id, withCode({}, { [key]: text }, prepared.initialArgs, draw));
       },
       onReset: (keys) => {
         o.args.reset(prepared.id, keys);

@@ -498,6 +498,12 @@ export const ja = {
   'Color picker for {name}': '{name} の色を選ぶ',
   'Tab indents. To leave the field, press Esc, then Tab.':
     'Tab で字下げします。欄の外へ出るには、Esc を押してから Tab を押します。',
+  'Write JavaScript': 'JavaScript を書く',
+  'Back to the original': '元に戻す',
+  'Error when it was called: {message}': '呼び出したときのエラー: {message}',
+  'Write a function, such as {example}.': '{example} のように、関数を書いてください。',
+  'The Content-Security-Policy of this page does not let code written here run.':
+    'このページの Content-Security-Policy が、ここに書いたコードの実行を許していません。',
   'This is not valid JSON, so it was not applied.': 'JSON として正しくないため、反映していません。',
   '{n} result': '{n} 件見つかりました',
   '{n} results': '{n} 件見つかりました',
