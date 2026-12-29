@@ -71,6 +71,8 @@ npm view @soroe/soroe dist-tags
 - サイドバーを狭めると、カタログのアイコンが名前に押されて縮んでいた。いまはアイコンの大きさを保ち、名前を隠す
 - [レビュー](./ai/tools.md#reviewing-a-change)の小さなプレビューに、カタログで選んだ言語とテーマが反映されていなかった
 - 狭い画面でレビューのストーリーを開くと、下のバーに出るストーリーの名前が途中で切れていた
+- [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) を使うカタログを読み込み直すと、ストーリーが表示されないままになることが
+  あった。読み込み直したあとに最初のストーリーが出るまでの時間も、最大で約 1 秒短くなった
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -628,4 +630,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9931657891af -->
+<!-- translated from: bd0af3863a89 -->

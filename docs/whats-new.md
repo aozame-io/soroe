@@ -68,6 +68,8 @@ Fixed:
 - In a narrow sidebar, the icon of the catalog was squeezed by the name. It keeps its size now, and the name is left out
 - In a [review](./ai/tools.md#reviewing-a-change), the small previews did not follow the language and the theme that the catalog is set to
 - In a narrow window, the bar at the bottom of a story in a review cut the name of the story
+- A catalog that uses [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) sometimes stayed empty after it was
+  loaded again. It also draws its first story up to a second sooner after a reload
 
 ## 0.1.0-beta.2
 

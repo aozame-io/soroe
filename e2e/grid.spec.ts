@@ -160,10 +160,9 @@ test.describe('grid of components', () => {
     const { page } = catalog;
     await page.goto(`${catalog.url('react')}/?${GRID}`);
     await expect(previews(page).first()).toBeVisible();
-    // The Service Worker of the mocks (MSW) is on its way out with the page before while every cell
-    // starts it again: a start that gets no answer then is given up and made again, which takes seconds
+    // Every cell starts the mocks (MSW) again, with the Service Worker of the page before
     await page.goto(`${catalog.url('react')}/?${GRID}&globals=rendering.browserZoom:2`);
-    await expect(previews(page).first()).toBeVisible({ timeout: 20_000 });
+    await expect(previews(page).first()).toBeVisible();
   });
 
   test.describe('on a phone', () => {

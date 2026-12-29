@@ -52,6 +52,9 @@ export default definePreview({ addons: [addonMsw()] });
 Stories then add handlers in `beforeEach({ msw }) { msw.use(...) }`, which works next to `mswLoader()`
 too.
 
+The worker stays registered in the browser when the catalog is closed, so that the next page can use it at once. It passes
+every request on while no story mocks anything. To remove it, use **Application > Service workers** in Chrome's DevTools.
+
 ### Coming from msw-storybook-addon
 
 Replace `msw-storybook-addon` with `@soroe/soroe/addons/msw` in your imports (`/csf3`, `/preview` and

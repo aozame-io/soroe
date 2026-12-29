@@ -54,6 +54,7 @@ npm view @soroe/soroe dist-tags
 - 侧边栏较窄时，目录的图标以前会被名称挤小。现在图标保持大小，名称会隐藏
 - [审查](./ai/tools.md#reviewing-a-change)中的小预览以前不会使用目录中所选的语言和主题
 - 在较窄的窗口中，审查中故事底部的栏以前会截断故事名称
+- 使用 [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) 的目录在重新加载后，以前有时会一直空白。重新加载后显示第一个故事的时间也最多缩短约一秒
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -493,4 +494,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9931657891af -->
+<!-- translated from: bd0af3863a89 -->

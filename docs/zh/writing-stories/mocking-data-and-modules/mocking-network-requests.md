@@ -48,6 +48,9 @@ export default definePreview({ addons: [addonMsw()] });
 
 之后故事可以在 `beforeEach({ msw }) { msw.use(...) }` 中添加处理程序，这种方式也可以与 `mswLoader()` 一起使用。
 
+关闭目录后，worker 仍会保留在浏览器的注册中，这样下一个页面可以立即使用它。没有故事进行模拟时，它会原样放行所有请求。要移除它，请使用 Chrome DevTools
+的 **Application > Service workers**。
+
 ### 从 msw-storybook-addon 迁移 {#coming-from-msw-storybook-addon}
 
 把导入中的 `msw-storybook-addon` 换成 `@soroe/soroe/addons/msw`（这里也有 `/csf3`、`/preview` 和 `/types`），然后删除该包。它把
@@ -196,4 +199,4 @@ await mock.module('msw/browser', async () => {
 
 `soroe test` 在真实浏览器中运行，因此与目录一样使用 service worker。
 
-<!-- translated from: 28653d1d4f14 -->
+<!-- translated from: 995fcb902b1d -->
