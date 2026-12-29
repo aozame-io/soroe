@@ -6,6 +6,8 @@ viewport 工具以设备尺寸，或以你拖动、输入的任意尺寸显示�
 
 <video src="../../images/zh/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="在视口菜单中选择 Phone、打开设备边框并旋转的视频"></video>
 
+按下工具栏中的手机图标可以打开菜单。选择了尺寸时图标会高亮，鼠标悬停时会显示名称和尺寸。
+
 默认菜单提供小屏手机（320×568）、大屏手机（414×896）、平板（834×1112）和桌面（1280×1024），下面还有[真实设备](#device-lists)。用 `parameters.viewport.options` 可以替换该列表：
 
 ```tsx file=.soroe/preview.tsx
@@ -113,4 +115,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: ec9c5a5a9017 -->
+<!-- translated from: f8cd3a0fcb4f -->
