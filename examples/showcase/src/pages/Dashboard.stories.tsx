@@ -6,12 +6,21 @@ import { weeklyDone, workload } from '../lib/projects';
 import { currentRole } from '../lib/session';
 import { tasks } from '../lib/tasks';
 import { Dashboard } from './Dashboard';
+import { openMember, openPage } from './links';
 
 const meta = {
   title: 'Pages/Dashboard',
   component: Dashboard,
   tags: ['status:ready'],
-  args: { appName: 'Team Board', days: 30, showTeam: true, tasks, done: weeklyDone },
+  args: {
+    appName: 'Team Board',
+    days: 30,
+    showTeam: true,
+    tasks,
+    done: weeklyDone,
+    onOpen: openPage,
+    onOpenMember: openMember,
+  },
   argTypes: {
     days: {
       control: { type: 'inline-radio', labels: { 7: 'Last 7 days', 30: 'Last 30 days' } },
@@ -31,6 +40,7 @@ const meta = {
       feature: 'A whole page in the catalog',
       steps: [
         'Controls: rename the app, look at the last 7 days, or hide the team.',
+        'Click Tasks or Projects in the menu, or someone in the team: the story of that page opens.',
         'Sun / moon button: the catalog and the page turn dark together.',
         'Locale menu: the same page in Japanese, Chinese or Arabic.',
         'Viewport menu: the same page on a phone.',
