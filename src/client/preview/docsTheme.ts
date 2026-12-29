@@ -3,6 +3,7 @@ import { unwrapFactory } from '../../csf/factoryTags';
 import { isRecord } from '../../guards';
 import { type ColorMode, themes, themeToCssVars, type ThemeVars, toTheme } from '../../theming';
 import type { Globals } from '../../types';
+import type { LightShade } from '../lightShade';
 import { isDarkTheme, mustFind } from './dom';
 
 function docsThemeOf(value: unknown): unknown {
@@ -51,7 +52,11 @@ export const docsTheme = {
     own = toTheme(layers.map((l) => docsThemeOf(l)).findLast((t) => t !== undefined));
     draw();
   },
-  follow(mode: ColorMode, theme?: unknown): void {
+  follow(mode: ColorMode, theme?: unknown, shade?: LightShade): void {
+    // For the tokens of the whole page (scripts/vendor/palette.css)
+    const html = document.documentElement;
+    if (shade === 'white') html.dataset['soroeLight'] = 'white';
+    else delete html.dataset['soroeLight'];
     const next = toTheme(theme);
     if (mode === uiMode && JSON.stringify(next) === JSON.stringify(ui)) return;
     uiMode = mode;

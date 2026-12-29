@@ -45,8 +45,19 @@ test.describe('settings of the components', () => {
     await ui.getByRole('radio', { name: 'Light', exact: true }).click();
     await components.getByRole('radio', { name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-soroe-theme', 'light');
+
+    // コンポーネントの後ろは画面とそろい、白を選ぶと両方が白くなる。開き直しても残っている
+    const canvas = page.locator('main iframe').first();
+    await expect(canvas).toHaveCSS('background-color', 'rgb(237, 240, 245)');
+    await page.getByRole('radio', { name: 'White', exact: true }).click();
+    await expect(canvas).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 247, 249)');
+
     await page.getByRole('button', { name: 'Close settings page' }).click();
     await expect(catalog.previewRoot().locator('.acme-root')).toHaveAttribute('data-theme', 'dark');
     await expect(catalog.tool('Change components to light mode')).toBeVisible();
+
+    await page.reload();
+    await expect(canvas).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   });
 });

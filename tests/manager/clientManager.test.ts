@@ -234,7 +234,7 @@ describe('manager', () => {
     expect(sockets[0]?.url).toBe('ws://localhost:6006/__soroe/ws');
     // Nothing else is sent before the preview says it is ready.
     expect(preview.posted).toEqual([
-      { soroe: true, type: 'setColorMode', mode: 'light' },
+      { soroe: true, type: 'setColorMode', mode: 'light', shade: 'off-white' },
       { soroe: true, type: 'setA11y', enabled: false },
     ]);
   });

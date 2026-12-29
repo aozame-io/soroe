@@ -1,16 +1,34 @@
 /*
- * Soroe の画面の、ライトの色（cool gray）。Najimu のトークンのうち、ここに書いたものだけを替える。
+ * Soroe の画面の色。Najimu のトークンのうち、ここに書いたものだけを替える。
  * scripts/vendor/najimu.ts が vendor/ui/tokens.css の終わりに足す。部品は Najimu のまま使う。
  *
- * サイドバーとパネルは灰色、ツールバーは少し明るい灰色で、ストーリーの背景と入力欄は白。背景を濃くした分だけ、文字と線も濃い。
+ * ライトには 2 つある。
+ * - オフホワイト（はじめの状態）: 青みのある灰色。背景を濃くした分だけ、文字と線も濃い
+ * - 白: Najimu の色のまま。設定で選ぶと `<html data-soroe-light="white">` になる
+ *
  * 明るさの差は tests/ui/base/palette.test.ts が見る。同じ値が src/theming.ts（公開しているテーマ）と
  * src/request/reportStyle.ts にもあり、ずれると試験が落ちる。
  *
+ * `:where` は、選び方が増えても強さを Najimu の書き方とそろえるため（利用者の CSS が勝てる）。
  * `:root` だけだと、うしろにある分ダークの値にも勝ってしまうので、テーマの付いた `:root` には効かせない。
  */
-:root:not([data-soroe-theme]),
-[data-soroe-theme="light"],
-[data-soroe-theme="system"] {
+
+/* パネル・設定・一覧の背景と、Docs のページと一覧でストーリーを囲む箱の背景。オフホワイトのほかは、カードと同じ */
+:root,
+[data-soroe-theme] {
+  --soroe-panel-bg: var(--soroe-surface);
+  --soroe-story-bg: var(--soroe-surface);
+}
+
+/* ストーリーの後ろ。ダークの画面でも、部品はライトの背景に置く */
+:root:where(:not([data-soroe-light="white"])),
+:where(:root:not([data-soroe-light="white"])) [data-soroe-theme="light"] {
+  --soroe-preview-bg: #edf0f5;
+}
+
+:where(:root:not([data-soroe-light="white"])):not([data-soroe-theme]),
+:where(:root:not([data-soroe-light="white"]))[data-soroe-theme="light"],
+:where(:root:not([data-soroe-light="white"])) [data-soroe-theme="light"] {
   --soroe-bg: #e2e7ee;
   --soroe-bar-bg: #edf0f5;
   --soroe-surface-hover: #d5dbe4;
@@ -28,14 +46,6 @@
   --soroe-code-number: #6a3500;
   --soroe-code-tag: #821932;
   --soroe-code-attr: #154183;
-}
-
-/* パネル・設定・一覧の背景。ライトの標準の色だけサイドバーと同じ灰色で、ダークと独自のテーマではカードと同じ（src/theming.ts） */
-:root {
-  --soroe-panel-bg: var(--soroe-surface);
-}
-
-:root:not([data-soroe-theme]),
-:root[data-soroe-theme="light"] {
   --soroe-panel-bg: var(--soroe-bg);
+  --soroe-story-bg: var(--soroe-preview-bg);
 }

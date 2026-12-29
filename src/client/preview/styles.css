@@ -177,7 +177,9 @@ body[data-soroe-outline] #storybook-root * {
 
 /* A light docs page is gray as the catalog around it, so the boxes of the stories stand out. `:where`: a
    background of the project's own wins */
-:where(body:has(> #docs-root:not([hidden], [data-soroe-theme]))) {
+:where(
+  :root:not([data-soroe-light="white"]) body:has(> #docs-root:not([hidden], [data-soroe-theme]))
+) {
   --docs-ground: var(--soroe-bg);
 
   background: var(--docs-ground);

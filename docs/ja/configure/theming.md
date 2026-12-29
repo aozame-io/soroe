@@ -40,7 +40,9 @@ addons.setConfig({
 
 `appBg` はサイドバーの背景です。`appContentBg` はアドオンのパネル、設定のページ、カード、メニューの背景で、`appPreviewBg` は
 ストーリーの背景です。`appBg` も `appContentBg` も変えていないライトのテーマでは、パネルと設定のページもサイドバーと同じ
-灰色になります。
+灰色になり、ストーリーの背景はそれより薄い灰色になります。どちらかを変えて `appPreviewBg` を書かなければ、ストーリーの
+背景は白です。組み込みの灰色は、ユーザーが設定の[テーマ](./features-and-behavior.md#theme)で白に替えられます。テーマで決めた色は
+そのまま残ります。
 
 ## 大きさ {#sizes}
 
@@ -209,4 +211,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: da88d9ee0d3f -->
+<!-- translated from: e9bb9e964356 -->

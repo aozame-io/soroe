@@ -41,7 +41,9 @@ pass. The variable names are Storybook's:
 
 `appBg` is behind the sidebar, `appContentBg` behind the addon panel, the settings pages, cards and menus, and `appPreviewBg` behind stories. A light
 theme that sets neither `appBg` nor `appContentBg` has the gray of the sidebar behind the panel and the
-settings pages too.
+settings pages too, and a paler gray behind stories. A theme that sets one of the two and no `appPreviewBg`
+has white behind stories. Users can turn the grays of the built-in colors to white
+([Theme](./features-and-behavior.md#theme)); the colors your theme sets stay.
 
 ## Sizes
 
