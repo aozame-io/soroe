@@ -24,6 +24,18 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
+Changed:
+
+- The changed stories of [`soroe build --review`](./sharing/compare.md#the-stories-that-changed) have no page of their own any more. The
+  [page with all components](./get-started/browse-stories.md#see-components-side-by-side) shows them instead: **Changed only** narrows it, and
+  each component is marked as new, modified or related. Links to `?path=/review/` open it that way
+- **Compare mode** opens the first story that changed, if the one on screen did not. It opened the list before
+
+Added:
+
+- A list for the [page with all components](./get-started/browse-stories.md#see-components-side-by-side): one line for each, with its
+  name and group. It draws no component, which keeps it light in a large catalog
+
 Fixed:
 
 - [Angular](./get-started/frameworks/angular.md): `soroe build` stopped in projects where a component imports a type in the same way as a

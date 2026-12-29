@@ -26,6 +26,18 @@ npm view @soroe/soroe dist-tags
 
 ソースには入っていますが、npm にはまだありません。
 
+次の点を変えました。
+
+- [`soroe build --review`](./sharing/compare.md#the-stories-that-changed) で変わったストーリーを並べる専用のページをなくしました。代わりに
+  [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を**変わったものだけ**に絞れます。コンポーネントには
+  新規・変更・関連の印が付きます。`?path=/review/` へのリンクを開くと、絞った状態のこのページが表示されます
+- 表示中のストーリーが変わっていないときに**比較モード**を押すと、最初に変わったストーリーが開きます。以前は一覧が開いていました
+
+次の機能を追加しました。
+
+- [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)のリスト表示。1 行に 1 つずつ、名前と
+  グループが並びます。コンポーネントを描画しないので、大きなカタログでも軽く動きます
+
 次の不具合を直しました。
 
 - [Angular](./get-started/frameworks/angular.md) のプロジェクトで、型を値と同じ書き方でインポートするコンポーネントや、パッケージの型を
@@ -600,4 +612,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1ccc97219836 -->
+<!-- translated from: 3c6151fdbb18 -->

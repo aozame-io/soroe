@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-/** The grid page (./grid.ts): components side by side, each a link to its story. */
+/** The grid page (./grid.ts): components side by side or as a list of names, each a link to its story. */
 import { useEffect, useRef } from '#preact';
 import { cx } from '#ui';
 import { ChevronRightIcon } from '#ui/icons';
@@ -15,10 +15,13 @@ import type { GridOf, GridSection } from './gridEntries';
 import s from './componentGrid.module.css';
 
 export type GridSize = 's' | 'm' | 'l';
+export type GridView = 'cards' | 'list';
 
 export type GridPageProps = {
   sections: readonly GridSection[];
   of: GridOf;
+  view: GridView;
+  /** Of the cards. */
   size: GridSize;
   /** The groups to choose from, and the chosen one (`''`: all). */
   groups: readonly string[];
@@ -32,6 +35,7 @@ export type GridPageProps = {
   onSearch: (typed: string) => void;
   onFold: (titles: readonly string[], close: boolean) => void;
   onOf: (of: GridOf) => void;
+  onView: (view: GridView) => void;
   onSize: (size: GridSize) => void;
   onGroup: (group: string) => void;
   onOpen: (id: string) => void;
@@ -42,13 +46,17 @@ export type GridPageProps = {
 
 const spaced = (path: string): string => path.split('/').join(' / ');
 
-function Cells({ section, onOpen }: { section: GridSection; onOpen: (id: string) => void }) {
+type CellsProps = Pick<GridPageProps, 'view' | 'onOpen'> & { section: GridSection };
+
+/** Only the cards have a `data-story`, so the list draws no previews. */
+function Cells({ section, view, onOpen }: CellsProps) {
+  const isList = view === 'list';
   return (
-    <ul class={s['grid-cells']}>
+    <ul class={isList ? s['grid-list'] : s['grid-cells']}>
       {section.cells.map(({ id, name, label, change }) => (
-        <li key={id} class={s['grid-cell']}>
-          <div class={s['grid-picture']} data-story={id} />
-          {/* oxlint-disable-next-line react/forbid-elements -- セル全体を押せるようにするリンクで、文字のリンクの見た目は要らない */}
+        <li key={id} class={isList ? s['grid-row'] : s['grid-cell']}>
+          {isList ? null : <div class={s['grid-picture']} data-story={id} />}
+          {/* oxlint-disable-next-line react/forbid-elements -- セルや行の全体を押せるようにするリンクで、文字のリンクの見た目は要らない */}
           <a
             class={s['grid-name']}
             href={`?path=/story/${id}`}
@@ -61,6 +69,9 @@ function Cells({ section, onOpen }: { section: GridSection; onOpen: (id: string)
           >
             {name}
           </a>
+          {isList && section.title !== '' ? (
+            <span class={s['grid-group']}>{spaced(section.title)}</span>
+          ) : null}
           {change === undefined ? null : (
             <span class={s['grid-change']}>
               <ChangeMark change={change} />
@@ -72,16 +83,14 @@ function Cells({ section, onOpen }: { section: GridSection; onOpen: (id: string)
   );
 }
 
-type SectionProps = {
-  section: GridSection;
+type SectionProps = CellsProps & {
   /** `undefined`: it is the only one and has no title, so there is nothing to close. */
   open: boolean | undefined;
   onFold: GridPageProps['onFold'];
-  onOpen: (id: string) => void;
 };
 
 /** A closed section has no cells, so that their previews are free for others. */
-function Section({ section, open, onFold, onOpen }: SectionProps) {
+function Section({ section, view, open, onFold, onOpen }: SectionProps) {
   const { title, cells } = section;
   return (
     <section class={s['grid-section']}>
@@ -100,7 +109,7 @@ function Section({ section, open, onFold, onOpen }: SectionProps) {
           </Button>
         </h2>
       )}
-      {open === false ? null : <Cells section={section} onOpen={onOpen} />}
+      {open === false ? null : <Cells section={section} view={view} onOpen={onOpen} />}
     </section>
   );
 }
@@ -111,7 +120,7 @@ const TITLES = {
 } as const;
 
 export function GridPage(p: GridPageProps) {
-  const { sections, of, size, groups, group, query, closed, changes, onFold } = p;
+  const { sections, of, view, size, groups, group, query, closed, changes, onFold } = p;
   const { onOpen, onCells, onLeave } = p;
   const list = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -119,7 +128,7 @@ export function GridPage(p: GridPageProps) {
   useEffect(() => {
     if (list.current === null || layer.current === null) return;
     onCells([...list.current.querySelectorAll<HTMLElement>('[data-story]')], layer.current);
-  }, [sections, closed, size, onCells]);
+  }, [sections, closed, view, size, onCells]);
   const n = sections.reduce((sum, { cells }) => sum + cells.length, 0);
   const titles = sections.map(({ title }) => title);
   const isPlain = titles.length === 1 && titles[0] === '';
@@ -164,7 +173,18 @@ export function GridPage(p: GridPageProps) {
             onChange={p.onOf}
           />
           <SegmentedControl
+            label={t('View')}
+            items={[
+              { id: 'cards', title: t('Cards') },
+              { id: 'list', title: t('List') },
+            ]}
+            value={view}
+            onChange={p.onView}
+          />
+          {/* Not away in the list: the choice beside it would jump from under the pointer */}
+          <SegmentedControl
             label={t('Size')}
+            disabled={view === 'list'}
             items={[
               { id: 's', title: t('Small') },
               { id: 'm', title: t('Medium') },
@@ -204,6 +224,7 @@ export function GridPage(p: GridPageProps) {
             <Section
               key={section.title}
               section={section}
+              view={view}
               open={isPlain ? undefined : !closed.has(section.title)}
               onFold={onFold}
               onOpen={onOpen}

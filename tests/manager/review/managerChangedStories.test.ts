@@ -104,6 +104,22 @@ test('the switch shows every component, and still says which ones changed', asyn
   expect(listed()).not.toContain('card--same');
 });
 
+test('the list of names says how each one changed, too', async () => {
+  const choose = async (name: string): Promise<void> => {
+    $$('.soroe-grid-choices label')
+      .find((l) => l.textContent === name)
+      ?.querySelector('input')
+      ?.click();
+    await flush();
+  };
+  await choose('List');
+  expect($$('.soroe-grid-row').map((row) => row.textContent)).toEqual([
+    'ButtonModified',
+    'CardModified',
+  ]);
+  await choose('Cards');
+});
+
 test('a component opens with the story that changed, in the comparison, and the bar leads back', async () => {
   $('.soroe-grid-name').click();
   await flush();
