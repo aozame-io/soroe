@@ -104,7 +104,7 @@ test.describe('grid of components', () => {
     await expect(groups.first()).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('should list the names without drawing a component, also the next time', async ({
+  test('should list a preview with each name, in the size chosen for the list, also the next time', async ({
     catalog,
   }) => {
     const { page } = catalog;
@@ -116,11 +116,19 @@ test.describe('grid of components', () => {
     await expect(previews(page)).toHaveCount(count);
     await page.getByRole('radio', { name: 'List' }).check({ force: true });
     await expect(page.locator(part('grid-row'))).toHaveCount(count);
-    await expect(previews(page)).toHaveCount(0);
+    await expect(previews(page)).toHaveCount(count);
+    const width = (): Promise<number> =>
+      previews(page)
+        .first()
+        .evaluate((el) => el.clientWidth);
+    await expect.poll(width).toBe(96);
+    await page.getByRole('radio', { name: 'Large' }).check({ force: true });
+    await expect.poll(width).toBe(160);
 
     await page.reload();
     await expect(page.locator(part('grid-row'))).toHaveCount(count);
-    await expect(page.locator(part('grid-frame'))).toHaveCount(0);
+    await expect(previews(page)).toHaveCount(count);
+    await expect.poll(width).toBe(160);
     await page.getByRole('searchbox', { name: 'Filter by name' }).fill('counter');
     await expect(links.first()).toHaveText('CounterButton');
     // The whole line is the link, also over the group at its end
@@ -132,6 +140,7 @@ test.describe('grid of components', () => {
 
     await page.getByRole('radio', { name: 'Cards' }).check({ force: true });
     await expect(previews(page).first()).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Medium' })).toBeChecked();
   });
 
   test('should zoom every component as a zoomed browser does', async ({ catalog }) => {

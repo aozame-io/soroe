@@ -189,18 +189,15 @@ describe('the grid page', () => {
     await choose('Stories');
   });
 
-  test('lists names and groups without drawing a component, and remembers it', async () => {
+  test('lists a preview, the name and the group in a line, and remembers it', async () => {
     await choose('Components');
     await choose('List');
     const rows = (): string[] =>
-      $$('.soroe-grid-row').map((row) => [...row.children].map((e) => e.textContent).join('|'));
-    expect(rows()).toEqual(['Button|Forms', 'Home|Pages']);
-    expect($$('.soroe-grid [data-story]')).toHaveLength(0);
+      $$('.soroe-grid-row').map((row) =>
+        [...row.children].map((e) => (e.matches('[data-story]') ? '*' : e.textContent)).join('|'),
+      );
+    expect(rows()).toEqual(['*|Button|Forms', '*|Home|Pages']);
     expect(localStorage.getItem('soroe:gridView')).toBe('"list"');
-    // Nothing there has a size
-    expect(tool('Zoom in').disabled).toBe(true);
-    const small = $$('.soroe-grid-choices label').find((e) => e.textContent === 'Small');
-    expect(small?.querySelector('input')?.disabled).toBe(true);
 
     const all = (title: string) =>
       $$('.soroe-grid-folds button').find((b) => b.textContent === title);
@@ -208,7 +205,7 @@ describe('the grid page', () => {
     await flush();
     expect(rows()).toEqual([]);
     await searchFor('secondary');
-    expect(rows()).toEqual(['Button|Forms']);
+    expect(rows()).toEqual(['*|Button|Forms']);
     expect($('.soroe-grid-name').getAttribute('href')).toBe('?path=/story/forms/button--secondary');
     const { liveText } = await import('../../../src/client/manager/ui');
     expect(liveText.textContent).toBe('1 result');
@@ -217,14 +214,29 @@ describe('the grid page', () => {
     await flush();
     await choose('Stories');
     expect(rows()).toEqual([
-      'Primary|Forms / Button',
-      'Secondary|Forms / Button',
-      'Basic|Pages / Home',
+      '*|Primary|Forms / Button',
+      '*|Secondary|Forms / Button',
+      '*|Basic|Pages / Home',
     ]);
 
     await choose('Cards');
-    expect($$('.soroe-grid [data-story]')).toHaveLength(3);
-    expect(tool('Zoom in').disabled).toBe(false);
+    expect($$('.soroe-grid-cell')).toHaveLength(3);
+  });
+
+  test('the cards and the list each keep a size, which the zoom changes too', async () => {
+    const size = () => $('.soroe-grid').dataset['size'];
+    const kept = () => ['gridSize', 'gridListSize'].map((k) => localStorage.getItem(`soroe:${k}`));
+    await choose('Large');
+    await choose('List');
+    expect(size()).toBe('m');
+    await choose('Small');
+    expect([size(), kept()]).toEqual(['s', ['"l"', '"s"']]);
+    tool('Zoom in').click();
+    await flush();
+    expect([size(), kept()]).toEqual(['m', ['"l"', '"m"']]);
+    await choose('Cards');
+    expect(size()).toBe('l');
+    await choose('Medium');
   });
 
   test('a cell opens its story; the button and Back show the grid again', async () => {

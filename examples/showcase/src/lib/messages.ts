@@ -90,6 +90,17 @@ export const en = {
   doneActivity: '{{name}} finished the task',
   reviewActivity: '{{name}} asked for a review',
   blockedActivity: '{{name}} is waiting for an answer',
+  percentOff: '{{discount}}% off',
+  offerUntil: 'Until {{date}}',
+  sizes: 'Sizes',
+  states: 'States',
+  stateDefault: 'Default',
+  stateHover: 'Hover',
+  stateFocus: 'Focus',
+  statePressed: 'Pressed',
+  stateLoading: 'Loading',
+  stateDisabled: 'Disabled',
+  hint: 'Write down what you finish each day. The weekly report is made from these notes.',
 };
 
 export const ja: typeof en = {
@@ -182,6 +193,17 @@ export const ja: typeof en = {
   doneActivity: '{{name}} がタスクを終えました',
   reviewActivity: '{{name}} が確認を頼みました',
   blockedActivity: '{{name}} が返事を待っています',
+  percentOff: '{{discount}}% オフ',
+  offerUntil: '{{date}}まで',
+  sizes: '大きさ',
+  states: '状態',
+  stateDefault: '通常',
+  stateHover: 'ホバー',
+  stateFocus: 'フォーカス',
+  statePressed: '押下',
+  stateLoading: '読み込み中',
+  stateDisabled: '無効',
+  hint: '終わったことを毎日書き留めましょう。週報はこのメモから作られます。',
 };
 
 export const ar: typeof en = {
@@ -274,6 +296,17 @@ export const ar: typeof en = {
   doneActivity: 'أُنجزت المهمة: {{name}}',
   reviewActivity: 'طُلبت مراجعة: {{name}}',
   blockedActivity: 'في انتظار رد: {{name}}',
+  percentOff: 'خصم {{discount}}%',
+  offerUntil: 'حتى {{date}}',
+  sizes: 'الأحجام',
+  states: 'الحالات',
+  stateDefault: 'افتراضي',
+  stateHover: 'تمرير المؤشر',
+  stateFocus: 'تركيز',
+  statePressed: 'مضغوط',
+  stateLoading: 'جارٍ التحميل',
+  stateDisabled: 'معطّل',
+  hint: 'دوّن ما تنجزه كل يوم. يُعَدّ التقرير الأسبوعي من هذه الملاحظات.',
 };
 
 export const zh: typeof en = {
@@ -366,4 +399,15 @@ export const zh: typeof en = {
   doneActivity: '{{name}} 完成了任务',
   reviewActivity: '{{name}} 请求审核',
   blockedActivity: '{{name}} 正在等待答复',
+  percentOff: '优惠 {{discount}}%',
+  offerUntil: '截至 {{date}}',
+  sizes: '大小',
+  states: '状态',
+  stateDefault: '默认',
+  stateHover: '悬停',
+  stateFocus: '聚焦',
+  statePressed: '按下',
+  stateLoading: '加载中',
+  stateDisabled: '禁用',
+  hint: '每天记下你完成的事。周报就是根据这些笔记生成的。',
 };

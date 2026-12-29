@@ -128,6 +128,10 @@ if (channels === undefined)
   throw new Error(`main のサイト（${CHANNELS}）が無い。Site を main で動かす`);
 await Promise.all([out, staged].map((dir) => rm(dir, { recursive: true, force: true })));
 await unpack(channels.id, out);
+// 中身は tar 1 つ（site.yml がまとめる）
+const tar = join(out, `${CHANNELS}.tar`);
+await Bun.$`tar -xf ${tar} -C ${out}`;
+await rm(tar);
 
 let comments: { pr: number; body: string }[] = [];
 try {

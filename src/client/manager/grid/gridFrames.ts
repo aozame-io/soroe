@@ -5,10 +5,8 @@
  */
 import { isRecord } from '../../../guards';
 import type { Globals, Parameters } from '../../../types';
-import { viewportSize } from '../../addons';
 import { listenToPreview, send, type ToManager, type ToPreview } from '../../channel';
-import { applyFit, type Fit, browserZoomOf, fitContent, fitViewport, fitZoomed } from './gridFit';
-import { centered, inkOf } from './gridInk';
+import { fitStory } from './gridFit';
 
 import s from './componentGrid.module.css';
 
@@ -91,48 +89,9 @@ export function gridFrames({ root, layer, src, request, globals }: GridFramesOpt
     });
   }
 
-  /**
-   * Before the story is drawn it gets the size it will most likely keep, `drawn` finds the one it needs.
-   */
-  function fit(p: Preview, drawn = true): void {
-    const { box, frame, parameters, storyGlobals } = p;
-    const cell = { w: box.clientWidth, h: box.clientHeight };
-    if (cell.w === 0 || cell.h === 0) return;
-    const all = { ...globals(), ...storyGlobals };
-    const browserZoom = browserZoomOf(all);
-    const size = viewportSize(all, parameters);
-    if (size !== undefined) {
-      const page = { w: size.w / browserZoom, h: size.h / browserZoom };
-      applyFit(
-        p.frame,
-        fitZoomed(cell, browserZoom, (room) => fitViewport(room, page)),
-      );
-      return;
-    }
-    const page = frame.contentDocument?.documentElement;
-    const story = page?.querySelector<HTMLElement>('#storybook-root') ?? undefined;
-    const { layout } = parameters;
-    const within = (isPage: boolean): Fit =>
-      fitZoomed(cell, browserZoom, (room) =>
-        fitContent(room, isPage, ({ w, h }) => {
-          if (!drawn) return { w: 0, h: 0 };
-          frame.style.width = `${String(w)}px`;
-          frame.style.height = `${String(h)}px`;
-          return { w: page?.scrollWidth ?? 0, h: page?.scrollHeight ?? 0 };
-        }),
-      );
-    if (story !== undefined) story.style.translate = '';
-    let found = within(layout === 'fullscreen');
-    if (drawn && story !== undefined) {
-      const ink = inkOf(story, found.h);
-      // Not a page after all, only a component that has the whole page for itself
-      if (layout === 'fullscreen' && ink !== undefined && ink.bottom <= cell.h / browserZoom)
-        found = within(false);
-      if (ink !== undefined && (layout === undefined || layout === 'padded'))
-        story.style.translate = centered(ink, found);
-    }
-    applyFit(p.frame, found);
-  }
+  const fit = (p: Preview, drawn = true): void => {
+    fitStory(p, { ...globals(), ...p.storyGlobals }, drawn);
+  };
 
   /** The story is drawn: fits it, and again when its size changes. */
   function show(p: Preview): void {

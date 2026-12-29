@@ -36,7 +36,7 @@ npm view @soroe/soroe dist-tags
   表示します。どちらもその場で書き換えられ、CSS のプロパティも追加できます。変更はすぐにストーリーに反映されます。ツールバーの
   **編集中**から変更の前後を見比べられ、**クリア**で元に戻せます。ファイルは書き換えません
 - [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を、リストでも表示できます。1 行に
-  1 つずつ、名前とグループが並びます。コンポーネントを描画しないので、大きなカタログでも軽く動きます
+  1 つずつ、小さなプレビュー、名前、グループが並びます。プレビューの大きさは**小**、**中**、**大**から選べます
 
 次の動作が変わりました。
 
@@ -630,4 +630,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: ba6e21397716 -->
+<!-- translated from: 6b0d58d99044 -->

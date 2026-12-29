@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
+import { useTranslation } from 'react-i18next';
 
 /** The same hint, before and after the accessibility check. */
 function Hint({ faint = false }: { faint?: boolean }) {
-  return (
-    <p className={faint ? 'hint hint--faint' : 'hint'}>
-      Write down what you finish each day. The weekly report is made from these notes.
-    </p>
-  );
+  const { t } = useTranslation();
+  return <p className={faint ? 'hint hint--faint' : 'hint'}>{t('hint')}</p>;
 }
 
 const meta = {

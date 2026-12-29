@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 export type PromoBannerProps = {
   title: string;
   /** Percent off, 0 to 70 */
@@ -25,14 +27,20 @@ export function PromoBanner({
   endsAt,
   action,
 }: PromoBannerProps) {
+  const { t, i18n } = useTranslation();
   return (
     <section className="promo" style={{ backgroundColor, textAlign: align }} aria-label={title}>
       <p className="promo__audience">{audience.join(' · ')}</p>
       <h2 className="promo__title">{title}</h2>
-      <p className="promo__discount">{`${String(discount)}% off`}</p>
+      <p className="promo__discount">{t('percentOff', { discount })}</p>
       {showDeadline && endsAt !== undefined ? (
         <p>
-          {`Until ${new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(endsAt)}`}
+          {t('offerUntil', {
+            date: new Intl.DateTimeFormat(i18n.language, {
+              dateStyle: 'long',
+              timeZone: 'UTC',
+            }).format(endsAt),
+          })}
         </p>
       ) : null}
       <a className="promo__action" href={action.href}>
