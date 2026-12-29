@@ -3,6 +3,25 @@
 import type { Messages } from './ja';
 
 export const zhCn: Messages = {
+  Apply: '应用',
+  'Back to the element': '返回元素',
+  'Changes copied': '已复制更改',
+  'Click to keep this element': '点击以固定此元素',
+  'Copy the changes': '复制更改',
+  'Edit the HTML of {name}': '编辑 {name} 的 HTML',
+  Editing: '编辑中',
+  'Editing: {n} changes. Show them.': '编辑中：{n} 处更改。点击查看',
+  Elements: '元素',
+  'HTML of the story': '故事的 HTML',
+  'Inherited from {name}': '继承自 {name}',
+  'Inherited styles': '继承的样式',
+  'Nothing is written to your files.': '不会写入您的文件。',
+  'Point at an element': '选取元素',
+  'Point at an element in the story, or choose a line of the HTML, to see its styles.':
+    '指向故事中的元素，或选择一行 HTML，即可查看其样式。',
+  'Point at another element': '选取其他元素',
+  Property: '属性',
+  'Show the changes': '查看更改',
   'Compare before and after': '比较更改前后',
   'Compare with': '比较基准',
   Before: '更改前',
@@ -19,6 +38,9 @@ export const zhCn: Messages = {
   'The list of stories could not be loaded.': '无法加载故事列表。',
   'Loading “{title}”…': '正在加载“{title}”…',
   'Could not load “{title}” from {url}.': '无法从 {url} 加载“{title}”。',
+  'Undo the change of {name}': '撤销对 {name} 的更改',
+  '{n} change': '{n} 处更改',
+  '{n} changes': '{n} 处更改',
   '“{title}” was built with a newer Soroe than this catalog, so it may not follow everything you change here.':
     '“{title}”由比本目录更新的 Soroe 构建，此处的部分更改可能不会反映到其中。',
   '“{title}” may still show its own value of {args}: an address cannot carry every value to another site.':

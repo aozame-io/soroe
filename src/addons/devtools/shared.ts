@@ -67,3 +67,105 @@ export type ConsoleMessage = { level: (typeof LEVELS)[number]; text: string };
 
 /** Older messages are dropped, so a story that logs on every frame does not fill the page. */
 export const MAX_MESSAGES = 200;
+
+/** Manager → preview: whether the Elements panel is on screen. Payload: a boolean. */
+export const WATCH = `${ADDON_ID}/watch`;
+/** Manager → preview: what was done in the panel. Payload: an `ElementsAction`. */
+export const ACT = `${ADDON_ID}/act`;
+/** Preview → manager: what the panel shows. Payload: an `ElementsView`. */
+export const VIEW = `${ADDON_ID}/view`;
+/** Preview → manager: the HTML that was asked for with `readHtml`. Payload: a node's id and its HTML. */
+export const HTML = `${ADDON_ID}/html`;
+
+export type ElementsAction =
+  | { type: 'select'; node: string }
+  /** Follow the pointer again. */
+  | { type: 'release' }
+  /** Mark a node on the canvas while the pointer is on its line. */
+  | { type: 'point'; node?: string | undefined }
+  | { type: 'expand'; node: string; open: boolean }
+  | { type: 'setStyle'; rule: string; prop: string; value: string }
+  | { type: 'readHtml'; node: string }
+  | { type: 'writeHtml'; node: string; html: string }
+  | { type: 'undo'; edit: string }
+  | { type: 'clear' };
+
+/** A line of the HTML tree. A line of text has no `tag`. */
+export type HtmlNode = {
+  id: string;
+  /** The line as plain text. */
+  title: string;
+  tag?: string | undefined;
+  attrs: [name: string, value: string][];
+  /** The text, for a line of text and for an element with nothing else in it. */
+  text?: string | undefined;
+  /** Empty while the line is closed. */
+  children?: HtmlNode[];
+};
+
+export type Declaration = {
+  prop: string;
+  /** With `!important`, where it has that. */
+  value: string;
+  /** Another declaration wins. */
+  over: boolean;
+  /** The id of its edit. */
+  edit?: string | undefined;
+};
+
+export type StyleRule = {
+  id: string;
+  /** Undefined: the `style` attribute of the element. */
+  selector?: string | undefined;
+  /** `@media (width > 600px)` and the like, from the outside in. */
+  context: string[];
+  /** The file, where it has one. */
+  source: string;
+  /** The ancestor that hands these down. */
+  from?: string | undefined;
+  declarations: Declaration[];
+};
+
+export type StyleEdit = {
+  kind: 'style';
+  id: string;
+  /** The selector, or the name of the element when its `style` attribute was changed. */
+  where: string;
+  context: string[];
+  source: string;
+  prop: string;
+  /** Undefined: it was not there. */
+  before?: string | undefined;
+  after: string;
+  /** For a `style` attribute: the story it is in. */
+  story?: string | undefined;
+};
+export type HtmlEdit = {
+  kind: 'html';
+  id: string;
+  where: string;
+  before: string;
+  after: string;
+  story: string;
+};
+export type Edit = StyleEdit | HtmlEdit;
+
+export type ElementsView = {
+  watched: boolean;
+  /** An element was chosen: the panel does not follow the pointer. */
+  pinned: boolean;
+  nodes: HtmlNode[];
+  expanded: string[];
+  selected?:
+    | {
+        node: string;
+        name: string;
+        size: string;
+        rules: StyleRule[];
+        /** The names of the CSS variables there, to choose from. */
+        variables: string[];
+      }
+    | undefined;
+  /** Those of the other stories too. */
+  edits: Edit[];
+};
