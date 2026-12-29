@@ -11,7 +11,7 @@ import type { Browser } from '@playwright/test';
 import { SHOWCASE_EXAMPLE } from './feature';
 import { startFilm } from './film';
 import { createHand, drawPointer, type Hand } from './hand';
-import { createUi, LOCALES, waitForPreview, type Locale, type Ui } from './ui';
+import { createUi, LOCALES, searchIsReady, waitForPreview, type Locale, type Ui } from './ui';
 
 export type Video = {
   /** docs/images/<name>.mp4（訳のページ用は docs/images/ja/ と docs/images/zh/ の同じ名前） */
@@ -89,7 +89,8 @@ export const VIDEOS: Video[] = [
     async act({ page, preview, t }, hand) {
       await hand.click(page.locator('aside button', { hasText: t('Search') }).first());
       await hand.type('milestone');
-      const result = page.locator('#soroe-search [role="option"]').last();
+      await searchIsReady(page);
+      const result = page.locator('#soroe-search [data-kind="page"]').first();
       await hand.pause(700);
       await hand.click(result);
       await preview.locator('#docs-root:not([hidden])').waitFor();

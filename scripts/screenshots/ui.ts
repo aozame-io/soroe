@@ -87,7 +87,8 @@ export function createUi(page: Page, locale: Locale): Ui {
       return { x: box.x + (at?.x ?? box.width / 2), y: box.y + (at?.y ?? box.height / 2) };
     },
     async settle() {
-      await page.waitForLoadState('networkidle');
+      // 一覧（grid）は枠が多く、既定の 10 秒では読み終わらないことがある
+      await page.waitForLoadState('networkidle', { timeout: 30_000 });
       await page.evaluate(async () => {
         await document.fonts.ready;
         await new Promise<void>((resolve) => {
@@ -100,6 +101,16 @@ export function createUi(page: Page, locale: Locale): Ui {
       });
     },
   };
+}
+
+/** 意味の近いものを探すアドオンは、初めの 1 回だけモデルの用意に時間がかかる。「準備しています…」が消えるまで待つ */
+export async function searchIsReady(page: Page): Promise<void> {
+  const hits = page.locator('#soroe-search [data-kind="page"]');
+  await hits.first().waitFor();
+  await page
+    .locator('#soroe-search')
+    .getByText(/Getting ready…|準備しています…|正在准备…/u)
+    .waitFor({ state: 'hidden', timeout: 30_000 });
 }
 
 /** `region` の範囲（CSS ピクセル）。`window` は画面全体なので undefined */
