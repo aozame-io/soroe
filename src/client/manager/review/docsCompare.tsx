@@ -93,14 +93,8 @@ function Row({ change, index, onOpen }: RowProps) {
     </span>
   );
   return (
-    // `toggle` does not bubble; the box around it still sees it on its way down
-    <div
-      class={s['row']}
-      onToggleCapture={(e) => {
-        if (e.target instanceof HTMLDetailsElement) setOpen(e.target.open);
-      }}
-    >
-      <Disclosure title={title}>
+    <div class={s['row']}>
+      <Disclosure title={title} onToggle={setOpen}>
         {open
           ? drawDocsDiff({
               patch: change.patch,
