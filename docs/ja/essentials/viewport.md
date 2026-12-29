@@ -30,7 +30,7 @@ const preview: Preview = {
 export default preview;
 ```
 
-選択肢に `group` を付けると、メニューでその見出しの下に並びます。
+選択肢に `group` を付けると、メニューでその見出しの下に並びます。`device` を付けると、[ブラウザーの名乗り](#what-the-browser-says-it-is)も変わります。
 
 選択した大きさは、globals の `viewport` に `{ value: '<id>', isRotated: boolean }` の形で入ります。好きな大きさは、`value` に `'390-700'` のように
 `'<幅>-<高さ>'` と書きます。
@@ -62,6 +62,64 @@ _0.1.0-beta.2 より後に追加（[新着情報](../whats-new.md)）。_
 ボタンを押すか別のサイズを選ぶと、またキャンバスに収まる倍率になります。
 
 文字が小さくて読みにくいときは、拡大するか、パネルを閉じるか右に移してキャンバスを広げてください。
+
+## ブラウザーの名乗り {#what-the-browser-says-it-is}
+
+_0.1.0-beta.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+実在の端末を選んでいる間は、ブラウザーもその端末だと名乗ります。ウィンドウの幅に関係なく、スマートフォンとパソコンで表示を
+変えるコンポーネントも、これで確かめられます。パソコンの狭いウィンドウを試すときは、[自由なサイズ](#any-size)を選びます。
+自由なサイズでは手元のブラウザーの名乗りのままです。
+
+| ストーリーが読むもの                                             | iPhone・iPad・Android の端末                                        | Mac と Windows のパソコン              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------- |
+| `navigator.userAgent`・`appVersion`・`platform`・`vendor`        | iPhone と iPad は Safari、Android は Chrome                         | Chrome                                 |
+| `navigator.userAgentData`                                        | Android では Chrome と同じ。iPhone と iPad では Safari と同じく無い | Chrome と同じ                          |
+| `navigator.maxTouchPoints`                                       | 5                                                                   | 0                                      |
+| `matchMedia()` の `pointer`・`hover`・`any-pointer`・`any-hover` | 指。`(pointer: coarse)` と `(hover: none)` に当てはまる             | マウス。`(pointer: fine)` に当てはまる |
+
+iPad は実物と同じく Mac だと名乗るので、見分けられるのは `maxTouchPoints` だけです。Surface はタッチ画面のある Windows の
+パソコンだと名乗ります。
+
+カタログで別の種類の端末を選ぶと、プレビューを読み込み直します。インポートされたときに一度だけ `navigator` を読むコードにも、
+正しい値が渡ります。変えた args は残りますが、ストーリーの中で操作した結果は残りません。`soroe test` と、ストーリーだけを
+開いたページでは読み込み直さず、ストーリーを描き直します。一度だけ読むコードの値は最初のままです。
+
+小さいモバイル、大きいモバイル、タブレット、デスクトップ、自由なサイズ、ドキュメントのページでは、名乗りは変わりません。
+自分で書いた選択肢も、`device` を付けなければ大きさだけが変わります。`device` に書けるのは `'iphone'`・`'ipad'`・`'android'`・
+`'android-tablet'`・`'mac'`・`'windows'`・`'windows-tablet'` です。
+
+```tsx file=.soroe/preview.tsx project=device-names
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: {
+    viewport: {
+      options: {
+        till: {
+          name: 'Till',
+          styles: { width: '1024px', height: '768px' },
+          type: 'tablet',
+          device: 'android-tablet',
+        },
+      },
+    },
+  },
+};
+
+export default preview;
+```
+
+ページの中からは変えられないものもあります。次のものは手元のブラウザーのままです。
+
+- スタイルシートの `@media (pointer: coarse)` と `@media (hover: none)`。`matchMedia()` の答えが変わっていても、スタイルは
+  手元のマウスや指に合わせて決まります。
+- リクエストの `User-Agent` ヘッダー。サーバーがこのヘッダーで決めることも変わりません。
+- タッチのイベント。クリックはマウスのクリックのままで、`ontouchstart` も増えません。
+- `devicePixelRatio` と `screen`、ワーカーの中の `navigator.userAgent`。
+- エンジン。Chrome で iPhone を選んでも、描画と動作は Chrome のものです。
+
+これらを確かめるときは、ブラウザーの DevTools のデバイスモードか実機を使ってください。
 
 ## 好きなサイズにする {#any-size}
 
@@ -143,4 +201,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: 1ed7a25f9436 -->
+<!-- translated from: 0c1310f31878 -->

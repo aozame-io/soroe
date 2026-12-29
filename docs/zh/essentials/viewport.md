@@ -27,7 +27,7 @@ const preview: Preview = {
 export default preview;
 ```
 
-选项还可以带有 `group`，即它在菜单中所属的标题。
+选项还可以带有 `group`，即它在菜单中所属的标题；以及 `device`，即[浏览器自报的设备](#what-the-browser-says-it-is)。
 
 所选内容是 globals 中的 `viewport`，即 `{ value: '<id>', isRotated: boolean }`。自定义尺寸写作 `'<宽>-<高>'`，例如 `'390-700'`。
 
@@ -55,6 +55,56 @@ _0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。_
 工具栏的缩放按钮从该比例继续调整，旁边的百分比就是当前的缩放比例。大于 100% 时放大按钮会着色，小于 100% 时缩小按钮会着色。调整窗口或面板大小时，您自己设置的缩放比例会保留。点击百分比或选择其他尺寸，即可重新适应画布。
 
 文字太小难以阅读时，请放大，或者关闭面板、将面板移到右侧以腾出空间。
+
+## 浏览器自报的设备 {#what-the-browser-says-it-is}
+
+_0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。_
+
+选择真实设备时，浏览器也会自称是该设备。有些组件不看窗口宽度，而是在手机和电脑上显示不同的内容，这样就可以检查它们。要检查电脑上的窄窗口，请使用[自定义尺寸](#any-size)，此时浏览器仍如实报告自己。
+
+| 故事读取的内容                                                     | iPhone、iPad 或 Android 设备                                    | Mac 或 Windows 电脑          |
+| ------------------------------------------------------------------ | --------------------------------------------------------------- | ---------------------------- |
+| `navigator.userAgent`、`appVersion`、`platform`、`vendor`          | iPhone 和 iPad 为 Safari，Android 为 Chrome                     | Chrome                       |
+| `navigator.userAgentData`                                          | Android 上与 Chrome 相同；iPhone 和 iPad 上与 Safari 一样不存在 | 与 Chrome 相同               |
+| `navigator.maxTouchPoints`                                         | 5                                                               | 0                            |
+| `matchMedia()` 中的 `pointer`、`hover`、`any-pointer`、`any-hover` | 手指：匹配 `(pointer: coarse)` 和 `(hover: none)`               | 鼠标：匹配 `(pointer: fine)` |
+
+iPad 与真机一样自称是 Mac，只能通过 `maxTouchPoints` 区分。Surface 自称是带触摸屏的 Windows 电脑。
+
+在目录中选择另一类设备时，预览会重新加载，因此只在导入时读取一次 `navigator` 的代码也能得到正确的值。更改过的 args 会保留，在故事中操作的结果则不会。在 `soroe test` 和单独打开的故事页面中不会重新加载，只会重新绘制故事，这类代码会保留最初的值。
+
+小屏手机、大屏手机、平板、桌面、自定义尺寸和文档页面不会改变这些内容。您自己的选项也一样，除非带有 `device`：`'iphone'`、`'ipad'`、`'android'`、`'android-tablet'`、`'mac'`、`'windows'` 或 `'windows-tablet'`。
+
+```tsx file=.soroe/preview.tsx project=device-names
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: {
+    viewport: {
+      options: {
+        till: {
+          name: 'Till',
+          styles: { width: '1024px', height: '768px' },
+          type: 'tablet',
+          device: 'android-tablet',
+        },
+      },
+    },
+  },
+};
+
+export default preview;
+```
+
+页面无法改变浏览器的一切。以下内容仍与您的浏览器一致：
+
+- 样式表中的 `@media (pointer: coarse)` 和 `@media (hover: none)`。即使 `matchMedia()` 给出不同的结果，样式仍取决于您实际使用的鼠标或手指；
+- 请求的 `User-Agent` 标头，因此服务器据此做出的判断也不变；
+- 触摸事件：点击仍是鼠标点击，也不会添加 `ontouchstart`；
+- `devicePixelRatio`、`screen` 以及 worker 中的 `navigator.userAgent`；
+- 引擎。在 Chrome 中选择 iPhone，绘制和行为仍是 Chrome 的。
+
+要检查这些内容，请使用浏览器 DevTools 的设备模式或真机。
 
 ## 任意尺寸 {#any-size}
 
@@ -125,4 +175,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: 1ed7a25f9436 -->
+<!-- translated from: 0c1310f31878 -->

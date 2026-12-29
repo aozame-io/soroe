@@ -55,6 +55,8 @@ export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
   ],
   // 拡大（zoom）、奥行きのある回転、iframe の大きさ
   'addonViewport.spec.ts': [
+    // `navigator` の作り（`userAgentData` が無いなど）がエンジンで違う
+    'should say that it is the chosen device, also to code that reads it at import',
     'should follow the drag of an edge and of the corner',
     'should keep the edge under the pointer while a framed preview is resized',
     'should turn the device by a drag, and keep it on the canvas',

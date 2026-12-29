@@ -6,6 +6,7 @@ import { rendererOptions } from '../../story/rendererOptions';
 import type { Globals, IndexEntry, Parameters, RendererModule, StoryIndex } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
+import type { Device } from './device';
 import { translateArgTypes, translator } from './docsTranslate';
 import { isEditable } from './edited/story';
 import type { Current } from './overrides';
@@ -24,6 +25,7 @@ export type ControllerOptions = {
   post: (msg: ToManager) => void;
   /** In the canvas: keeps the last story on the screen until the next one is drawn. */
   hold?: Steady['hold'];
+  device?: Device | undefined;
 };
 
 /** Holds one pending async cleanup (e.g. what the story's beforeEach hooks returned). */

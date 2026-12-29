@@ -37,6 +37,9 @@ npm view @soroe/soroe dist-tags
   **編集中**から変更の前後を見比べられ、**クリア**で元に戻せます。ファイルは書き換えません
 - [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を、リストでも表示できます。1 行に
   1 つずつ、小さなプレビュー、名前、グループが並びます。プレビューの大きさは**小**、**中**、**大**から選べます
+- ビューポートのメニューで端末を選ぶと、[ブラウザーもその端末だと名乗ります](./essentials/viewport.md#what-the-browser-says-it-is)。
+  `navigator.userAgent` などの値と、タッチを調べる `matchMedia()` の答えが変わります。自分で書いた選択肢も、`device` を付ければ
+  同じように名乗ります。大きさだけの選択肢の動作は変わりません
 
 次の動作が変わりました。
 
@@ -637,4 +640,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1c1415b9d317 -->
+<!-- translated from: 8aec22929381 -->

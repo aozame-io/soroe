@@ -20,6 +20,7 @@ import { previewQuery } from '../urlQuery';
 import { setUpAddons } from './addonSetup';
 import { createConsoleCapture } from './consoleCapture';
 import { createController } from './controller';
+import { createDevice } from './device';
 import { followCatalogLinks } from './docsLinks';
 import { docsTheme } from './docsTheme';
 import { forwardShortcuts, mustFind, setFeatures } from './dom';
@@ -64,6 +65,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
+  const asked = previewQuery(globalThis.location.search);
   if (embedded) servePage(globalThis.parent);
   // Globals that a story changes itself; `test` puts them back before the next story, as it does a mode's
   const modeKeys = new Set<string>();
@@ -111,6 +113,10 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     load: loader.load,
     post,
     hold: steady.hold,
+    device:
+      options.features?.['viewport'] === false
+        ? undefined
+        : createDevice(embedded && asked.id === undefined, readAnnotations(preview).parameters),
   });
 
   const entries = Object.values(index.entries);
@@ -197,7 +203,6 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   });
 
   // Standalone mode: iframe.html?id=button--primary&args=...
-  const asked = previewQuery(globalThis.location.search);
   const { id, viewMode = 'story' } = asked;
   if (asked.navigator !== undefined) {
     const { showNavigator } = await import('./navigator');
