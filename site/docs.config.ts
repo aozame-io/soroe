@@ -49,7 +49,13 @@ export default defineDocs({
   search: {
     // どの質問にも少しずつ近い、一覧と知らせのページは出さない
     meaning: {
-      exclude: ['index.md', 'whats-new.md', 'gallery.md', 'examples.md', 'get-started/video-tour.md'],
+      exclude: [
+        'index.md',
+        'whats-new.md',
+        'gallery.md',
+        'examples.md',
+        'get-started/video-tour.md',
+      ],
     },
   },
   folders: [DEMO_DIR, CATALOG_DIR],
