@@ -55,7 +55,7 @@ export type BuildOptions = ConfigOverrides & {
   /** `--check`: the same build, but nothing is written and the output folder stays as it is. */
   check?: boolean | undefined;
   /**
-   * `--review <ref>`: adds a review page of the stories changed since the branch forked from this git
+   * `--review <ref>`: marks the stories changed since the branch forked from this git
    * ref. Several refs go with the catalogs of `compare`, in their order (src/review/changed.ts).
    */
   review?: string | string[] | undefined;

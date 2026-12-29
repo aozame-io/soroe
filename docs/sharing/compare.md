@@ -92,9 +92,9 @@ export default defineConfig({
 ```
 
 `soroe build --review origin/main` then writes one list for each catalog that has a ref: the stories
-changed since `origin/main` for the first, and since `v2.0` for the second. The review page gets the same
-list of points as the comparison, the sidebar marks the stories of the chosen one, and a story opened
-from the page is compared with that point. For a catalog without a ref, the page says that it has no list.
+changed since `origin/main` for the first, and since `v2.0` for the second. The page with
+all components gets the same list of points as the comparison, the marks are those of the chosen one, and a story
+opened from the page is compared with that point. For a catalog without a ref, the page says that it has no list.
 The lists are only written with `--review`, because they need the git history.
 
 ### Every release
@@ -180,26 +180,28 @@ Upload `review/` to any static host to share it. A relative address starts at th
 
 _Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 
-![The Changed stories page: small previews of the new stories, and below them the modified ones](../images/review.webp)
+![The page with all components, narrowed to the ones that changed, each marked as New, Modified or Related](../images/review.webp)
 
-`soroe build --review <ref>` adds a review page to the catalog, at `?path=/review/`, with the stories
-that the branch changed since it forked from that git ref. Link to the page from the pull request:
+`soroe build --review <ref>` finds the stories that the branch changed since it forked from that git ref, and marks them in
+the catalog. Link to `?path=/review/` from the pull request: it opens the
+[page with all components](../get-started/browse-stories.md#see-components-side-by-side), narrowed to those that changed.
 
-- **New**, **Modified** and **Related** stories are shown as small previews. Modified stories are
+- Each component on that page is marked **New**, **Modified** or **Related**. Modified stories are
   those of the changed component itself or, when it has none, those that use it directly. Related stories
   show it inside something else.
+- **Changed only** at the top of the page switches between the changed components and all of them.
 - A click opens the story in the comparison above, if there is a catalog to compare with. The bar over the
-  story steps through the others.
-- The page belongs to the compare mode. **Compare mode** at the top of the sidebar opens it, or, on a story that changed, compares
-  that story right away. The same button leads back to the catalog as usual.
+  story steps through the others, the modified ones first, and leads back to the page.
+- **Compare mode** at the top of the sidebar compares the story on screen right away if it changed, and opens the first one
+  that changed if not. The same button leads back to the catalog as usual.
 - In the compare mode, the sidebar lists the changed stories only. Choose **All** under the filter field to see the others too.
 
 ![The changed lines of a docs page: removed ones in red with a minus, added ones in green with a plus](../images/compare-docs.webp)
 
 **Docs pages** written in MDX or Markdown are compared as text. In the compare mode, a page that changed shows its lines as
 a pull request does: removed lines with **−**, added ones with **+**, in one column or side by side. **Page**
-above them shows the page itself. The review page has a row for each of them, with its lines inside, and also
-for the pages that were deleted. When a page imports others, such as its translations, their changes are
+above them shows the page itself. Below the changed components, the page with all components has a row for each of
+them, with its lines inside, and also for the pages that were deleted. When a page imports others, such as its translations, their changes are
 part of it.
 
 These lines are written into the catalog, so whoever can open it can read them. Comments are left out: `{/* … */}` and

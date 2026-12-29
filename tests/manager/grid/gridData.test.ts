@@ -2,6 +2,8 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  type Change,
+  changesIn,
   gridEntries,
   gridGroups,
   gridSections,
@@ -39,6 +41,32 @@ describe('sections', () => {
       name: 'Button',
       label: 'Button / Primary',
     });
+  });
+
+  test('a component is new only when all its stories are, and shows the one that changed the most', () => {
+    const changed: Record<string, Change> = {
+      'intro--one': 'new',
+      'components/button--primary': 'affected',
+      'components/button--large': 'new',
+      'components-forms-field--empty': 'affected',
+    };
+    const all = entries.map((e) =>
+      e.title.endsWith('Field') ? { ...e, id: 'components-forms-field--empty' } : e,
+    );
+    const changes = changesIn(all, (id) => changed[id]);
+    const cells = (of: 'components' | 'stories') =>
+      gridSections(all, of, '', changes).flatMap((s) => s.cells.map((c) => [c.label, c.change]));
+    expect(cells('components')).toEqual([
+      ['Intro / One', 'new'],
+      ['Button / Large', 'modified'],
+      ['Field / Empty', 'affected'],
+      ['Link / Basic', undefined],
+    ]);
+    // Each story says how it changed itself, in the order of the sidebar
+    expect(cells('stories').slice(1, 3)).toEqual([
+      ['Button / Primary', 'affected'],
+      ['Button / Large', 'new'],
+    ]);
   });
 
   test('all stories are under their component', () => {

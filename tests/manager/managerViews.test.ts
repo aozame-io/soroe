@@ -83,7 +83,7 @@ test('a review of one story, which the index no longer has, and of an unknown ti
   expect(calls).toEqual([0]);
 });
 
-test('the bar over a compared story leads back to the list, and out of the comparison', async () => {
+test('the bar over a compared story leads to all changes, and out of the comparison', async () => {
   const { ReviewBar } = await import('../../src/client/manager/review/reviewBar');
   draw(ReviewBar, {
     storyId: 'a--one',
@@ -96,7 +96,7 @@ test('the bar over a compared story leads back to the list, and out of the compa
     onExit: () => calls.push('exit'),
   });
   const [back, stop] = [all('button')[0], all('button').at(-1)];
-  expect([back?.textContent, stop?.textContent]).toEqual(['Back to the list', 'Stop comparing']);
+  expect([back?.textContent, stop?.textContent]).toEqual(['See all changes', 'Stop comparing']);
   back?.click();
   stop?.click();
   expect(calls).toEqual(['back', 'exit']);
