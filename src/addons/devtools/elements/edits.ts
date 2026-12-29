@@ -40,11 +40,14 @@ const takeBack = (edit: LiveHtml): void => {
 const writtenOut = (nodes: readonly ChildNode[]): string =>
   nodes.map((node) => (node instanceof Element ? node.outerHTML : (node.nodeValue ?? ''))).join('');
 
-/** Writes `html` in place of `el`. */
+/** Writes `html` in place of `el`, and of what else this edit put beside it. */
 function apply(edit: LiveHtml, el: Element, html: string): void {
-  const { parentNode, nextSibling, previousSibling } = el;
+  const old = edit.nodes.includes(el) ? edit.nodes : [el];
+  const { parentNode } = el;
+  const previousSibling = old[0]?.previousSibling ?? null;
+  const nextSibling = old.at(-1)?.nextSibling ?? null;
   if (parentNode === null) return;
-  edit.undo.push(...morphNodes(parentNode, [el], parseAt(el, html), nextSibling));
+  edit.undo.push(...morphNodes(parentNode, old, parseAt(el, html), nextSibling));
   const siblings = [...parentNode.childNodes];
   const from = previousSibling === null ? 0 : siblings.indexOf(previousSibling) + 1;
   edit.nodes = siblings.slice(
@@ -158,36 +161,51 @@ export function createEdits(story: () => string | undefined) {
         },
       });
     },
+    /** What is there to write in: with what an earlier edit put beside `el`. */
+    htmlOf: (el: Element): string => writtenOut(knownAt(el)?.nodes ?? [el]),
     /** Returns the element that stands there then. */
-    writeHtml: (el: Element, text: string): Element | undefined => {
-      const at = story();
-      if (at === undefined || el.parentNode === null) return el;
-      const known = html().find((edit) => edit.nodes.length === 1 && edit.nodes[0] === el);
-      const edit: LiveHtml = known ?? {
-        view: {
-          kind: 'html',
-          id: nextId(),
-          where: nameOf(el),
-          before: el.outerHTML,
-          after: '',
-          story: at,
-        },
-        selector: selectorOf(el),
-        nodes: [el],
-        parent: el.parentNode,
-        undo: [],
-      };
-      apply(edit, el, text);
-      edit.view = { ...edit.view, after: writtenOut(edit.nodes) };
-      if (known === undefined) edits.push(edit);
-      if (edit.view.after === edit.view.before) {
-        takeBack(edit);
-        edits = edits.filter((other) => other !== edit);
-        return find(edit.selector);
-      }
-      return edit.nodes.find((node) => node instanceof Element);
+    writeHtml: (el: Element, text: string): Element | undefined =>
+      change(el, (edit) => apply(edit, el, text)),
+    /** A smaller change to `el`, which stays the element it is. */
+    changeIn: (el: Element, write: () => Undo[]): void => {
+      change(el, (edit) => {
+        edit.undo.push(...write());
+      });
     },
   };
+
+  function knownAt(el: Element): LiveHtml | undefined {
+    return html().find((edit) => edit.nodes.find((node) => node instanceof Element) === el);
+  }
+
+  function change(el: Element, write: (edit: LiveHtml) => void): Element | undefined {
+    const at = story();
+    if (at === undefined || el.parentNode === null) return el;
+    const known = knownAt(el);
+    const edit: LiveHtml = known ?? {
+      view: {
+        kind: 'html',
+        id: nextId(),
+        where: nameOf(el),
+        before: el.outerHTML,
+        after: '',
+        story: at,
+      },
+      selector: selectorOf(el),
+      nodes: [el],
+      parent: el.parentNode,
+      undo: [],
+    };
+    write(edit);
+    edit.view = { ...edit.view, after: writtenOut(edit.nodes) };
+    if (known === undefined) edits.push(edit);
+    if (edit.view.after === edit.view.before) {
+      takeBack(edit);
+      edits = edits.filter((other) => other !== edit);
+      return find(edit.selector);
+    }
+    return edit.nodes.find((node) => node instanceof Element);
+  }
 }
 
 /** `rules` gives those on the page now: after a save the rule is another object with the same words. */

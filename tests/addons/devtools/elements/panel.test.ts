@@ -67,6 +67,8 @@ test('the canvas works for the panel only while that is shown', async () => {
 });
 
 test('without an element it says how to choose one', async () => {
+  manager.open = true;
+  manager.tab = PANEL;
   await show({ selected: undefined, pinned: false });
   expect(panel().textContent).toContain('Point at an element in the story');
   await press('Point at an element');
@@ -74,13 +76,18 @@ test('without an element it says how to choose one', async () => {
   expect(actions()).toEqual([{ type: 'release' }]);
   await show({ pinned: false });
   expect(panel().textContent).toContain('Click to keep this element');
+  // The button in the panel leaves the panel open, and lets go of a chosen element
+  expect(named('Inspect').getAttribute('aria-pressed')).toBe('true');
+  await press('Inspect');
+  expect(manager.globals['inspect']).toBe(false);
+  expect([manager.open, manager.tab]).toEqual([true, PANEL]);
   manager.globals = {};
 });
 
 test('the lines of the HTML choose, open, mark and edit', async () => {
   const lines = [...panel().querySelectorAll<HTMLElement>('[data-node]')];
   expect(lines.map((el) => el.textContent)).toEqual([
-    '<div class="a" hidden>',
+    '<div class="a" hidden +>',
     'words',
     '<b>x</b>',
     '<ul>…</ul>',
@@ -94,60 +101,17 @@ test('the lines of the HTML choose, open, mark and edit', async () => {
   lines[2]?.click();
   expect(actions()).toContainEqual({ type: 'select', node: 'n3' });
   lines[2]?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-  expect(actions()).toEqual([
-    { type: 'select', node: 'n3' },
-    { type: 'readHtml', node: 'n3' },
-  ]);
+  expect(actions()).toEqual([{ type: 'readHtml', node: 'n3' }]);
   const top = panel().querySelector('[role="treeitem"]');
   if (top === null) throw new Error('no line');
   await key(top, 'ArrowLeft');
   expect(actions()).toContainEqual({ type: 'expand', node: 'n1', open: false });
 });
 
-test('styles from around the element are one press away', async () => {
-  expect(() => named('cursor')).toThrow();
-  await press('Inherited styles');
+test('styles from around the element are always there, under the name of where they are from', () => {
   expect(field('cursor').value).toBe('default');
   expect(panel().textContent).toContain('Inherited from body');
-});
-
-test('the HTML is written in a box', async () => {
-  const box = (): HTMLTextAreaElement => {
-    const el = named('HTML');
-    if (!(el instanceof HTMLTextAreaElement)) throw new Error('no box');
-    return el;
-  };
-  const write = async (text: string): Promise<void> => {
-    const area = box();
-    area.value = text;
-    area.dispatchEvent(new InputEvent('input', { bubbles: true }));
-    await flush();
-  };
-  await press('Edit the HTML of div.a');
-  expect(actions()).toEqual([{ type: 'readHtml', node: 'n1' }]);
-  await tell('soroe/devtools/html', 'n1', '<div></div>');
-  expect(box().value).toBe('<div></div>');
-  await write('<p></p>');
-  await key(box(), 'Enter');
-  await key(box(), 'Enter', { ctrlKey: true });
-  await tell('soroe/devtools/html', 'n1', '<div></div>');
-  await write('<i></i>');
-  await press('Apply');
-  expect(actions()).toEqual([
-    { type: 'writeHtml', node: 'n1', html: '<p></p>' },
-    { type: 'writeHtml', node: 'n1', html: '<i></i>' },
-  ]);
-  await tell('soroe/devtools/html', 'n1', '<div></div>');
-  await key(box(), 'Escape');
-  expect(() => named('HTML')).toThrow();
-  await tell('soroe/devtools/html', 'n1', '<div></div>');
-  await press('Point at another element');
-  expect(() => named('HTML')).toThrow();
-  manager.globals = {};
-  // Another story
-  await tell('soroe/devtools/html', 'n1', '<div></div>');
-  await tell('storyChanged');
-  expect(() => named('HTML')).toThrow();
+  expect(() => named('Inherited styles')).toThrow();
 });
 
 test('says that something is changed, and shows what', async () => {
@@ -162,7 +126,9 @@ test('says that something is changed, and shows what', async () => {
   expect(panel().textContent).toContain('2 changes');
   const sign = editsTool();
   if (!(sign instanceof HTMLElement)) throw new Error('no sign');
-  expect(sign.textContent).toContain('Editing 2');
+  // The toolbar is short of room: the words are in the title only
+  expect(sign.textContent).toBe('');
+  expect(sign.title).toContain('2 changes');
   manager.open = false;
   sign.click();
   await flush();
@@ -190,4 +156,30 @@ test('says that something is changed, and shows what', async () => {
   expect(field('padding').value).toBe('8px 16px');
   await show({ edits: [] });
   expect(editsTool()).toBeNull();
+});
+
+test('counts what was changed in Controls too, and puts it back', async () => {
+  manager.args = { label: 'Buy', onClick: { __fn: 'onClick' }, tags: ['a'] };
+  await tell('storyArgsUpdated');
+  expect(titleNow()).toBe('Elements (2)');
+  await show({ edits: [STYLE_EDIT] });
+  expect(titleNow()).toBe('Elements (3)');
+  const sign = editsTool();
+  if (!(sign instanceof HTMLElement)) throw new Error('no sign');
+  sign.click();
+  await flush();
+  expect(panel().querySelector('pre')?.textContent).toBe(
+    '- label: "Save"+ label: "Buy"+ tags: [+   "a"+ ]',
+  );
+  manager.sent = [];
+  await press('Undo the change of label');
+  expect(manager.reset).toEqual([['label']]);
+  expect(actions()).toEqual([]);
+  await press('Clear');
+  expect(manager.reset).toEqual([['label'], 'all']);
+  expect(actions()).toEqual([{ type: 'clear' }]);
+  manager.args = manager.initialArgs;
+  await show({ edits: [] });
+  expect(editsTool()).toBeNull();
+  expect(field('padding').value).toBe('8px 16px');
 });

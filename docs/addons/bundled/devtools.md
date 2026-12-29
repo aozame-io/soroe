@@ -14,7 +14,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## Inspect
 
-![Inspect on a project card: the element under the pointer is marked, and a box lists its size, font, colors and CSS variables. The panel on the right has the HTML and the CSS rules](../../images/inspect.webp)
+![Inspect on a project card: the element under the pointer is marked, and a box lists its size, font, colors and CSS variables. The panel on the right has the HTML and a table of the CSS that applies](../../images/inspect.webp)
 
 Press the **Inspect** button (shortcut `I`) and hover an element. Next to its size and its margin,
 border and padding, you see:
@@ -25,35 +25,51 @@ border and padding, you see:
 - the CSS variables named by the rules that match the element, with their values. A rule that another
   one overrides is included.
 
-The **Elements** panel opens at the same time, with the HTML of the story and the CSS rules of the element. It opens where
+The **Elements** panel opens at the same time, with the HTML of the story and the CSS of the element. It opens where
 you last had the panel, below the story or on the right. Turning Inspect off brings back the tab that was open before.
 
-- Click an element to keep it in the panel. Until then the panel follows the pointer. **Point at another element**
-  goes back to that. While you are choosing, clicks do not reach the story
+- Click an element to keep it in the panel. Until then the panel follows the pointer. **Inspect** in the panel turns that on
+  and off, without closing the panel. While you are choosing, clicks do not reach the story
+- **Description at the pointer** says when the box with the font and the colors comes up: at once, after 0.5 to 2 seconds, or
+  never. The margin, border and padding show in any case
 - A line of the HTML chooses its element too, without the pointer on the story
 - With the keyboard, move to an element with <kbd>Tab</kbd> and press <kbd>Enter</kbd>
-- The strongest rule comes first. A declaration that another one overrides is struck through. **Inherited styles**
-  shows what comes from the elements around it
+
+The buttons at the right choose what the panel shows, in any combination. The views lie side by side where there is room, else
+above each other, and one at a time on a phone. With the button beside them you set the layout yourself: in columns, also in a
+narrow panel, or above each other. Drag the edge between two views to change their sizes. Your browser keeps what you chose.
+
+- **HTML**: the elements of the story
+- **Active CSS**: a table of the declarations that count for the element, each with its value
+- **All CSS**: every rule that matches, the strongest first. A declaration that another one overrides is struck through
+
+What the element inherits comes last, on another background and under the name of the element it is from.
 
 It is the `inspect` global. Inspect and [Measure](../../essentials/measure-and-outline.md) take turns: turning
 one on turns the other off.
 
 ### Change styles and HTML
 
-![The Elements panel with two changes: the rules of a card, a changed value, and the sign that something is being edited](../../images/elements.webp)
+![The Elements panel with two changes: the HTML of a card, the table of its styles with two changed values, and the sign that something is being edited](../../images/elements.webp)
 
 Added after 0.1.0-beta.2.
 
 Click a value in the Elements panel and type another. The story shows it at once.
 
 - <kbd>↑</kbd> and <kbd>↓</kbd> change the number at the cursor by 1, with <kbd>Shift</kbd> by 10 and with <kbd>Alt</kbd> by 0.1
-- **+** at the end of a rule adds a property. You get suggestions for its name, its values and the CSS variables of your
-  project. <kbd>Enter</kbd> goes on to the next one. Several lines of CSS can be pasted at once
-- The pencil, or a double click on a line of the HTML, opens the HTML of the element. <kbd>Ctrl</kbd> or
-  <kbd>⌘</kbd> with <kbd>Enter</kbd> puts it on the page
+- **+** at the end of the table or of a rule adds a property. In the table it goes to this element alone. You get suggestions
+  for its name, its values and the CSS variables of your project. <kbd>Enter</kbd> goes on to the next one. Several lines of
+  CSS can be pasted at once
+- Click a text, an attribute or its value in the HTML and type. <kbd>Tab</kbd> goes on to the next part, and
+  <kbd>Esc</kbd> brings back what was there. **+** in the chosen line adds an attribute, such as `title="Hello"`. One whose name you
+  empty goes away. <kbd>F2</kbd> starts writing in the line that has the focus
+- The pencil, or a double click on a tag, turns the lines of the element into one text. What you type is on the page as soon as
+  every tag is closed. <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with <kbd>Enter</kbd> ends it, also with a tag left open
 
-While something is changed, the toolbar says **Editing** with the number of changes. Click it to see what was there before and
-what is there now, to undo a single change, or to copy them all as text. **Clear** takes everything back.
+What you change in [Controls](../../essentials/controls.md) shows in the HTML too, and counts as a change like the others.
+
+While something is changed, the toolbar has a button for the changes. Click it to see what was there before and what is there now, to undo a
+single change, or to copy them all as text. **Clear** takes everything back, and sets Controls back too.
 
 A changed rule applies to every element it matches, in the other stories too. A change to `element.style` or to the HTML
 belongs to its story, and is there again when you come back to it. **Nothing is written to your files**, and loading the page anew

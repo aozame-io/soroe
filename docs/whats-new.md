@@ -24,6 +24,12 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
+Added:
+
+- The [Elements panel](./addons/bundled/devtools.md#inspect) of the devtools addon shows the HTML, a table of the CSS
+  that applies, and the rules, in any combination, side by side or above each other. The HTML is written right in its lines.
+  The description at the pointer can wait, or stay away. What you change in Controls is listed with the other changes
+
 Fixed:
 
 - [Inspect](./addons/bundled/devtools.md#inspect) of the devtools addon opens its panel where you last had it. It used to move the panel to the

@@ -1,7 +1,6 @@
 // oxlint-disable max-lines -- 1 行 1 文言の辞書
 /** Japanese texts of the catalog UI, by the English text. This is also the list of every message (`MessageKey`). */
 export const ja = {
-  Apply: '反映',
   'Back to the element': '要素に戻る',
   'Changes copied': '変更をコピーしました',
   'Click to keep this element': 'クリックでこの要素に固定',
@@ -16,12 +15,31 @@ export const ja = {
   Elements: '要素',
   'HTML of the story': 'ストーリーの HTML',
   'Inherited from {name}': '{name} から継承',
-  'Inherited styles': '継承したスタイル',
   'Nothing is written to your files.': 'ファイルには書き込みません。',
   'Point at an element': '要素を選ぶ',
   'Point at an element in the story, or choose a line of the HTML, to see its styles.':
     'ストーリーの要素を指すか HTML の行を選ぶと、スタイルが表示されます。',
-  'Point at another element': '別の要素を選ぶ',
+  Inspect: '検査',
+  'Description at the pointer': 'ホバーの説明',
+  Hidden: '出さない',
+  'At once': 'すぐ出す',
+  'After {n} s': '{n} 秒後',
+  'What the panel shows': 'パネルに出すもの',
+  'Styles of {name}': '{name} のスタイル',
+  Rule: 'ルール',
+  Attribute: '属性',
+  'Not on the page yet: a tag is not finished. {keys} writes it as it is.':
+    '閉じていないタグがあるので、まだ反映していません。{keys} でこのまま反映します。',
+  'Shows at once. Esc takes it back.': '書いたそばから反映します。Esc で元に戻します。',
+  'Active CSS': '効いてる CSS',
+  'All CSS': '全部の CSS',
+  'Layout of the panel': '並べ方',
+  'By the room there is': '自動（広さに合わせる）',
+  'In columns': '横に並べる',
+  'Above each other': '縦に並べる',
+  'What counts for the element, as a table': 'この要素に効いているものだけの表',
+  'Every rule that matches, also what is overridden':
+    '当てはまるルール全部。上書きされたものも出す',
   Property: 'プロパティ',
   'Show the changes': '変更を見る',
   Slider: 'スライダー',
