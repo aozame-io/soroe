@@ -21,13 +21,16 @@ const HANDLE = 16;
 let framed = store.get('deviceFrame') === true;
 /** The drawn device, while there is one. */
 let device: DeviceShape | undefined;
-/** How much the device is shrunk to be seen whole. A drag keeps it, so that the edge stays put. */
+/** The scale at which the size is seen whole. A drag keeps it, so that the edge stays put. */
 let fit = 1;
 let isDragging = false;
 /** Where the device is seen from; until the page is left. */
 let angle = FRONT;
-/** The preview's scale on screen: the zoom, and what makes it fit. */
+/** The preview's scale on screen: the zoom, or what makes it fit. */
 let scale = 1;
+
+/** The zoom as the toolbar shows it: the user's own, or the one that makes the size fit. */
+export const shownZoom = (): number => state.zoom ?? fit;
 
 const NO_INSETS: DeviceShape['insets'] = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -42,19 +45,25 @@ function roomInCanvas(): Size {
   return { w: w > 0 ? w : Number.POSITIVE_INFINITY, h: h > 0 ? h : Number.POSITIVE_INFINITY };
 }
 
-/** Finds the device for the size, and makes room for it around the preview. */
+/** The scale to start from; `1` for a preview that fills the canvas, and where there is room. */
+function fitOf(size: Size | undefined): number {
+  if (size === undefined) return 1;
+  const room = roomInCanvas();
+  if (comparing() === 'side') return Math.min(1, room.w / (size.w * 2));
+  // The handles stand outside the device; those of a bare screen lie in the padding
+  return device === undefined
+    ? fitScale({ width: size.w, height: size.h }, room)
+    : fitScale(device, { w: room.w - 2 * HANDLE, h: room.h - HANDLE });
+}
+
+/** Finds the device for the size, and the scale at which it is seen whole. */
 function placeDevice(size: Size | undefined, picked: string | undefined): void {
   const { value = '' } = viewportGlobal({ viewport: globalOf('viewport').value });
   device =
     framed && size !== undefined && comparing() !== 'side'
       ? viewportDevice(value, picked, size, state.parameters)
       : undefined;
-  if (device === undefined) fit = 1;
-  else if (!isDragging) {
-    const room = roomInCanvas();
-    // The handles stand outside the device
-    fit = fitScale(device, { w: room.w - 2 * HANDLE, h: room.h - HANDLE });
-  }
+  if (!isDragging) fit = fitOf(size);
 }
 
 const px = (n: number): string => `${n * scale}px`;
@@ -81,11 +90,11 @@ const browserZoom = (): number =>
   state.viewMode === 'docs' ? 1 : (renderingOf(globalOf(RENDERING_GLOBAL).value).browserZoom ?? 1);
 
 export function sizeCanvas(size: Size | undefined, picked: string | undefined): void {
-  const { zoom } = state;
   const side = comparing() === 'side';
   const columns = side ? 2 : 1;
   placeDevice(size, picked);
-  scale = zoom * fit;
+  const zoom = shownZoom();
+  scale = zoom;
   const page = browserZoom();
   let width: string;
   let height: string;
@@ -99,7 +108,6 @@ export function sizeCanvas(size: Size | undefined, picked: string | undefined): 
     frameWrap.style.width = '';
     frameWrap.style.height = '';
   } else {
-    if (side) scale *= Math.min(1, roomInCanvas().w / (size.w * columns));
     width = `${size.w / page}px`;
     height = `${size.h / page}px`;
     frameWrap.style.width = `${size.w * scale * columns}px`;
@@ -176,10 +184,10 @@ export function setDragging(on: boolean): void {
   frameWrap.style.pointerEvents = on ? 'none' : '';
 }
 
-/** Calls back when the canvas gets another size while a device is fitted into it. */
+/** Calls back when the canvas gets another size, for what is fitted into it. */
 export function watchCanvas(onResize: () => void): void {
   new ResizeObserver(() => {
-    if (device !== undefined && !isDragging) onResize();
+    if (!isDragging) onResize();
   }).observe(canvas);
 }
 

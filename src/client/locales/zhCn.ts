@@ -333,6 +333,7 @@ export const zhCn: Messages = {
   'Reset to default selection': '恢复默认选择',
   'Reset viewport': '重置视口',
   'Reset zoom': '重置缩放',
+  'Fit into the canvas': '适应画布',
   'Reset {name}': '重置 {name}',
   'Restore defaults': '恢复默认设置',
   Review: '审查',

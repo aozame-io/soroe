@@ -84,6 +84,7 @@ test('a tool that is done closes the box; zooming and a list do not', async () =
   await resize(600);
   more().click();
   inBox('Zoom in').click();
+  inBox('Reset zoom').click();
   expect(isOpen()).toBe(true);
   inBox('Background color').click();
   expect(isOpen()).toBe(true);

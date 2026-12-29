@@ -6,6 +6,7 @@ import { viewportSize } from '../addons';
 import { addFonts } from '../fonts';
 import { t } from '../i18n';
 import type { App } from './app';
+import { shownZoom } from './canvas/canvasSize';
 import { heldPanel, holdParts, letPartsGo } from './canvas/steadyParts';
 import { showViewport } from './canvas/viewportResize';
 import type { LayoutState } from './managerConfig';
@@ -85,8 +86,16 @@ export function applyViewport(): void {
   showViewport(state.viewMode === 'docs' ? undefined : viewportSize(globals, state.parameters));
 }
 
-export function setZoom(z: number): void {
-  state.zoom = Math.min(4, Math.max(0.25, Math.round(z * 100) / 100));
+const ZOOM_STEP = 1.25;
+
+/** The next zoom in or out from the one on screen, or with `0` back to where it starts. */
+export function stepZoom(by: 1 | 0 | -1): void {
+  const from = shownZoom();
+  const to = from * ZOOM_STEP ** by;
+  // From the scale at which a device fits, the steps would jump over 100%
+  const next = (from < 1 && to > 1) || (from > 1 && to < 1) ? 1 : Math.round(to * 100) / 100;
+  // A large screen can start below the usual limit
+  state.zoom = by === 0 ? undefined : Math.min(4, Math.max(Math.min(0.25, from), next));
   applyViewport();
 }
 
