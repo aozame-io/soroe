@@ -35,6 +35,9 @@ Added:
   toolbar leads to the differences, and **Clear** takes them back. Your files stay as they are
 - A list for the [page with all components](./get-started/browse-stories.md#see-components-side-by-side): one line for each, with a
   small live preview, its name and its group. **Small**, **Medium** and **Large** change the size of the previews
+- The browser [says that it is the device](./essentials/viewport.md#what-the-browser-says-it-is) chosen in the viewport menu:
+  `navigator.userAgent` and the like, and `matchMedia()` for touch. Your own options do the same with a `device`; those that are only a
+  size work as before
 
 Changed:
 

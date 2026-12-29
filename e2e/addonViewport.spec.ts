@@ -201,3 +201,59 @@ test.describe('addon-viewport', () => {
     await expect(catalog.preview().getByRole('button').first()).toBeFocused();
   });
 });
+
+test.describe('the browser in a viewport', () => {
+  const START = 'path=/story/parts-device--own';
+
+  test('should say that it is the chosen device, also to code that reads it at import', async ({
+    catalog,
+  }) => {
+    await catalog.open('addons', START);
+    const device = catalog.preview().getByTestId('device');
+    const atImport = catalog.preview().getByTestId('at-import');
+    const own = await device.textContent();
+    expect(own).toMatch(/^desktop /u);
+    const agent = (await atImport.textContent()) ?? '';
+
+    const pick = async (name: RegExp, says: string, imported: RegExp): Promise<void> => {
+      await catalog.pickTool('Viewport', name);
+      await expect(device).toHaveText(says);
+      await expect(atImport).toHaveText(imported);
+    };
+    await pick(/^iPhone 17 402/u, 'phone ios', /iPhone/u);
+    await pick(/^iPad Pro 13-inch/u, 'tablet ipados', /Macintosh/u);
+    await pick(/^Pixel 11 412/u, 'phone android', /Android/u);
+    await pick(/^MacBook Air 13-inch/u, 'desktop macos', /Macintosh/u);
+    await pick(/^Laptop, WXGA 1280/u, 'desktop windows', /Windows/u);
+
+    // 大きさだけの選択肢と、選んでいないときは、手元のブラウザーのまま
+    await catalog.pickTool('Viewport', /^Small mobile/u);
+    await expect(device).toHaveText(own ?? '');
+    await expect(atImport).toHaveText(agent);
+  });
+
+  test('should follow the address and the globals of a story', async ({ catalog }) => {
+    await catalog.open('addons', `${START}&globals=viewport.value:iphone17`);
+    const device = catalog.preview().getByTestId('device');
+    await expect(device).toHaveText('phone ios');
+    await catalog.page.getByRole('treeitem', { name: 'On An I Pad' }).click();
+    await expect(device).toHaveText('tablet ipados');
+    await expect(catalog.preview().getByTestId('at-import')).toHaveText(/Macintosh/u);
+    await catalog.page.getByRole('treeitem', { name: 'Own' }).click();
+    await expect(device).toHaveText('phone ios');
+  });
+
+  test('should keep changed args when another device is chosen', async ({ catalog }) => {
+    await catalog.open('addons', 'path=/story/parts-card--plain&args=label:Changed');
+    await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+    await expect
+      .poll(() =>
+        catalog
+          .preview()
+          .locator('html')
+          .evaluate(() => navigator.platform),
+      )
+      .toBe('iPhone');
+    await expect(catalog.preview().getByText('Changed')).toBeVisible();
+  });
+});

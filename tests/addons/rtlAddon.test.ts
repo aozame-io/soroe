@@ -78,6 +78,7 @@ test('viewport lists have the ids and sizes of storybook/viewport', () => {
     name: 'iPhone 14 Pro',
     styles: { width: '393px', height: '852px' },
     type: 'mobile',
+    device: 'iphone',
   });
   expect(Object.keys(INITIAL_VIEWPORTS)).toHaveLength(28);
   expect(Object.keys(MINIMAL_VIEWPORTS)).toEqual(['mobile1', 'mobile2', 'tablet', 'desktop']);

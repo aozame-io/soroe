@@ -31,7 +31,7 @@ const preview: Preview = {
 export default preview;
 ```
 
-An option can also have a `group`, the heading it is listed under.
+An option can also have a `group`, the heading it is listed under, and a `device`, [what the browser says it is](#what-the-browser-says-it-is).
 
 The selection is the `viewport` global, `{ value: '<id>', isRotated: boolean }`. A size of your own is
 written `'<width>-<height>'`, such as `'390-700'`.
@@ -64,6 +64,64 @@ The zoom in button is colored above 100%, and the zoom out button below it. Your
 the window or a panel. Press the percentage to fit the size into the canvas again; choosing another size does the same.
 
 When the text gets too small to read, zoom in, or make room by closing the panel or moving it to the right.
+
+## What the browser says it is
+
+_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._
+
+While a real device is chosen, the browser also says that it is that device. A component that shows one thing on a
+phone and another on a computer, whatever the width of the window, can be checked that way. For a computer with a
+narrow window, use a [custom size](#any-size): your own browser speaks for itself there.
+
+| What a story reads                                                    | On an iPhone, iPad or Android device                              | On a Mac or a PC with Windows      |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------- |
+| `navigator.userAgent`, `appVersion`, `platform`, `vendor`             | Safari on iPhone and iPad, Chrome on Android                      | Chrome                             |
+| `navigator.userAgentData`                                             | As in Chrome on Android. Missing on iPhone and iPad, as in Safari | As in Chrome                       |
+| `navigator.maxTouchPoints`                                            | 5                                                                 | 0                                  |
+| `matchMedia()` with `pointer`, `hover`, `any-pointer` and `any-hover` | A finger: `(pointer: coarse)` and `(hover: none)` match           | A mouse: `(pointer: fine)` matches |
+
+An iPad says that it is a Mac, as real ones do. Only `maxTouchPoints` tells them apart. A Surface says that it is a PC
+with Windows and has a touch screen.
+
+In the catalog, choosing another kind of device loads the preview again, so code that reads `navigator` once, when it
+is imported, gets the right answer too. Changed args stay, what you did inside the story does not. In `soroe test` and
+on a story's own page nothing is loaded again: the story is drawn anew, and such code keeps its first answer.
+
+Small mobile, Large mobile, Tablet, Desktop, custom sizes and docs pages change nothing here, and neither do your own
+options unless they have a `device`: `'iphone'`, `'ipad'`, `'android'`, `'android-tablet'`, `'mac'`, `'windows'` or
+`'windows-tablet'`.
+
+```tsx file=.soroe/preview.tsx project=device-names
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: {
+    viewport: {
+      options: {
+        till: {
+          name: 'Till',
+          styles: { width: '1024px', height: '768px' },
+          type: 'tablet',
+          device: 'android-tablet',
+        },
+      },
+    },
+  },
+};
+
+export default preview;
+```
+
+A page cannot change everything about its browser. These stay as they are in yours:
+
+- `@media (pointer: coarse)` and `@media (hover: none)` in style sheets. Styles follow your own mouse or finger, also
+  where `matchMedia()` gives another answer;
+- the `User-Agent` header of requests, so also what a server decides by it;
+- touch events: a click is still a mouse click, and `ontouchstart` is not added;
+- `devicePixelRatio`, `screen` and `navigator.userAgent` inside a worker;
+- the engine. An iPhone in Chrome still draws and behaves like Chrome.
+
+To check those, use the device mode of your browser's DevTools, or a real device.
 
 ## Any size
 
