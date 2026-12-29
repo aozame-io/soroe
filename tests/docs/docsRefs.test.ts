@@ -6,8 +6,8 @@ import { join } from 'node:path';
 
 import { startDevServer, type DevServer } from '../../src/dev/server';
 import type { Ref } from '../../src/options/refs';
+import type { Catalog } from '../../src/published/load';
 import { mcpEndpoint, refusal } from '../../src/request/mcpHttp';
-import type { Catalog } from '../../src/tools/load';
 import { mcpResponse } from '../../src/tools/mcp';
 import { pick } from '../helpers';
 

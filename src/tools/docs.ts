@@ -5,6 +5,7 @@
 import { boolean } from '#vendor/valibot.js';
 
 import { StoryId, Title, Word } from '../model/names';
+import type { Catalog, Component } from '../published/load';
 import {
   docsSources,
   listAll,
@@ -15,7 +16,6 @@ import {
   type Listing,
 } from './docsSources';
 import { formatComponent, formatDoc, formatList, formatSources, formatStory } from './format';
-import type { Catalog, Component } from './load';
 import { suggest, type Named } from './suggest';
 import { defineTool, type Tool, type ToolContext, type Toolset } from './toolset';
 

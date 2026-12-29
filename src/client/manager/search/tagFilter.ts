@@ -7,7 +7,7 @@
 import { isRecord } from '../../../guards';
 import type { IndexEntry, StoryIndex } from '../../../types';
 import { refEntryOf } from '../sidebar/refs';
-import { matchesStatuses } from '../sidebar/statuses';
+import { describesChanged, matchesStatuses } from '../sidebar/statuses';
 import { config, state } from '../state';
 
 type Filter = (entry: IndexEntry, excluded: boolean) => boolean;
@@ -126,11 +126,11 @@ export function filterableEntries(index: StoryIndex): IndexEntry[] {
 
 /** The index the sidebar shows: config rules, then the user's tag filters. */
 export function sidebarIndex(): StoryIndex {
-  return withEntries(
-    filterableEntries(state.index).filter(
-      (e) => matchesTags(e, state.tagFilters) && matchesStatuses(e),
-    ),
-  );
+  const tagged = filterableEntries(state.index).filter((e) => matchesTags(e, state.tagFilters));
+  const passed = tagged.filter(matchesStatuses);
+  const describes = describesChanged(passed);
+  const listed = new Set(passed);
+  return withEntries(tagged.filter((e) => listed.has(e) || describes(e)));
 }
 
 /** The same without the filters. */

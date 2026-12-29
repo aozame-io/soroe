@@ -8,9 +8,9 @@ import { array } from '#vendor/valibot.js';
 import { Table } from '../../src/model/lists';
 import { Word } from '../../src/model/names';
 import { nearest } from '../../src/model/text';
+import { type Component, loadCatalog } from '../../src/published/load';
 import { runTools } from '../../src/tools/cli';
 import { formatComponent, formatList, formatStory } from '../../src/tools/format';
-import { type Component, loadCatalog } from '../../src/tools/load';
 import { argProblems, type Tool } from '../../src/tools/toolset';
 import { pick } from '../helpers';
 

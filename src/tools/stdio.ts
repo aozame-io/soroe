@@ -7,7 +7,7 @@
 import { resolve, sep } from 'node:path';
 
 import { VERSION } from '../build/version';
-import type { ManifestReader } from './load';
+import type { ManifestReader } from '../published/load';
 import { publishedMcp } from './published';
 
 const TIMEOUT_MS = 30_000;

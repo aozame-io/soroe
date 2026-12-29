@@ -65,7 +65,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
  4  コンパイル        vite  frameworks  plugins  styles
  3  画面            compat  addons  client/manager  client/preview  client/mdx
  2  ストーリーを動かす  indexer  project  search  renderers  angular  svelteCsf  story  docgen
- 1  土台            model  client  options  bundler  mocking  testing  request  status  csf
+ 1  土台            model  client  published  options  bundler  mocking  testing  request  status  csf
     どこからでも読める   src/ の直下（types・guards・log・timeout・ownPaths と公開の入口）
 ```
 
@@ -85,6 +85,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 | `status`・`request`・`testing`・`mocking`     | 状態の入れ物、リクエストの検査、play の道具（spy・expect）、モジュールのモック                        |
 | `bundler`                                     | Bun のバンドラーまわりの部品（コンパイルのキャッシュ、dev 用の bunfig、プラグインの土台）             |
 | `options`                                     | 設定のうち、ブラウザーでも使う形（`defineConfig`、refs、タグ）と、カタログの索引・レビューのモデル    |
+| `published`                                   | 公開したカタログのマニフェストを読み、コンポーネントの説明・props・コードを文字にする                 |
 | `story`                                       | ストーリーを組み立てて動かす（compose、context、フック、portable stories、a11y の実行）               |
 | `docgen`・`svelteCsf`・`angular`・`renderers` | props の読み取り、`*.stories.svelte`、Angular の部品、フレームワークごとの描画                        |
 | `indexer`・`project`・`search`                | 索引（index.json）、プロジェクトの git と import の関係、検索の言葉                                   |

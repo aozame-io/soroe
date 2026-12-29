@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Comparing docs pages: the bar and the changed lines over the canvas, and the rows in the list of changes. */
-import { useState } from '#preact';
+import { type ComponentChildren, useState } from '#preact';
 import { Button, SegmentedControl, VisuallyHidden } from '#ui/jsx';
 
 import type { ChangedDoc } from '../../../options/reviews';
@@ -55,12 +55,12 @@ export function DocsBar({ page, view, onView, onSource }: BarProps) {
 }
 
 /** The changed lines, in place of the page. */
+export function LinesLayer({ children }: { children?: ComponentChildren }) {
+  return <div class={s['layer']}>{children}</div>;
+}
+
 export function DocsLayer({ change }: { change: ChangedDoc }) {
-  return (
-    <div key={change.file} class={s['layer']}>
-      {drawDocsDiff({ patch: change.patch })}
-    </div>
-  );
+  return <LinesLayer key={change.file}>{drawDocsDiff({ patch: change.patch })}</LinesLayer>;
 }
 
 function Counts({ patch }: { patch: string }) {

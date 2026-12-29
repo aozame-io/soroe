@@ -9,31 +9,27 @@ import { toggleClass } from '#ui';
 import { parseArgsParam } from '../../../csf/urlArgs';
 import type { Ref } from '../../../options/refs';
 import { listenToPreview, send } from '../../channel';
-import { currentLocale } from '../../i18n';
 import { readScroll, sendScroll, type ScrollPosition } from '../../scroll';
 import type { App } from '../app';
 import { applyViewport } from '../layout';
-import { docsColors, lightShade } from '../settings/uiMode';
 import { type CompareView, diffArgs, state, store } from '../state';
 import { waitsToRun } from '../toolbar/autoplay';
 import { canvas, compareBar, compareLayer, iframe, toolbar } from '../ui';
 import { iframeUrl, syncUrl } from '../url';
-import { docsParts } from './compareDocs';
+import { docsParts, madePageLines } from './compareDocs';
 import { lastView } from './compareMode';
 import { scrollTogether } from './compareScroll';
 import {
-  canCompare,
   chooseSource,
-  comparing,
   loadSource,
   nameOf,
   onThisOrigin,
   source,
   sources,
-  sourceStatus,
   takesMessages,
 } from './compareSource';
-import { messagesFor, type Shown } from './compareTold';
+import { canCompare, comparing, sourceStatus } from './compareStatus';
+import { hasOtherUi, messagesFor, type Shown } from './compareTold';
 import { CompareBar, CompareLayer } from './compareView';
 
 import s from './compare.module.css';
@@ -140,7 +136,8 @@ function currentScroll(): ScrollPosition {
  * Whether the other version waits before its play function: as the canvas does, and while nobody
  * sees it. Typing in a frame takes the focus, also from the story that the reader does see.
  */
-const holds = (): boolean => waitsToRun() || (unseen && state.play !== undefined);
+const holds = (): boolean =>
+  state.viewMode === 'story' && (waitsToRun() || (unseen && state.play !== undefined));
 
 /**
  * Tells the other frame what to show, as the canvas is told, and says whether it could: both then
@@ -151,13 +148,12 @@ function tell(next: Pick<Shown, 'id' | 'src'>): boolean {
   const win = frame?.contentWindow;
   if (shown === undefined || next.id === undefined || !win || frame !== listening) return false;
   const now = { args: diffArgs(), globals: { ...state.globals }, held: holds() };
-  const locale = currentLocale();
-  const ui = { locale, colorMode: docsColors().mode, colorShade: lightShade() };
-  messagesFor(shown, next.id, now, ui).forEach((msg) => {
+  const { messages, ui } = messagesFor(shown, next.id, now);
+  messages.forEach((msg) => {
     send(win, msg);
   });
   if (next.id !== shown.id) scrollBoth({ x: 0, y: 0 });
-  shown = { ...shown, ...next, ...now };
+  shown = { ...shown, ...next, ...now, ...(ui === undefined ? {} : { ui }) };
   return true;
 }
 
@@ -183,9 +179,9 @@ function pointOther(app: App): void {
   if (from !== to) stop();
   from = to;
   const src = `${to.url}/${iframeUrl()}${holds() ? '&embed=true' : ''}`;
-  if (src === shown?.src) return;
   const next = { id: state.selectedId, src };
-  if (tell(next)) return;
+  const isSame = src === shown?.src;
+  if ((isSame && !(shown !== undefined && hasOtherUi(shown))) || tell(next) || isSame) return;
   if (shown?.id === next.id) {
     settle = setTimeout(() => {
       if (!tell(next)) load(next);
@@ -249,6 +245,7 @@ export function renderCompare(app: App): void {
     app.renderSidebar();
   };
   const docs = on ? docsParts(() => renderCompare(app), onSource) : undefined;
+  const lines = docs?.lines ?? (on ? madePageLines() : undefined);
   compareBar.hidden = !on;
   const bar = on
     ? jsx(CompareBar, {
@@ -263,9 +260,9 @@ export function renderCompare(app: App): void {
     : null;
   render(docs?.bar ?? bar, compareBar);
   // The lines cover the page: the keyboard and screen readers pass it by, too
-  iframe.inert = docs?.lines !== undefined;
+  iframe.inert = lines !== undefined;
   const frame = view !== undefined || unseen;
-  compareLayer.hidden = !frame && docs?.lines === undefined;
+  compareLayer.hidden = !frame && lines === undefined;
   toggleClass(compareLayer, s['is-unseen'], unseen);
   toggleClass(compareLayer, s['is-diff'], view === 'diff');
   const layer = frame
@@ -278,7 +275,7 @@ export function renderCompare(app: App): void {
         onLoad: scrollWith,
       })
     : null;
-  render(docs?.lines ?? layer, compareLayer);
+  render(lines ?? layer, compareLayer);
   // The other frame is new, or the frames share the canvas in another way
   if (view !== undefined || view !== drawn) applyViewport();
   drawn = view;

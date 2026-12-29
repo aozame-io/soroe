@@ -31,7 +31,9 @@ import { openSelectedInEditor, selectedFile } from '../openInEditor';
 import { onRight } from '../panels/panelSize';
 import { getConfig, visibleTools, type ToolSpec } from '../registry';
 import { toggleCompare } from '../review/compareMode';
-import { canCompare, sources } from '../review/compareSource';
+import { sources } from '../review/compareSource';
+import { canCompare } from '../review/compareStatus';
+import { docsPage } from '../review/docsChanges';
 import { shortcutLabel } from '../settings/shortcuts';
 import { linkToCopy, markdownToCopy } from '../shareLink';
 import { feature, state } from '../state';
@@ -92,6 +94,7 @@ const showsRenderTime = (): boolean => getConfig().toolbar?.['renderTime']?.hidd
 /** What stands at the end of the row, before the button of the panel. */
 function endItems(app: App): Item[] {
   const docs = withoutStory();
+  const compares = !onGrid() && (canCompare() || docsPage() !== undefined);
   return [
     ...(state.renderMs === undefined || onGrid() || !showsRenderTime()
       ? []
@@ -105,15 +108,17 @@ function endItems(app: App): Item[] {
           </span>,
         )),
     ...registered(app, 'end'),
-    ...(canCompare() || (docs && sources.length > 0)
+    ...(compares || (docs && sources.length > 0)
       ? core(
           'compare',
           <ToolButton
             icon={<CompareIcon />}
-            label={storyOnly(t('Compare before and after'))}
+            label={
+              compares ? t('Compare before and after') : storyOnly(t('Compare before and after'))
+            }
             onClick={() => toggleCompare(app)}
-            pressed={state.compare !== undefined && !docs}
-            disabled={docs}
+            pressed={state.compare !== undefined && compares}
+            disabled={!compares}
           />,
         )
       : []),

@@ -46,6 +46,8 @@ export const ja = {
     '「{title}」では {args} が元の値のままのことがあります。別のサイトへはアドレスで値を渡すため、渡せない値があります。',
   'This story is not in “{title}”: it is new, or was renamed.':
     'このストーリーは「{title}」にありません。新しく追加されたか、名前が変わっています。',
+  'This page is not in “{title}”: it is new, or was renamed.':
+    'このページは「{title}」にありません。新しく追加されたか、名前が変わったページです。',
   '(excluded)': '（除外中）',
   '(fails soroe test)': '（soroe test は失敗します）',
   '0.0001% of users': 'ユーザーの 0.0001%',
@@ -593,12 +595,14 @@ export const ja = {
   'Compare mode': '比較モード',
   'See all changes': '変わったものを並べて見る',
   'Stop comparing': '比較をやめる',
-  'Only the stories of this catalog can be compared. Choose one in the sidebar.':
-    '比較できるのは、このカタログのストーリーだけです。サイドバーから選んでください。',
-  'Only stories, and docs pages written in MDX or Markdown, can be compared. Choose one in the sidebar.':
-    '比較できるのは、ストーリーと、MDX か Markdown で書いたドキュメントページだけです。サイドバーから選んでください。',
+  'This comes from another catalog, so there is nothing to compare it with. Choose a story or a docs page of this catalog in the sidebar.':
+    'ほかのカタログのものなので、比べる相手がありません。サイドバーから、このカタログのストーリーかドキュメントページを選んでください。',
   'This page has not changed since “{ref}”.': 'このページは「{ref}」から変わっていません。',
   'How to show the page': 'ページの表示方法',
+  'One of the two catalogs has no description, props and code of this component to compare.':
+    '比べる片方のカタログに、このコンポーネントの説明・props・コードの記録がありません。',
+  'The description, the props and the code of the stories have not changed. The other views show how the page looks.':
+    '説明、props、ストーリーのコードは変わっていません。見た目の違いは、ほかの見方で確かめられます。',
   'Changed lines': '変わった行',
   'Lines added: {added}, removed: {removed}': '追加 {added} 行、削除 {removed} 行',
   Deleted: '削除',

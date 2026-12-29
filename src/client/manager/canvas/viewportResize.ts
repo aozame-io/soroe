@@ -8,7 +8,7 @@ import type { DeviceAngle } from '#ui/devices';
 
 import { viewportGlobal, viewportOptions } from '../../addons';
 import type { App } from '../app';
-import { comparing } from '../review/compareSource';
+import { comparing } from '../review/compareStatus';
 import { feature, globalOf, state } from '../state';
 import { DeviceTurnPad } from '../toolbar/deviceTools';
 import { canvas, frameWrap, viewportBar, viewportHandles } from '../ui';

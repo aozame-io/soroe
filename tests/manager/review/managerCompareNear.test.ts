@@ -49,10 +49,20 @@ const ready = (): void => {
 beforeAll(async () => {
   booted = await bootManager({
     url: '/?path=/story/button--primary',
-    entries: [entry('Button', 'Primary'), entry('Button', 'New'), entry('Card', 'Basic')],
+    entries: [
+      entry('Button', 'Primary'),
+      entry('Button', 'New'),
+      entry('Button', 'Docs', { type: 'docs' }),
+      entry('New', 'Docs', { type: 'docs' }),
+      entry('Card', 'Basic'),
+    ],
     fetchOther: (url) => {
       if (!url.includes('/before/')) return undefined;
-      const old = [entry('Button', 'Primary'), entry('Card', 'Basic')];
+      const old = [
+        entry('Button', 'Primary'),
+        entry('Button', 'Docs', { type: 'docs' }),
+        entry('Card', 'Basic'),
+      ];
       return Response.json({ v: 5, entries: Object.fromEntries(old.map((e) => [e.id, e])) });
     },
   });
@@ -164,4 +174,27 @@ test('a story with a play function waits while it is loaded ahead, and plays onc
   const told = sent('selectStory').at(-1);
   expect(told?.['id']).toBe('card--basic');
   expect(told?.['autoplay']).toBeUndefined();
+});
+
+test('a docs page is compared as it looks, in the language and colors of this UI', async () => {
+  if (!location.search.includes('compare=')) compareButton().click();
+  await flush();
+  ready();
+  clear();
+  booted.api.selectStory('button--docs');
+  await flush();
+  expect($$('.soroe-bar input')).toHaveLength(5);
+  const [canvas, other] = sent('selectStory');
+  expect(other).toMatchObject({ id: 'button--docs', viewMode: 'docs' });
+  ['locale', 'colorMode', 'colorShade'].forEach((of) => {
+    expect(other?.[of]).toBe(canvas?.[of]);
+    expect(other?.[of]).toBeDefined();
+  });
+  expect(compareButton().getAttribute('aria-pressed')).toBe('true');
+});
+
+test('a docs page that the other catalog does not have says so', async () => {
+  booted.api.selectStory('new--docs');
+  await flush();
+  expect(bar().textContent).toBe('This page is not in “main”: it is new, or was renamed.');
 });

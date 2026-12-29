@@ -1,7 +1,7 @@
 /** Docs pages in a catalog built with `--review`: their changed lines, on the grid and in the compare mode. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { flush, setupDom, waitFor } from '../../dom';
+import { deliver, flush, setupDom, waitFor } from '../../dom';
 import { $, $$, bootManager, entry, managerConfigScript, path } from '../../managerBoot';
 
 setupDom(
@@ -39,12 +39,44 @@ const LIST = {
   ],
 };
 
+/** Card says the same in both catalogs. */
+const manifest = (words: string) => ({
+  v: 1,
+  components: {
+    button: {
+      id: 'button',
+      name: 'Button',
+      description: `${words} description`,
+      reactDocgenTypescript: {
+        props: { size: { type: { name: 'string' }, required: words === 'Old' } },
+      },
+      stories: [{ id: 'button--primary', name: 'Primary', snippet: '<Button />' }],
+    },
+    card: { id: 'card', name: 'Card', description: 'A card' },
+  },
+});
+
 beforeAll(async () => {
-  await bootManager({
+  const { preview } = await bootManager({
     url: '/?path=/docs/guide--docs',
-    entries: [entry('Button', 'Primary'), page('Guide'), page('Same')],
-    fetchOther: (url) => (url.includes('review.json') ? Response.json(LIST) : undefined),
+    entries: [
+      entry('Button', 'Primary'),
+      entry('Button', 'Docs', { type: 'docs' }),
+      entry('Card', 'Basic'),
+      entry('Card', 'Docs', { type: 'docs' }),
+      page('Guide'),
+      page('Same'),
+    ],
+    fetchOther: (url) => {
+      if (url.includes('review.json')) return Response.json(LIST);
+      if (url.includes('manifests/'))
+        return url.includes('components')
+          ? Response.json(manifest(url.startsWith('https://before.example/') ? 'Old' : 'New'))
+          : new Response('', { status: 404 });
+      return undefined;
+    },
   });
+  deliver({ type: 'previewReady', globalTypes: {}, initialGlobals: {} }, preview.win);
   // The build adds it to the manager of a catalog with a list
   await import('../../../src/client/manager/review/docsDiff');
 });
@@ -142,4 +174,53 @@ test('a row opens to its lines, and to the page', async () => {
   expect(path()).toBe('/docs/guide--docs');
   expect($('.soroe-review-bar-title').textContent).toContain('Guide');
   expect(layer().hidden).toBe(false);
+});
+
+const listed = async (): Promise<(string | undefined)[]> => {
+  $$('.soroe-branch').forEach((branch) => {
+    if (branch.closest('li')?.getAttribute('aria-expanded') === 'false') branch.click();
+  });
+  await flush();
+  return $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id']);
+};
+
+test('among the changed stories, a component that changed keeps the page made of them', async () => {
+  expect(await listed()).toEqual(['button--primary', 'button--docs', 'guide--docs']);
+});
+
+test('the mode button leaves the reader on such a page, and takes them away from an unchanged one', async () => {
+  const mode = (): Promise<void> => press($('.soroe-sidebar [aria-label="Compare mode"]'));
+  await press($('.soroe-leaf[data-id="button--docs"]'));
+  await mode();
+  await mode();
+  expect(path()).toBe('/docs/button--docs');
+  await mode();
+  await listed();
+  await press($('.soroe-leaf[data-id="card--docs"]'));
+  await mode();
+  expect(path()).toBe('/story/button--primary');
+});
+
+test('a page made of stories has its changed lines beside the views: the words, props and code', async () => {
+  await press($$('.soroe-changes input')[0]);
+  await listed();
+  await press($('.soroe-leaf[data-id="button--docs"]'));
+  await waitFor(() => layer().querySelector('iframe') !== null);
+  await choose('Changed lines');
+  await waitFor(() => layer().textContent.includes('Old description'));
+  const shown = layer().textContent;
+  expect(shown).toContain('New description');
+  expect(shown).toContain('size: string;');
+  expect(shown).toContain('size?: string;');
+  // The page from before is gone, and the one behind the lines takes no keyboard
+  expect(layer().querySelector('iframe')).toBeNull();
+  expect(canvasFrame().inert).toBe(true);
+});
+
+test('the choice stays for the next page, which says when nothing of it changed', async () => {
+  await press($('.soroe-leaf[data-id="card--docs"]'));
+  await waitFor(() => layer().textContent.includes('have not changed'));
+  await choose('Side by side');
+  expect(layer().querySelector('iframe')?.src).toContain('id=card--docs&viewMode=docs');
+  expect(canvasFrame().inert).toBe(false);
 });

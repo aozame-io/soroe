@@ -5,8 +5,9 @@ import { SegmentedControl, ToolSelect } from '#ui/jsx';
 
 import type { Ref } from '../../../options/refs';
 import { t } from '../../i18n';
-import { config, type CompareView } from '../state';
-import { isNewer, lostArgs, nameOf, source, sources, type SourceStatus } from './compareSource';
+import { type CompareView, state } from '../state';
+import { isNewer, lostArgs, nameOf, source, sources } from './compareSource';
+import { canShowLines, chooseLines, showsLines, type SourceStatus } from './compareStatus';
 
 import shell from '../shell.module.css';
 import s from './compare.module.css';
@@ -75,12 +76,13 @@ function Notice({ of, status }: { of: Ref; status: SourceStatus }) {
   const text = {
     loading: t('Loading “{title}”…', { title }),
     failed: t('Could not load “{title}” from {url}.', { title, url: of.url }),
-    missing: t('This story is not in “{title}”: it is new, or was renamed.', { title }),
-    unfit: config.review
-      ? t(
-          'Only stories, and docs pages written in MDX or Markdown, can be compared. Choose one in the sidebar.',
-        )
-      : t('Only the stories of this catalog can be compared. Choose one in the sidebar.'),
+    missing:
+      state.viewMode === 'docs'
+        ? t('This page is not in “{title}”: it is new, or was renamed.', { title })
+        : t('This story is not in “{title}”: it is new, or was renamed.', { title }),
+    unfit: t(
+      'This comes from another catalog, so there is nothing to compare it with. Choose a story or a docs page of this catalog in the sidebar.',
+    ),
     ready: '',
   }[status];
   return (
@@ -90,12 +92,16 @@ function Notice({ of, status }: { of: Ref; status: SourceStatus }) {
   );
 }
 
-/** What the bar offers: the views, and each version alone, which is the slider at one of its ends. */
-type Choice = CompareView | 'before' | 'after';
+/**
+ * What the bar offers: the views, each version alone, which is the slider at one of its ends, and for a docs page
+ * that Soroe makes its changed lines.
+ */
+type Choice = CompareView | 'before' | 'after' | 'lines';
 const ENDS = { before: 100, after: 0 } as const;
 const MIDDLE = 50;
 
 function chosenOf(view: CompareView, position: number): Choice {
+  if (showsLines()) return 'lines';
   if (view !== 'slider') return view;
   if (position === ENDS.before) return 'before';
   return position === ENDS.after ? 'after' : view;
@@ -132,6 +138,7 @@ export function CompareBar({
     );
   const choice = chosenOf(view, position);
   const choices = [
+    ...(canShowLines() ? [{ id: 'lines', title: t('Changed lines') } as const] : []),
     { id: 'before', title: t('Before') },
     { id: 'slider', title: t('Slider') },
     { id: 'side', title: t('Side by side') },
@@ -139,6 +146,11 @@ export function CompareBar({
     { id: 'after', title: t('After') },
   ] as const;
   const choose = (next: Choice): void => {
+    chooseLines(next === 'lines');
+    if (next === 'lines') {
+      onView(view);
+      return;
+    }
     const alone = next === 'before' || next === 'after';
     if (alone) onPosition(ENDS[next]);
     else if (next === 'slider') onPosition(MIDDLE);

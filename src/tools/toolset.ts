@@ -8,9 +8,9 @@ import { reasonOf } from '../model/notes';
 import type { Ref } from '../options/refs';
 import type { StoryGraph } from '../project/graph';
 import type { UsageGraph } from '../project/usage';
+import type { Catalog, Want } from '../published/load';
 import type { TestSummary } from '../runner/runner';
 import type { StoryIndex } from '../types';
-import type { Catalog, Want } from './load';
 
 /** The project the tools look at: its story index, and the import graph of its stories. */
 export type Project = {

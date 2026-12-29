@@ -116,6 +116,7 @@ const LAYERS: LayerRules = {
     'mocking',
     'bundler',
     'options',
+    'published',
     'client/locales',
     'client',
     'client/controls',

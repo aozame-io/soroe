@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { startDevServer } from '../../src/dev/server';
-import type { Catalog } from '../../src/tools/load';
+import type { Catalog } from '../../src/published/load';
 import { mcpResponse } from '../../src/tools/mcp';
 import { pick } from '../helpers';
 
