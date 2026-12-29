@@ -15,6 +15,7 @@ import { listenToA11yHighlight, syncA11yHighlight } from '../canvas/a11yHighligh
 import { resizeGrid } from '../canvas/grid';
 import { toggleOutline } from '../canvas/outline';
 import { setZoom } from '../layout';
+import { actionCalls } from '../panels/actionCalls';
 import { isEdited } from '../panels/codeEdits';
 import { CodePanel } from '../panels/codePanel';
 import { ControlsPanel } from '../panels/controlsPanel';
@@ -47,7 +48,7 @@ function registerPanels(app: App): void {
       title: t('Actions'),
       order: 20,
       paramKey: 'actions',
-      badge: () => state.actions.length,
+      badge: actionCalls,
       render: () => <ActionsPanel app={app} />,
     });
   }

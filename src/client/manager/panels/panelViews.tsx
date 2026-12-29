@@ -31,6 +31,7 @@ import type { App } from '../app';
 import { Icon } from '../icon';
 import { state } from '../state';
 import { isHeld, runInteractions, setAutoplay } from '../toolbar/autoplay';
+import { actionCalls } from './actionCalls';
 import { Awaited } from './awaited';
 import { CallTree } from './callTree';
 import { isPlayAwaited } from './isAwaited';
@@ -47,7 +48,7 @@ function expandLevel(): number {
 
 export function ActionsPanel({ app }: { app: App }) {
   const { actions } = state;
-  const calls = actions.reduce((n, a) => n + a.count, 0);
+  const calls = actionCalls();
   const open = expandLevel();
   return (
     <div>
