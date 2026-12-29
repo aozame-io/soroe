@@ -46,6 +46,12 @@ export default defineDocs({
     ]),
   ),
   exclude: EXCLUDED,
+  search: {
+    // どの質問にも少しずつ近い、一覧と知らせのページは出さない
+    meaning: {
+      exclude: ['index.md', 'whats-new.md', 'gallery.md', 'examples.md', 'get-started/video-tour.md'],
+    },
+  },
   folders: [DEMO_DIR, CATALOG_DIR],
   // 例のカタログは、絶対 URL で書いてある。手元の preview でもそのまま開けるように、同じサイトの中へ
   resolveLink: (_, href) =>
