@@ -19,7 +19,7 @@
 | `table.readonly`             | 显示控件，但不允许修改                                                                |
 | `table.disable`              | 隐藏该行                                                                              |
 
-控件类型：`text`、`number`、`range`、`boolean`、`color`、`date`、`object`、`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`、`file`。
+控件类型：`text`、`number`、`range`、`boolean`、`color`、`date`、`object`、`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`、`function`、`file`。
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -48,4 +48,4 @@ export const Default: StoryObj<typeof meta> = {};
 组件的 props 会自动成为 argTypes（[Docgen](../writing-docs/autodocs.md#docgen)），没有对应 props 的 arg 则根据其值获得控件
 （[控件](../essentials/controls.md#inferred-controls)）。请补充它们没有涵盖的部分：你写的 `argTypes` 优先。
 
-<!-- translated from: 3a4f800c6cdd -->
+<!-- translated from: 4f733a62af96 -->

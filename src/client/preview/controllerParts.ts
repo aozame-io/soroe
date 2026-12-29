@@ -10,6 +10,7 @@ import { translateArgTypes, translator } from './docsTranslate';
 import type { Current } from './overrides';
 import { sourceFor } from './source';
 import type { Steady } from './steady';
+import { codeOf } from './written';
 
 import s from './docs.module.css';
 
@@ -76,7 +77,12 @@ export async function storyMessage(
   globals: Globals,
 ): Promise<ToManager> {
   const source = await sourceFor(c.prepared, c.entry, c.args, renderer);
-  const base = { id: c.entry.id, args: serializeArgs(c.args), ...(source && { source }) };
+  const base = {
+    id: c.entry.id,
+    args: serializeArgs(c.args),
+    code: codeOf(c.args),
+    ...(source && { source }),
+  };
   const { argTypes: own, parameters } = c.prepared;
   const translated = translateArgTypes(own, c.entry.id, translator(parameters, globals));
   const argTypes = serializeArgTypes(translated);

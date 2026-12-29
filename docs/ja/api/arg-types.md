@@ -21,7 +21,7 @@
 | `table.disable`              | 行を隠す                                                                                               |
 
 コントロールの種類は、`text`、`number`、`range`、`boolean`、`color`、`date`、`object`、`select`、
-`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`、`file` です。
+`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`、`function`、`file` です。
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -51,4 +51,4 @@ export const Default: StoryObj<typeof meta> = {};
 値から決まります（[コントロール](../essentials/controls.md#inferred-controls)）。`argTypes` には、自動で決まる内容で足りない分を書いてください。自分で書いた
 `argTypes` が優先されます。
 
-<!-- translated from: 3a4f800c6cdd -->
+<!-- translated from: 4f733a62af96 -->
