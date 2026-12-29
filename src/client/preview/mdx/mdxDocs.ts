@@ -36,7 +36,9 @@ export type MdxDocsOptions = Omit<DocsOptions, 'mod'> & {
 
 type CsfFile = { importPath: string; mod: CsfModule; title: string; stories: IndexEntry[] };
 
-function loadCsfFiles(o: MdxDocsOptions): Promise<CsfFile[]> {
+type MdxSource = Pick<MdxDocsOptions, 'index' | 'entry' | 'load' | 'page'>;
+
+function loadCsfFiles(o: MdxSource): Promise<CsfFile[]> {
   const all = Object.values(o.index.entries).filter((e) => e.type === 'story');
   const imports = o.page === undefined ? (o.entry.storiesImports ?? []) : [o.entry.importPath];
   return Promise.all(
@@ -119,14 +121,19 @@ export function docsPage(preview: unknown, meta: unknown): unknown {
   return typeof page === 'function' ? page : undefined;
 }
 
-/** Renders the page and returns a cleanup function that unmounts every story and component. */
-export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
+/** What the page is made of. It comes from the loader's memory the second time. */
+export async function loadMdxDocs(o: MdxSource): Promise<{ files: CsfFile[]; page: CsfModule }> {
   if (loadDocsReact !== undefined && reactIslands() === undefined) await loadDocsReact();
   const [files, page] = await Promise.all([
     loadCsfFiles(o),
     o.page === undefined ? o.load(o.entry.importPath) : { default: o.page },
-    localeReady(),
   ]);
+  return { files, page };
+}
+
+/** Renders the page and returns a cleanup function that unmounts every story and component. */
+export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
+  const [{ files, page }] = await Promise.all([loadMdxDocs(o), localeReady()]);
   o.onLoaded?.();
   const { parameters } = readAnnotations(o.preview);
   const content = translatedContent(page, parameters, o.globals);

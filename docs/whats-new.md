@@ -45,6 +45,9 @@ Removed:
 
 Fixed:
 
+- Opening another story or docs page no longer flashes an empty canvas, or a docs page whose stories are still missing. The
+  one before stays until the next is drawn, also on a slow connection, and the toolbar and the panel change with it. In
+  browsers without view transitions within a page, such as Firefox before 144, the steps in between can still be seen
 - In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
   lines. It is now below them
 - `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size

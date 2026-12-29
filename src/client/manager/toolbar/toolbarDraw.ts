@@ -2,6 +2,7 @@ import { jsx, render } from '#preact';
 
 import type { App } from '../app';
 import { BottomBar } from '../bottomBar';
+import { arePartsHeld } from '../canvas/steadyParts';
 import { PanelTools } from '../panels/panelTools';
 import { renderCompare } from '../review/compare';
 import { refreshSettings } from '../settings/settings';
@@ -42,6 +43,7 @@ function draw(app: App): void {
 
 /** The toolbar and what shows the same choices: the comparison and the settings page. */
 export function renderToolbar(app: App): void {
+  if (arePartsHeld()) return;
   askForToolbar(() => {
     draw(app);
     renderCompare(app);

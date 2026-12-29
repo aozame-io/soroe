@@ -47,6 +47,9 @@ npm view @soroe/soroe dist-tags
 
 次の不具合を直しました。
 
+- 別のストーリーやドキュメントページを開くたびに、空のキャンバスや、ストーリーがまだ入っていないドキュメントページが一瞬見えて
+  いた。いまは次の画面を描き終えるまで前の画面を残し、ツールバーとパネルも一緒に切り替える。回線が遅いときも同じ。ページ内の
+  View Transitions に対応していないブラウザー（144 より前の Firefox など）では、途中の画面が見えることがある
 - 狭い画面で、比較の[「差分」](./sharing/compare.md)の説明文がボタンの横の細い列に入り、6 行まで折り返していた。いまはボタンの
   下に出る
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
@@ -544,4 +547,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b979816999b3 -->
+<!-- translated from: 3d151e8f018d -->

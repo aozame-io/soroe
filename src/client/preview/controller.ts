@@ -1,39 +1,24 @@
 import { resetModuleMocks } from '../../mocking/runtime';
-import { a11yMode, checkA11y, NO_RESULTS } from '../../story/a11y';
 import { runAfterEach } from '../../story/afterEach';
 /** Selecting, rendering and re-rendering stories / docs pages inside the preview iframe. */
-import {
-  createContext,
-  runBeforeEach,
-  withLoaders,
-  type CsfModule,
-  type PreparedStory,
-} from '../../story/compose';
+import { createContext, runBeforeEach, withLoaders } from '../../story/compose';
 import { cleanupRendered, storyFinished, storyRendered } from '../../story/hub';
 import { createMounter, NoStoryMountedError } from '../../story/mountUtils';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../story/previewHooks';
-import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import type { Args, Globals, IndexEntry } from '../../types';
 import type { Overrides, ToManager, ViewMode } from '../channel';
 import { showDocsRoot } from '../fonts';
+import { createA11yReports } from './a11yReports';
 import { createActions } from './actions';
-import { cleanupSlot, prepareEntry, storyMessage } from './controllerParts';
+import { cleanupSlot, prepareEntry, storyMessage, type ControllerOptions } from './controllerParts';
 import { createDocsEdits, patchArgs, resetArgs } from './docsArgs';
-import { drawDocs } from './docsPage';
+import { drawDocs, loadDocs } from './docsPage';
 import { isTranslated } from './docsTranslate';
 import { applyGlobals, mustFind, showError, startPage, StoryNotFoundError } from './dom';
 import { editsOf, overriddenArgs, type Current } from './overrides';
 import { createPlaySession, type PlayAction } from './play/session';
 import { createRedraws, type Redraws } from './redraws';
 import { watchUnhandledErrors } from './unhandledErrors';
-
-export type ControllerOptions = {
-  index: StoryIndex;
-  renderer: RendererModule;
-  preview: unknown;
-  globals: Globals;
-  load: (importPath: string) => Promise<CsfModule>;
-  post: (msg: ToManager) => void;
-};
 
 export type Controller = ReturnType<typeof createController>;
 
@@ -52,8 +37,9 @@ export function createController(o: ControllerOptions) {
   let resetPage: (() => void) | undefined;
   const docsEdits = createDocsEdits();
   let token = 0;
-  // axe runs only when the manager's Accessibility tab is open, or for `soroe test`.
-  let a11yEnabled = false;
+  /** An entry is being loaded, and the one before is still on the page. */
+  let opening = false;
+  const a11y = createA11yReports(root, post, (mine) => mine === token);
   const beforeEachCleanup = cleanupSlot(); // what the story's beforeEach hooks returned
   const plays = createPlaySession();
   /** The first render of the story on screen, while it and its play function run. */
@@ -80,12 +66,22 @@ export function createController(o: ControllerOptions) {
     docsRoot.replaceChildren();
   }
 
+  /** Takes the last story or docs page down. `false`: another one was asked for meanwhile. */
+  async function makeRoom(mine: number, next: ViewMode): Promise<boolean> {
+    await o.hold?.(next);
+    if (mine !== token) return false;
+    clear();
+    opening = false;
+    return true;
+  }
+
   const tell = async (c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> => {
     post(await storyMessage(c, type, renderer, globals));
   };
 
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
-    clear();
+    await loadDocs(entry, o);
+    if (!(await makeRoom(mine, 'docs'))) return;
     showDocsRoot(root, docsRoot);
     startPage('docs', entry.id, 'docs');
     docsId = entry.id;
@@ -173,7 +169,7 @@ export function createController(o: ControllerOptions) {
       await redraws?.settled();
       if (mine !== token) return;
       await storyFinished(fullContext, failed);
-      await reportA11y(mine, prepared);
+      await a11y.report(mine, prepared);
     } catch (error) {
       if (mine === token) fail(prepared.id, error);
       redraw = startOver;
@@ -183,22 +179,11 @@ export function createController(o: ControllerOptions) {
     }
   }
 
-  async function reportA11y(mine: number, prepared: PreparedStory): Promise<void> {
-    const mode = a11yMode(prepared.parameters);
-    if (mine !== token) return;
-    if (mode === 'off') {
-      post({ type: 'a11yResults', id: prepared.id, mode, ...NO_RESULTS });
-      return;
-    }
-    if (!a11yEnabled) return;
-    const results = await checkA11y(root, prepared.parameters);
-    if (mine === token) post({ type: 'a11yResults', id: prepared.id, mode, ...results });
-  }
-
   async function showStory(entry: IndexEntry, mine: number, over: Overrides): Promise<void> {
     const mod = await load(entry.importPath);
     if (mine !== token) return;
-    if (current?.entry.id !== entry.id) clear();
+    if (current?.entry.id !== entry.id && !(await makeRoom(mine, 'story'))) return;
+    opening = false;
     docsRoot.hidden = true;
     root.hidden = false;
     const prepared = prepareEntry(entry, mod, preview, renderer);
@@ -222,6 +207,7 @@ export function createController(o: ControllerOptions) {
   ): Promise<void> {
     token += 1;
     const mine = token;
+    opening = true;
     globals = { ...globals, ...nextGlobals };
     errorEl.hidden = true;
     const entry = index.entries[id];
@@ -231,11 +217,14 @@ export function createController(o: ControllerOptions) {
         ? showDocs(entry, mine)
         : showStory(entry, mine, overrides));
     } catch (error) {
-      if (mine === token) fail(id, error);
+      if (mine !== token) return;
+      opening = false;
+      fail(id, error);
     }
   }
 
   function rerender(): Promise<void> {
+    if (opening) return Promise.resolve(); // it is drawn with what is set by then
     if (first?.token === token) return first.redraws.ask();
     token += 1;
     return render(token, false);
@@ -258,7 +247,7 @@ export function createController(o: ControllerOptions) {
     async setGlobals(patch: Globals): Promise<void> {
       globals = { ...globals, ...patch };
       if (current && isTranslated(current.prepared.parameters)) await tell(current, 'argsUpdated');
-      await (docsId === undefined ? rerender() : select(docsId, 'docs'));
+      await (docsId === undefined || opening ? rerender() : select(docsId, 'docs'));
     },
     /** Render again with the same args and globals, without remounting or replaying `play`. */
     rerender,
@@ -283,12 +272,12 @@ export function createController(o: ControllerOptions) {
     },
     /** Turn checks on (and check the story on screen) or off. */
     async setA11y(enabled: boolean): Promise<void> {
-      a11yEnabled = enabled;
+      a11y.enabled = enabled;
       if (enabled && current !== undefined && docsId === undefined)
-        await reportA11y(token, current.prepared);
+        await a11y.report(token, current.prepared);
     },
     testing(reset: () => void): void {
-      a11yEnabled = true;
+      a11y.enabled = true;
       resetPage = reset;
     },
     globals: (): Globals => globals,

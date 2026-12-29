@@ -3,6 +3,7 @@ import { jsx, render } from '#preact';
 import { errorBox } from '#ui';
 
 import type { App } from '../app';
+import { arePartsHeld } from '../canvas/steadyParts';
 import { applyLayout } from '../layout';
 import { visiblePanels } from '../registry';
 import { RefPanel } from '../sidebar/refPanel';
@@ -15,6 +16,7 @@ import { PanelTabs } from './panelTabs';
 const body = slot(panelBody);
 
 export function renderPanel(app: App): void {
+  if (arePartsHeld()) return;
   const ctx = app.context();
   const panels = visiblePanels(ctx);
   const active = panels.find((p) => p.id === state.panelTab) ?? panels[0];

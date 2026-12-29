@@ -13,7 +13,7 @@ import { postToGrid, registerGrid, renderGrid, restartGrid } from './canvas/grid
 import { listenToViewport } from './canvas/viewportResize';
 import { managerContext } from './context';
 import { connectDevServer } from './devServer';
-import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
+import { applyLayout, applyTheme, applyViewport, keepParts, watchSystemTheme } from './layout';
 import { applyManagerConfig, applyUrlLayout } from './managerLayout';
 import {
   arrivedAt,
@@ -60,8 +60,7 @@ import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
 import { layoutParams } from './urlParams';
 
-/** The story whose ancestors were last expanded in the sidebar. */
-let revealed: string | undefined;
+let revealed: string | undefined; // the story whose ancestors were last expanded in the sidebar
 
 const app: App = {
   post: (msg) => {
@@ -133,8 +132,8 @@ function select(id: string, push: boolean): void {
   if (id !== state.selectedId) resetStoryState();
   state.page = undefined;
   renderPage();
+  // Reveal a newly selected story once; the user can still collapse its component afterwards.
   if (id !== revealed) {
-    // Reveal a newly selected story once; the user can still collapse its component afterwards.
     revealed = id;
     ancestorKeys(entry.title).forEach((key) => void state.expanded.add(key));
     store.set('expanded', [...state.expanded]);
@@ -145,6 +144,7 @@ function select(id: string, push: boolean): void {
   // A composed (ref) entry is shown by the other catalog's own iframe
   const isRef = pointCanvas(id);
   waitForCanvas(app);
+  if (changed && !isRef) keepParts(app);
   if (!isRef && state.previewReady) requestSelected(app, false);
   syncUrl(!push);
   applyLayout(app);
