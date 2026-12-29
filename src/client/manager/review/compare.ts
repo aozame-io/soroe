@@ -18,6 +18,7 @@ import { type CompareView, diffArgs, state, store } from '../state';
 import { waitsToRun } from '../toolbar/autoplay';
 import { canvas, compareBar, compareLayer, iframe, toolbar } from '../ui';
 import { iframeUrl, syncUrl } from '../url';
+import { docsParts } from './compareDocs';
 import { lastView } from './compareMode';
 import { scrollTogether } from './compareScroll';
 import {
@@ -241,42 +242,43 @@ export function renderCompare(app: App): void {
     position = next;
     renderCompare(app);
   };
+  // Another catalog, in the same view and at the same place. The sidebar marks what changed since it
+  const onSource = (id: string): void => {
+    chooseSource(id);
+    setView(app, state.compare);
+    app.renderSidebar();
+  };
+  const docs = on ? docsParts(() => renderCompare(app), onSource) : undefined;
   compareBar.hidden = !on;
-  render(
-    on
-      ? jsx(CompareBar, {
-          source: chosen,
-          status: sourceStatus(),
-          view: state.compare,
-          position,
-          onPosition: move,
-          onView: (next: CompareView) => setView(app, next),
-          // Another catalog, in the same view and at the same place. The sidebar marks what changed since it
-          onSource: (id: string) => {
-            chooseSource(id);
-            setView(app, state.compare);
-            app.renderSidebar();
-          },
-        })
-      : null,
-    compareBar,
-  );
-  compareLayer.hidden = view === undefined && !unseen;
+  const bar = on
+    ? jsx(CompareBar, {
+        source: chosen,
+        status: sourceStatus(),
+        view: state.compare,
+        position,
+        onPosition: move,
+        onView: (next: CompareView) => setView(app, next),
+        onSource,
+      })
+    : null;
+  render(docs?.bar ?? bar, compareBar);
+  // The lines cover the page: the keyboard and screen readers pass it by, too
+  iframe.inert = docs?.lines !== undefined;
+  const frame = view !== undefined || unseen;
+  compareLayer.hidden = !frame && docs?.lines === undefined;
   toggleClass(compareLayer, s['is-unseen'], unseen);
   toggleClass(compareLayer, s['is-diff'], view === 'diff');
-  render(
-    view === undefined && !unseen
-      ? null
-      : jsx(CompareLayer, {
-          name: nameOf(chosen),
-          view: view ?? lastView(),
-          src: shown?.frame,
-          position,
-          onPosition: move,
-          onLoad: scrollWith,
-        }),
-    compareLayer,
-  );
+  const layer = frame
+    ? jsx(CompareLayer, {
+        name: nameOf(chosen),
+        view: view ?? lastView(),
+        src: shown?.frame,
+        position,
+        onPosition: move,
+        onLoad: scrollWith,
+      })
+    : null;
+  render(docs?.lines ?? layer, compareLayer);
   // The other frame is new, or the frames share the canvas in another way
   if (view !== undefined || view !== drawn) applyViewport();
   drawn = view;

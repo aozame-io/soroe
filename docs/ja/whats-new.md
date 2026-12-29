@@ -35,6 +35,8 @@ npm view @soroe/soroe dist-tags
 - 変わったストーリーだけを見るかどうかは、検索欄の下の**すべて**と**変わったものだけ**で切り替えます。これまでのボタンは押すと名前が
   「表示」から「表示中」に変わり、今どちらなのかが分かりにくいものでした
 - 比較の**変更前**と**変更後**を、見方の切り替えと同じ並びに置きました。今の見方に必ず印が付きます
+- 比較中のストーリーの上に出るバーから、「7 / 15」のような番号と進み具合の線を外しました。どこまで確認したかは記録していないのに、
+  記録しているように見えたためです
 - [変わったストーリーの一覧](./sharing/compare.md#the-stories-that-changed)は、ストーリーがインポートしている名前までたどります。
   `components/index.ts` のような 1 つの入口からコンポーネントを読み込むライブラリで、1 つを変えただけでほかのコンポーネントのストーリーまで
   並ぶことがなくなりました。変わったコンポーネント自身のストーリーが先に並び、コメント、型、整形だけの変更では何も並びません。
@@ -52,6 +54,11 @@ npm view @soroe/soroe dist-tags
 - `soroeTest()` のオプションと、Next.js のプリセットが読む `next.config` の値も、使えないものは警告に出します
 - パソコンではウィンドウをどれだけ狭めても、[サイドバーが左に残ります](./get-started/browse-stories.md#phones-and-tablets)。画面の下のバーが出るのは、
   スマートフォンとタブレットだけになりました
+
+次の機能を追加しました。
+
+- [ドキュメントページの比較](./sharing/compare.md#the-stories-that-changed)。`soroe build --review` の一覧に、変わった MDX と Markdown の
+  ページも並びます。比較モードで開くと、変わった行をプルリクエストの画面のように **+** と **−** で表示します
 
 次の機能を外しました。
 
@@ -565,4 +572,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c2c693e55c8e -->
+<!-- translated from: 1790d7ea047f -->
