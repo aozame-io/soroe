@@ -136,3 +136,24 @@ test.describe('on its side', () => {
     expect(canvas?.height).toBeGreaterThan(200);
   });
 });
+
+test.describe('in Japanese', () => {
+  test.use({ locale: 'ja' });
+
+  test('should say how many were found in one line', async ({ catalog }) => {
+    const { page } = catalog;
+    await page.goto(`${urlOf('react', catalog.mode)}/${STORY}`);
+    await expect(catalog.previewRoot()).toBeVisible();
+    await page.locator('body').press('Control+k');
+    await page.getByRole('combobox', { name: '検索' }).fill('button');
+    const count = page.getByRole('dialog', { name: '検索' }).getByRole('status');
+    await expect(count).toHaveText(/件見つかりました$/u);
+    // 文字の行の数。折り返すと 2 つになる
+    const lines = await count.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+    });
+    expect(lines).toBe(1);
+  });
+});
