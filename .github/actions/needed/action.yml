@@ -1,0 +1,80 @@
+# そのジョブの試験を回すかを、ジョブの中で決める（ci.yml の test・stories・e2e・e2e-webkit が checkout のあとに使う）。
+#
+# 前は「関係する変更を見る」ジョブが先に決めていた。それだと、そのジョブが終わってから試験のジョブがもう一度ランナーの順番を待つ。
+# ジョブの中で決めれば、並ぶのは 1 度で済む。要らないときは 10 秒ほどで終わる。
+#
+#   - PR では、関係する変更があるときだけ回す。迷うものは回す側に入れる
+#   - main への push では全部回す。ただし、**同じ中身（git の tree）が PR の CI で全部走って全部通っている**なら、
+#     同じ試験をもう一度回さない。印は「マージしてよいか」のジョブが残す成果物 `passed-<tree>`。飛ばした試験のある PR には印が付かない
+#   - 版を上げたときと、キャッシュの元や CI を変えたときは、印があっても main で回す（main のキャッシュは main の実行だけが残せる）
+#   - 印を読めないとき（API の失敗など）は回す
+#
+# mise を入れる前に動くので、bun ではなく bash で書いている。試験は tests/repo/ciNeeded.test.ts。
+name: 試験を回すか決める
+description: 関係する変更があるか、main では同じ中身が PR の CI を通っているかを見る。checkout は fetch-depth 2 以上
+inputs:
+  tests:
+    description: test・stories・e2e のどれか
+    required: true
+outputs:
+  run:
+    description: 回すなら true、要らないなら false
+    value: ${{ steps.decide.outputs.run }}
+  version:
+    description: 版を上げる変更なら changed、そうでなければ same
+    value: ${{ steps.decide.outputs.version }}
+  tree:
+    description: 試す中身の git の tree
+    value: ${{ steps.decide.outputs.tree }}
+runs:
+  using: composite
+  steps:
+    - id: decide
+      shell: bash
+      env:
+        TESTS: ${{ inputs.tests }}
+        GH_TOKEN: ${{ github.token }}
+      # PR の checkout は「base に PR を取り込んだ commit」。その 1 つ前（HEAD^1）との差が PR の変更になる。
+      # src は、どの E2E も触らない所だけを E2E から外す。外す所は tests/repo/ciPaths.test.ts が見張る:
+      # 無くなった場所、外から読まれている場所、E2E のカタログが使うレンダラーは外せない
+      run: |
+        common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml .github/actions scripts/e2eLibraries.ts scripts/vendor.ts scripts/vendor scripts/bundleTypes.ts)
+        stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
+        e2e=(src packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla tests/releases.ts tests/fixtures/released
+          ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
+          ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts')
+        # 印があっても main で回す変更
+        again=(bun.lock mise.toml .github)
+
+        base=$(git show HEAD^1:package.json)
+        before=$(jq -er .version <<<"$base")
+        after=$(jq -er .version package.json)
+        version=$([[ $before == "$after" ]] && echo same || echo changed)
+        tree=$(git rev-parse 'HEAD^{tree}')
+
+        run=true
+        if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+          case $TESTS in
+            test) paths=() ;;
+            stories) paths=("${common[@]}" "${stories[@]}") ;;
+            e2e) paths=("${common[@]}" "${e2e[@]}") ;;
+            *) echo "::error::知らない試験: $TESTS"; exit 1 ;;
+          esac
+          if ((${#paths[@]})) && git diff --quiet HEAD^1 HEAD -- "${paths[@]}"; then
+            run=false
+            echo "関係する変更が無いので回さない"
+          fi
+        elif [[ $GITHUB_EVENT_NAME == push ]]; then
+          # フォークの実行が残したものは数えない
+          mine='[.artifacts[] | select(.expired | not) | select(.workflow_run.head_repository_id == .workflow_run.repository_id)] | length'
+          if passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=passed-$tree" --jq "$mine"); then
+            echo "PR の CI を全部通った印: $passed"
+            if [[ $passed != 0 && $version == same ]] && git diff --quiet HEAD^1 HEAD -- "${again[@]}"; then
+              run=false
+              echo "同じ中身が PR の CI を全部通っているので回さない"
+            fi
+          else
+            echo "::warning::PR の CI を通った印を読めなかったので、全部回す"
+          fi
+        fi
+        printf '%s\n' "run=$run" "version=$version" "tree=$tree" | tee -a "$GITHUB_OUTPUT"
