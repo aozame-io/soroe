@@ -22,6 +22,15 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-beta.4 より後 {#after-010-beta4}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の不具合を直しました。
+
+- devtools アドオンの[検査](./addons/bundled/devtools.md#inspect)が、パネルを最後に選んだ場所で開くようになりました。以前は、オンにするとパネルが
+  右に移り、オフにすると下に戻っていました
+
 ## 0.1.0-beta.4 {#010-beta4}
 
 0.1.0-beta.3 から、次の機能を追加しました。
@@ -683,4 +692,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: db96690d54af -->
+<!-- translated from: 7bfa9d8f66a4 -->

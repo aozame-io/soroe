@@ -21,7 +21,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 - 文字与背景的对比度，以及达到的 WCAG 级别（未达到时为 `✕ AA`）。如果背景不是纯色（例如图片或渐变），则不显示；
 - 与该元素匹配的规则所使用的 CSS 变量及其值，包括被其他规则覆盖的规则。
 
-与此同时，右侧会打开**元素**面板，显示故事的 HTML 和该元素的 CSS 规则。关闭检查后，面板会回到原来的位置。在较窄的窗口中，面板位于故事下方。
+与此同时会打开**元素**面板，显示故事的 HTML 和该元素的 CSS 规则。面板会出现在你上次选择的位置，即故事下方或右侧。关闭检查后，会回到之前打开的标签页。
 
 - 点击元素后，面板会固定显示该元素；在此之前，面板跟随指针。按**选取其他元素**可以重新选取。选取期间的点击不会传到故事
 - 点击一行 HTML 也会选中对应的元素
@@ -161,4 +161,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: cde5bdb911d0 -->
+<!-- translated from: ef1e0ed2da00 -->

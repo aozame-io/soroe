@@ -20,34 +20,32 @@ import {
   titleNow,
 } from './panelStage';
 
-test('Inspect opens the panel on the right, and puts everything back after it', () => {
-  manager.state.panelPosition = 'bottom';
-  manager.open = false;
-  manager.tab = 'controls';
-  inspectTool().click();
-  expect([manager.state.panelPosition, manager.open, manager.tab]).toEqual(['right', true, PANEL]);
-  inspectTool().click();
-  expect([manager.state.panelPosition, manager.open, manager.tab]).toEqual([
-    'bottom',
-    false,
-    'controls',
-  ]);
+test.each(['bottom', 'right'] as const)(
+  'Inspect opens the panel at the %s, where the reader has it, and puts everything back after it',
+  (position) => {
+    manager.state.panelPosition = position;
+    manager.open = false;
+    manager.tab = 'controls';
+    const now = () => [manager.state.panelPosition, manager.open, manager.tab];
+    inspectTool().click();
+    expect(now()).toEqual([position, true, PANEL]);
+    inspectTool().click();
+    expect(now()).toEqual([position, false, 'controls']);
 
-  // On another manager.tab by then: that one stays open
-  inspectTool().click();
-  manager.tab = 'a11y';
-  inspectTool().click();
-  expect([manager.open, manager.tab]).toEqual([true, 'a11y']);
+    // On another tab by then: that one stays open
+    inspectTool().click();
+    manager.tab = 'a11y';
+    inspectTool().click();
+    expect(now()).toEqual([position, true, 'a11y']);
 
-  // Moved down by hand: down it stays
-  manager.tab = 'controls';
-  inspectTool().click();
-  manager.state.panelPosition = 'bottom';
-  inspectTool().click();
-  inspectTool().click();
-  expect(manager.state.panelPosition).toBe('bottom');
-  inspectTool().click();
-});
+    // Closed by hand: it does not come up again
+    manager.tab = 'controls';
+    inspectTool().click();
+    manager.open = false;
+    inspectTool().click();
+    expect(now()).toEqual([position, false, 'controls']);
+  },
+);
 
 test('the canvas works for the panel only while that is shown', async () => {
   manager.open = true;

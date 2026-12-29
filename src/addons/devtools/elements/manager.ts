@@ -1,11 +1,10 @@
-/** The Elements panel in the manager: where it opens, what it was told, and the sign of the changes. */
+/** The Elements panel in the manager: when it opens, what it was told, and the sign of the changes. */
 import { jsx, render } from '#preact';
 import { drawing, h, tool } from '#ui';
 import { pencil } from '#ui/drawings';
 
 import { t } from '../../../client/i18n';
 import { icon } from '../../../client/icons';
-import { state } from '../../../client/manager/state';
 import { withoutStory } from '../../../client/manager/storyOnly';
 import { copy } from '../../../client/manager/ui';
 import { STORY_CHANGED } from '../../../coreEvents';
@@ -30,35 +29,27 @@ const PANEL_ID = `${ADDON_ID}/elements`;
 const NOTHING: ElementsView = { watched: false, pinned: false, nodes: [], expanded: [], edits: [] };
 const PENCIL_ICON = drawing(pencil);
 
-/** Where the panel was before Inspect moved it to the right. */
-type Before = { tab: string | undefined; open: boolean; position: 'bottom' | 'right' };
+/** What the panel showed before Inspect. */
+type Before = { tab: string | undefined; open: boolean };
 
-/** Opens the panel on the right with Inspect, and puts everything back after it. */
+/** Opens the panel with Inspect, and puts everything back after it. Where the panel is, the reader decides. */
 function createPlace(api: API): (inspecting: boolean) => void {
   let before: Before | undefined;
-  /** The reader moved it down while Inspect was on: it stays there from then on. */
-  let staysDown = false;
   return (inspecting) => {
     if (inspecting) {
-      before ??= {
-        tab: api.getSelectedPanel(),
-        open: api.getIsPanelShown(),
-        position: state.panelPosition,
-      };
-      if (!staysDown) api.togglePanelPosition('right');
+      before ??= { tab: api.getSelectedPanel(), open: api.getIsPanelShown() };
       api.togglePanel(true);
       api.setSelectedPanel(PANEL_ID);
       return;
     }
     if (before === undefined) return;
-    const { tab, open, position } = before;
+    const { tab, open } = before;
     before = undefined;
-    if (position === 'bottom' && state.panelPosition === 'bottom') staysDown = true;
-    api.togglePanelPosition(position);
     // Someone who went on to another tab is reading that
     if (api.getSelectedPanel() !== PANEL_ID) return;
     if (tab !== undefined) api.setSelectedPanel(tab);
-    api.togglePanel(open);
+    // One that was closed by hand stays closed
+    if (!open) api.togglePanel(false);
   };
 }
 

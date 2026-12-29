@@ -20,7 +20,7 @@ export const ADDONS: Feature[] = [
   {
     name: 'inspect',
     viewport: WIDE,
-    query: story('components-projectcard--default'),
+    query: story('components-projectcard--default', '&panel=right'),
     region: 'main',
     async act({ page, preview, tool, pointIn }) {
       await tool('Inspect on hover').click();
@@ -32,7 +32,7 @@ export const ADDONS: Feature[] = [
   {
     name: 'elements',
     viewport: WIDE,
-    query: story('components-projectcard--default'),
+    query: story('components-projectcard--default', '&panel=right'),
     region: 'main',
     async act({ page, preview, tool }) {
       await tool('Inspect on hover').click();

@@ -25,8 +25,8 @@ border and padding, you see:
 - the CSS variables named by the rules that match the element, with their values. A rule that another
   one overrides is included.
 
-The **Elements** panel opens on the right at the same time, with the HTML of the story and the CSS rules of the
-element. Turning Inspect off puts the panel back where it was. In a narrow window it is below the story.
+The **Elements** panel opens at the same time, with the HTML of the story and the CSS rules of the element. It opens where
+you last had the panel, below the story or on the right. Turning Inspect off brings back the tab that was open before.
 
 - Click an element to keep it in the panel. Until then the panel follows the pointer. **Point at another element**
   goes back to that. While you are choosing, clicks do not reach the story
