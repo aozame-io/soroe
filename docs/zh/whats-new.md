@@ -29,9 +29,16 @@ npm view @soroe/soroe dist-tags
 - [显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)新增列表视图：每行一个组件，显示小预览、名称和分组。预览的大小可以选择**小**、**中**或**大**
 - 在视口菜单中选择设备后，[浏览器会自称是该设备](./essentials/viewport.md#what-the-browser-says-it-is)：`navigator.userAgent` 等值以及 `matchMedia()` 对触摸的回答都会改变。您自己的选项带有 `device` 时也是如此，只有尺寸的选项与以前相同
 - 插件可以在搜索窗口中加入自己的结果：预设中的 [`experimental_searchFiles`](./addons/writing-presets.md#adding-files-for-the-search) 生成所需的文件，[`experimental_setSearchSource`](./addons/addons-api.md#search) 显示找到的内容
+- [比较模式](./sharing/compare.md#docs-pages)现在也能比较组件文档页面更改前后的样子，视图与故事相同：滑块、并排和差异。使用 `--review` 构建时，还可以查看说明、属性和故事代码中**更改的行**
+- [浏览器标签页的图标](./configure/images-and-assets.md#the-browser-tabs-icon)可以使用项目自己的图标：与 Storybook 一样，使用 `public/` 等静态文件夹中的 `favicon.svg` 或 `favicon.ico`，也可以用新的 `favicon` 设置指定。两者都没有时，使用正方形的 `brandImage`
+- `@soroe/soroe/ui` 提供与 Soroe 自身界面相同的按钮、输入框、徽章等部件，可用于[插件的面板和页面](./addons/addons-api.md#building-ui)
+- [`parameters.docs.translate`](./writing-docs/autodocs.md#in-more-than-one-language) 现在也可以翻译 args 的分类名称（`category`）
+- 文档网站：点击**复制页面**可以把页面复制为 Markdown，交给 AI 助手使用。日文和中文页面也有各自的 Markdown 和 `llms.txt`，搜索还会找到意思相近的页面
 
 变更：
 
+- 目录界面的文字、图标和按钮变大了：正文从 14 像素变为 16 像素，最小的文字从 12 像素变为 14 像素。可以用主题的 [`fontSize` 和 `controlHeight`](./configure/theming.md#sizes) 调整；已在主题中设置这些值的目录保持原样
+- 侧边栏顶部的标志现在与浏览器标签页中的 Soroe 图标相同，在任何主题下都是紫底白图。用 `brandImage` 设置了徽标的目录不受影响
 - `soroe init` 生成的配置中包含 [`storySort`](./configure/sidebar-and-urls.md#order)：欢迎页和指南在前，然后是组件，最后是页面。已有的配置文件不会改动
 - [搜索](./get-started/browse-stories.md#search-in-docs-and-descriptions)现在在单独的窗口中打开，按 `⌘ K` / `Ctrl K` 或点击侧边栏顶部的按钮即可。所有结果都在一个列表中，无需点击**显示更多**，旁边是所选结果的预览。侧边栏中的输入框现在只用于筛选组件
 - [`soroe build --review`](./sharing/compare.md#the-stories-that-changed) 中更改的故事不再有单独的页面，改为显示在[显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)上：可以用**仅更改的**筛选，每个组件都带有新增、已修改或相关的标记。指向 `?path=/review/` 的链接会打开筛选后的该页面
@@ -60,6 +67,8 @@ npm view @soroe/soroe dist-tags
 - 在较窄的窗口中，审查中故事底部的栏以前会截断故事名称
 - 使用 [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) 的目录在重新加载后，以前有时会一直空白。重新加载后显示第一个故事的时间也最多缩短约一秒
 - 打开目录时，第一个故事出现之前，画布有时会闪现一下淡蓝色，在深色模式下尤其明显。此外，加载期间的画布也不再先显示偏蓝的灰色再变成白色：`layout: 'fullscreen'` 的故事从白色开始，以前打开过的故事从该故事自己的背景色开始
+- 类型取自常量的属性（例如 `(typeof SIZES)[number]` 或 `keyof typeof tones`）以前在[控件](./essentials/controls.md#inferred-controls)中显示为文本框，而不是选项
+- 文档页面上属性表的标签页以前不能用方向键切换
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -499,4 +508,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 88de026cbecb -->
+<!-- translated from: 9e8e32314894 -->

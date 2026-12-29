@@ -43,9 +43,24 @@ npm view @soroe/soroe dist-tags
 - アドオンが独自の検索結果を検索の窓に足せるようになりました。使うファイルをプリセットの
   [`experimental_searchFiles`](./addons/writing-presets.md#adding-files-for-the-search) で作り、結果を
   [`experimental_setSearchSource`](./addons/addons-api.md#search) で表示します
+- [比較モード](./sharing/compare.md#docs-pages)で、コンポーネントのドキュメントページも変更前と比べられます。見方はストーリーと同じ
+  スライダー、並べる、差分です。`--review` を付けてビルドすると、説明、props、ストーリーのコードの**変わった行**も見られます
+- [ブラウザーのタブのアイコン](./configure/images-and-assets.md#the-browser-tabs-icon)を、プロジェクトのものにできます。`public/` などの
+  静的フォルダに `favicon.svg` か `favicon.ico` があれば、Storybook と同じようにそれを使います。新しい設定の `favicon` でも指定できます。
+  どちらもなければ、正方形の `brandImage` を使います
+- `@soroe/soroe/ui` から、Soroe の画面と同じボタン、入力欄、バッジなどの部品を読み込んで、
+  [アドオンのパネルやページ](./addons/addons-api.md#building-ui)に使えます
+- [`parameters.docs.translate`](./writing-docs/autodocs.md#in-more-than-one-language) で、args の分類名（`category`）も翻訳できます
+- ドキュメントのサイトで、**ページをコピー**を押すと、ページを AI アシスタントに渡す Markdown としてコピーできます。日本語と中国語のページにも
+  Markdown と `llms.txt` があり、検索では意味の近いページも見つかります
 
 次の動作が変わりました。
 
+- カタログの画面の文字、アイコン、ボタンが大きくなりました。本文は 14 ピクセルから 16 ピクセルに、いちばん小さい文字は 12 ピクセルから
+  14 ピクセルになっています。テーマの [`fontSize` と `controlHeight`](./configure/theming.md#sizes) で変えられます。
+  テーマに値を書いているカタログでは、その値のままです
+- サイドバーの上のマークがブラウザーのタブに出る Soroe のアイコンと同じ絵になりました。どのテーマでも紫の地に白です。
+  `brandImage` でロゴを決めているカタログは変わりません
 - `soroe init` が作る設定に [`storySort`](./configure/sidebar-and-urls.md#order) が入ります。案内のページ、コンポーネント、画面の順に
   並びます。すでにある設定ファイルは書き換えません
 - [検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)が専用の窓で開くようになりました。`⌘ K` / `Ctrl K` か、
@@ -86,6 +101,9 @@ npm view @soroe/soroe dist-tags
 - カタログを開くと、最初のストーリーが出る直前に、キャンバスが一瞬だけ青白く見えることがあった。ダークで特に目立っていた。
   読み込み中のキャンバスが青みのある灰色から白に変わって見えることもなくなった。`layout: 'fullscreen'` のストーリーは白で、
   前に開いたことのあるストーリーはそのストーリーの背景の色で始まる
+- `(typeof SIZES)[number]` や `keyof typeof tones` のように定数から作った型の props が、
+  [コントロール](./essentials/controls.md#inferred-controls)で選択式にならず、文字の入力欄になっていた
+- ドキュメントページの props の表のタブを、矢印キーで切り替えられなかった
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -643,4 +661,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 88de026cbecb -->
+<!-- translated from: 9e8e32314894 -->
