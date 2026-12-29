@@ -1,18 +1,17 @@
 /**
- * On pull requests, CI skips the E2E jobs when no file that they exercise has changed
- * (.github/workflows/ci.yml, the `changes` job). The list of what they do not exercise is written
- * by hand, and a wrong line there is silent: the job is skipped, and a skipped job passes. This
- * checks the lines that can be checked.
+ * On pull requests, CI does not run the E2E when no file that they exercise has changed
+ * (.github/actions/needed). The list of what they do not exercise is written by hand, and a wrong
+ * line there is silent: the job ends at once, and passes. This checks the lines that can be checked.
  */
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 const ROOT = join(import.meta.dir, '../..');
-const workflow = await Bun.file(join(ROOT, '.github/workflows/ci.yml')).text();
+const action = await Bun.file(join(ROOT, '.github/actions/needed/action.yml')).text();
 
-/** The words of the bash array `name=( … )` in the workflow. */
-function listOf(name: string, text = workflow): string[] {
+/** The words of the bash array `name=( … )` in the action. */
+function listOf(name: string, text = action): string[] {
   const body = new RegExp(`^\\s*${name}=\\((?<body>[^)]*)\\)`, 'mu').exec(text)?.groups?.['body'];
   return (body ?? '').split(/\s+/u).filter((word) => word !== '');
 }
@@ -67,7 +66,7 @@ async function importsInto(paths: readonly string[]): Promise<string[]> {
 const e2e = listOf('e2e');
 const out = takenOut(e2e);
 
-test('the workflow has the lists, and every path in them is there', () => {
+test('the action has the lists, and every path in them is there', () => {
   // A path that was moved or renamed matches nothing, and says nothing
   expect(out.length).toBeGreaterThan(3);
   ['common', 'stories', 'e2e'].forEach((name) => {

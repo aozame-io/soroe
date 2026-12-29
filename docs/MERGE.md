@@ -61,7 +61,7 @@ npm への公開の手順は [RELEASE.md](RELEASE.md)、レビューの手引き
 - `oxlint-suppressions.json`（前からあるループの数）を増やす
 - `oxlint-suppressions.json` の `outside-data/read-with-model`（外から来るデータの読み方。[DATA.md](DATA.md)）を増やす
 - `stylelint-disable`・`oxlint-disable`・`@ts-expect-error`・`as any` を足す
-- CI のジョブを外す、飛ばす条件（ci.yml の `changes`）を広げる、`retries` を増やす
+- CI のジョブを外す、飛ばす条件（`.github/actions/needed`）を広げる、`retries` を増やす
 - git フックを飛ばして push した（`LEFTHOOK=0`）
 
 ## 3. 見る重さの段ごとに要ること
