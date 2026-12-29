@@ -19,7 +19,7 @@ export default defineConfig({
 });
 ```
 
-Run it as you run Vitest already, on Node (`npx vitest`) or on Bun (`bunx --bun vitest`). On Node the plugin asks Bun
+Run it as you run Vitest already, on Bun (`bunx --bun vitest`) or on Node (`npx vitest`). On Node the plugin asks Bun
 for the catalog's config, and finds or downloads Bun as the `soroe` command does. In an app that uses Vite, keep the
 plugins and aliases of your `vite.config.ts` in the Vitest config (one file for both, or `mergeConfig`).
 
@@ -52,7 +52,7 @@ export default defineConfig({
 });
 ```
 
-`npx vitest --project dark` runs one of them. A story's own `globals` still win. The values end
+`bunx --bun vitest --project dark` runs one of them. A story's own `globals` still win. The values end
 up in the test files as JSON, so keep them plain.
 
 ### Browser mode

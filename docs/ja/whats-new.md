@@ -16,11 +16,26 @@ bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
 
 ```sh
 bunx soroe --version
-npm view @soroe/soroe dist-tags
+bun info @soroe/soroe dist-tags
 ```
 
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.1.0-beta.4 より後 {#after-010-beta4}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の機能を加えました。
+
+- devtools アドオンの[要素パネル](./addons/bundled/devtools.md#inspect)で、HTML、効いている CSS の表、すべての CSS のルールを自由に
+  組み合わせて、横にも縦にも並べられます。 HTML は行の中で直接書き換えられます。ポインターの横に出る説明は、出すタイミングを選べ、出さないこともできます。コントロールで
+  変えた設定も、ほかの変更と一緒に一覧に出ます
+
+次の不具合を直しました。
+
+- devtools アドオンの[検査](./addons/bundled/devtools.md#inspect)が、パネルを最後に選んだ場所で開くようになりました。以前は、オンにするとパネルが
+  右に移り、オフにすると下に戻っていました
 
 ## 0.1.0-beta.4 {#010-beta4}
 
@@ -683,4 +698,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: db96690d54af -->
+<!-- translated from: 836eb4e29af0 -->

@@ -211,6 +211,8 @@ export default {
   },
   // ほかのリポジトリと同じ決まり（`mise run lint:conventions`）。`except` は、理由の無いものを足さない
   conventions: {
+    // 書かないと、ライセンスを見ない（0.1.7 から）
+    license: 'MIT',
     ruleTests: [
       {
         files: ['packages/eslint-plugin/src/rules/*.js'],

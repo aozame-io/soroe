@@ -1,5 +1,5 @@
 /** デモの画面に足す絵。題、字幕の帯、押す所の枠と波紋、言語の切り替え。 */
-import type { Locator, Page } from '@playwright/test';
+import type { CDPSession, Locator, Page } from '@playwright/test';
 
 import { LOCALES, type Locale } from '../screenshots/ui';
 
@@ -166,6 +166,15 @@ export async function showTitle(
 
 /** 題と幕の地の色。章の間は、画面がずっとこの色になる */
 export const DARK = '#17171c';
+
+/** ページがまだ描かれていない間の色。`undefined` で元の白に戻す */
+export async function setBlankColor(session: CDPSession, color?: string): Promise<void> {
+  const part = (at: number): number => Number.parseInt((color ?? '').slice(at, at + 2), 16);
+  await session.send(
+    'Emulation.setDefaultBackgroundColorOverride',
+    color === undefined ? {} : { color: { r: part(1), g: part(3), b: part(5), a: 1 } },
+  );
+}
 
 /**
  * ブラウザーの中で動く。ページを読み込み始めたときから、画面を幕で覆う。題（`showTitle`）が出たら外れる。

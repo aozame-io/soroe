@@ -28,7 +28,7 @@ export default defineConfig({
   testDir: './e2e',
   use: { baseURL: 'http://localhost:6007' },
   webServer: {
-    command: 'npx soroe preview --port 6007',
+    command: 'bunx soroe preview --port 6007',
     url: 'http://localhost:6007',
     reuseExistingServer: !process.env.CI,
   },
@@ -41,7 +41,7 @@ export default defineConfig({
 ```
 
 ```sh
-npx soroe build && npx playwright test
+bunx soroe build && bunx playwright test
 ```
 
 `baseURL` がアプリのアドレスなら、そのままにして、カタログのアドレスを `gotoStory` の `url` に渡してください。ビルドの代わりに
@@ -109,4 +109,4 @@ for (const { id, title, name, type, tags } of Object.values(index.entries)) {
 **Storybook との違い**: Storybook のガイドでは `page.goto` で `iframe.html?id=…` を開きます。この方法はここでも使えますが、
 play 関数を待たず、そのエラーも伝えません。`@playwright/experimental-ct-*` と `createTest` によるコンポーネントテストには対応していません。
 
-<!-- translated from: da47c7219246 -->
+<!-- translated from: 7cf01ece2c2c -->

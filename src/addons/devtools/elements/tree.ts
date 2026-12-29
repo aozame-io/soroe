@@ -1,12 +1,17 @@
 /** The HTML of the story as lines that open and close. */
-import type { HtmlNode } from '../shared';
+import { type HtmlNode, MAX_IN_LINE } from '../shared';
 
-/** Long values, such as a picture in a `data:` URL, are cut. The whole is there to edit. */
-const MAX = 120;
 const OPEN_LEVELS = 4;
 
-const cut = (text: string): string => (text.length > MAX ? `${text.slice(0, MAX)}…` : text);
-const wordsOf = (node: Node): string => cut((node.nodeValue ?? '').replaceAll(/\s+/gu, ' ').trim());
+const cut = (text: string): string =>
+  text.length > MAX_IN_LINE ? `${text.slice(0, MAX_IN_LINE)}…` : text;
+/** The words of a text, without the breaks and the indent of the source. */
+export const wordsOf = (node: Node): string =>
+  (node.nodeValue ?? '').replaceAll(/\s+/gu, ' ').trim();
+const isFixed = (node: Text): boolean =>
+  node.data.trim().includes('\n') &&
+  node.parentElement !== null &&
+  getComputedStyle(node.parentElement).whiteSpace.startsWith('pre');
 
 const NOT_SHOWN = new Set(['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE']);
 const OF_THE_PAGE = new Set(['docs-root', 'error-display']);
@@ -21,7 +26,7 @@ const topNodes = (): Element[] =>
     (el) => !NOT_SHOWN.has(el.tagName) && !OF_THE_PAGE.has(el.id) && !isOurs(el),
   );
 
-const childrenOf = (el: Element): Node[] =>
+export const childrenOf = (el: Element): Node[] =>
   [...(el.shadowRoot?.childNodes ?? []), ...el.childNodes].filter(
     (node) => node instanceof Element || (node instanceof Text && node.data.trim() !== ''),
   );
@@ -39,8 +44,9 @@ export function treeOf(state: TreeState): { nodes: HtmlNode[]; expanded: string[
   const lineOf = (node: Node, level: number): HtmlNode => {
     const id = state.idOf(node);
     if (!(node instanceof Element)) {
-      const text = wordsOf(node);
-      return { id, title: text, attrs: [], text };
+      const text = cut(wordsOf(node));
+      const fixed = node instanceof Text && isFixed(node);
+      return { id, title: text, attrs: [], text, ...(fixed ? { fixed } : {}) };
     }
     const inside = childrenOf(node);
     const attrs = [...node.attributes].map(({ name, value }): [string, string] => [
@@ -52,8 +58,15 @@ export function treeOf(state: TreeState): { nodes: HtmlNode[]; expanded: string[
       value === '' ? ` ${name}` : ` ${name}="${value}"`,
     );
     const [only] = inside;
-    const text = inside.length === 1 && only instanceof Text ? wordsOf(only) : undefined;
-    const line = { id, tag, attrs, title: `<${tag}${written.join('')}>${text ?? ''}` };
+    const words = inside.length === 1 && only instanceof Text ? only : undefined;
+    const text = words === undefined ? undefined : cut(wordsOf(words));
+    const line = {
+      id,
+      tag,
+      attrs,
+      title: `<${tag}${written.join('')}>${text ?? ''}`,
+      ...(words !== undefined && isFixed(words) ? { fixed: true } : {}),
+    };
     if (text !== undefined || inside.length === 0) return { ...line, text };
     const isOpen = state.way.has(node) || (state.turned.get(node) ?? level < OPEN_LEVELS);
     if (isOpen) expanded.push(id);

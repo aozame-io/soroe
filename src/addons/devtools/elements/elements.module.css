@@ -1,26 +1,18 @@
-.edits {
-  display: inline-flex;
-  gap: var(--soroe-space-xs);
-  align-items: center;
-  width: auto;
-  padding: 0 var(--soroe-space-s);
-  font-size: var(--soroe-text-m);
-  white-space: nowrap;
-}
-
 .panel {
   display: flex;
   flex-direction: column;
   height: 100%;
+  container-type: inline-size;
 }
 
-.editing,
-.chosen {
+.bar,
+.editing {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   gap: var(--soroe-space-s) var(--soroe-space-m);
   align-items: center;
-  padding: var(--soroe-space-s) var(--soroe-space-l);
+  padding: var(--soroe-space-s) var(--soroe-space-m);
   border-bottom: 1px solid var(--soroe-border);
 }
 
@@ -28,26 +20,64 @@
   background: var(--soroe-accent-soft);
 }
 
-.actions {
+.actions,
+.chosen,
+.views {
   display: flex;
   flex-wrap: wrap;
   gap: var(--soroe-space-s) var(--soroe-space-m);
   align-items: center;
 }
 
+.views {
+  gap: var(--soroe-space-xs);
+}
+
 .editing .actions,
-.chosen .actions {
+.views {
   margin-inline-start: auto;
+}
+
+.chosen {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.chosen code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* below 480px the buttons are in two rows, and it has room beside the second (views.ts) */
+@container (480px <= width < 760px) {
+  .chosen {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+/* the views beside or above each other */
+.views-box {
+  display: grid;
+  flex: 1 1 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+
+.split {
+  height: 100%;
+}
+
+.pane {
+  height: 100%;
+  overflow: auto;
 }
 
 /* html */
 .tree {
-  flex: 0 1 auto;
-  min-height: 80px;
-  max-height: 45%;
   padding: var(--soroe-space-s) 0;
-  overflow: auto;
-  border-bottom: 1px solid var(--soroe-border);
 }
 
 .node {
@@ -94,6 +124,7 @@
 }
 
 .attr,
+.where,
 .context,
 .source {
   color: var(--soroe-text-muted);
@@ -103,13 +134,12 @@
   color: var(--soroe-success);
 }
 
-/* styles */
-.styles {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow: auto;
+.add {
+  padding: 0 var(--soroe-space-xs);
+  color: var(--soroe-text-muted);
 }
 
+/* styles */
 .rules {
   display: grid;
   gap: var(--soroe-space-m);
@@ -153,7 +183,8 @@
   text-decoration: line-through;
 }
 
-.line[data-edited] {
+.line[data-edited],
+.applied [data-edited] {
   background: var(--soroe-accent-soft);
 }
 
@@ -174,6 +205,18 @@
   background: var(--soroe-surface-hover);
 }
 
+.node .field {
+  min-height: 0;
+  text-indent: 0;
+}
+
+.cell .field {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  field-sizing: fixed;
+}
+
 .line[data-over] .field {
   color: var(--soroe-text-muted);
   text-decoration: line-through;
@@ -181,6 +224,17 @@
 
 .field[aria-invalid="true"] {
   color: var(--soroe-danger);
+}
+
+.node [data-part] {
+  cursor: text;
+  border-radius: var(--soroe-radius-s);
+}
+
+.node [data-part]:hover,
+.node [data-writing] > .field {
+  outline: 1px solid var(--soroe-border);
+  background: var(--soroe-surface);
 }
 
 .undo {
@@ -194,16 +248,80 @@
   align-items: center;
 }
 
+/* what comes from around the element */
+.inherited {
+  background: var(--soroe-surface-hover);
+}
+
+.rules .inherited {
+  display: grid;
+  gap: var(--soroe-space-m);
+  padding: var(--soroe-space-m);
+  border-inline-start: 3px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.applied {
+  container-type: inline-size;
+  font-size: var(--soroe-text-s);
+}
+
+.applied td {
+  font-family: var(--soroe-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.applied th code {
+  display: block;
+  width: max-content;
+  max-width: 22ch;
+  overflow-wrap: anywhere;
+}
+
+/* a long value stays in its column: the field scrolls */
+.applied .wide {
+  width: 100%;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+}
+
+/* a whole selector is long: the rest of it is in the rules */
+.applied .where {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (width < 640px) {
+  .applied .where {
+    display: none;
+  }
+}
+
+/* beside the HTML in a narrow panel: names go on below at their hyphens, for the values to have room */
+@container (width < 300px) {
+  .applied th code {
+    max-width: 10ch;
+  }
+}
+
 /* writing html, and what changed */
-.editor,
+.editor {
+  display: grid;
+  gap: var(--soroe-space-s);
+  text-indent: 0;
+  cursor: auto;
+}
+
 .changes {
   display: grid;
   gap: var(--soroe-space-m);
   align-content: start;
   padding: var(--soroe-space-m) var(--soroe-space-l);
-}
-
-.changes {
   overflow: auto;
 }
 

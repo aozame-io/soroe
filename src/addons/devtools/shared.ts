@@ -77,6 +77,15 @@ export const VIEW = `${ADDON_ID}/view`;
 /** Preview → manager: the HTML that was asked for with `readHtml`. Payload: a node's id and its HTML. */
 export const HTML = `${ADDON_ID}/html`;
 
+/** Manager → preview: when the box with the styles comes up at the pointer. Payload: a `TipDelay`. */
+export const TIP = `${ADDON_ID}/tip`;
+/** In ms after the pointer came to rest on an element. */
+export type TipDelay = number | 'off';
+export const TIP_DELAY = 500;
+
+/** Longer values and texts, such as a picture in a `data:` URL, are cut in the lines of the HTML. */
+export const MAX_IN_LINE = 2000;
+
 export type ElementsAction =
   | { type: 'select'; node: string }
   /** Follow the pointer again. */
@@ -85,6 +94,10 @@ export type ElementsAction =
   | { type: 'point'; node?: string | undefined }
   | { type: 'expand'; node: string; open: boolean }
   | { type: 'setStyle'; rule: string; prop: string; value: string }
+  /** Of a line of text, or of an element with nothing but text in it. */
+  | { type: 'setText'; node: string; text: string }
+  /** Without a `value` the attribute goes. `was`: it is another name for that one. */
+  | { type: 'setAttr'; node: string; name: string; value?: string | undefined; was?: string }
   | { type: 'readHtml'; node: string }
   | { type: 'writeHtml'; node: string; html: string }
   | { type: 'undo'; edit: string }
@@ -99,6 +112,8 @@ export type HtmlNode = {
   attrs: [name: string, value: string][];
   /** The text, for a line of text and for an element with nothing else in it. */
   text?: string | undefined;
+  /** Its line breaks count, as in `<pre>`: it cannot be written in one line. */
+  fixed?: boolean | undefined;
   /** Empty while the line is closed. */
   children?: HtmlNode[];
 };
@@ -148,7 +163,19 @@ export type HtmlEdit = {
   after: string;
   story: string;
 };
+/** What the panel itself changed on the page. */
 export type Edit = StyleEdit | HtmlEdit;
+/** A setting of the component that was changed in Controls, as JSON. */
+export type ArgEdit = {
+  kind: 'arg';
+  id: string;
+  name: string;
+  /** Undefined: the story does not set it. */
+  before?: string | undefined;
+  after?: string | undefined;
+  story: string;
+};
+export type Change = Edit | ArgEdit;
 
 export type ElementsView = {
   watched: boolean;

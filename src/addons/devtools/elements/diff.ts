@@ -1,9 +1,10 @@
 /** What was changed, as lines with `-` and `+`. */
-import type { Edit, HtmlEdit, StyleEdit } from '../shared';
+import { t } from '../../../client/i18n';
+import type { ArgEdit, Change, HtmlEdit, StyleEdit } from '../shared';
 
 export type DiffLine = { sign: '-' | '+' | ' '; text: string };
 /** The changes at one place: a rule, or an element. */
-export type DiffPart = { title: string; edits: Edit[]; lines: DiffLine[] };
+export type DiffPart = { title: string; edits: Change[]; lines: DiffLine[] };
 
 /** One tag per line, or a long line would hide what is different. */
 const linesOf = (html: string): string[] =>
@@ -35,15 +36,30 @@ const styleLines = ({ prop, before, after }: StyleEdit): DiffLine[] => [
   ...signed('+', [`  ${prop}: ${after};`]),
 ];
 
+const argLines = ({ name, before, after }: ArgEdit): DiffLine[] => [
+  ...(before === undefined ? [] : signed('-', `${name}: ${before}`.split('\n'))),
+  ...(after === undefined ? [] : signed('+', `${name}: ${after}`.split('\n'))),
+];
+
 const placeOf = ({ where, context, source, story }: StyleEdit): string =>
   JSON.stringify([where, context, source, story]);
 
-export function diffOf(edits: readonly Edit[]): DiffPart[] {
+export function diffOf(edits: readonly Change[]): DiffPart[] {
+  const args = edits.filter((edit) => edit.kind === 'arg');
   const styles = Map.groupBy(
     edits.filter((edit) => edit.kind === 'style'),
     placeOf,
   );
   return [
+    ...(args[0] === undefined
+      ? []
+      : [
+          {
+            title: `${args[0].story} · ${t('Controls')}`,
+            edits: args,
+            lines: args.flatMap(argLines),
+          },
+        ]),
     ...[...styles.values()].flatMap((group): DiffPart[] => {
       const [first] = group;
       if (first === undefined) return [];
@@ -71,7 +87,7 @@ export function diffOf(edits: readonly Edit[]): DiffPart[] {
 }
 
 /** To hand on: to a person, a pull request or an AI agent. */
-export const diffText = (edits: readonly Edit[]): string =>
+export const diffText = (edits: readonly Change[]): string =>
   diffOf(edits)
     .map(({ title, lines }) =>
       [title, ...lines.map(({ sign, text }) => `${sign} ${text}`)].join('\n'),

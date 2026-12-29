@@ -1,16 +1,16 @@
 /**
  * ガイドに載せる短い動画。動かして初めて伝わる機能（値を変えると描き直る、スライダーで見比べる、など）だけを撮る。
  *
- * 録画のしかたは film.ts、マウスの動きは hand.ts。
+ * 録画のしかたとマウスの動きは @aozame/dev-tools/film。
  * 機能の画面と同じく、ガイドの 3 つの言語の画面で撮る（英語は docs/images/、ほかは docs/images/<言語>/）。
  */
 import { basename, join } from 'node:path';
 
+import { createHand, showPointer, startRecording, type Hand } from '@aozame/dev-tools/film';
 import type { Browser } from '@playwright/test';
 
 import { SHOWCASE_EXAMPLE } from './feature';
-import { startFilm } from './film';
-import { createHand, drawPointer, type Hand } from './hand';
+import { findFfmpeg } from './film';
 import { createUi, LOCALES, saveData, waitForPreview, type Locale, type Ui } from './ui';
 import { checkFonts, injectWebFonts } from './webFonts';
 
@@ -142,7 +142,7 @@ export async function record(
   try {
     await context.addInitScript(saveData);
     await injectWebFonts(context, locale);
-    await context.addInitScript(drawPointer, 20);
+    await showPointer(context, 20);
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
     const ui = createUi(page, locale);
@@ -151,9 +151,9 @@ export async function record(
     await ui.settle();
     await page.mouse.move(CENTER.x, CENTER.y);
 
-    const film = await startFilm(page);
+    const film = await startRecording(page, { ffmpeg: await findFfmpeg() });
     await page.waitForTimeout(500);
-    await video.act(ui, createHand(page, CENTER));
+    await video.act(ui, createHand(page, { start: CENTER }));
     await checkFonts(page);
     const file = `docs/images/${locale === 'en' ? '' : `${locale}/`}${video.name}.mp4`;
     await film.save(join(root, file));

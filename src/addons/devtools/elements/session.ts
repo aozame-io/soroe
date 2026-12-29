@@ -7,8 +7,9 @@ import { find, nameOf, selectorOf } from '../../pinNotes/selector';
 import type { ElementsAction, ElementsView } from '../shared';
 import type { MatchedRule, MatchMedia } from './cascade';
 import { createEdits, elementTarget, ruleTarget, type StyleTarget } from './edits';
+import { followPage } from './follow';
 import { createFrame } from './frame';
-import { pointAt } from './point';
+import { createLineEdits } from './lineEdits';
 import { allRules, isOnPage, parentOf, rulesFor, variablesAt } from './styles';
 import { treeOf } from './tree';
 
@@ -53,7 +54,6 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
   let place: string | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last = '';
-  let listening: AbortController | undefined;
   const frame = createFrame();
 
   /** The names of nodes and rules in the messages. */
@@ -70,6 +70,7 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
 
   const shown = (): string | undefined => (away ? undefined : story?.name);
   const edits = createEdits(shown);
+  const lines = createLineEdits(edits);
   const everyRule = () => allRules(matchMedia);
 
   const targetId = ({ rule, el }: { rule?: MatchedRule | undefined; el: Element }): string => {
@@ -156,44 +157,23 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
 
   const isPointing = (): boolean => watched && inspecting && !pinned;
 
-  // A style sheet comes in late, or again after a save
-  const changes = new MutationObserver(() => {
-    if (!away) later();
+  const page = followPage({
+    isPointing,
+    over: (el) => {
+      if (el !== selected) choose(el);
+    },
+    chosen: (el) => {
+      choose(el);
+      pin(true);
+    },
+    changed: () => {
+      if (!away) later();
+    },
   });
-  const listen = (): void => {
-    if (listening !== undefined) return;
-    listening = new AbortController();
-    const { signal } = listening;
-    pointAt({
-      signal,
-      isPointing,
-      over: (el) => {
-        if (el !== selected) choose(el);
-      },
-      chosen: (el) => {
-        choose(el);
-        pin(true);
-      },
-    });
-    document.head.addEventListener('load', later, { capture: true, signal });
-    globalThis.addEventListener('resize', later, { signal });
-    changes.observe(document.body, {
-      attributes: true,
-      characterData: true,
-      childList: true,
-      subtree: true,
-    });
-    changes.observe(document.head, { characterData: true, childList: true, subtree: true });
-  };
   /** Nothing to follow while the panel is closed, unless something has to stay changed. */
   const listenIfNeeded = (): void => {
-    if (watched || edits.views().length > 0) {
-      listen();
-      return;
-    }
-    listening?.abort();
-    listening = undefined;
-    changes.disconnect();
+    if (watched || edits.views().length > 0) page.start();
+    else page.stop();
   };
 
   const elementOf = (id: string | undefined): Element | undefined => {
@@ -236,15 +216,35 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
         break;
       }
       case 'readHtml': {
-        sendHtml(action.node, elementOf(action.node)?.outerHTML ?? '');
-        pin(selected !== undefined);
-        return;
+        const el = elementOf(action.node);
+        if (el === undefined) return;
+        choose(el);
+        sendHtml(action.node, edits.htmlOf(el));
+        pin(true);
+        break;
+      }
+      case 'setText':
+      case 'setAttr': {
+        const el = elementOf(action.node);
+        const node = nodes.get(action.node);
+        if (el === undefined || node === undefined) return;
+        if (action.type === 'setText') lines.setText(el, node, action.text);
+        else lines.setAttr(el, action);
+        choose(el);
+        pin(true);
+        break;
       }
       case 'writeHtml': {
         const el = elementOf(action.node);
         if (el === undefined) return;
         const parent = parentOf(el);
-        choose(edits.writeHtml(el, action.html) ?? parent);
+        const now = edits.writeHtml(el, action.html);
+        // Another element with another tag is still the one that is being written
+        if (now !== undefined) {
+          ids.set(now, action.node);
+          nodes.set(action.node, now);
+        }
+        choose(now ?? parent);
         pin(true);
         break;
       }

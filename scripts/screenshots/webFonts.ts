@@ -2,36 +2,16 @@
  * 撮る画面の書体。撮る端末に入っている書体に頼らず、ウェブフォントを読ませる。
  *
  * クラウドの環境には日本語の書体が無く、日本語が中国語の書体（WenQuanYi Zen Hei）で写っていたことがある。
- * 読ませるだけでは、書体の並びの書き漏れに気づけないので、撮る前に、実際に描かれた書体を Chrome に聞く（`checkFonts`）。
+ * 読ませる仕組みと、描かれた書体を調べる仕組みは @aozame/dev-tools/film。ここでは、どの書体をどの名前に割り当てるかを決める。
  */
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { filmFonts, type FilmFont, type FilmFonts } from '@aozame/dev-tools/film';
+import type { BrowserContext, Page } from '@playwright/test';
 
-import type { BrowserContext, CDPSession, Frame, Page } from '@playwright/test';
-
-import { pieces } from '../../site/japaneseFont';
-import { others, withoutLatin, writtenIn } from './fontText';
 import type { Locale } from './ui';
 
-const cssOf = (name: string, from: string): string =>
-  fileURLToPath(import.meta.resolve(`@fontsource-variable/${name}/index.css`, from));
 const SITE = new URL('../../site/package.json', import.meta.url).href;
-const SOURCES = {
-  ja: cssOf('noto-sans-jp', SITE),
-  zh: cssOf('noto-sans-sc', import.meta.url),
-  ar: cssOf('noto-sans-arabic', import.meta.url),
-  serif: cssOf('noto-serif-jp', import.meta.url),
-};
-type Script = keyof typeof SOURCES;
-
-const isScript = (name: string): name is Script => Object.hasOwn(SOURCES, name);
-
-/** 後に足した書体ほど先に使われる。日本語と中国語の両方にある字は、画面の言語の字形で出す */
-const ORDER: Record<Locale, Script[]> = {
-  en: ['serif', 'ar', 'zh', 'ja'],
-  ja: ['serif', 'ar', 'zh', 'ja'],
-  zh: ['serif', 'ar', 'ja', 'zh'],
-};
+const cssOf = (name: string, from: string): string =>
+  import.meta.resolve(`@fontsource-variable/${name}/index.css`, from);
 
 /**
  * 画面の CSS が書いている書体の名前。端末の書体の名前にも、ウェブフォントを割り当てる。
@@ -46,150 +26,59 @@ const FAMILIES = [
   'ui-monospace',
   'ui-sans-serif',
 ];
-/** 明朝の見本（examples/themes/sumi）。英字も明朝で出す */
-const SERIF_FAMILIES = ['Hiragino Mincho ProN'];
+/** 太さの範囲。ショーケースが自分で読む Noto Sans JP に合わせる。同じ名前の書体で違うと、片方の字が使われない */
+const WEIGHT = '100 900';
 
-type Face = { script: Script; file: string; range: string; families: string[] };
+/** 英字は、画面の書体に任せる */
+const noto = (name: string, from: string): FilmFont => ({
+  css: cssOf(name, from),
+  as: FAMILIES,
+  latin: false,
+  weight: WEIGHT,
+});
+/** Soroe の画面の英字（Geist）。札にだけ割り当てる。ほかの所の Geist は、画面の CSS が自分で読む */
+const geist = (family: string, as: string): FilmFont => ({
+  css: new URL('../../vendor/ui/fonts.css', import.meta.url).href,
+  family,
+  as: [as],
+  weight: WEIGHT,
+});
 
-async function facesOf(script: Script): Promise<Face[]> {
-  const css = await Bun.file(SOURCES[script]).text();
-  const serif = script === 'serif';
-  const families = serif ? SERIF_FAMILIES : FAMILIES;
-  return pieces(css)
-    .map(({ file, range }) => ({
-      script,
-      file,
-      range: serif ? range : withoutLatin(range),
-      families,
-    }))
-    .filter(({ range }) => range !== '');
-}
+const JAPANESE = noto('noto-sans-jp', SITE);
+const CHINESE = noto('noto-sans-sc', import.meta.url);
+const COMMON: FilmFont[] = [
+  // 明朝の見本（examples/themes/sumi）。英字も明朝で出す
+  { css: cssOf('noto-serif-jp', import.meta.url), as: ['Hiragino Mincho ProN'] },
+  geist('Soroe Sans', 'ui-sans-serif'),
+  geist('Soroe Mono', 'ui-monospace'),
+  noto('noto-sans-arabic', import.meta.url),
+];
+/** Soroe の画面とショーケースの、英字の書体。`@font-face` ごと抜けても気づけるように、名前で持つ */
+const LATIN = ['Soroe Sans', 'Soroe Mono', 'Najimu Sans', 'Najimu Mono'];
 
-/** 書体のファイルを配る。Service Worker（msw）の中からも読めるように、`page.route` ではなく本物のサーバーにする */
-function serveFonts(): Bun.Server<undefined> {
-  return Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const [, script = '', ...rest] = new URL(request.url).pathname.split('/');
-      if (!isScript(script)) return new Response(null, { status: 404 });
-      const file = Bun.file(join(dirname(SOURCES[script]), ...rest));
-      if (!(await file.exists())) return new Response(null, { status: 404 });
-      return new Response(file, {
-        headers: { 'access-control-allow-origin': '*', 'cache-control': 'max-age=31536000' },
-      });
-    },
-  });
-}
+const kept = new Map<Locale, Promise<FilmFonts>>();
 
-type Injected = { base: string; faces: Face[] };
-
-/**
- * ブラウザーの中で動く。`display: block` なので、読み終わる前に別の書体で描くことは無い。
- * 同じ文書で 2 度呼ばれても、足すのは 1 度だけ
- */
-function addFaces({ base, faces }: Injected): void {
-  const first = faces[0]?.families[0] ?? '';
-  if (
-    [...document.fonts].some(({ family, display }) => family.includes(first) && display === 'block')
-  )
-    return;
-  faces.forEach(({ script, file, range, families }) => {
-    families.forEach((family) => {
-      const source = `url("${base}${script}/${file}") format("woff2")`;
-      document.fonts.add(
-        new FontFace(family, source, { weight: '100 900', unicodeRange: range, display: 'block' }),
-      );
-    });
-  });
-}
-
-let server: Bun.Server<undefined> | undefined;
-
-/** 開いた枠にも足す。中のフレームは、初めの空の文書と `window` を使い回すと、`addInitScript` が動かないことがある */
-function injectIntoFrames(page: Page, fonts: Injected): void {
-  const inject = async (frame: Frame): Promise<void> => {
-    try {
-      await frame.evaluate(addFaces, fonts);
-    } catch {
-      // 足す前に閉じた枠は、撮る画面に無い
-    }
-  };
-  page.on('framenavigated', (frame) => {
-    void inject(frame);
-  });
+/** 後に書いた書体ほど先に使われる。日本語と中国語の両方にある字は、画面の言語の字形で出す */
+function fontsOf(locale: Locale): Promise<FilmFonts> {
+  const found = kept.get(locale);
+  if (found !== undefined) return found;
+  const last = locale === 'zh' ? [JAPANESE, CHINESE] : [CHINESE, JAPANESE];
+  const made = filmFonts([...COMMON, ...last], { latin: LATIN });
+  kept.set(locale, made);
+  return made;
 }
 
 /** `target` で開くどの画面でも、日本語・中国語・アラビア語をウェブフォントで出す。ページを開く前に呼ぶ */
 export async function injectWebFonts(target: BrowserContext | Page, locale: Locale): Promise<void> {
-  if (server === undefined) {
-    server = serveFonts();
-    // 撮り終わったら、このサーバーを待たずに終わる
-    server.unref();
-  }
-  const faces = await Promise.all(ORDER[locale].map(facesOf));
-  const fonts = { base: server.url.href, faces: faces.flat() };
-  await target.addInitScript(addFaces, fonts);
-  if ('newPage' in target) {
-    target.on('page', (page) => {
-      injectIntoFrames(page, fonts);
-    });
-  } else injectIntoFrames(target, fonts);
+  const { into } = await fontsOf(locale);
+  await into(target);
 }
-
-async function strangers(session: CDPSession): Promise<string[]> {
-  await session.send('DOM.enable');
-  await session.send('CSS.enable');
-  const { root } = await session.send('DOM.getDocument', { depth: -1, pierce: true });
-  const found = await Promise.all(
-    writtenIn(root).map(async ({ nodeId, text, all }) => {
-      const { fonts } = await session
-        .send('CSS.getPlatformFontsForNode', { nodeId })
-        // 調べている間に描き直された要素は、もう無い
-        .catch(() => ({ fonts: [] }));
-      const local = fonts.filter(({ isCustomFont }) => !isCustomFont);
-      const glyphs = local.reduce((sum, { glyphCount }) => sum + glyphCount, 0);
-      return glyphs > others(all)
-        ? [`「${text.trim().slice(0, 30)}」が ${local.map((f) => f.familyName).join('・')}`]
-        : [];
-    }),
-  );
-  return found.flat();
-}
-
-/** どれかの枠で、書体を読んでいる途中か */
-async function isLoading(page: Page): Promise<boolean> {
-  const states = await Promise.all(
-    page.frames().map((frame) =>
-      // 調べている間に消えた枠は数えない
-      frame.evaluate(() => document.fonts.status === 'loading').catch(() => false),
-    ),
-  );
-  return states.includes(true);
-}
-
-/** 読み終わるのを待つ長さ。枠の多い一覧では、書体を読む枠も多い */
-const LOADING_MS = 15_000;
-/** 読み終わってから、描き直されるのを待つ長さ */
-const REDRAW_MS = 1000;
 
 /**
- * いま見えている日本語・中国語・アラビア語に、端末の書体で描かれたものがあれば止める。
- * 読み込み中の書体は、端末の書体として答えが返るので、出そろうまで聞き直す
+ * いま見えている字に、端末の書体で描かれたものがあれば止める。英数字は、ウェブフォントを指定した所
+ * （`font-family` の先頭）だけを見る。`system-ui` で出すと決めている例があるため。調べ方は、どの言語の画面でも同じ
  */
 export async function checkFonts(page: Page): Promise<void> {
-  const session = await page.context().newCDPSession(page);
-  const last = Date.now() + LOADING_MS;
-  const ask = async (until: number): Promise<string[]> => {
-    const found = await strangers(session);
-    if (found.length === 0 || Date.now() > until) return found;
-    await page.waitForTimeout(50);
-    return ask((await isLoading(page)) ? Math.min(last, Date.now() + REDRAW_MS) : until);
-  };
-  try {
-    const found = await ask(Date.now() + REDRAW_MS);
-    if (found.length > 0)
-      throw new Error(`端末の書体で描かれた字がある（font-family を見る）:\n${found.join('\n')}`);
-  } finally {
-    await session.detach();
-  }
+  const { check } = await fontsOf('ja');
+  await check(page);
 }

@@ -1,64 +1,64 @@
-/** The Elements panel in the manager: where it opens, what it was told, and the sign of the changes. */
+/** The Elements panel in the manager: when it opens, what it was told, and the sign of the changes. */
 import { jsx, render } from '#preact';
 import { drawing, h, tool } from '#ui';
-import { pencil } from '#ui/drawings';
+import { history } from '#ui/drawings';
 
 import { t } from '../../../client/i18n';
 import { icon } from '../../../client/icons';
-import { state } from '../../../client/manager/state';
 import { withoutStory } from '../../../client/manager/storyOnly';
 import { copy } from '../../../client/manager/ui';
-import { STORY_CHANGED } from '../../../coreEvents';
+import {
+  STORY_ARGS_UPDATED,
+  STORY_CHANGED,
+  STORY_PREPARED,
+  STORY_RENDERED,
+} from '../../../coreEvents';
 import { addons, type API, types } from '../../../manager';
 import {
   ACT,
   ADDON_ID,
+  type Change,
   type ElementsAction,
   type ElementsView,
   HTML,
   INSPECT_GLOBAL,
   PARAM_KEY,
+  TIP,
+  type TipDelay,
   VIEW,
   WATCH,
 } from '../shared';
+import { argEdits } from './argEdits';
 import { diffText } from './diff';
+import { keep, readKept } from './kept';
 import { Panel, type PanelProps, type PanelState } from './panel';
-
-import s from './elements.module.css';
 
 const PANEL_ID = `${ADDON_ID}/elements`;
 const NOTHING: ElementsView = { watched: false, pinned: false, nodes: [], expanded: [], edits: [] };
-const PENCIL_ICON = drawing(pencil);
+/** Not the pencil: that is for drawing on the canvas, in the same toolbar. */
+const CHANGES_ICON = drawing(history);
 
-/** Where the panel was before Inspect moved it to the right. */
-type Before = { tab: string | undefined; open: boolean; position: 'bottom' | 'right' };
+/** What the panel showed before Inspect. */
+type Before = { tab: string | undefined; open: boolean };
 
-/** Opens the panel on the right with Inspect, and puts everything back after it. */
+/** Opens the panel with Inspect, and puts everything back after it. Where the panel is, the reader decides. */
 function createPlace(api: API): (inspecting: boolean) => void {
   let before: Before | undefined;
-  /** The reader moved it down while Inspect was on: it stays there from then on. */
-  let staysDown = false;
   return (inspecting) => {
     if (inspecting) {
-      before ??= {
-        tab: api.getSelectedPanel(),
-        open: api.getIsPanelShown(),
-        position: state.panelPosition,
-      };
-      if (!staysDown) api.togglePanelPosition('right');
+      before ??= { tab: api.getSelectedPanel(), open: api.getIsPanelShown() };
       api.togglePanel(true);
       api.setSelectedPanel(PANEL_ID);
       return;
     }
     if (before === undefined) return;
-    const { tab, open, position } = before;
+    const { tab, open } = before;
     before = undefined;
-    if (position === 'bottom' && state.panelPosition === 'bottom') staysDown = true;
-    api.togglePanelPosition(position);
     // Someone who went on to another tab is reading that
     if (api.getSelectedPanel() !== PANEL_ID) return;
     if (tab !== undefined) api.setSelectedPanel(tab);
-    api.togglePanel(open);
+    // One that was closed by hand stays closed
+    if (!open) api.togglePanel(false);
   };
 }
 
@@ -67,11 +67,21 @@ export type ElementsPanel = {
   onInspect: (on: boolean) => void;
 };
 
+/** `setInspect` leaves the panel as it is. */
 export function registerElements(api: API, setInspect: (on: boolean) => void): ElementsPanel {
   const place = createPlace(api);
-  const now: PanelState = { view: NOTHING, showsDiff: false, editor: undefined, follows: false };
+  const now: Omit<PanelState, 'changes'> = {
+    view: NOTHING,
+    showsDiff: false,
+    editor: undefined,
+    follows: false,
+    ...readKept(),
+  };
   let host: HTMLElement | undefined;
   let told: boolean | undefined;
+  /** How many changes the tab and the toolbar say. */
+  let counted = 0;
+  const changes = (): Change[] => [...argEdits(api), ...now.view.edits];
 
   const isShown = (): boolean =>
     api.getIsPanelShown() && api.getSelectedPanel() === PANEL_ID && !withoutStory();
@@ -85,20 +95,49 @@ export function registerElements(api: API, setInspect: (on: boolean) => void): E
   const act = (action: ElementsAction): void => {
     api.emit(ACT, action);
   };
+  const tellTip = (): void => {
+    const delay: TipDelay = now.tip === 'off' ? 'off' : Number(now.tip);
+    api.emit(TIP, delay);
+  };
   const isInspecting = (): boolean => api.getGlobals()[INSPECT_GLOBAL] === true;
 
   const draw = (): void => {
     if (host === undefined) return;
     const props: PanelProps = {
       ...now,
+      changes: changes(),
       follows: isInspecting() && !now.view.pinned,
       act,
       showDiff,
-      copyDiff: () => void copy(diffText(now.view.edits), t('Changes copied')),
-      pick: () => {
+      copyDiff: () => void copy(diffText(changes()), t('Changes copied')),
+      undo: (change) => {
+        if (change.kind === 'arg') api.resetStoryArgs(undefined, [change.name]);
+        else act({ type: 'undo', edit: change.id });
+      },
+      clear: () => {
+        act({ type: 'clear' });
+        if (argEdits(api).length > 0) api.resetStoryArgs(undefined);
+      },
+      inspect: (on) => {
         now.editor = undefined;
-        act({ type: 'release' });
-        if (!isInspecting()) setInspect(true);
+        if (on) act({ type: 'release' });
+        if (isInspecting() !== on) setInspect(on);
+        draw();
+      },
+      setTip: (tip) => {
+        now.tip = tip;
+        keep({ ...now, panes: [...now.panes] });
+        tellTip();
+        draw();
+      },
+      setPanes: (panes) => {
+        now.panes = panes;
+        keep({ ...now, panes: [...now.panes] });
+        draw();
+      },
+      setLayout: (layout) => {
+        now.layout = layout;
+        keep({ ...now, panes: [...now.panes] });
         draw();
       },
       closeEditor: () => {
@@ -113,23 +152,33 @@ export function registerElements(api: API, setInspect: (on: boolean) => void): E
     draw();
   }
 
+  /** The tab and the toolbar are only drawn anew for another number. */
+  const recount = (): void => {
+    const n = changes().length;
+    if (n === 0) now.showsDiff = false;
+    if (n === counted) tellWatch();
+    else api.refresh();
+    counted = n;
+    draw();
+  };
+
   api.on(VIEW, (view: ElementsView) => {
-    const count = now.view.edits.length;
     if (view.selected?.node !== now.view.selected?.node && now.editor?.node !== view.selected?.node)
       now.editor = undefined;
     now.view = view;
-    if (view.edits.length === 0) now.showsDiff = false;
     if (view.watched !== isShown()) told = undefined;
-    // The tab and the toolbar say how many there are
-    if (view.edits.length === count) tellWatch();
-    else api.refresh();
-    draw();
+    recount();
   });
+  api.on(STORY_PREPARED, recount);
+  api.on(STORY_ARGS_UPDATED, recount);
   api.on(HTML, (node: string, html: string) => {
     now.editor = { node, html };
     now.showsDiff = false;
+    now.panes = [...now.panes.filter((pane) => pane !== 'html'), 'html'];
     draw();
   });
+  // A canvas that was loaded anew does not know
+  api.on(STORY_RENDERED, tellTip);
   api.on(STORY_CHANGED, () => {
     now.editor = undefined;
     now.view = { ...NOTHING, edits: now.view.edits };
@@ -141,14 +190,13 @@ export function registerElements(api: API, setInspect: (on: boolean) => void): E
     title: 'Edits',
     render: () => {
       tellWatch();
-      const n = now.view.edits.length;
+      const n = changes().length;
       if (n === 0) return null;
       const label = t('Editing: {n} changes. Show them.', { n });
       return tool(
         {
           'aria-label': label,
           title: label,
-          class: s['edits'],
           active: true,
           onClick: () => {
             if (withoutStory()) return;
@@ -159,15 +207,14 @@ export function registerElements(api: API, setInspect: (on: boolean) => void): E
             showDiff(true);
           },
         },
-        icon(PENCIL_ICON),
-        `${t('Editing')} ${String(n)}`,
+        icon(CHANGES_ICON),
       );
     },
   });
   addons.add(PANEL_ID, {
     type: types.PANEL,
     title: () => {
-      const n = now.view.edits.length;
+      const n = changes().length;
       return n === 0 ? t('Elements') : `${t('Elements')} (${String(n)})`;
     },
     match: ({ viewMode }) => viewMode === 'story',

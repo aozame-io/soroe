@@ -11,11 +11,23 @@ bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
 
 ```sh
 bunx soroe --version
-npm view @soroe/soroe dist-tags
+bun info @soroe/soroe dist-tags
 ```
 
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.1.0-beta.4 之后 {#after-010-beta4}
+
+已在源代码中，但尚未发布到 npm。
+
+新增：
+
+- devtools 插件的[元素面板](./addons/bundled/devtools.md#inspect)可以任意组合显示 HTML、已生效的 CSS 表格和规则，并排或上下排列。HTML 可以直接在行内编辑。指针旁的说明可以延迟显示，也可以不显示。在控件中更改的设置会与其他更改一起列出
+
+修复：
+
+- devtools 插件的[检查](./addons/bundled/devtools.md#inspect)现在会在你上次选择的位置打开面板。以前开启时面板会移到右侧，关闭时又会移回故事下方
 
 ## 0.1.0-beta.4 {#010-beta4}
 
@@ -524,4 +536,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: db96690d54af -->
+<!-- translated from: 836eb4e29af0 -->

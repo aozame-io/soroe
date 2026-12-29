@@ -27,7 +27,7 @@ export default defineConfig({
   testDir: './e2e',
   use: { baseURL: 'http://localhost:6007' },
   webServer: {
-    command: 'npx soroe preview --port 6007',
+    command: 'bunx soroe preview --port 6007',
     url: 'http://localhost:6007',
     reuseExistingServer: !process.env.CI,
   },
@@ -40,7 +40,7 @@ export default defineConfig({
 ```
 
 ```sh
-npx soroe build && npx playwright test
+bunx soroe build && bunx playwright test
 ```
 
 如果 `baseURL` 是应用的地址，请保持不变，并通过 `url` 把目录的地址传给 `gotoStory`。除了构建结果，也可以使用开发服务器。
@@ -105,4 +105,4 @@ for (const { id, title, name, type, tags } of Object.values(index.entries)) {
 **与 Storybook 的区别**：Storybook 的指南用 `page.goto` 打开 `iframe.html?id=…`。这种方式在这里也可用，但不会等待 play 函数，
 也不会报告它的错误。不支持使用 `@playwright/experimental-ct-*` 和 `createTest` 的组件测试。
 
-<!-- translated from: da47c7219246 -->
+<!-- translated from: 7cf01ece2c2c -->
