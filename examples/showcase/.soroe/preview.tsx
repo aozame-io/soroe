@@ -56,8 +56,8 @@ const preview = definePreview({
   },
   decorators: [
     // The sample texts of the args, in the language of the Locale menu
-    (Story, { args, globals }) => {
-      const texts = sampleTexts[String(globals.locale)] ?? {};
+    (Story, { args, globals: { locale } }) => {
+      const texts = sampleTexts[String(locale)] ?? {};
       return (
         <Story
           args={Object.fromEntries(Object.entries(args).map(([k, v]) => [k, inWordsOf(texts, v)]))}
