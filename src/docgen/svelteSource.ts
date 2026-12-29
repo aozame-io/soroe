@@ -1,5 +1,6 @@
 /** The parts of a `.svelte` file docgen reads, and what a prop's type and default say. */
-import { aliasText, escapeRe, readFile, type FileCtx } from './declarations';
+import { aliasText, withConstValues } from './constValues';
+import { escapeRe, readFile, type FileCtx } from './declarations';
 import { jsDoc, jsDocText } from './jsDoc';
 import { describeType, matching, stripComments } from './source';
 import { propsWithTags, type DocgenProp, type DocgenType } from './types';
@@ -167,7 +168,10 @@ export function resolved(type: DocgenType, ctx: FileCtx, depth = 0): DocgenType 
     });
     return { ...type, value: parts };
   }
-  if (type.raw !== type.name || !/^[A-Z][\w$]*$/u.test(type.name)) return type;
+  if (type.raw !== type.name) return type;
+  const values = withConstValues(type.name, ctx);
+  if (values !== type.name) return describeType(values);
+  if (!/^[A-Z][\w$]*$/u.test(type.name)) return type;
   const text = aliasText(type.name, ctx);
   if (text === undefined) return type;
   const found = resolved(describeType(text), ctx, depth + 1);

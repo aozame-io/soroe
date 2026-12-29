@@ -84,7 +84,7 @@ export function vueDocgen(
   template = '',
 ): DocgenInfo | undefined {
   const props = typeArg(scriptSetup, 'defineProps');
-  const models = modelsOf(scriptSetup);
+  const models = modelsOf(scriptSetup, path);
   const events = eventsOf(scriptSetup);
   const slots = some(slotsOf(scriptSetup, path, template));
   const exposed = some(exposedOf(scriptSetup));

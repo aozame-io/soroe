@@ -1,6 +1,7 @@
 import { sbType } from '../docgen/argTypes';
 import { blankedOf, classMembers, findClass, parentNames, type Raw } from '../docgen/classSource';
-import { aliasText, locate, type FileCtx } from '../docgen/declarations';
+import { aliasText, withConstValues } from '../docgen/constValues';
+import { locate, type FileCtx } from '../docgen/declarations';
 import { enumDefault, enumType } from '../docgen/enums';
 import { jsDoc } from '../docgen/jsDoc';
 import { describeType } from '../docgen/source';
@@ -66,6 +67,8 @@ function inferred(value: string | undefined): string | undefined {
 
 /** A type as written, with a name looked up: an alias by what it stands for, an `enum` by its values. */
 function described(text: string, ctx: FileCtx): DocgenType {
+  const values = withConstValues(text, ctx);
+  if (values !== text) return { ...describeType(values), raw: text };
   const type = describeType(text);
   if (!/^[\w$]+$/u.test(type.name) || PRIMITIVE.has(type.name) || type.name === 'enum') return type;
   const alias = aliasText(type.name, ctx);

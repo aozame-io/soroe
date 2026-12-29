@@ -7,7 +7,6 @@ import { finish } from './bulkProps';
  * default prop filter does. The result has react-docgen-typescript's shape.
  */
 import {
-  aliasText,
   deeper,
   escapeRe,
   locate,
@@ -18,11 +17,11 @@ import {
   bodyStart,
   declarationRes,
 } from './declarations';
-import { enumType } from './enums';
+import { typeOf } from './enums';
 import { jsDoc } from './jsDoc';
 import { observing, seenAgain, type Seen } from './observed';
 import { packageMemos } from './packageMemos';
-import { describeType, matching, splitMembers, splitTop, stripComments } from './source';
+import { matching, splitMembers, splitTop, stripComments } from './source';
 
 export type DocgenType = {
   name: string;
@@ -231,15 +230,6 @@ function unionProps(branches: readonly (Props | undefined)[]): Props | undefined
   return props;
 }
 
-/** A member typed with a local alias of a union (`status: OrderStatus`) shows the union, as Storybook does. */
-function resolveAlias(type: DocgenType, ctx: FileCtx): DocgenType {
-  if (type.raw !== type.name || !/^[A-Z][\w$]*$/u.test(type.name)) return type;
-  const text = aliasText(type.name, ctx);
-  if (text === undefined) return enumType(type, ctx);
-  const resolved = describeType(text);
-  return resolved.name === 'enum' ? resolved : type;
-}
-
 /** The members of an object type's body: `name?: type`, `method(): type`, with doc comments. */
 function members(body: string, ctx: FileCtx): Props {
   const props: Props = new Map();
@@ -263,7 +253,7 @@ function members(body: string, ctx: FileCtx): Props {
       ...(ctx.parent === undefined ? {} : { source: ctx.path, parent: ctx.parent }),
       required: m.groups['opt'] === undefined,
       description: doc.description,
-      type: resolveAlias(describeType(typeText), ctx),
+      type: typeOf(typeText, ctx),
       ...(fallback === undefined || fallback === '' ? {} : { defaultValue: { value: fallback } }),
       ...(Object.keys(doc.tags).length === 0 ? {} : { tags: doc.tags }),
     });

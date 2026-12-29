@@ -24,7 +24,9 @@
 
 Storybook と同じく、Soroe は meta の `component` の props も読みます（docgen）。`args` に値の無い props にも、型から
 コントロールが付きます。`'sm' | 'md' | 'lg'` のような文字列リテラルのユニオンはラジオボタン（5 個まで。それより多ければ
-セレクト）になります。TypeScript の `enum` と、`boolean | null` のように `null` を含むユニオンも同じです。`boolean` はトグル、`number` と `string` は入力欄、オブジェクトと配列は 木の形のエディター、関数は
+セレクト）になります。TypeScript の `enum` と、`boolean | null` のように `null` を含むユニオンも同じです。
+`(typeof SIZES)[number]` や `keyof typeof tones` のように `as const` の配列やオブジェクトから作るユニオンも、その定数が別のファイルにある場合を含めて同じです。
+`boolean` はトグル、`number` と `string` は入力欄、オブジェクトと配列は 木の形のエディター、関数は
 JavaScript を書く欄になります。何を読むかは [Docgen](../writing-docs/autodocs.md#docgen) を見てください。自分で書いた `argTypes` が常に
 優先されます。
 
@@ -144,4 +146,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 コントロールを 1 つだけ隠すには、`argTypes.<name>.control: false` か `table: { disable: true }` を使います。
 
-<!-- translated from: eba8919ac631 -->
+<!-- translated from: f581f157cc93 -->

@@ -26,7 +26,9 @@ Each arg gets a control based on its value:
 Like Storybook, Soroe also reads the props of the meta's `component` (docgen), so a prop with
 no value in `args` still gets a control from its type: a union of string literals such as
 `'sm' | 'md' | 'lg'` becomes radio buttons (up to 5 values, a select above), and so do a TypeScript
-`enum` and a union that includes `null`, such as `boolean | null`. `boolean` becomes a toggle,
+`enum`, a union that includes `null`, such as `boolean | null`, and a union made from an `as const` list or
+object, such as `(typeof SIZES)[number]` or `keyof typeof tones`, also when that constant is in another
+file. `boolean` becomes a toggle,
 `number` and `string` inputs, objects and arrays the tree editor, and functions a field for JavaScript. See
 [Docgen](../writing-docs/autodocs.md#docgen) for what is read. `argTypes` you write always win.
 
