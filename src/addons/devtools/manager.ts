@@ -1,5 +1,6 @@
 /**
- * DevTools addon (manager): the Inspect button (`I`), the Rendering menu and the Console panel.
+ * DevTools addon (manager): the Inspect button (`I`) with the Elements panel, the Rendering menu and
+ * the Console panel.
  */
 import {
   badge,
@@ -25,6 +26,7 @@ import { addons, type API, h, icon, toolButton, toolMenu, types, useGlobals } fr
 import { readJson } from '../../model/read';
 import { MEASURE_GLOBAL } from '../measure/shared';
 import { createStayOpen } from '../stayOpen';
+import { registerElements } from './elements/manager';
 import {
   ADDON_ID,
   CONSOLE_EVENT,
@@ -217,12 +219,13 @@ function ConsolePanel(api: API): HTMLElement {
 }
 
 addons.register(ADDON_ID, (api) => {
-  const toggle = (): void => {
+  const setInspect = (on: boolean): void => {
     if (Object.hasOwn(api.getStoryGlobals(), INSPECT_GLOBAL)) return;
-    const on = api.getGlobals()[INSPECT_GLOBAL] !== true;
     // Both draw on the hovered element, and Inspect shows what Measure does.
     api.updateGlobals({ [INSPECT_GLOBAL]: on, ...(on ? { [MEASURE_GLOBAL]: false } : {}) });
+    elements.onInspect(on);
   };
+  const toggle = (): void => setInspect(api.getGlobals()[INSPECT_GLOBAL] !== true);
   void api.setAddonShortcut('inspect', {
     label: `${t('Toggle Inspect')} [I]`,
     defaultShortcut: ['I'],
@@ -237,6 +240,7 @@ addons.register(ADDON_ID, (api) => {
     void api.setAddonState(ADDON_ID, []);
   });
   const stayOpen = createStayOpen();
+  const elements = registerElements(api, setInspect);
   addons.add(`${ADDON_ID}/inspect`, {
     type: types.TOOL,
     title: 'Inspect',

@@ -1,6 +1,6 @@
 # DevTools
 
-devtools 插件把浏览器 DevTools 的一些功能带入目录：指针所指元素的样式、深色模式和减少动态效果等媒体特性、放大文字、浏览器缩放、放慢动画，以及控制台。
+devtools 插件把浏览器 DevTools 的一些功能带入目录：指针所指元素的样式、当场修改 CSS 和 HTML、深色模式和减少动态效果等媒体特性、放大文字、浏览器缩放、放慢动画，以及控制台。
 从未打开过 DevTools 的人也能使用，而且设置会随链接一起分享。
 
 ```ts file=soroe.config.ts
@@ -13,7 +13,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## 检查元素（Inspect） {#inspect}
 
-![正在检查项目卡片：指针下的元素被标出，方框中列出其尺寸、字体、颜色和 CSS 变量](../../../images/zh/inspect.webp)
+![正在检查项目卡片：指针下的元素被标出，方框中列出其尺寸、字体、颜色和 CSS 变量，右侧面板中有 HTML 和 CSS 规则](../../../images/zh/inspect.webp)
 
 按下工具栏中的**检查**按钮（快捷键 `I`），再将鼠标悬停在元素上。除了尺寸以及外边距、边框和内边距，还会显示：
 
@@ -21,8 +21,34 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 - 文字与背景的对比度，以及达到的 WCAG 级别（未达到时为 `✕ AA`）。如果背景不是纯色（例如图片或渐变），则不显示；
 - 与该元素匹配的规则所使用的 CSS 变量及其值，包括被其他规则覆盖的规则。
 
+与此同时，右侧会打开**元素**面板，显示故事的 HTML 和该元素的 CSS 规则。关闭检查后，面板会回到原来的位置。在较窄的窗口中，面板位于故事下方。
+
+- 点击元素后，面板会固定显示该元素；在此之前，面板跟随指针。按**选取其他元素**可以重新选取。选取期间的点击不会传到故事
+- 点击一行 HTML 也会选中对应的元素
+- 使用键盘时，用 <kbd>Tab</kbd> 移到元素上，再按 <kbd>Enter</kbd>
+- 优先级最高的规则排在最前面。被其他声明覆盖的声明带有删除线。**继承的样式**显示来自外层元素的样式
+
 对应 globals 中的 `inspect`。检查与[测量（Measure）](../../essentials/measure-and-outline.md)不会同时启用：打开其中一个，
 另一个就会关闭。
+
+### 当场修改样式和 HTML {#change-styles-and-html}
+
+![有两处更改的元素面板：卡片的规则、改过的值，以及编辑中的标志](../../../images/zh/elements.webp)
+
+0.1.0-beta.1 之后新增。
+
+在**元素**面板中点击一个值并输入新的值，故事会立即随之变化。
+
+- <kbd>↑</kbd> 和 <kbd>↓</kbd> 使光标处的数字增减 1，按住 <kbd>Shift</kbd> 时为 10，按住 <kbd>Alt</kbd> 时为 0.1
+- 规则末尾的 **+** 用于添加属性。输入时会提示属性名、属性值以及项目中的 CSS 变量。按 <kbd>Enter</kbd> 可以接着写下一个属性，也可以一次粘贴多行 CSS
+- 点击铅笔按钮，或双击一行 HTML，可以编辑该元素的 HTML。按住 <kbd>Ctrl</kbd> 或 <kbd>⌘</kbd> 再按 <kbd>Enter</kbd> 即可应用
+
+有更改时，工具栏会显示**编辑中**和更改的数量。点击它可以查看更改前后的内容、撤销单处更改，或把全部更改复制为文本。**清除**会撤销所有更改。
+
+对规则的更改会作用于它匹配的所有元素，其他故事中的元素也一样。对 `element.style` 和 HTML 的更改只属于当前故事，回到该故事时会再次应用。
+**不会向你的文件写入任何内容**，重新加载页面后，更改就会消失。
+
+如果组件在你改过 HTML 的位置绘制了其他内容，该更改就不再应用。面板不会列出伪元素的规则和来自其他源的样式表的规则；`@container` 规则无论条件是否满足都会列出。
 
 ## 呈现环境（Rendering） {#rendering}
 
@@ -135,4 +161,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: 21132cd359e9 -->
+<!-- translated from: a7c7be250352 -->

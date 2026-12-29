@@ -1,7 +1,7 @@
 # DevTools
 
 The devtools addon brings a few things from the browser's DevTools into the catalog: styles of the
-element under the pointer, media features such as dark mode and reduced motion, larger text, browser
+element under the pointer, HTML and CSS to try changes in, media features such as dark mode and reduced motion, larger text, browser
 zoom, slower animations, and the console. They work for people who never open DevTools, and a link carries the settings along.
 
 ```ts file=soroe.config.ts
@@ -14,7 +14,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## Inspect
 
-![Inspect on a project card: the element under the pointer is marked, and a box lists its size, font, colors and CSS variables](../../images/inspect.webp)
+![Inspect on a project card: the element under the pointer is marked, and a box lists its size, font, colors and CSS variables. The panel on the right has the HTML and the CSS rules](../../images/inspect.webp)
 
 Press the **Inspect** button (shortcut `I`) and hover an element. Next to its size and its margin,
 border and padding, you see:
@@ -25,8 +25,42 @@ border and padding, you see:
 - the CSS variables named by the rules that match the element, with their values. A rule that another
   one overrides is included.
 
+The **Elements** panel opens on the right at the same time, with the HTML of the story and the CSS rules of the
+element. Turning Inspect off puts the panel back where it was. In a narrow window it is below the story.
+
+- Click an element to keep it in the panel. Until then the panel follows the pointer. **Point at another element**
+  goes back to that. While you are choosing, clicks do not reach the story
+- A line of the HTML chooses its element too, without the pointer on the story
+- With the keyboard, move to an element with <kbd>Tab</kbd> and press <kbd>Enter</kbd>
+- The strongest rule comes first. A declaration that another one overrides is struck through. **Inherited styles**
+  shows what comes from the elements around it
+
 It is the `inspect` global. Inspect and [Measure](../../essentials/measure-and-outline.md) take turns: turning
 one on turns the other off.
+
+### Change styles and HTML
+
+![The Elements panel with two changes: the rules of a card, a changed value, and the sign that something is being edited](../../images/elements.webp)
+
+Added after 0.1.0-beta.1.
+
+Click a value in the Elements panel and type another. The story shows it at once.
+
+- <kbd>↑</kbd> and <kbd>↓</kbd> change the number at the cursor by 1, with <kbd>Shift</kbd> by 10 and with <kbd>Alt</kbd> by 0.1
+- **+** at the end of a rule adds a property. You get suggestions for its name, its values and the CSS variables of your
+  project. <kbd>Enter</kbd> goes on to the next one. Several lines of CSS can be pasted at once
+- The pencil, or a double click on a line of the HTML, opens the HTML of the element. <kbd>Ctrl</kbd> or
+  <kbd>⌘</kbd> with <kbd>Enter</kbd> puts it on the page
+
+While something is changed, the toolbar says **Editing** with the number of changes. Click it to see what was there before and
+what is there now, to undo a single change, or to copy them all as text. **Clear** takes everything back.
+
+A changed rule applies to every element it matches, in the other stories too. A change to `element.style` or to the HTML
+belongs to its story, and is there again when you come back to it. **Nothing is written to your files**, and loading the page anew
+forgets the changes.
+
+When a component draws something else in the place of HTML that you changed, that change is left out. Rules of pseudo-elements and
+of style sheets from another origin are not listed, and `@container` rules are listed whether or not they apply.
 
 ## Rendering
 

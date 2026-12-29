@@ -56,6 +56,9 @@ Added:
 
 - [Docs pages in the comparison](./sharing/compare.md#the-stories-that-changed): `soroe build --review` also lists the MDX and Markdown
   pages that changed. The compare mode shows their lines as a pull request does, with **+** and **−**
+- [Inspect](./addons/bundled/devtools.md#change-styles-and-html) of the devtools addon opens a panel on the right with the HTML
+  of the story and the CSS of the element. Both can be changed there, properties can be added, and the story shows it at once.
+  A sign in the toolbar leads to the differences, and **Clear** takes them back. Your files stay as they are
 
 Removed:
 

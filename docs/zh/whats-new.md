@@ -45,6 +45,8 @@ npm view @soroe/soroe dist-tags
 
 - [文档页面的比较](./sharing/compare.md#the-stories-that-changed)：`soroe build --review` 的列表也会列出更改过的 MDX 和 Markdown 页面。
   在比较模式下，会像 pull request 那样用 **+** 和 **−** 显示更改的行
+- devtools 插件的[检查](./addons/bundled/devtools.md#change-styles-and-html)会在右侧打开面板，显示故事的 HTML 和元素的 CSS。两者都可以当场修改，也可以添加
+  CSS 属性，故事会立即随之变化。通过工具栏中的**编辑中**可以查看更改前后的内容，**清除**会撤销所有更改。不会改动你的文件
 
 移除：
 
@@ -453,4 +455,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1790d7ea047f -->
+<!-- translated from: f63c4b01707d -->

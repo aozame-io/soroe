@@ -59,6 +59,9 @@ npm view @soroe/soroe dist-tags
 
 - [ドキュメントページの比較](./sharing/compare.md#the-stories-that-changed)。`soroe build --review` の一覧に、変わった MDX と Markdown の
   ページも並びます。比較モードで開くと、変わった行をプルリクエストの画面のように **+** と **−** で表示します
+- devtools アドオンの[検査](./addons/bundled/devtools.md#change-styles-and-html)で右側にパネルが開き、ストーリーの HTML と要素の CSS を
+  表示します。どちらもその場で書き換えられ、CSS のプロパティも追加できます。変更はすぐにストーリーに反映されます。ツールバーの
+  **編集中**から変更の前後を見比べられ、**クリア**で元に戻せます。ファイルは書き換えません
 
 次の機能を外しました。
 
@@ -572,4 +575,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1790d7ea047f -->
+<!-- translated from: f63c4b01707d -->

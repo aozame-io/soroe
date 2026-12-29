@@ -19,6 +19,7 @@ export const ADDONS: Feature[] = [
   },
   {
     name: 'inspect',
+    viewport: WIDE,
     query: story('components-projectcard--default'),
     region: 'main',
     async act({ page, preview, tool, pointIn }) {
@@ -26,6 +27,24 @@ export const ADDONS: Feature[] = [
       await page.waitForTimeout(TOOL_STARTS);
       const { x, y } = await pointIn(preview.locator('.card__notes').first());
       await page.mouse.move(x, y);
+    },
+  },
+  {
+    name: 'elements',
+    viewport: WIDE,
+    query: story('components-projectcard--default'),
+    region: 'main',
+    async act({ page, preview, tool }) {
+      await tool('Inspect on hover').click();
+      await page.waitForTimeout(TOOL_STARTS);
+      // 端を押す（真ん中には中の要素がある）
+      await preview
+        .locator('.card')
+        .first()
+        .click({ position: { x: 30, y: 5 } });
+      const panel = page.getByRole('tabpanel');
+      await panel.locator('input[aria-label="border-radius"]').first().fill('28px');
+      await panel.locator('input[aria-label="padding"]').first().fill('32px');
     },
   },
   {
