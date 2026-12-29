@@ -23,7 +23,15 @@
   margin-inline-end: auto;
 }
 
-/* 左に寄せる。題名は横のメニューの頭にあるので、バーの中の空きは要らない */
+/*
+ * バーの並び。左から、名前と版、横のメニューのボタン、主なページ。右の端に、目次のボタン。
+ * どちらのボタンも、開け閉めする欄の側に置く
+ */
+.g-head .g-home,
+#guide [data-sidebar] div:has(> .g-home) {
+  flex: none;
+}
+
 @media (width > 1000px) {
   #guide header > div:has(.g-head) {
     flex: none;
@@ -31,6 +39,24 @@
 
   #guide header > span:has(> [aria-controls$="-pages"]) {
     margin-inline-end: 0;
+  }
+}
+
+@media (width > 760px) {
+  #guide header > span:has(> [aria-controls$="-aside"], > [commandfor$="-aside-drawer"]) {
+    order: 2;
+  }
+
+  #guide header:has([aria-controls$="-pages"][aria-expanded="false"]) {
+    /* メニューを閉じているあいだは、メニューの幅を空けておかずに詰める */
+    & > div:has(.g-head) {
+      width: auto;
+      margin-inline-end: 0;
+    }
+
+    & > span:has(> [aria-controls$="-pages"]) {
+      margin-inline-end: 0;
+    }
   }
 }
 
