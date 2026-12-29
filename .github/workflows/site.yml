@@ -173,11 +173,13 @@ jobs:
         with:
           name: dev-report
           path: site/.vitepress/channels/dev-report
+      # ストーリーの試験のページは名前に : が入り、そのままでは artifact に上げられないので、tar にまとめる
+      - run: tar -cf "$RUNNER_TEMP/site-channels.tar" -C site/.vitepress/channels .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           # 名前は scripts/previews.ts の CHANNELS と同じ。PR のプレビューだけを入れ替えるとき（publish-preview.yml）にも使う
           name: site-channels
-          path: site/.vitepress/channels
+          path: ${{ runner.temp }}/site-channels.tar
           if-no-files-found: error
           retention-days: 14
 
