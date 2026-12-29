@@ -60,12 +60,29 @@ kbd {
   position: fixed;
   top: 0;
   left: 0;
+  z-index: var(--soroe-layer-raised);
   width: 40%;
   height: 3px;
   content: "";
   background: var(--soroe-accent-mark);
   opacity: 0;
   animation: soroe-start var(--soroe-motion-loop) ease-in-out var(--soroe-motion-slow) infinite;
+}
+
+/* The canvas where it was on the last visit, in the color of what it will show (canvas/firstCanvas.ts). On a
+   first visit it is where shell.module.css has it until the config is read */
+#app:empty::after {
+  position: fixed;
+  inset: var(--first-inset, 40px 0 280px 300px);
+  content: "";
+  background: var(--first-ground, var(--soroe-story-bg));
+}
+
+/* The same window as `SLIM` in narrow.ts */
+@media (width <= 760px) {
+  #app:empty::after {
+    inset: var(--first-inset, 40px 0 0);
+  }
 }
 
 @keyframes soroe-start {

@@ -21,6 +21,7 @@ import type { VisualSettings } from '../visual/visualSettings';
 import { withVite } from '../vite';
 import { buildManager, bundlePreview, writePreviewHtml } from './builder';
 import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './edge';
+import { firstEntries } from './firstEntries';
 import { managerHtml } from './managerHtml';
 import { assertRemovable } from './removable';
 import { VERSION } from './version';
@@ -177,6 +178,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
           [
             'index.html',
             managerHtml(config, false, manager, {
+              entries: await firstEntries(config, index),
               review: reviewed !== undefined,
               reviews: Object.fromEntries(
                 points.flatMap((p) => (p.id === undefined ? [] : [[p.id, p.file]])),

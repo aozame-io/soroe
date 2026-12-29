@@ -1,5 +1,5 @@
 /** Light or dark before the script of the UI has run (src/build/managerHtml.ts). */
-import { afterEach, expect, spyOn, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { FIRST_PAINT } from '../../src/build/managerHtml';
 import { setupDom } from '../dom';
@@ -21,6 +21,9 @@ function painted(osIsDark: boolean): string | undefined {
 afterEach(() => {
   localStorage.removeItem(KEY);
   localStorage.removeItem('soroe:lightShade');
+  localStorage.removeItem('soroe:firstCanvas');
+  document.documentElement.removeAttribute('style');
+  history.replaceState(null, '', '/');
   delete document.documentElement.dataset['soroeTheme'];
   delete document.documentElement.dataset['soroeLight'];
 });
@@ -41,6 +44,70 @@ test('white where the user chose it, off-white otherwise', () => {
   expect(dataset['soroeLight']).toBe('white');
 });
 
+describe('the canvas as it was the last time', () => {
+  const seen = (look: string): void => {
+    localStorage.setItem(
+      'soroe:firstCanvas',
+      JSON.stringify({
+        look,
+        inset: { top: 40, right: 0, bottom: 270.5, left: 300 },
+        colors: { '/story/a--b': 'rgb(255, 255, 255)' },
+      }),
+    );
+  };
+  const start = (address: string): { inset: string; ground: string } => {
+    history.replaceState(null, '', address);
+    document.documentElement.removeAttribute('style');
+    painted(false);
+    const { style } = document.documentElement;
+    return {
+      inset: style.getPropertyValue('--first-inset'),
+      ground: style.getPropertyValue('--first-ground'),
+    };
+  };
+  const inset = '40px 0px 270.5px 300px';
+
+  test('its place, and the color of the entry in the address', () => {
+    seen('light off-white');
+    expect(start('/?path=/story/a--b')).toEqual({ inset, ground: 'rgb(255, 255, 255)' });
+    expect(start('/?path=/story/c--d')).toEqual({ inset, ground: '' });
+  });
+
+  test('no color of another look, and nothing for a page without a canvas', () => {
+    seen('dark off-white');
+    expect(start('/?path=/story/a--b')).toEqual({ inset, ground: '' });
+    expect(start('/?path=/settings/theme')).toEqual({ inset: '100% 0 0', ground: '' });
+  });
+
+  test('on a first visit, white for a story that fills the canvas, also at the bare address', () => {
+    const { dataset } = document.documentElement;
+    dataset['soroeFirst'] = '/story/page--default';
+    dataset['soroeFull'] = 'other--one page--default';
+    const white = { inset: '', ground: 'var(--soroe-surface)' };
+    expect(start('/')).toEqual(white);
+    expect(start('/?path=/story/other--one')).toEqual(white);
+    expect(start('/?path=/story/page--other').ground).toBe('');
+    dataset['soroeFirst'] = '/docs/intro--docs';
+    expect(start('/').ground).toBe('var(--soroe-bg)');
+    delete dataset['soroeFirst'];
+    delete dataset['soroeFull'];
+  });
+
+  test('on a first visit, or with what someone else wrote, only the gray of a docs page is known', () => {
+    const check = (): void => {
+      expect(start('/?path=/story/a--b')).toEqual({ inset: '', ground: '' });
+      const docs = { inset: '40px 0 0 300px', ground: 'var(--soroe-bg)' };
+      expect(start('/?path=/docs/a--docs')).toEqual(docs);
+    };
+    check();
+    localStorage.setItem('soroe:firstCanvas', '{"look":1}');
+    check();
+    localStorage.setItem('soroe:lightShade', JSON.stringify('white'));
+    expect(start('/?path=/docs/a--docs').ground).toBe('');
+  });
+});
+
+// Last: happy-dom's storage does not work again after the stand-in
 test('on a first visit, and without a storage, that of the OS', () => {
   expect(painted(true)).toBe('dark');
   expect(painted(false)).toBe('light');

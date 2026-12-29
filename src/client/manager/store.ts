@@ -4,6 +4,7 @@ import {
   boolean,
   minLength,
   nullable,
+  object,
   picklist,
   pipe,
   regex,
@@ -20,6 +21,8 @@ import { readStored, writeStored } from '../stored';
 /** `260px`, as the styles take it. */
 const CssPixels = pipe(text('CssPixels', { min: 3, max: 30 }), regex(/^\d+(?:\.\d+)?px$/u));
 
+const Inset = amount('CanvasInset', { min: 0, max: 100_000, whole: false });
+
 const PREFERENCES = {
   autoplay: boolean(),
   colorMode: nullable(picklist(['light', 'dark'])),
@@ -27,6 +30,18 @@ const PREFERENCES = {
   /** Globals by name. Their values are the project's own: each is compared with its options. */
   componentGlobals: Table,
   deviceFrame: boolean(),
+  /**
+   * Read by the page itself before any script (src/build/managerHtml.ts): where the canvas was, from
+   * the edges of the window, and the background of each entry (by its `path`) in this look. canvas/firstCanvas.ts writes it.
+   */
+  firstCanvas: object({
+    look: picklist(['light off-white', 'light white', 'dark off-white', 'dark white']),
+    inset: object({ top: Inset, right: Inset, bottom: Inset, left: Inset }),
+    colors: tableOf(
+      text('CanvasPath', { min: 1, max: 1000 }),
+      pipe(text('CanvasColor', { min: 10, max: 18 }), regex(/^rgb\(\d+, \d+, \d+\)$/u)),
+    ),
+  }),
   /** The open folders of the sidebar. */
   expanded: listOf(text('TreeKey', { min: 1, max: 1000 })),
   /** The closed sections of the grid page. `''`: the components without a group. */

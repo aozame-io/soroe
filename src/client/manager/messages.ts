@@ -12,6 +12,7 @@ import { currentLocale } from '../i18n';
 import type { App } from './app';
 import { canvasArrived, previewFailed, previewStarted } from './canvas/canvasLoading';
 import { drawDevice } from './canvas/canvasSize';
+import { keepFirstCanvas } from './canvas/firstCanvas';
 import { partsKnown } from './canvas/steadyParts';
 import { startingGlobals } from './componentSettings';
 import { applyLayout, applyViewport, syncA11y } from './layout';
@@ -163,6 +164,7 @@ export function handlePreviewMessage(
     }
     case 'storyRendered': {
       canvasArrived();
+      keepFirstCanvas(msg.id);
       state.renderMs = msg.ms;
       state.error = undefined;
       drawDevice();
@@ -215,6 +217,7 @@ export function handlePreviewMessage(
     }
     case 'docsRendered': {
       canvasArrived();
+      keepFirstCanvas(msg.id);
       // A page that finishes after another entry was opened says nothing about that one
       if (msg.id === state.selectedId && state.viewMode === 'docs') {
         state.renderMs = msg.ms;
