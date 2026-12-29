@@ -23,6 +23,9 @@ npm view @soroe/soroe dist-tags
 
 变更：
 
+- [比较更改前后](./sharing/compare.md)现在是一个单独的模式。用侧边栏顶部的**比较模式**进入，再次点击回到平常的显示。更改的故事列表及其筛选只在该模式下出现
+- 搜索框下方改用**全部**和**仅更改的**来切换。以前的按钮点击后名称会从“显示”变为“正在显示”，不容易看出当前的状态
+- 比较中的**更改前**和**更改后**与各个视图排在同一行，当前的视图始终会被标出
 - `soroe dev` 和 `soroe build` 会对[配置中无法使用的值](./api/main-config.md)发出警告，并说明文件、选项和原因。以前这些值会被直接忽略，
   没有任何提示。超过 500 个字符的标题会被截断
 - 故事和文档页面的标题与名称最多 500 个字符，描述最多 20,000 个字符。超出的部分会被截断，`soroe dev` 和 `soroe build` 会指出所在的文件和导出。
@@ -436,4 +439,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b979816999b3 -->
+<!-- translated from: 1998efc65de3 -->

@@ -27,9 +27,9 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 - **Tests** written with `.test()` appear under their story (see
   [CSF Factories](../writing-stories/csf-factories.md#tests-attached-to-a-story)).
 - **Changed stories** (dev server in a git repository): stories of files you changed since the last
-  commit get a mark. A **+** marks a new story (a new story file, or a story that was not in the catalog when the dev server started or at the last commit), and a **Show new and modified stories** button under
+  commit get a mark. A **+** marks a new story (a new story file, or a story that was not in the catalog when the dev server started or at the last commit), and **Changed only** under
   the search shows only the new stories and those of the files you edited (marked with a dot while
-  it is on). Stories that only import a changed file count as related: the status filter lists
+  it is chosen). Stories that only import a changed file count as related: the status filter lists
   them, without a mark in the tree. The marks follow your edits and commits as you work.
 - **Tests** run from the [testing widget](../writing-tests/index.md#the-testing-widget) at the bottom
   (dev server only).

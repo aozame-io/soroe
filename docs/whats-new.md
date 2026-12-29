@@ -26,6 +26,10 @@ In the source, but not on npm yet.
 
 Changed:
 
+- [Comparing](./sharing/compare.md) is now a mode of its own. **Compare mode** at the top of the sidebar leads into it and back to the
+  catalog as usual. The list of changed stories and its filter are only there in that mode
+- Under the search box, **All** and **Changed only** replace the button whose name changed from "Show" to "Showing"
+- **Before** and **After** stand in one row with the views of the comparison, so one of them is always marked
 - `soroe dev` and `soroe build` [warn about config values they cannot use](./api/main-config.md), with the file, the option and the
   reason. They were left out without a word before. A title of more than 500 characters is cut
 - Titles and names of stories and docs pages can have 500 characters, and descriptions 20,000. Longer ones are cut, and `soroe dev` and

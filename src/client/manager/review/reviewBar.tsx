@@ -15,6 +15,8 @@ type ReviewBarProps = {
   /** The place of the story in the review, and how many there are. */
   index: number;
   count: number;
+  /** The review is the list of what changed, and the story is compared with its version from before. */
+  comparing?: boolean;
   onOpen: (index: number) => void;
   onBack: () => void;
   onExit: () => void;
@@ -23,11 +25,12 @@ type ReviewBarProps = {
 /** Over a story opened from the review: back to it, the story's place, the ones next to it. */
 export function ReviewBar(props: ReviewBarProps) {
   const { storyId, entry, index, count, onOpen, onBack, onExit } = props;
+  const comparing = props.comparing === true;
   return (
     <>
       <Button quiet className={s['review-back']} onClick={onBack}>
         <Icon name={ChevronLeftIcon} size="l" />
-        {t('Back to review')}
+        {t(comparing ? 'Back to the list' : 'Back to review')}
       </Button>
       <span class={s['review-bar-title']}>
         {entry === undefined ? storyId : `${entry.title.split('/').at(-1) ?? ''} / ${entry.name}`}
@@ -53,7 +56,7 @@ export function ReviewBar(props: ReviewBarProps) {
         disabled={index + 1 === count}
         onClick={() => onOpen(index + 1)}
       />
-      <Button onClick={onExit}>{t('Exit review')}</Button>
+      <Button onClick={onExit}>{t(comparing ? 'Stop comparing' : 'Exit review')}</Button>
     </>
   );
 }

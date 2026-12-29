@@ -83,29 +83,23 @@ test('a review of one story, which the index no longer has, and of an unknown ti
   expect(calls).toEqual([0]);
 });
 
-test('the changes button says what it shows, in every combination', async () => {
-  const { ChangesButton } = await import('../../src/client/manager/review/changesButton');
-  const label = (active: boolean, added: boolean, modified: boolean): string => {
-    draw(ChangesButton, {
-      active,
-      added,
-      modified,
-      onShow: () => calls.push('show'),
-      onClear: () => calls.push('clear'),
-    });
-    const [toggle, stop] = all('button');
-    toggle?.click();
-    expect(calls.pop()).toBe(active ? 'clear' : 'show');
-    expect(toggle?.getAttribute('aria-pressed')).toBe(String(active));
-    expect(stop === undefined).toBe(!active);
-    return toggle?.textContent ?? '';
-  };
-  expect(label(false, true, true)).toBe('Show new and modified stories');
-  expect(label(true, true, true)).toBe('Showing new and modified stories');
-  expect(label(false, true, false)).toBe('Show new stories');
-  expect(label(true, true, false)).toBe('Showing new stories');
-  expect(label(false, false, true)).toBe('Show modified stories');
-  expect(label(true, false, true)).toBe('Showing modified stories');
+test('the bar over a compared story leads back to the list, and out of the comparison', async () => {
+  const { ReviewBar } = await import('../../src/client/manager/review/reviewBar');
+  draw(ReviewBar, {
+    storyId: 'a--one',
+    entry: entry('Forms/A', 'One'),
+    index: 0,
+    count: 1,
+    comparing: true,
+    onOpen: (i: number) => calls.push(i),
+    onBack: () => calls.push('back'),
+    onExit: () => calls.push('exit'),
+  });
+  const [back, stop] = [all('button')[0], all('button').at(-1)];
+  expect([back?.textContent, stop?.textContent]).toEqual(['Back to the list', 'Stop comparing']);
+  back?.click();
+  stop?.click();
+  expect(calls).toEqual(['back', 'exit']);
 });
 
 describe('the Interactions panel', () => {

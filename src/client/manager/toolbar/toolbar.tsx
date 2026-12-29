@@ -30,7 +30,7 @@ import { hasBottomBar } from '../narrow';
 import { openSelectedInEditor, selectedFile } from '../openInEditor';
 import { onRight } from '../panels/panelSize';
 import { getConfig, visibleTools, type ToolSpec } from '../registry';
-import { toggleCompare } from '../review/compare';
+import { toggleCompare } from '../review/compareMode';
 import { canCompare, sources } from '../review/compareSource';
 import { shortcutLabel } from '../settings/shortcuts';
 import { linkToCopy, markdownToCopy } from '../shareLink';
