@@ -34,6 +34,33 @@ test.describe('sidebar width', () => {
     expect(await sidebarWidth(page)).toBe(240);
   });
 
+  test('should keep the size of the mark, and only the mark when narrow', async ({ catalog }) => {
+    const { page } = catalog;
+    const home = page.locator(part('logo'));
+    const mark = home.locator(part('logo-mark'));
+    const title = home.locator(part('logo-title'));
+    await expect(home).toHaveAttribute('title', (await title.textContent()) ?? '');
+    // A name that does not fit on one line once made the mark thinner
+    await title.evaluate((el) => {
+      el.textContent = 'A design system with a long name';
+    });
+    const titleWidth = async (): Promise<number | undefined> => {
+      const box = await title.boundingBox();
+      return box?.width;
+    };
+    const sizeAt = async (width: number): Promise<(number | undefined)[]> => {
+      await drag(page, await sidebarWidth(page), width);
+      const box = await mark.boundingBox();
+      return [box?.width, box?.height];
+    };
+    expect(await sizeAt(420)).toEqual([24, 24]);
+    expect(await sizeAt(300)).toEqual([24, 24]);
+    expect(await titleWidth()).toBeGreaterThan(100);
+    expect(await sizeAt(240)).toEqual([24, 24]);
+    expect(await titleWidth()).toBe(1);
+    await expect(home).toHaveAccessibleName('A design system with a long name');
+  });
+
   test('should hide at the window edge and come back', async ({ catalog }) => {
     const { page } = catalog;
     await drag(page, await sidebarWidth(page), 5);

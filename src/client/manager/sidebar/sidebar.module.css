@@ -1,5 +1,6 @@
 .brand {
   padding: var(--soroe-space-l) var(--soroe-space-l) var(--soroe-space-m);
+  container-type: inline-size;
 }
 
 .logo {
@@ -19,12 +20,26 @@
 
 .logo-mark {
   display: grid;
+  flex: none;
   place-items: center;
   width: 24px;
   height: 24px;
   color: var(--soroe-on-accent);
   background: var(--soroe-accent);
   border-radius: var(--soroe-radius-m);
+}
+
+/* Next to the buttons of a narrow sidebar only the mark stays. The title is still the link's name.
+   At the default width of the sidebar, three buttons leave 159px, and the title shows */
+@container (width < 158px) {
+  .logo-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
 }
 
 .search-wrap {

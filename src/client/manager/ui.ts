@@ -22,7 +22,10 @@ function logoMark(): HTMLElement {
   return mark;
 }
 
-/** Brand in the sidebar header: `brandImage` replaces the mark and title, `brandUrl` the link. */
+/**
+ * Brand in the sidebar header: `brandImage` replaces the mark and title, `brandUrl` the link.
+ * The title also shows on hover, as a narrow sidebar has only the mark.
+ */
 export function renderBrand(o: {
   title: string;
   url?: string | undefined;
@@ -31,10 +34,14 @@ export function renderBrand(o: {
 }): void {
   const content =
     o.image === undefined
-      ? [logoMark(), h('span', null, o.title)]
+      ? [logoMark(), h('span', { class: side['logo-title'] }, o.title)]
       : [h('img', { class: side['logo-image'], src: o.image, alt: o.title })];
   brand.replaceChildren(
-    h('a', { href: o.url ?? './', class: side['logo'], target: o.target ?? null }, ...content),
+    h(
+      'a',
+      { href: o.url ?? './', class: side['logo'], target: o.target ?? null, title: o.title },
+      ...content,
+    ),
   );
 }
 export const search = h('input', {

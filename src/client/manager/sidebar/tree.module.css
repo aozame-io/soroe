@@ -9,7 +9,8 @@
   align-items: center;
   width: 100%;
   min-height: var(--row-h);
-  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  padding: var(--soroe-space-xs) calc(var(--soroe-space-m) + var(--toggle-room, 0px))
+    var(--soroe-space-xs) var(--soroe-space-m);
   overflow: hidden;
   color: var(--soroe-text);
   text-align: left;
@@ -121,6 +122,10 @@
   rotate: 90deg;
 }
 
+.node.is-selected ~ .test-toggle:not(:hover) {
+  color: var(--soroe-on-accent);
+}
+
 .chevron {
   display: inline-flex;
   color: var(--soroe-text-muted);
@@ -139,14 +144,21 @@
 }
 
 .row {
+  /* What the toggle of a story's tests takes at the end of the row. The icons and the ⋯ button stay left of it */
+  --toggle-room: 0px;
+
   position: relative;
+}
+
+.row:has(> .test-toggle) {
+  --toggle-room: 24px;
 }
 
 /* The ⋯ menu of sidebar rows (./rowMenu.ts): the button shows on hover and focus */
 .row-menu-button {
   position: absolute;
   top: 50%;
-  right: 4px;
+  right: calc(4px + var(--toggle-room));
   width: 24px;
   min-width: 24px;
   height: 24px;
@@ -166,17 +178,13 @@
   opacity: 1;
 }
 
-/* room for the button left of the status icons and the toggle of a story's tests */
+/* room for the button left of the status icons */
 .node:has(> .status, > .statuses) + .row-menu-button {
-  right: 26px;
+  right: calc(26px + var(--toggle-room));
 }
 
 .node:has(> .statuses) + .row-menu-button {
-  right: 42px;
-}
-
-.row:has(> .test-toggle) > .row-menu-button {
-  right: 28px;
+  right: calc(42px + var(--toggle-room));
 }
 
 [role="treeitem"]:focus-visible > .row > .row-menu-button {
@@ -199,8 +207,8 @@
     padding: var(--soroe-space-m);
   }
 
-  .row:has(> .test-toggle) > .row-menu-button {
-    right: 34px;
+  .row:has(> .test-toggle) {
+    --toggle-room: 30px;
   }
 }
 
@@ -210,7 +218,12 @@
     opacity: 1;
   }
 
+  /* The button always shows here, so a long name ends before it */
+  .node:has(+ .row-menu-button) > .node-label {
+    margin-right: var(--soroe-space-3xl);
+  }
+
   .node.is-selected + .row-menu-button {
-    color: inherit;
+    color: var(--soroe-on-accent);
   }
 }
