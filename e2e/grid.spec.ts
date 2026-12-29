@@ -108,7 +108,9 @@ test.describe('grid of components', () => {
     catalog,
   }) => {
     const { page } = catalog;
-    await page.goto(`${catalog.url('react')}/?${GRID}`);
+    // MSW を使わないカタログで見る。react では、読み直した直後に MSW の Service Worker が
+    // 答えないことがあり、一覧とは関わりのない理由でストーリーが描かれない
+    await page.goto(`${catalog.url('vanilla')}/?${GRID}`);
     const links = page.locator(part('grid-name'));
     const count = await links.count();
     await expect(previews(page)).toHaveCount(count);
@@ -119,8 +121,8 @@ test.describe('grid of components', () => {
     await page.reload();
     await expect(page.locator(part('grid-row'))).toHaveCount(count);
     await expect(page.locator(part('grid-frame'))).toHaveCount(0);
-    await page.getByRole('searchbox', { name: 'Filter by name' }).fill('button');
-    await expect(links.first()).toHaveText('Button');
+    await page.getByRole('searchbox', { name: 'Filter by name' }).fill('counter');
+    await expect(links.first()).toHaveText('CounterButton');
     // The whole line is the link, also over the group at its end
     const line = page.locator(part('grid-row')).first();
     const box = await line.boundingBox();

@@ -2,11 +2,14 @@
 import { expect, test } from 'bun:test';
 import { join, resolve } from 'node:path';
 
+import { docsTexts } from '../../examples/showcase/.soroe/docsTexts';
 import { translations } from '../../examples/showcase/addons/try-this/translations';
 import { team } from '../../examples/showcase/src/lib/tasks';
 import { PAGE_TITLES } from '../../examples/showcase/src/pages/links';
 import { loadConfig } from '../../src/config/config';
+import { csfMeta, unwrapFactory } from '../../src/csf/factoryTags';
 import { resolveStoryId } from '../../src/csf/storyLinks';
+import { componentDocs } from '../../src/docgen/react';
 import { isRecord } from '../../src/guards';
 import { buildIndex } from '../../src/indexer/indexer';
 
@@ -37,6 +40,46 @@ test('「試してみよう」の文には日本語と中国語があり、使�
   ]);
   Object.values(translations).forEach((texts) => {
     expect(Object.keys(texts).toSorted()).toEqual([...used].toSorted());
+  });
+});
+
+/** ドキュメントのページで訳す文。説明は id、引数の説明と選択肢の名前は英語の文 */
+async function docsKeys(): Promise<string[]> {
+  const { index } = await buildIndex(await loadConfig(root));
+  const entries = Object.values(index.entries);
+  const sources = await Array.fromAsync(new Bun.Glob('src/**/*.tsx').scan(root));
+  const docs = await Promise.all(
+    sources.map(async (file) => componentDocs(await Bun.file(join(root, file)).text(), file)),
+  );
+  const described = entries.filter((e) => e.type === 'story' && e.description !== undefined);
+  const pages = entries.filter((e) => e.type === 'docs' && !e.title.startsWith('Guide/'));
+  const ofPages = await Promise.all(
+    pages.map(async ({ id, title }) => {
+      const story = entries.find((e) => e.type === 'story' && e.title === title);
+      const mod: unknown = await import(join(root, story?.importPath ?? ''));
+      const meta = unwrapFactory(isRecord(mod) ? csfMeta(mod) : undefined);
+      const { component, argTypes } = isRecord(meta) ? meta : {};
+      const name = typeof component === 'function' ? component.name : undefined;
+      const doc = docs.flat().find((d) => d.info.displayName === name);
+      const types = isRecord(argTypes) ? Object.values(argTypes) : [];
+      const props = Object.values(doc?.info.props ?? {}).map((prop) => prop.description);
+      const labels = types.flatMap((type) => {
+        const control = isRecord(type) ? type['control'] : undefined;
+        const named = isRecord(control) ? control['labels'] : undefined;
+        return isRecord(named) ? Object.values(named).map(String) : [];
+      });
+      return [[id.replace(/--.*$/u, '')], props, labels].flat();
+    }),
+  );
+  const keys = ['On this page', ...described.map((e) => e.id), ...ofPages.flat()];
+  return [...new Set(keys)].filter((key) => key !== '');
+}
+
+test('ドキュメントのページの説明には日本語と中国語があり、使わなくなった訳も残っていない', async () => {
+  const keys = await docsKeys();
+  expect(keys.length).toBeGreaterThan(40);
+  Object.values(docsTexts).forEach((texts) => {
+    expect(Object.keys(texts).toSorted()).toEqual(keys.toSorted());
   });
 });
 

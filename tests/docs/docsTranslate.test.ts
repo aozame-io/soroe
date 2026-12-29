@@ -18,7 +18,14 @@ import { cleanups, index, mdx, page, vanilla } from '../docsPage';
 const meta = {
   title: 'Comp/Button',
   component: 'my-button',
-  argTypes: { label: { description: 'Label text' }, size: { description: 'How large' } },
+  argTypes: {
+    label: { description: 'Label text' },
+    size: {
+      description: 'How large',
+      options: ['s', 'm'],
+      control: { type: 'select', labels: { s: 'Small', m: 'Medium' } },
+    },
+  },
   parameters: { docs: { subtitle: 'For actions', description: { component: 'Runs *something*' } } },
 };
 const mod: CsfModule = { default: meta, Primary: {}, Small: {} };
@@ -32,10 +39,13 @@ const WORDS: Record<string, string> = {
     '何かを動かします。\n\n- `opens` を使う\n- **1 つ**だけ',
   'story comp-button--primary <p>First</p>': 'いちばん大事なもの',
   'arg comp-button--label Label text': 'ラベルの文字',
+  'option comp-button--size--s Small': '小',
+  'toc comp-button--docs On this page': 'このページの内容',
+  'toc page--docs On this page': 'このページの内容',
 };
 const translate = ({ kind, id, text }: DocsText, context: { globals: Globals }) =>
   context.globals['locale'] === 'ja' ? WORDS[`${kind} ${id} ${text}`] : undefined;
-const preview = { parameters: { docs: { translate } } };
+const preview = { parameters: { docs: { translate, toc: { title: 'On this page' } } } };
 
 const entries = {
   ...index.entries,
@@ -80,6 +90,7 @@ describe('parameters.docs.translate', () => {
     expect(el.textContent).toContain('ラベルの文字');
     expect(el.textContent).toContain('How large');
     expect(el.textContent).not.toContain('Label text');
+    expect(texts(el, 'aside h2')).toEqual(['このページの内容']);
   });
 
   test('without a translation the page is as it was', async () => {
@@ -88,6 +99,7 @@ describe('parameters.docs.translate', () => {
     expect(texts(el, 'h3')).toEqual(['Primary', 'Small']);
     expect(el.querySelector('[data-part="description"]')?.textContent).toBe('Runs *something*');
     expect(el.innerHTML).toContain('<p>First</p>');
+    expect(texts(el, 'aside h2')).toEqual(['On this page']);
   });
 
   test('a page that fails to translate shows its own words', () => {
@@ -114,7 +126,12 @@ describe('parameters.docs.translate', () => {
     const message = await storyMessage({ entry, prepared, args: {} }, 'argsUpdated', vanilla, {
       locale: 'ja',
     });
-    expect(message).toMatchObject({ argTypes: { label: { description: 'ラベルの文字' } } });
+    expect(message).toMatchObject({
+      argTypes: {
+        label: { description: 'ラベルの文字' },
+        size: { control: { type: 'select', labels: { s: '小', m: 'Medium' } } },
+      },
+    });
     const { argTypes } = prepared;
     const plain = { ...prepared, parameters: {} };
     const own = await storyMessage(
@@ -138,6 +155,7 @@ describe('parameters.docs.translate', () => {
     const el = await mdx(content, { preview, mod, globals: { locale: 'ja' } });
     expect(el.querySelector('h1')?.textContent).toBe('ボタン');
     expect(el.textContent).toContain('操作のために');
+    expect(el.parentElement?.querySelector('aside h2')?.textContent).toBe('このページの内容');
     expect(el.querySelectorAll('li')).toHaveLength(2);
   });
 });

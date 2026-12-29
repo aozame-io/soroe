@@ -187,15 +187,17 @@ _0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）。Storybo
 import type { Preview } from '@soroe/soroe';
 
 const JAPANESE: Record<string, string> = {
-  'components-button': 'A button, in Japanese',
-  'components-button--disabled': 'Its disabled state, in Japanese',
+  'component components-button': 'A button, in Japanese',
+  'story components-button--disabled': 'Its disabled state, in Japanese',
 };
 
 export default {
   parameters: {
     docs: {
-      translate: ({ id }: { id: string }, { globals }: { globals: Record<string, unknown> }) =>
-        globals['locale'] === 'ja' ? JAPANESE[id] : undefined,
+      translate: (
+        { kind, id }: { kind: string; id: string },
+        { globals }: { globals: Record<string, unknown> },
+      ) => (globals['locale'] === 'ja' ? JAPANESE[`${kind} ${id}`] : undefined),
     },
   },
 } satisfies Preview;
@@ -203,16 +205,16 @@ export default {
 
 最初の引数は次の値を持ちます。
 
-| キー   | 値                                                                                                                       |
-| ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `kind` | `'title'`（題の一部分）、`'name'`（ストーリーの名前）、`'subtitle'`、`'component'`・`'story'`・`'arg'`（それぞれの説明） |
-| `id`   | コンポーネントの id、ストーリーの id。引数なら `components-button--size`                                                 |
-| `text` | 訳が無いときに表示する文字。コメントから取った説明は HTML なので、`id` で訳を探してください                              |
+| キー   | 値                                                                                                                                                                                     |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind` | `'title'`（題の一部分）、`'name'`（ストーリーの名前）、`'subtitle'`、`'component'`・`'story'`・`'arg'`（それぞれの説明）、`'option'`（`control.labels` のラベル）、`'toc'`（目次の題） |
+| `id`   | コンポーネントの id、ストーリーの id。引数なら `components-button--size`、選択肢なら `components-button--size--small`、`'toc'` ならドキュメントページの id                             |
+| `text` | 訳が無いときに表示する文字。コメントから取った説明は HTML なので、`id` で訳を探してください                                                                                            |
 
 説明は Markdown で返します。`**太字**`、`` `コード` ``、リンク、箇条書きが使えます。引数の表では箇条書きは使えません。
-コントロールパネルにも、訳した引数の説明が出ます。
+コントロールパネルにも、訳した引数の説明とラベルが出ます。
 
 サイドバーは[独自のラベル](../configure/sidebar-and-urls.md#custom-labels)、MDX のページは
 [複数の言語のページ](./mdx.md#pages-in-more-than-one-language)を見てください。
 
-<!-- translated from: 05a7dbf8875c -->
+<!-- translated from: a79bd9cf2377 -->

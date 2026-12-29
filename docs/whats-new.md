@@ -26,8 +26,28 @@ In the source, but not on npm yet.
 
 Added:
 
+- The code in the [Code tab](./writing-docs/code-panel.md#editing-the-code) can be edited, and the story follows. **Undo all edits** brings
+  the story's own code back. Nothing is saved, and links do not carry the code
 - [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
   panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
+- [Inspect](./addons/bundled/devtools.md#change-styles-and-html) of the devtools addon opens a panel on the right with the HTML of the
+  story and the CSS of the element. Both can be changed there, properties can be added, and the story shows it at once. A sign in the
+  toolbar leads to the differences, and **Clear** takes them back. Your files stay as they are
+- A list for the [page with all components](./get-started/browse-stories.md#see-components-side-by-side): one line for each, with its
+  name and group. It draws no component, which keeps it light in a large catalog
+
+Changed:
+
+- [Search](./get-started/browse-stories.md#search-in-docs-and-descriptions) opens in a window of its own, with `⌘ K` / `Ctrl K` or the
+  button at the top of the sidebar. All results are in one list without **Show more**, next to a preview of the chosen one. The field
+  in the sidebar now filters the components only
+- The changed stories of [`soroe build --review`](./sharing/compare.md#the-stories-that-changed) have no page of their own any more. The
+  [page with all components](./get-started/browse-stories.md#see-components-side-by-side) shows them instead: **Changed only** narrows
+  it, and each component is marked as new, modified or related. Links to `?path=/review/` open it that way
+- **Compare mode** opens the first story that changed, if the one on screen did not. It opened the list before
+- A [viewport larger than the canvas](./essentials/viewport.md#fit-into-the-canvas) is shown smaller, so all of it is seen without
+  scrolling, also without the device frame. The zoom buttons go on from that scale
+- The toolbar shows the zoom as a percentage. The zoom in button is colored above 100%, and the zoom out button below it
 
 Fixed:
 
@@ -46,6 +66,10 @@ Fixed:
   that Storybook shows, such as one with `RouterModule.forRoot()` in its module metadata
 - Angular: `play` starts after the router has shown its first page
 - Angular with zone.js: what a component changes after an `await` is shown. The screen stayed as it was before
+- In the sidebar, the mark of a changed story lay over the arrow of its tests
+- In a narrow sidebar, the icon of the catalog was squeezed by the name. It keeps its size now, and the name is left out
+- In a [review](./ai/tools.md#reviewing-a-change), the small previews did not follow the language and the theme that the catalog is set to
+- In a narrow window, the bar at the bottom of a story in a review cut the name of the story
 
 ## 0.1.0-beta.2
 

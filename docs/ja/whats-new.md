@@ -28,8 +28,28 @@ npm view @soroe/soroe dist-tags
 
 次の機能を追加しました。
 
+- [コードタブ](./writing-docs/code-panel.md#editing-the-code)でコードを書き換えると、ストーリーの表示に反映されます。**編集前に戻す**で元のコードに
+  戻せます。ファイルには保存されず、リンクにもコードは含まれません
 - コントロールパネルで、`onClick` などの[関数の JavaScript](./essentials/controls.md#writing-javascript-for-a-function) を書いて、
   その場で動かせます。コードには色が付き、Tab で空白が 2 つ入り、ボタンで元に戻せます。書いたコードはリンクに入りません
+- devtools アドオンの[検査](./addons/bundled/devtools.md#change-styles-and-html)で右側にパネルが開き、ストーリーの HTML と要素の CSS を
+  表示します。どちらもその場で書き換えられ、CSS のプロパティも追加できます。変更はすぐにストーリーに反映されます。ツールバーの
+  **編集中**から変更の前後を見比べられ、**クリア**で元に戻せます。ファイルは書き換えません
+- [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を、リストでも表示できます。1 行に
+  1 つずつ、名前とグループが並びます。コンポーネントを描画しないので、大きなカタログでも軽く動きます
+
+次の動作が変わりました。
+
+- [検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)が専用の窓で開くようになりました。`⌘ K` / `Ctrl K` か、
+  サイドバーの上のボタンで開きます。結果は**もっと見る**を押さなくても 1 つの一覧に並び、選んだもののプレビューが隣に出ます。
+  サイドバーの欄はコンポーネントの絞り込みだけに使います
+- [`soroe build --review`](./sharing/compare.md#the-stories-that-changed) で変わったストーリーを並べる専用のページをなくしました。代わりに
+  [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を**変わったものだけ**に絞れます。
+  コンポーネントには新規・変更・関連の印が付きます。`?path=/review/` へのリンクを開くと、絞った状態のこのページが表示されます
+- 表示中のストーリーが変わっていないときに**比較モード**を押すと、最初に変わったストーリーが開きます。以前は一覧が開いていました
+- [キャンバスより大きいビューポート](./essentials/viewport.md#fit-into-the-canvas)は、全体が見えるように縮めて表示します。端末の枠が
+  無いときも同じです。拡大と縮小のボタンでは、その倍率から変えられます
+- ツールバーに倍率が % で出ます。100% より大きいときは拡大のボタンに、小さいときは縮小のボタンに色が付きます
 
 次の不具合を直しました。
 
@@ -49,6 +69,10 @@ npm view @soroe/soroe dist-tags
   Storybook では表示できるストーリーの一部が止まっていた
 - Angular で、ルーターが最初のページを表示する前に `play` が始まることがあった
 - zone.js を使う Angular のプロジェクトで、コンポーネントが `await` のあとに変えた値が画面に反映されなかった
+- サイドバーで、変わったストーリーの印がテストを開く矢印に重なっていた
+- サイドバーを狭めると、カタログのアイコンが名前に押されて縮んでいた。いまはアイコンの大きさを保ち、名前を隠す
+- [レビュー](./ai/tools.md#reviewing-a-change)の小さなプレビューに、カタログで選んだ言語とテーマが反映されていなかった
+- 狭い画面でレビューのストーリーを開くと、下のバーに出るストーリーの名前が途中で切れていた
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -606,4 +630,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 622c6a40ddc4 -->
+<!-- translated from: ba6e21397716 -->
