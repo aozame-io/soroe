@@ -5,11 +5,11 @@
 「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
 「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 以降が、
 「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 以降が必要です。
-0.1.0-beta.2 には、そのすべてと、「0.1.0-beta.1 より後に追加」の節の機能が入っています。`@beta` で入れるプレリリースです。普通に入れると 0.0.5 になります。
+0.1.0-beta.3 には、そのすべてと、「0.1.0-beta.1 より後に追加」「0.1.0-beta.2 より後に追加」の節の機能が入っています。`@beta` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.2
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.3
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -22,11 +22,9 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-beta.2 より後 {#after-010-beta2}
+## 0.1.0-beta.3 {#010-beta3}
 
-ソースには入っていますが、npm にはまだありません。
-
-次の機能を追加しました。
+0.1.0-beta.2 から、次の機能を追加しました。
 
 - [コードタブ](./writing-docs/code-panel.md#editing-the-code)でコードを書き換えると、ストーリーの表示に反映されます。**編集前に戻す**で元のコードに
   戻せます。ファイルには保存されず、リンクにもコードは含まれません
@@ -104,6 +102,8 @@ npm view @soroe/soroe dist-tags
 - `(typeof SIZES)[number]` や `keyof typeof tones` のように定数から作った型の props が、
   [コントロール](./essentials/controls.md#inferred-controls)で選択式にならず、文字の入力欄になっていた
 - ドキュメントページの props の表のタブを、矢印キーで切り替えられなかった
+- `@soroe/soroe/nextjs` や `@soroe/soroe/vitest` をインポートするプロジェクトで `skipLibCheck` を無効にすると、`tsc` が
+  「Cannot find module 'valibot'」のエラーになっていた
 
 ## 0.1.0-beta.2 {#010-beta2}
 
@@ -661,4 +661,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9e8e32314894 -->
+<!-- translated from: c6fabedfbab2 -->

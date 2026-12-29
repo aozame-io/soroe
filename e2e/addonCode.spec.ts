@@ -27,7 +27,10 @@ test.describe('addon-code', () => {
     await expect(catalog.panelContent().getByRole('alert')).toContainText('Line ');
     await expect(button).toHaveText(['One', 'Two']);
     await field(catalog).fill('<Missing />');
-    await expect(catalog.panelContent().getByRole('alert')).toContainText('Missing is not defined');
+    // Each engine has its own words for it (Chromium, then WebKit)
+    await expect(catalog.panelContent().getByRole('alert')).toContainText(
+      /Missing is not defined|Can't find variable: Missing/u,
+    );
 
     await undo(catalog).click();
     await expect(field(catalog)).toHaveValue(own);

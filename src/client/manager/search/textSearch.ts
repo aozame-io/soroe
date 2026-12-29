@@ -5,7 +5,8 @@
 import { unknown } from '#vendor/valibot.js';
 
 import { readBody } from '../../../model/read';
-import { compose, fold, SEARCH_FILE, toParts, type SearchPart } from '../../../search/parts';
+import { compose, fold, SEARCH_FILE, type SearchPart } from '../../../search/parts';
+import { toParts } from '../../../search/partsModel';
 import type { IndexEntry, StoryIndex } from '../../../types';
 
 /** A text in pieces, with where each starts; `hit` marks those the query matched. */
