@@ -120,8 +120,6 @@ export const translations: Record<string, Record<string, string>> = {
       'M をオンにしたまま表の上をドラッグすると、好きな距離を測れます。定規をクリックすると、ガイド線が残ります。',
     'Still with M: point at one cell, hold Alt and move to another. You see the gap between them.':
       'M をオンにしたままセルにポインターを置き、Alt を押しながら別のセルへ動かすと、2 つの間隔が出ます。',
-    'Density menu: a menu this project adds to the toolbar itself.':
-      'Density のメニュー: このプロジェクトがツールバーに足した、独自のメニューです。',
     'Colors, contrast and backgrounds': '色とコントラストと背景',
     'Press C and click the badge, then its text: the CSS variable of the color, and the contrast.':
       'C キーを押してバッジをクリックし、もう一度押して文字をクリックすると、色の CSS 変数とコントラストが出ます。',
@@ -289,8 +287,6 @@ export const translations: Record<string, Record<string, string>> = {
       '开启 M 后，在表格上拖动即可测量任意距离；点击标尺可留下参考线。',
     'Still with M: point at one cell, hold Alt and move to another. You see the gap between them.':
       '保持 M 开启：指向一个单元格，按住 Alt 再移到另一个，即可看到两者的间距。',
-    'Density menu: a menu this project adds to the toolbar itself.':
-      'Density 菜单：由本项目自行添加到工具栏的菜单。',
     'Colors, contrast and backgrounds': '颜色、对比度与背景',
     'Press C and click the badge, then its text: the CSS variable of the color, and the contrast.':
       '按 C 键后点击徽章，再按一次并点击文字：查看颜色对应的 CSS 变量和对比度。',
