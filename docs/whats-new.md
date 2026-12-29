@@ -26,8 +26,6 @@ In the source, but not on npm yet.
 
 Added:
 
-- A list for the [page with all components](./get-started/browse-stories.md#see-components-side-by-side): one line for each, with its
-  name and group. It draws no component, which keeps it light in a large catalog
 - [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
   panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
 
