@@ -3,7 +3,8 @@
  * the bar at the bottom (./bottomBar.tsx) opens it and the addon panel. layout.ts tells the styles.
  * On a computer the sidebar stays on the left, however narrow the window is.
  */
-import { deviceOf } from '../device';
+import { deviceOf } from '#ui';
+
 import { state, store } from './state';
 
 /** A phone on its side is wide, but too low for a toolbar, a canvas and a panel on top of each other. */
@@ -13,7 +14,7 @@ const ON_ITS_SIDE = '(max-height: 500px) and (min-width: 560px)';
 const SLIM = '(max-width: 760px)';
 
 /** A tablet too, where its window is as small as a phone's. */
-const isHandheld = (): boolean => deviceOf(navigator) !== 'desktop';
+const isHandheld = (): boolean => deviceOf(navigator).type !== 'desktop';
 
 export const isNarrow = (): boolean => isHandheld() && matchMedia(NARROW).matches;
 

@@ -19,7 +19,7 @@ export default defineConfig({ renderer: 'angular', stories: ['src/**/*.stories.t
 ```
 
 Soroe はプロジェクトに入っている Angular のパッケージ（`@angular/core`、`@angular/common`、`@angular/compiler`、
-`@angular/platform-browser`）を使います。バージョン 20 以降が必要で、動作は Angular 22 で確かめています。Angular CLI と
+`@angular/platform-browser`）を使います。バージョン 20 以降が必要で、動作は Angular 20、21、22 で確かめています。Angular CLI と
 そのビルダーは使わないので、ほかに入れるものはありません。
 
 スタンドアロンのコンポーネントも、NgModule で宣言したコンポーネントも動きます。シグナルの API（`input()`、`model()`、
@@ -132,18 +132,24 @@ export default meta;
 
 ## ワークスペースの設定 {#workspace-settings}
 
-プロジェクトに `angular.json` があるときは、アプリケーションのビルドの設定のうち次のものを使います。
+プロジェクトに `angular.json` があるときは、ビルドの設定のうち次のものを使います。
 
 | 設定                                    | カタログでの扱い                                                     |
 | --------------------------------------- | -------------------------------------------------------------------- |
 | `styles`                                | preview ファイルより先に、キャンバスに読み込みます                   |
 | `zone.js` を含む `polyfills`            | zone.js を読み込み、変更検知に使います                               |
+| `polyfills`（ファイル）                 | `styles` より先に、キャンバスに読み込みます                          |
 | `assets`（フォルダ）                    | [静的ファイル](../../configure/images-and-assets.md)として配信します |
 | `stylePreprocessorOptions.includePaths` | Sass が `@use` と `@import` をここから探します                       |
 
-読むのは、ワークスペースの最初のアプリケーションです。ほかのプロジェクトを読むときは
-`framework: { name: '@storybook/angular', options: { project: 'docs' } }` のように名前を書きます。ページに zone.js が無いとき、
-ストーリーはゾーンレスの変更検知で動きます。
+設定は、`@storybook/angular:start-storybook` のような `@storybook/angular` のターゲットがあるプロジェクトから読みます。
+ターゲットの設定に、`browserTarget` が指すビルドの設定を合わせて使います。同じ項目が両方にあるときは、ターゲットの設定を
+使います。このターゲットが無いワークスペースでは、最初のアプリケーションから読みます。ほかのプロジェクトを読むときは
+`framework: { name: '@storybook/angular', options: { project: 'docs' } }` のように名前を書きます。
+
+ページに zone.js が無いとき、ストーリーはゾーンレスの変更検知で動きます。`@storybook/angular` のターゲットがあるプロジェクトでは、
+Storybook と同じように、`polyfills` に無くても Angular 20 なら zone.js を読み込みます。読み込むかどうかは
+`experimentalZoneless` で変えられます。
 
 ## 引数の表 {#args-table}
 
@@ -185,6 +191,10 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   テンプレートの検査も、カタログをビルドしたときではなく、ストーリーを開いたときに行われます。
 - コンポーネントのインラインの `styles` に書いた Sass や Less（`inlineStyleLanguage`）。`styleUrl` を使ってください。
 - `glob` を使った `assets` の項目。配信するのはフォルダ全体だけです。
+- `tsconfig.json` の `extends` に拡張子なしで書いたファイル（`"extends": "../../tsconfig.base"`）。Bun はそのファイルの `paths` と
+  `experimentalDecorators` を読みません。`../../tsconfig.base.json` と書いてください。
+- PostCSS の設定が無い Tailwind。Angular CLI は `tailwind.config.js` を自動で見つけますが、Soroe では Tailwind のプラグインを書いた
+  [PostCSS の設定](../../configure/styling-and-css.md#postcss)が必要です。
 - Nx のワークスペース（`project.json`）。スタイルは [preview ファイル](../../configure/index.md)に書いてください。
 - Compodoc の自動実行（Storybook のビルダーの `compodoc: true`）。Soroe 自身の docgen か、`setCompodocJson` に渡した JSON を使います。
 - Compodoc の JSON にあるコンポーネントの説明。クラスの JSDoc コメントを使います。
@@ -196,4 +206,4 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   Storybook は、省略可能でないメンバーすべてに印を付けます。
 - private と protected のメンバー、ライフサイクルのフック（`ngOnInit` など）は、引数の表に出しません。
 
-<!-- translated from: 06926268de30 -->
+<!-- translated from: 4c9845d2b3c4 -->

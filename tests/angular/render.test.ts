@@ -16,6 +16,7 @@ import {
 setupDom();
 
 const angular = await import('../../src/renderers/angular');
+const { ENVIRONMENT_INITIALIZER } = await import('@angular/core');
 
 const mounted: HTMLElement[] = [];
 
@@ -53,6 +54,21 @@ describe('angular renderer', () => {
     expect(el.querySelector('button')?.textContent).toBe('Saved');
     // the same application: its element is the one from before
     expect(el.querySelector('example-button--primary')).toBe(host);
+  });
+
+  test('a story is up once what follows the start in microtasks is done, such as the first route', async () => {
+    let routed = false;
+    const navigate = async (left: number): Promise<void> => {
+      await Promise.resolve();
+      if (left > 0) await navigate(left - 1);
+      else routed = true;
+    };
+    const el = canvas();
+    const context = ctx(el, ButtonComponent);
+    const start = { provide: ENVIRONMENT_INITIALIZER, multi: true, useValue: () => navigate(200) };
+    const story = { props: { label: 'Go' }, applicationConfig: { providers: [start] } };
+    await angular.render(() => angular.rendered(story, context), el, context);
+    expect(routed).toBe(true);
   });
 
   test('outputs call the arg of their name', async () => {

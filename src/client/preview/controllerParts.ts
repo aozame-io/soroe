@@ -65,7 +65,7 @@ export function prepareEntry(
     csfMeta(mod),
     preview,
     entry.title,
-    rendererOptions(renderer),
+    { ...rendererOptions(renderer), fileName: entry.importPath },
   );
   return { ...prepared, id: entry.id, name: entry.name === '' ? prepared.name : entry.name };
 }

@@ -128,6 +128,20 @@ export function withTemplate(result: unknown, component: unknown): unknown {
   return { ...result, template, userDefinedTemplate };
 }
 
+/**
+ * A turn of the event loop, on which no fake timers act. The router shows its first page in the
+ * microtasks after the start: `play` finds that page, as it does in Storybook.
+ */
+async function tick(): Promise<void> {
+  const { port1, port2 } = new MessageChannel();
+  const { promise, resolve } = Promise.withResolvers<undefined>();
+  port1.addEventListener('message', () => resolve(undefined), { once: true });
+  port1.start();
+  port2.postMessage(null);
+  await promise;
+  port1.close();
+}
+
 async function bootstrap(
   el: HTMLElement,
   state: Mounted,
@@ -167,6 +181,7 @@ async function bootstrap(
     return;
   }
   state.app = app;
+  await tick();
 }
 
 /** Renders `result` (what the decorated story returned) into `el`. */
