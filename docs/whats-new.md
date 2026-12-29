@@ -3,11 +3,11 @@
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
 "Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later,
-"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-beta.3 has all of it, and what is marked with "Added after 0.1.0-beta.1" and "Added after 0.1.0-beta.2". It is a pre-release that you install as `@beta`. A plain install gives you 0.0.5:
+"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-beta.4 has all of it, and what is marked with "Added after 0.1.0-beta.1", "Added after 0.1.0-beta.2" and "Added after 0.1.0-beta.3". It is a pre-release that you install as `@beta`. A plain install gives you 0.0.5:
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.3
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
 ```
 
 To see which version you have, and which ones npm has:
@@ -20,14 +20,28 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-beta.3
+## 0.1.0-beta.4
 
-In the source, but not on npm yet.
+Added since 0.1.0-beta.3:
+
+- [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) also has tables, tabs, disclosures, icon buttons, links that look like buttons,
+  file fields and keyboard keys
+
+Changed:
+
+- In `@soroe/soroe/ui`, `button` takes `emphasis: 'strong'` instead of `tone: 'primary'`, and `emphasis: 'quiet'` instead of `quiet`. A filled red
+  button needs both `tone: 'danger'` and `emphasis: 'strong'`
+- Checkboxes, radio buttons and the color swatches in [Controls](./essentials/controls.md) are larger, and the tables of props and controls have
+  plainer headings
 
 Fixed:
 
 - With `skipLibCheck` off, `tsc` failed with "Cannot find module 'bun'" in projects that import `@soroe/soroe/vitest` and do not
   have `@types/bun`
+- The `light` and `dark` themes of the [dark-mode addon](./addons/bundled/dark-mode.md) were missing on the page with all components,
+  the review and the settings when one of them was opened first
+- With the dark-mode addon, [a light and a dark theme in `.soroe/manager.ts`](./configure/theming.md#a-light-and-a-dark-theme) gave way to
+  the built-in ones. Now they stay, and show from the first paint
 
 ## 0.1.0-beta.3
 

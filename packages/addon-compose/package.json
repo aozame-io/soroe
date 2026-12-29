@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-compose",
-  "version": "0.1.0-beta.3",
+  "version": "0.1.0-beta.4",
   "//private": "npm に出すのはユーザーが決めてから（出すときは docs/RELEASE.md「パッケージを足すとき」）",
   "private": true,
   "description": "Screens put together from the stories of a Soroe catalog, by dragging or by keyboard, and saved as stories",
@@ -34,9 +34,9 @@
     "@najimu/ui": "^0.2.0-alpha.7",
     "valibot": "^1.6.0"
   },
-  "//peerDependencies": "画面の部品（@soroe/soroe/ui）があるのは 0.1.0-beta.2 の次から（beta.2 も入れているのは、リポジトリの版がまだそれなので）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
+  "//peerDependencies": "画面の部品（@soroe/soroe/ui）の button の書き方が、0.1.0-beta.4 で変わった。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {
-    "@soroe/soroe": ">=0.1.0-beta.3"
+    "@soroe/soroe": ">=0.1.0-beta.4"
   },
   "peerDependenciesMeta": {
     "@soroe/soroe": {

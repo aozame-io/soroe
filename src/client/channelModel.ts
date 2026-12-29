@@ -145,6 +145,7 @@ export const ToManagerModel = variant('type', [
     globalTypes: GlobalTypes,
     initialGlobals: Values,
     locales: optional(tableOf(Word, ShownTitle)),
+    parameters: optional(Open),
   }),
   object({ type: literal('previewFailed'), message: ShownDescription }),
   object({ type: literal('storiesUpdated') }),

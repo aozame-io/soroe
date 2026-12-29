@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-beta.3 包含以上全部功能，以及标有“0.1.0-beta.1 之后新增”和“0.1.0-beta.2 之后新增”的功能，它是用 `@beta` 安装的预发布版本。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-beta.4 包含以上全部功能，以及标有“0.1.0-beta.1 之后新增”“0.1.0-beta.2 之后新增”和“0.1.0-beta.3 之后新增”的功能，它是用 `@beta` 安装的预发布版本。普通安装得到的是 0.0.5：
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.3
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -17,13 +17,22 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-beta.3 之后 {#after-010-beta3}
+## 0.1.0-beta.4 {#010-beta4}
 
-已在源代码中，但尚未发布到 npm。
+自 0.1.0-beta.3 以来新增：
+
+- [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) 新增表格、标签页、折叠区域、图标按钮、按钮样式的链接、文件输入和按键显示
+
+变更：
+
+- `@soroe/soroe/ui` 的 `button` 中，`tone: 'primary'` 改为 `emphasis: 'strong'`，`quiet` 改为 `emphasis: 'quiet'`。红色填充按钮需要同时使用 `tone: 'danger'` 和 `emphasis: 'strong'`
+- [控件](./essentials/controls.md)中的复选框、单选按钮和颜色样本变大了，属性表和控件表的表头也更简洁
 
 修复：
 
 - 关闭 `skipLibCheck` 且没有安装 `@types/bun` 时，在导入 `@soroe/soroe/vitest` 的项目中，`tsc` 以前会报错“Cannot find module 'bun'”
+- 首先打开显示所有组件的页面、审查页面或设置页面时，以前不会使用交给[深色模式插件](./addons/bundled/dark-mode.md)的 `light` 和 `dark` 主题
+- 使用深色模式插件时，[`.soroe/manager.ts` 中的浅色和深色主题](./configure/theming.md#a-light-and-a-dark-theme)以前会被内置主题取代。现在会保留，并从第一次绘制起就显示
 
 ## 0.1.0-beta.3 {#010-beta3}
 
@@ -515,4 +524,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a85c387815df -->
+<!-- translated from: db96690d54af -->

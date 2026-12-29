@@ -204,8 +204,9 @@ addons.setConfig({
 ```
 
 カタログはユーザーが選んだ配色のテーマを使います。選んでいなければ OS の設定に合うほうを使い、ドキュメントページもそのテーマの色、角の丸み、フォントになります。
-[ダークモードアドオン](../addons/bundled/dark-mode.md)を使うときは、ここではなくアドオンの `parameters.darkMode.light` と
-`parameters.darkMode.dark` に 2 つのテーマを渡します。ドキュメントページのテーマはツールバーのボタンで、UI のテーマは設定ページで切り替えます。
+[ダークモードアドオン](../addons/bundled/dark-mode.md)を使うときは、ドキュメントページのテーマをツールバーのボタンで、UI のテーマを設定ページで切り替えます。
+2 つのテーマは、アドオンの `parameters.darkMode.light` と `parameters.darkMode.dark` にも渡せます。ただし、こちらはキャンバスと一緒に読み込まれるので、
+カタログを初めて開いたときに既定のテーマが一瞬見えます。両方に渡したときは `.soroe/manager.ts` のテーマを使います。
 
 **Storybook との違い**: Storybook の `theme` に渡せるテーマは 1 つです。
 
@@ -214,4 +215,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: 8e2d3729342d -->
+<!-- translated from: 55b6baaa660d -->

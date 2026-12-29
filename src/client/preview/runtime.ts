@@ -200,6 +200,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     globalTypes: globalTypesOf(preview),
     initialGlobals: serializeArgs(globals),
     locales: i18nConfigOf(preview)?.locales ?? {},
+    ...(embedded ? { parameters: serializeArgs(readAnnotations(preview).parameters) } : {}),
   });
 
   // Standalone mode: iframe.html?id=button--primary&args=...

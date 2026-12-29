@@ -105,6 +105,9 @@ export function handlePreviewMessage(
       state.globalTypes = msg.globalTypes;
       state.initialGlobals = msg.initialGlobals;
       state.locales = msg.locales ?? {};
+      // A page may have no story behind it, or one that is slow or fails: addons still learn what the
+      // project set, such as the themes of the dark mode addon
+      if (state.page !== undefined) state.parameters = msg.parameters ?? {};
       const starting = startingGlobals(state.globals);
       state.globals = { ...msg.initialGlobals, ...state.globals, ...starting };
       applyUrlGlobals();
