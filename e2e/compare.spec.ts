@@ -7,6 +7,29 @@ import { part } from './part';
 const other = (page: Page): FrameLocator => page.frameLocator('iframe[title^="Before"]');
 
 test.describe('compare before and after', () => {
+  test('should go into the compare mode from the sidebar and back, and mark the view on screen', async ({
+    catalog,
+  }) => {
+    const { page } = catalog;
+    await catalog.open('react', 'path=/story/components-button--primary');
+    const mode = page.locator(part('sidebar')).getByRole('button', { name: 'Compare mode' });
+    const views = page.getByRole('radiogroup', { name: 'Compare before and after' });
+    await expect(mode).toHaveAttribute('aria-pressed', 'false');
+    await expect(views).toBeHidden();
+    await mode.click();
+    await expect(mode).toHaveAttribute('aria-pressed', 'true');
+    await expect(views.getByRole('radio', { name: 'Slider' })).toBeChecked();
+    await views.getByText('After', { exact: true }).click();
+    await expect(views.getByRole('radio', { name: 'After' })).toBeChecked();
+    await expect(page.getByRole('slider')).toHaveAttribute('aria-valuenow', '0');
+    // ドキュメントのページでもモードはそのままで、比べられないことを言う
+    await catalog.navigateToStory('components-button--docs');
+    await expect(mode).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Only the stories of this catalog can be compared.')).toBeVisible();
+    await mode.click();
+    await expect(mode).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('should show the story twice with the same args, and follow the drag', async ({
     catalog,
   }) => {

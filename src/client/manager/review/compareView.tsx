@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** What a comparison adds to the canvas: the bar above it, the other version, and the slider. */
-import { SegmentedControl, ToggleButton, ToolSelect } from '#ui/jsx';
+import { SegmentedControl, ToolSelect } from '#ui/jsx';
 
 import type { Ref } from '../../../options/refs';
 import { t } from '../../i18n';
@@ -76,6 +76,7 @@ function Notice({ of, status }: { of: Ref; status: SourceStatus }) {
     loading: t('Loading “{title}”…', { title }),
     failed: t('Could not load “{title}” from {url}.', { title, url: of.url }),
     missing: t('This story is not in “{title}”: it is new, or was renamed.', { title }),
+    unfit: t('Only the stories of this catalog can be compared. Choose one in the sidebar.'),
     ready: '',
   }[status];
   return (
@@ -85,30 +86,15 @@ function Notice({ of, status }: { of: Ref; status: SourceStatus }) {
   );
 }
 
-type SideProps = {
-  name: string;
-  /** The position at which only this version shows. */
-  only: number;
-  view: CompareView;
-  position: number;
-  onPosition: (position: number) => void;
-};
+/** What the bar offers: the views, and each version alone, which is the slider at one of its ends. */
+type Choice = CompareView | 'before' | 'after';
+const ENDS = { before: 100, after: 0 } as const;
+const MIDDLE = 50;
 
-/** A version's name. With the slider it is a button that shows this version alone, and then both again. */
-function Side({ name, only, view, position, onPosition }: SideProps) {
-  if (view !== 'slider') return <span class={s['name']}>{name}</span>;
-  const alone = position === only;
-  return (
-    <ToggleButton
-      quiet
-      className={s['name']}
-      pressed={alone}
-      title={t('Show only this version')}
-      onChange={(on) => onPosition(on ? only : 50)}
-    >
-      {name}
-    </ToggleButton>
-  );
+function chosenOf(view: CompareView, position: number): Choice {
+  if (view !== 'slider') return view;
+  if (position === ENDS.before) return 'before';
+  return position === ENDS.after ? 'after' : view;
 }
 
 type BarProps = {
@@ -140,35 +126,42 @@ export function CompareBar({
         <Notice of={chosen} status={status} />
       </>
     );
-  const side = { view, position, onPosition };
-  const views = [
+  const choice = chosenOf(view, position);
+  const choices = [
+    { id: 'before', title: t('Before') },
     { id: 'slider', title: t('Slider') },
     { id: 'side', title: t('Side by side') },
     { id: 'diff', title: t('Difference') },
+    { id: 'after', title: t('After') },
   ] as const;
-  // With several points, the list says which one, and the name says which side
-  const before =
-    view === 'diff' ? null : (
-      <Side name={several ? t('Before') : nameOf(chosen)} only={100} {...side} />
-    );
+  const choose = (next: Choice): void => {
+    const alone = next === 'before' || next === 'after';
+    if (alone) onPosition(ENDS[next]);
+    else if (next === 'slider') onPosition(MIDDLE);
+    onView(alone ? 'slider' : next);
+  };
+  // Each name stands over its side. With several points, the list says which one, and the name says
+  // which side
+  const names = choice === 'slider' || choice === 'side';
   return (
     <>
       <span class={s['start']}>
-        {before}
+        {names ? <span class={s['name']}>{several ? t('Before') : nameOf(chosen)}</span> : null}
         {point}
       </span>
       <SegmentedControl
+        name="soroe-compare-view"
         label={t('Compare before and after')}
-        items={views}
-        value={view}
-        onChange={onView}
+        items={choices}
+        value={choice}
+        onChange={choose}
       />
-      {view === 'diff' ? (
+      {choice === 'diff' ? (
         <span class={s['hint']}>
           {t('Black: no change. A small shift lights up everything after it.')}
         </span>
       ) : (
-        <Side name={t('After')} only={0} {...side} />
+        <span class={s['name']}>{names ? t('After') : null}</span>
       )}
       <Differs of={chosen} />
     </>
