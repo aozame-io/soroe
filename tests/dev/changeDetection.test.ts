@@ -28,8 +28,9 @@ beforeAll(async () => {
   );
   await Bun.write(
     join(dir, 'src/card.js'),
-    "import { button } from './button.js';\nexport const card = () => '<div>' + button() + '</div>';\n",
+    "import { button } from './button.js';\nimport './card.css';\nexport const card = () => '<div>' + button() + '</div>';\n",
   );
+  await Bun.write(join(dir, 'src/card.css'), 'div { color: blue; }');
   await Bun.write(
     join(dir, 'src/Button.stories.js'),
     "import { button } from './button.js';\nexport default { title: 'Button' };\nexport const Primary = { render: button };\n",
@@ -108,8 +109,21 @@ test('a story added to a file that had stories is new (not in the baseline index
   const expected = {
     'badge--basic': 'status-value:new',
     'button--primary': 'status-value:modified',
-    'card--basic': 'status-value:modified',
     'card--wide': 'status-value:new',
+    // Still because of the button: the story itself is as it was
+    'card--basic': 'status-value:affected',
+  };
+  expect(await until(expected)).toEqual(expected);
+});
+
+test('a change to a style sheet alone marks the stories of its component', async () => {
+  await git('add', '.');
+  await git('commit', '-qm', 'styles');
+  expect(await until({})).toEqual({});
+  await Bun.write(join(dir, 'src/card.css'), 'div { color: red; }');
+  const expected = {
+    'card--basic': 'status-value:modified',
+    'card--wide': 'status-value:modified',
   };
   expect(await until(expected)).toEqual(expected);
 });

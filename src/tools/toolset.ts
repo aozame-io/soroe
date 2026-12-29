@@ -7,6 +7,7 @@ import { safeParse, type GenericSchema, type InferOutput } from '#vendor/valibot
 import { reasonOf } from '../model/notes';
 import type { Ref } from '../options/refs';
 import type { StoryGraph } from '../project/graph';
+import type { UsageGraph } from '../project/usage';
 import type { TestSummary } from '../runner/runner';
 import type { StoryIndex } from '../types';
 import type { Catalog, Want } from './load';
@@ -20,6 +21,8 @@ export type Project = {
   /** Why each story file that could not be read is missing from the index. */
   unreadable: string[];
   graph: () => Promise<StoryGraph>;
+  /** Which part of each file the stories use, for the list of changed stories. */
+  usage: () => Promise<UsageGraph>;
   /** The config and preview files (absolute): a change to them can affect every story. */
   configFiles: string[];
   /** Whether @soroe/addon-a11y is in the project's addons (accessibility checks). */

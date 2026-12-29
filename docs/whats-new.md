@@ -28,6 +28,10 @@ Changed:
 
 - On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
   bottom is now only for phones and tablets
+- The [list of changed stories](./sharing/compare.md#the-stories-that-changed) follows the names that stories import. In a library with
+  one entry, such as `components/index.ts`, a change to one component no longer lists the stories of all the others. The stories of the
+  changed component itself come first, and comments, types and formatting list nothing. The marks in the sidebar of `soroe dev` and the
+  `stories changed` tool do the same
 - `soroe dev` and `soroe build` [warn about config values they cannot use](./api/main-config.md), with the file, the option and the
   reason. They were left out without a word before. A title of more than 500 characters is cut
 - Titles and names of stories and docs pages can have 500 characters, and descriptions 20,000. Longer ones are cut, and `soroe dev` and
@@ -47,6 +51,7 @@ Removed:
 
 Fixed:
 
+- The marks for changed stories in the sidebar of `soroe dev`, and the `stories changed` tool, left out changes to style sheets
 - In a narrow window, the note of the [Difference](./sharing/compare.md) view was squeezed beside the buttons, in up to six
   lines. It is now below them
 - `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
