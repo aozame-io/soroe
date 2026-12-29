@@ -1,3 +1,4 @@
+import { Card } from '@najimu/ui/react';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, mocked } from '@soroe/soroe/test';
 import { delay, http, HttpResponse } from 'msw';
@@ -9,6 +10,13 @@ import { Workload } from './Workload';
 const meta = {
   title: 'Components/Workload',
   component: Workload,
+  decorators: [
+    (Story) => (
+      <Card style={{ width: 360 }}>
+        <Story />
+      </Card>
+    ),
+  ],
   beforeEach: () => {
     mocked(currentRole).mockReturnValue('staff');
   },

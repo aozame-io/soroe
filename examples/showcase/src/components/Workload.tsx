@@ -1,3 +1,4 @@
+import { Badge, Empty, List, LoadError, Skeleton } from '@najimu/ui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -6,6 +7,17 @@ import { currentRole } from '../lib/session';
 import { Button } from './Button';
 
 type State = 'loading' | { error: number } | FreeTime[];
+
+function TimeLeft({ left }: { left: number }) {
+  const { t } = useTranslation();
+  return (
+    <Badge tone={left === 0 ? 'danger' : left < 8 ? 'warning' : 'neutral'}>
+      {left === 0 ? t('booked') : t('free', { left })}
+    </Badge>
+  );
+}
+const timeLeft = ({ left }: FreeTime) => <TimeLeft left={left} />;
+const nameOf = ({ name }: FreeTime): string => name;
 
 async function load(init?: RequestInit): Promise<State> {
   const res = await fetch('/api/workload', init);
@@ -30,44 +42,33 @@ export function Workload() {
 
   if (state === 'loading') {
     return (
-      <div className="workload" aria-busy="true" role="status" aria-label={t('loadingWorkload')}>
-        <div className="skeleton" />
-        <div className="skeleton" />
-        <div className="skeleton" />
+      <div aria-busy="true" role="status" aria-label={t('loadingWorkload')}>
+        <Skeleton lines={4} />
       </div>
     );
   }
   if ('error' in state) {
-    return (
-      <p className="workload notice" role="alert">
-        {t('serverOffline', { error: state.error })}
-      </p>
-    );
+    return <LoadError alert>{t('serverOffline', { error: state.error })}</LoadError>;
   }
-  if (state.length === 0) return <p className="workload">{t('nobody')}</p>;
+  if (state.length === 0) return <Empty>{t('nobody')}</Empty>;
   return (
-    <div className="workload">
-      <ul>
-        {state.map(({ id, name, left }) => (
-          <li key={id}>
-            <span>{name}</span>
-            <strong className={left < 8 ? 'low' : undefined}>
-              {left === 0 ? t('booked') : t('free', { left })}
-            </strong>
-          </li>
-        ))}
-      </ul>
+    <>
+      <List label={t('workload')} items={state} actions={timeLeft}>
+        {nameOf}
+      </List>
       {currentRole() === 'manager' ? (
-        <Button
-          label={t('rebalance')}
-          variant="primary"
-          onClick={() => {
-            void (async () => {
-              setState(await load({ method: 'POST' }));
-            })();
-          }}
-        />
+        <div className="workload__action">
+          <Button
+            label={t('rebalance')}
+            variant="primary"
+            onClick={() => {
+              void (async () => {
+                setState(await load({ method: 'POST' }));
+              })();
+            }}
+          />
+        </div>
       ) : null}
-    </div>
+    </>
   );
 }

@@ -1,12 +1,20 @@
+import { ja, UiProvider, zhHans } from '@najimu/ui/react';
 import { definePreview, sb } from '@soroe/soroe';
+import { useDarkMode } from '@soroe/soroe/addons/dark-mode';
 import { mswLoader } from '@soroe/soroe/addons/msw/csf3';
 import { withThemeByDataAttribute } from '@soroe/soroe/addons/themes';
 import { DEVICE_VIEWPORTS } from '@soroe/soroe/viewport';
 
+import { tokensOf } from '../../apps/shared/soroeTheme';
+
+import '@najimu/theme/fonts.css';
 import '../src/showcase.css';
 import { docsTexts } from './docsTexts';
 import i18n from './i18next';
 import { inWordsOf, sampleTexts } from './sampleTexts';
+
+/** What Najimu's components say themselves */
+const uiWords = { ja, 'zh-Hans': zhHans };
 
 type DocsWords = { kind: string; id: string; text: string };
 
@@ -35,7 +43,7 @@ const preview = definePreview({
     a11y: { test: 'error' },
     // Panels that only some stories need
     reactRouter: { disable: true },
-    controls: { presetColors: ['#5b5bd6', '#1f7a4d', '#b8420f', '#23262f'] },
+    controls: { presetColors: ['#5050c0', '#1a6b43', '#a93b0c', '#1d2330'] },
     docs: { toc: { headingSelector: 'h2, h3', title: 'On this page' }, translate },
     backgrounds: {
       options: {
@@ -64,10 +72,19 @@ const preview = definePreview({
         />
       );
     },
-    (Story) => (
-      <div className="app">
-        <Story />
-      </div>
+    // Najimu's components in Soroe's look (soroeTheme.ts). Not for the whole page: docs pages have a look of their own
+    (Story, { globals: { locale, theme } }) => (
+      <UiProvider
+        page={false}
+        locale={String(locale)}
+        theme={useDarkMode() ? 'dark' : 'light'}
+        tokens={tokensOf(theme)}
+        words={uiWords}
+      >
+        <div className="app">
+          <Story />
+        </div>
+      </UiProvider>
     ),
     // The Theme menu: the brand color, as an attribute on <html>
     withThemeByDataAttribute({

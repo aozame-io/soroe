@@ -1,3 +1,4 @@
+import { Card } from '@najimu/ui/react';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 
@@ -7,6 +8,13 @@ import { TeamList } from './TeamList';
 const meta = {
   title: 'Components/TeamList',
   component: TeamList,
+  decorators: [
+    (Story) => (
+      <Card style={{ width: 320 }}>
+        <Story />
+      </Card>
+    ),
+  ],
   args: { members: team, onOpen: fn() },
 } satisfies Meta<typeof TeamList>;
 
