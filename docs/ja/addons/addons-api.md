@@ -166,7 +166,9 @@ experimental_setSearchSource({
 - タブ: `tabList`、`tab`、`selectTab`
 - 文字とデータ: `table`、`tableSection`、`disclosure`、`badge`、`kbd`、`muted`、`empty`、`errorBox`、`panelHeader`、`icon` と `drawing`
 
-`button` には `emphasis`（`strong` か `quiet`）、`tone: 'danger'`、`size`（`s` か `l`）を渡せます。部品はどれも要素を返すので、ほかの子要素と同じように `h` に渡せます。
+リンクの 2 つ、`iconButton`、`fileField`、タブ、`table`、`tableSection`、`disclosure`、`kbd` は、0.1.0-beta.3 より後に追加しました。
+`button` に渡す `emphasis`（`strong` か `quiet`）、`tone: 'danger'`、`size`（`s` か `l`）も同じです。0.1.0-beta.3 では、`tone: 'primary'` と
+`quiet` でした。部品はどれも要素を返すので、ほかの子要素と同じように `h` に渡せます。
 
 ```ts nocheck
 import { button, textField } from '@soroe/soroe/ui';
@@ -256,4 +258,4 @@ resetFrameArgs(frame, ['disabled']);
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: 8d1b2dba029e -->
+<!-- translated from: 3f0f6dcff1e2 -->

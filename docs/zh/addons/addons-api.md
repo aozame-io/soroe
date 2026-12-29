@@ -153,7 +153,8 @@ experimental_setSearchSource({
 - 标签页：`tabList`、`tab`、`selectTab`
 - 文本和数据：`table`、`tableSection`、`disclosure`、`badge`、`kbd`、`muted`、`empty`、`errorBox`、`panelHeader`、`icon` 与 `drawing`
 
-`button` 可以传入 `emphasis`（`strong` 或 `quiet`）、`tone: 'danger'` 和 `size`（`s` 或 `l`）。每个函数都返回一个元素，因此可以像其他子元素一样传给 `h`：
+两个链接、`iconButton`、`fileField`、标签页、`table`、`tableSection`、`disclosure` 和 `kbd` 在 0.1.0-beta.3 之后新增，
+`button` 的属性 `emphasis`（`strong` 或 `quiet`）、`tone: 'danger'` 和 `size`（`s` 或 `l`）也是。在 0.1.0-beta.3 中，它们是 `tone: 'primary'` 和 `quiet`。每个函数都返回一个元素，因此可以像其他子元素一样传给 `h`：
 
 ```ts nocheck
 import { button, textField } from '@soroe/soroe/ui';
@@ -235,4 +236,4 @@ resetFrameArgs(frame, ['disabled']);
 - 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
 - 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
 
-<!-- translated from: 8d1b2dba029e -->
+<!-- translated from: 3f0f6dcff1e2 -->
