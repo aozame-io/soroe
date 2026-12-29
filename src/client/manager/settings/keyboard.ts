@@ -13,16 +13,17 @@ import {
 import { isNarrow } from '../narrow';
 import { openSelectedInEditor } from '../openInEditor';
 import { findShortcut, getConfig } from '../registry';
+import { openSearch } from '../search/openSearch';
 import { sidebarIndex } from '../search/tagFilter';
 import { linkToCopy } from '../shareLink';
 import { closeNarrowSidebar } from '../sidebar/narrowSidebar';
 import { rootRules } from '../sidebar/refs';
 import { openRowMenu } from '../sidebar/rowMenu';
-import { branchKeys, filterEntries, leafOrder } from '../sidebar/sidebarTree';
+import { branchKeys, filterComponents, leafOrder } from '../sidebar/sidebarTree';
 import { focusTree } from '../sidebar/treeKeys';
 import { state, store } from '../state';
 import { remount } from '../toolbar/autoplay';
-import { copy, iframe, panelBody, search } from '../ui';
+import { copy, iframe, panelBody } from '../ui';
 import { iframeUrl } from '../url';
 import { moveLandmark } from './landmarks';
 import { closeSettings, isSettings, openSettings } from './settings';
@@ -30,7 +31,7 @@ import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
 
 function visibleLeaves(): IndexEntry[] {
   const index = sidebarIndex();
-  const matches = filterEntries(index, state.query);
+  const matches = filterComponents(index, state.query);
   return leafOrder(index, rootRules()).filter((e) => matches === null || matches.has(e.id));
 }
 
@@ -66,11 +67,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
     panelPosition: () => togglePanelPosition(app),
     toggleNav: () => toggleSidebar(app),
     toolbar: () => toggleToolbar(app),
-    search: () => {
-      if (!state.sidebarOpen || state.fullscreen) toggleSidebar(app);
-      search.focus();
-      search.select();
-    },
+    search: () => openSearch(app),
     focusNav: () => void focusTree(),
     focusIframe: () => iframe.focus(),
     focusPanel: () => panelBody.querySelector<HTMLElement>('button, input, select, a')?.focus(),
@@ -126,7 +123,7 @@ export function installKeyboard(app: App): void {
       shift: e.shiftKey,
       meta: e.metaKey || e.ctrlKey,
     };
-    // ⌘K still works from inside the search box; everything else waits until typing stops.
+    // ⌘K still works while typing; everything else waits until typing stops.
     if (isTyping(e.target) && matchShortcut(combo) !== 'search') return;
     if (handleShortcut(app, combo)) e.preventDefault();
   });

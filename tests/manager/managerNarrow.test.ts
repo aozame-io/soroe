@@ -66,7 +66,7 @@ test('picking a story closes it', () => {
   expect(isHidden()).toBe(true);
 });
 
-test('Enter in the search box closes it', () => {
+test('Enter in the filter box closes it', () => {
   booted.api.toggleNav(true);
   key('Enter', {}, $('.soroe-sidebar input'));
   expect(isHidden()).toBe(true);

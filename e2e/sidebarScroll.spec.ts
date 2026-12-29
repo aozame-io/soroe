@@ -7,6 +7,10 @@ import { part } from './part';
 const placeOf = (sidebar: Locator): Promise<number> =>
   sidebar.evaluate((el) => Math.round(el.scrollTop));
 
+/** The component that filtering by the name of another one takes away. */
+const badge = (catalog: CatalogPage): Locator =>
+  catalog.page.getByRole('treeitem', { name: 'Badge', exact: true });
+
 /** Scrolls the list all the way down without a wheel, as with the scrollbar in Safari. */
 async function scrolledDown(catalog: CatalogPage): Promise<[Locator, number]> {
   const sidebar = catalog.page.locator(part('sidebar-body'));
@@ -38,38 +42,38 @@ test.describe('scrolled sidebar', () => {
     expect(await placeOf(sidebar)).toBeGreaterThanOrEqual(place - 1);
   });
 
-  test('should be where it was after a search', async ({ catalog }) => {
+  test('should be where it was after filtering', async ({ catalog }) => {
     const [sidebar, place] = await scrolledDown(catalog);
-    const search = catalog.search();
-    await search.fill('badge');
+    const filter = catalog.filter();
+    await filter.fill('badge');
     await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
-    await search.press('Escape');
+    await filter.press('Escape');
     await expect(catalog.sidebarItem('components-button--primary')).toBeAttached();
     await expect.poll(() => placeOf(sidebar)).toBeGreaterThan(place - 30);
   });
 
-  test('should show the story that was opened from a search', async ({ catalog }) => {
+  test('should show the story that was opened from the filter', async ({ catalog }) => {
     await scrolledDown(catalog);
-    const search = catalog.search();
-    await search.fill('danger');
-    await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
+    const filter = catalog.filter();
+    await filter.fill('button');
+    await expect(badge(catalog)).toHaveCount(0);
     await catalog.sidebarItem('components-button--danger').click();
     await expect(catalog.page).toHaveURL(/components-button--danger/u);
-    await search.press('Escape');
-    await expect(catalog.sidebarItem('components-button--primary')).toBeAttached();
+    await filter.press('Escape');
+    await expect(badge(catalog)).toBeAttached();
     await expect(
       catalog.page.locator(`${part('sidebar')} ${part('is-selected')}`),
     ).toBeInViewport();
   });
 
-  test('should show the story on screen when it is chosen from a search', async ({ catalog }) => {
+  test('should show the story on screen when it is chosen from the filter', async ({ catalog }) => {
     await scrolledDown(catalog);
-    const search = catalog.search();
-    await search.fill('primary');
-    await expect(catalog.sidebarItem('components-button--danger')).toBeHidden();
+    const filter = catalog.filter();
+    await filter.fill('button');
+    await expect(badge(catalog)).toHaveCount(0);
     await catalog.sidebarItem('components-button--primary').click();
-    await catalog.page.getByRole('button', { name: 'Clear search' }).click();
-    await search.press('Escape');
+    await catalog.page.getByRole('button', { name: 'Clear filter' }).click();
+    await filter.press('Escape');
     await expect(catalog.sidebarItem('components-button--primary')).toBeInViewport();
   });
 

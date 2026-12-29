@@ -1,4 +1,4 @@
-/** Puts the menu next to the brand and the tag filter next to the search box. */
+/** Puts the menu next to the brand, and the tag filter next to the filter by name. */
 import { jsx } from '#preact';
 
 import type { App } from '../app';

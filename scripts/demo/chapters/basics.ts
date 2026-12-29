@@ -27,10 +27,10 @@ export const BASICS: Chapter[] = [
         ja: '検索は、|名前だけでなく、ドキュメントの|本文からも探します。',
         zh: '搜索也会查找文档正文。',
       });
-      await click(page.getByPlaceholder(t('Find components')));
+      await click(page.locator('aside button', { hasText: t('Search') }).first());
       await type('milestone');
       await pause(300);
-      await click(page.locator('aside section[aria-labelledby="soroe-text-results"] a').last());
+      await click(page.locator('#soroe-search [role="option"]').last());
       await preview.locator('#docs-root:not([hidden])').waitFor();
       await pause(2000);
     },

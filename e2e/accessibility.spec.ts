@@ -91,21 +91,28 @@ const SCREENS: Record<string, Screen> = {
   },
   'a search without results': {
     open: async (catalog) => {
+      await catalog.openSearch();
       await catalog.search().fill('zzzz');
-      await expect(catalog.page.getByText('No stories match').first()).toBeVisible();
+      await expect(catalog.page.getByText('Nothing found.').first()).toBeVisible();
+    },
+  },
+  'a filter that leaves no component': {
+    open: async (catalog) => {
+      await catalog.filter().fill('zzzz');
+      await expect(catalog.page.getByRole('button', { name: 'Search everything' })).toBeVisible();
     },
   },
   'a search with results in docs and descriptions': {
     open: async (catalog) => {
+      await catalog.openSearch();
       await catalog.search().fill('icon');
-      await expect(catalog.page.getByRole('region', { name: /In docs/u })).toBeVisible();
+      await expect(catalog.page.getByRole('group', { name: /In docs/u })).toBeVisible();
     },
   },
-  'the list of what was opened recently, with a row picked by the arrow keys': {
+  'the list of what was opened recently': {
     open: async (catalog) => {
-      await catalog.search().focus();
-      await catalog.search().press('ArrowDown');
-      await expect(catalog.page.locator('#soroe-recent-active')).toBeVisible();
+      await catalog.openSearch();
+      await expect(catalog.page.getByRole('group', { name: 'Recently opened' })).toBeVisible();
     },
   },
   'a list of the toolbar': {
@@ -161,9 +168,9 @@ const SCREENS: Record<string, Screen> = {
     });
 
     // 色を書かないとブラウザの既定の灰色になり、Safari では薄すぎる
-    test('the hint in the search box should be readable', async ({ catalog }) => {
+    test('the hint in the filter box should be readable', async ({ catalog }) => {
       await catalog.open('react', STORY);
-      const { hint, box } = await catalog.search().evaluate((el) => ({
+      const { hint, box } = await catalog.filter().evaluate((el) => ({
         hint: getComputedStyle(el, '::placeholder').color,
         box: getComputedStyle(el).backgroundColor,
       }));
@@ -193,7 +200,7 @@ test.describe('on a phone', () => {
     await bar.getByRole('button', { name: /^Toggle addons panel/u }).click();
     expect(await violations(catalog.page)).toEqual([]);
     await bar.getByRole('button', { name: /: Show sidebar$/u }).click();
-    await expect(catalog.search()).toBeVisible();
+    await expect(catalog.filter()).toBeVisible();
     expect(await violations(catalog.page)).toEqual([]);
   });
 });

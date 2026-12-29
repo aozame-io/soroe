@@ -122,8 +122,8 @@ describe('sidebar', () => {
     expect(leaf('forms-button--primary')).toBe(story);
   });
 
-  test('search results stay in place when one is selected', async () => {
-    await search('basic');
+  test('what the filter leaves stays in place when one is selected', async () => {
+    await search('input text');
     const text = leaf('forms-input-text--basic');
     await press(text);
     expect(leaf('forms-input-text--basic')).toBe(text);

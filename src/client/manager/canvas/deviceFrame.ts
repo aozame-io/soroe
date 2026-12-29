@@ -45,7 +45,7 @@ export function viewportDevice(
   return deviceShape(kind, sidesOf(screen));
 }
 
-/** How far the device has to shrink to be seen whole in `room`; never larger than life. */
-export function fitScale(shape: DeviceShape, room: Size): number {
+/** How far a device or a bare screen has to shrink to be seen whole in `room`; never larger than life. */
+export function fitScale(shape: Pick<DeviceShape, 'width' | 'height'>, room: Size): number {
   return Math.max(0.05, Math.min(1, room.w / shape.width, room.h / shape.height));
 }

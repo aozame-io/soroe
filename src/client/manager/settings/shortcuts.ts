@@ -57,7 +57,7 @@ export const shortcutLabels = (): Partial<Record<ShortcutAction, string>> => ({
   panelPosition: t('Toggle addons orientation'),
   toggleNav: t('Toggle sidebar'),
   toolbar: t('Toggle toolbar'),
-  search: t('Focus search'),
+  search: t('Open search'),
   focusNav: t('Focus sidebar'),
   focusIframe: t('Focus preview area'),
   focusPanel: t('Focus addons'),

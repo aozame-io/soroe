@@ -1,10 +1,19 @@
-/** "Recently opened": what the sidebar shows while the search box is focused and empty, as Storybook. */
+/** "Recently opened": what the search shows while nothing is typed, as Storybook. */
 import { beforeAll, expect, test } from 'bun:test';
 
 import { recentItems } from '../../../src/client/manager/search/recent';
 import type { StoryIndex } from '../../../src/types';
 import { flush, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, path, type Boot } from '../../managerBoot';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  key,
+  managerConfigScript,
+  path,
+  type Boot,
+} from '../../managerBoot';
 
 setupDom(managerConfigScript());
 
@@ -23,24 +32,17 @@ beforeAll(async () => {
   await flush();
 });
 
-const box = (): HTMLInputElement => $('.soroe-search') as HTMLInputElement;
-const rows = (): string[] => $$('.soroe-recent li').map((el) => el.textContent);
+const rows = (): string[] => $$('#soroe-search [role="option"]').map((el) => el.textContent);
+const chosen = (): string | undefined =>
+  document.querySelector('#soroe-search [aria-selected="true"]')?.textContent;
 const stored = (): unknown => JSON.parse(localStorage.getItem('soroe:recentlyOpened') ?? 'null');
-const type = async (text: string): Promise<void> => {
-  box().value = text;
-  box().dispatchEvent(new Event('input'));
-  await flush(90); // the box waits 60 ms for more typing
-};
-/** Focus that arrives: a box that kept the focus gets no new event. */
-const enter = async (): Promise<void> => {
-  box().blur();
-  await flush(10);
-  box().focus();
+const open = async (): Promise<void> => {
+  $('.soroe-open-search').click();
   await flush();
 };
-const leave = async (): Promise<void> => {
-  box().blur();
-  await flush(10);
+const press = async (name: string): Promise<void> => {
+  key(name, {}, $('#soroe-search input'));
+  await flush();
 };
 
 test('one row per component, a page by its own name, gone entries left out', () => {
@@ -62,113 +64,34 @@ test('one row per component, a page by its own name, gone entries left out', () 
   expect(recentItems(index, [])).toEqual([]);
 });
 
-test('the tree stays until the search box has the focus; then the list, newest first', async () => {
-  expect($$('.soroe-recent')).toHaveLength(0);
-  expect($$('[role="tree"]')).toHaveLength(1);
+test('before anything is typed, the search lists what was opened last, newest first', async () => {
   expect(stored()).toEqual(['card--basic', 'gone--x', 'guide--docs']);
-  await enter();
-  expect($$('[role="tree"]')).toHaveLength(0);
-  expect($('.soroe-recent h2').textContent).toBe('Recently opened');
-  expect(rows()).toEqual(['Card', 'Guide']);
-});
-
-test('typing brings the tree back, and an empty box the list', async () => {
-  await enter();
-  await type('but');
-  expect($$('.soroe-recent')).toHaveLength(0);
-  expect($('[role="tree"]').textContent).toContain('Button');
-  await type('');
-  expect(rows()).toEqual(['Card', 'Guide']);
-});
-
-test('a row opens its entry and the tree comes back', async () => {
-  await enter();
-  const link = $('.soroe-recent li:nth-child(2) a');
-  expect(link.getAttribute('href')).toBe('?path=/docs/guide--docs');
-  // a press on the list leaves the focus in the box
-  const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-  link.dispatchEvent(press);
-  expect(press.defaultPrevented).toBe(true);
-  link.click();
-  await flush();
+  await open();
+  expect($('#soroe-search [role="group"]').getAttribute('aria-label')).toBe('Recently opened');
+  expect(rows()).toEqual(['CardComponent', 'GuideDocs page']);
+  // Card is on the screen: Enter goes back to the one before
+  expect(chosen()).toBe('GuideDocs page');
+  await press('Enter');
   expect(path()).toBe('/docs/guide--docs');
-  expect($$('.soroe-recent')).toHaveLength(0);
-  expect($$('[role="tree"]')).toHaveLength(1);
-  expect(document.activeElement).not.toBe(box());
+  expect($$('#soroe-search')).toHaveLength(0);
   expect(stored()).toEqual(['guide--docs', 'card--basic', 'gone--x']);
 });
 
 test('stories of one component share a row, which opens the one seen last', async () => {
   booted.api.selectStory('forms/button--primary');
   booted.api.selectStory('forms/button--danger');
-  await enter();
-  expect(rows()).toEqual(['ButtonForms', 'Guide', 'Card']);
-  expect($('.soroe-recent a').getAttribute('href')).toBe('?path=/story/forms/button--danger');
-});
-
-test('the box losing the focus brings the tree back, so Tab goes on to the tree', async () => {
-  await enter();
-  const stops = $$('.soroe-recent a, .soroe-recent button').map((el) => el.tabIndex);
-  expect(stops).toEqual([-1, -1, -1, -1]);
-  await leave();
-  expect($$('.soroe-recent')).toHaveLength(0);
-  expect($$('[role="tree"]')).toHaveLength(1);
-});
-
-const press = async (name: 'ArrowDown' | 'ArrowUp' | 'Enter'): Promise<boolean> => {
-  const e = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
-  box().dispatchEvent(e);
-  await flush();
-  return e.defaultPrevented;
-};
-const active = (): string | undefined =>
-  document.querySelector(`#${box().getAttribute('aria-activedescendant') ?? 'none'}`)?.textContent;
-
-test('the arrow keys in the box walk the rows and the Clear button, around the ends', async () => {
-  await enter();
-  expect(box().hasAttribute('aria-activedescendant')).toBe(false);
-  expect(await press('ArrowDown')).toBe(true);
-  expect(active()).toBe('ButtonForms');
-  await press('ArrowDown');
-  await press('ArrowDown');
-  expect(active()).toBe('Card');
-  await press('ArrowDown');
-  expect($('#soroe-recent-active').getAttribute('aria-label')).toBe('Clear recently opened items');
-  await press('ArrowDown');
-  expect(active()).toBe('ButtonForms');
-  await press('ArrowUp');
-  await press('ArrowUp');
-  expect(active()).toBe('Card');
-  // typing ends it
-  await type('x');
-  expect(box().hasAttribute('aria-activedescendant')).toBe(false);
-  await type('');
-  expect($$('#soroe-recent-active')).toHaveLength(0);
-  // without a list, the arrows are the box's own
-  await leave();
-  expect(await press('ArrowDown')).toBe(false);
-});
-
-test('Enter opens the row the arrows are on', async () => {
-  await enter();
-  await press('ArrowUp'); // from nothing: the Clear button
-  await press('ArrowUp');
-  expect(active()).toBe('Card');
-  await press('Enter');
-  expect(path()).toBe('/story/card--basic');
-  expect($$('.soroe-recent')).toHaveLength(0);
-  expect(box().hasAttribute('aria-activedescendant')).toBe(false);
+  await open();
+  expect(rows()).toEqual(['ButtonComponent · Forms', 'GuideDocs page', 'CardComponent']);
+  expect($('#soroe-search [role="option"]').getAttribute('href')).toBe(
+    '?path=/story/forms/button--danger',
+  );
 });
 
 test('"Clear" keeps only the entry on screen', async () => {
-  await enter();
-  await press('ArrowUp');
-  await press('Enter');
-  expect(stored()).toEqual(['card--basic']);
-  expect($$('.soroe-recent')).toHaveLength(0);
-  await enter();
-  expect(rows()).toEqual(['Card']);
-  $('.soroe-recent button').click();
+  $('[aria-label="Clear recently opened items"]').click();
   await flush();
-  expect($$('[role="tree"]')).toHaveLength(1);
+  expect(stored()).toEqual(['forms/button--danger']);
+  expect(rows()).toEqual(['ButtonComponent · Forms']);
+  expect($$('[aria-label="Clear recently opened items"]')).toHaveLength(0);
+  await press('Escape');
 });

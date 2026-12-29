@@ -83,8 +83,25 @@ export class CatalogPage {
     await this.expandPath(branch.locator(':scope + li[role="none"] > ul'), rest);
   }
 
+  /** サイドバーを、コンポーネントの名前で絞り込む欄。 */
+  filter(): Locator {
+    return this.page.getByRole('searchbox', { name: 'Filter components' });
+  }
+
+  /** 検索の窓の欄。窓は `openSearch` で開く。 */
   search(): Locator {
-    return this.page.getByRole('searchbox', { name: 'Search stories' });
+    return this.page.getByRole('combobox', { name: 'Search' });
+  }
+
+  /** 検索の窓の行。ツールバーの選択肢も option なので、窓の中だけを見る。 */
+  found(name?: RegExp | string): Locator {
+    const list = this.page.getByRole('listbox', { name: 'Search' });
+    return list.getByRole('option', name === undefined ? {} : { name });
+  }
+
+  async openSearch(): Promise<void> {
+    await this.page.locator('body').press('Control+k');
+    await expect(this.search()).toBeFocused();
   }
 
   preview(): FrameLocator {

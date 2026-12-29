@@ -268,6 +268,7 @@ describe('sidebar', () => {
     matches: null,
     onSelect: () => undefined,
     onToggle: () => undefined,
+    onSearch: () => undefined,
     ...over,
   });
 

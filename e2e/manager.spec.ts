@@ -64,113 +64,100 @@ test.describe('manager', () => {
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
     });
 
-    test('filters stories by search', async ({ catalog }) => {
-      await catalog.search().fill('textfield typing');
+    test('filters the sidebar by the names of components only', async ({ catalog }) => {
+      await catalog.filter().fill('forms/textfield');
       await expect(catalog.sidebarItem('components-forms-textfield--typing')).toBeVisible();
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
-      await catalog.search().fill('');
-      await catalog.search().blur();
+      // ストーリーの名前では絞り込まない。検索の窓へ、打った語を渡せる
+      await catalog.filter().fill('typing');
+      await expect(catalog.page.locator(`${part('sidebar')} a[data-id]`)).toHaveCount(0);
+      await catalog.page.getByRole('button', { name: 'Search everything' }).click();
+      await expect(catalog.search()).toHaveValue('typing');
+      await expect(catalog.found(/^Typing/u).first()).toBeVisible();
+      await catalog.search().press('Escape');
+      await expect(catalog.search()).toBeHidden();
+      await catalog.filter().press('Escape');
+      await expect(catalog.filter()).toHaveValue('');
       await expect(catalog.sidebarItem('components-button--primary')).toBeVisible();
     });
 
-    test('lists what was opened recently while the search box is focused and empty', async ({
+    test('opens the first story left with Enter, and clears the filter with its button', async ({
       catalog,
     }) => {
-      const recent = catalog.page.getByRole('region', { name: 'Recently opened' });
+      const clear = catalog.page.getByRole('button', { name: 'Clear filter' });
+      await expect(clear).toBeHidden();
+      await catalog.filter().fill('loginform');
+      await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
+      await catalog.filter().press('Enter');
+      await expect(catalog.page).toHaveURL(/path=\/story\/patterns-loginform--/u);
+      await clear.click();
+      await expect(catalog.filter()).toHaveValue('');
+      await expect(catalog.filter()).toBeFocused();
+      await expect(catalog.sidebarItem('components-button--primary')).toBeVisible();
+      await expect(clear).toBeHidden();
+    });
+
+    test('lists what was opened recently before anything is typed', async ({ catalog }) => {
       // 開いた順は、Button（beforeEach）、LoginForm、Button
       await catalog.open('react', 'path=/story/patterns-loginform--empty');
       await catalog.sidebarItem('components-button--primary').click();
       await expect(catalog.page).toHaveURL(/path=\/story\/components-button--primary/u);
-      await expect(recent).toBeHidden();
-      await catalog.search().focus();
+      await catalog.page.getByRole('button', { name: 'Search', exact: true }).click();
+      const recent = catalog.page.getByRole('group', { name: 'Recently opened' });
       // 新しい順。ストーリーはコンポーネントの 1 行になる
-      await expect(recent.getByRole('link').first()).toContainText('Button');
-      await expect(catalog.page.getByRole('tree')).toBeHidden();
-      // 打ち始めると木に戻り、消すとまた一覧
-      await catalog.search().fill('login');
-      await expect(recent).toBeHidden();
-      await expect(catalog.sidebarItem('patterns-loginform--empty')).toBeVisible();
-      await catalog.search().fill('');
-      const second = recent.getByRole('link').nth(1);
-      const href = await second.getAttribute('href');
-      await second.click();
-      await expect(recent).toBeHidden();
-      await expect(catalog.page.getByRole('tree')).toBeVisible();
-      expect(catalog.page.url()).toContain(href ?? 'no href');
+      await expect(recent.getByRole('option').first()).toContainText('Button');
+      // 選ばれているのは、いま見ているものの 1 つ前
+      await expect(recent.getByRole('option', { selected: true })).toContainText('LoginForm');
+      await catalog.search().press('Enter');
+      await expect(catalog.page).toHaveURL(/path=\/story\/patterns-loginform--empty/u);
       // ごみ箱のボタンで、いま開いているものだけが残る
-      // キーボードでは、検索欄にいるまま矢印で選んで Enter
-      await catalog.search().focus();
-      await catalog.search().press('ArrowDown');
-      await expect(catalog.search()).toHaveAttribute(
-        'aria-activedescendant',
-        'soroe-recent-active',
-      );
-      await expect(catalog.page.locator('#soroe-recent-active')).toHaveAttribute(
-        'href',
-        href ?? '',
-      );
-      await catalog.search().press('Tab');
-      await expect(catalog.page.getByRole('tree')).toBeVisible();
-      await catalog.search().focus();
+      await catalog.openSearch();
       await catalog.page.getByRole('button', { name: 'Clear recently opened items' }).click();
-      await expect(catalog.page.getByRole('tree')).toBeVisible();
-      await catalog.search().focus();
-      await expect(recent.getByRole('link')).toHaveCount(1);
+      await expect(recent.getByRole('option')).toHaveCount(1);
     });
 
-    test('finds text of docs pages, and opens the page there with the words marked', async ({
+    test('finds names and text of docs pages in one window, by the keyboard alone', async ({
       catalog,
     }) => {
+      const { page } = catalog;
+      await catalog.openSearch();
       await catalog.search().fill('危ない');
-      const result = catalog.page.getByRole('link', { name: '使い分け' });
+      const result = catalog.found('使い分け');
       await expect(result).toContainText('危ないことをするボタンは');
-      await result.click();
-      await expect(catalog.page).toHaveURL(/path=\/docs\/components-button--docs/u);
+      // 横に、そのページが実物で出て、語に印が付く
+      const beside = page.frameLocator('#soroe-search iframe');
+      await expect(beside.getByText('危ないことをするボタンは')).toBeInViewport();
+      const at = await result.getAttribute('id');
+      await expect(async () => {
+        await catalog.search().press('ArrowDown');
+        await expect(catalog.search()).toHaveAttribute('aria-activedescendant', at ?? '', {
+          timeout: 100,
+        });
+      }).toPass();
+      await catalog.search().press('Enter');
+      await expect(catalog.search()).toBeHidden();
+      await expect(page).toHaveURL(/path=\/docs\/components-button--docs/u);
       const text = catalog.preview().getByText('危ないことをするボタンは');
       await expect(text).toBeInViewport();
       const marked = (): Promise<number | undefined> =>
         text.evaluate(() => CSS.highlights.get('soroe-search')?.size);
       await expect.poll(marked).toBe(1);
-    });
-
-    test('shows an empty state when nothing matches', async ({ catalog }) => {
-      await catalog.search().fill('no-such-story-xyz');
-      await expect(catalog.page.locator(`${part('sidebar')} a[data-id]`)).toHaveCount(0);
-      await expect(catalog.page.locator(`${part('sidebar')} .soroe-feedback-empty`)).toHaveText(
-        'No stories match your search.',
-      );
-    });
-
-    test('opens the first match with Enter and clears with Escape', async ({ catalog }) => {
+      // 続きから見られる
+      await catalog.openSearch();
+      await expect(catalog.search()).toHaveValue('危ない');
       await catalog.search().fill('login invalid');
-      await expect(catalog.sidebarItem('patterns-loginform--invalid-submit')).toBeVisible();
-      await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
+      await expect(catalog.found().first()).toContainText('Invalid Submit');
       await catalog.search().press('Enter');
-      await expect(catalog.page).toHaveURL(/path=\/story\/patterns-loginform--invalid-submit/u);
-      // the story's play function types into the preview; let it finish, or it takes the focus
-      // from the search box between the fill and the Escape below
-      await expect(
-        catalog.page.getByRole('tab', { name: /^Interactions/u }).locator('.soroe-badge-dot'),
-      ).toHaveClass(/is-success/u);
-      await catalog.search().fill('login');
-      await catalog.search().press('Escape');
-      await expect(catalog.search()).toHaveValue('');
-      // 絞り込みが外れて、検索に当たらなかった兄弟のストーリーも戻る
-      await expect(catalog.sidebarItem('patterns-loginform--empty')).toBeVisible();
+      await expect(page).toHaveURL(/path=\/story\/patterns-loginform--invalid-submit/u);
     });
 
-    test('clears the search with the button in the box', async ({ catalog }) => {
-      const clear = catalog.page.getByRole('button', { name: 'Clear search' });
-      // 空のうちは出ない（代わりにショートカットが見える）
-      await expect(clear).toBeHidden();
-      await catalog.search().fill('login');
-      await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
-      await clear.click();
-      await expect(catalog.search()).toHaveValue('');
-      await expect(catalog.search()).toBeFocused();
-      await catalog.search().blur();
-      await expect(catalog.sidebarItem('components-button--primary')).toBeVisible();
-      await expect(clear).toBeHidden();
+    test('says when nothing is found', async ({ catalog }) => {
+      await catalog.openSearch();
+      await catalog.search().fill('no-such-story-xyz');
+      await expect(catalog.page.locator('#soroe-search [role="status"]')).toHaveText(
+        'Nothing found.',
+      );
+      await expect(catalog.found()).toHaveCount(0);
     });
 
     test('moves between stories and components with Alt+arrows', async ({ catalog }) => {
@@ -201,11 +188,6 @@ test.describe('manager', () => {
         await catalog.iframe().click();
         await expect(button).toHaveAttribute('aria-expanded', 'false');
       });
-    });
-
-    test('focuses the search with Ctrl+K', async ({ catalog }) => {
-      await catalog.page.locator('body').press('Control+k');
-      await expect(catalog.search()).toBeFocused();
     });
   });
 

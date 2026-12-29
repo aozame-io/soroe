@@ -19,6 +19,7 @@ import {
   setAngle,
   setDragging,
   setFramed,
+  shownZoom,
   sizeAt,
   sizeCanvas,
   watchCanvas,
@@ -40,6 +41,11 @@ let kept: { id: string; ratio: number; size: Size } | undefined;
 
 /** A drag on the device turns it. */
 let turning = false;
+
+/** The viewport that the user's zoom belongs to: `''` for none, `free` for any size of one's own. */
+let zoomed = '';
+/** The zoom that the toolbar shows. */
+let told = 1;
 
 const current = (): ReturnType<typeof viewportGlobal> =>
   viewportGlobal({ viewport: globalOf('viewport').value });
@@ -104,16 +110,39 @@ function draw(): void {
   );
 }
 
+/** Another viewport starts from the scale at which it fits; one turned into a custom size keeps its own. */
+function keepZoom(size: Size | undefined, value = ''): void {
+  const now =
+    size === undefined
+      ? ''
+      : Object.hasOwn(viewportOptions(state.parameters), value)
+        ? value
+        : 'free';
+  if (now !== zoomed && (now !== 'free' || zoomed === '')) state.zoom = undefined;
+  zoomed = now;
+}
+
+function tellZoom(): void {
+  if (told === shownZoom()) return;
+  told = shownZoom();
+  app?.renderToolbar();
+}
+
 /** Shows the preview at `size`, or as large as the canvas. */
 export function showViewport(size: Size | undefined): void {
   shown = size;
   const { value } = current();
+  keepZoom(size, value);
   if (value === undefined) lastPicked = undefined;
   else if (Object.hasOwn(viewportOptions(state.parameters), value)) lastPicked = value;
   if (kept !== undefined && (size === undefined || !sameSize(size, kept.size))) kept = undefined;
   sizeCanvas(size, lastPicked);
   draw();
+  tellZoom();
 }
+
+/** Whether the preview has a size, which can be made to fit, instead of filling the canvas. */
+export const hasSize = (): boolean => shown !== undefined;
 
 const setGlobal = (value: string | undefined, isRotated: boolean): void =>
   app?.setGlobals({ viewport: { value, isRotated } });
@@ -222,5 +251,7 @@ export function freeSize(): string {
 
 export function listenToViewport(manager: App): void {
   app = manager;
-  watchCanvas(() => showViewport(shown));
+  watchCanvas(() => {
+    if (shown !== undefined) showViewport(shown);
+  });
 }

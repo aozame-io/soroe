@@ -12,7 +12,11 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { filterEntries, leafOrder } from '../../../src/client/manager/sidebar/sidebarTree';
+import {
+  filterComponents,
+  filterEntries,
+  leafOrder,
+} from '../../../src/client/manager/sidebar/sidebarTree';
 import { sortEntries, type StorySortOrder } from '../../../src/csf/storySort';
 import { analyzeCsf } from '../../../src/indexer/csfIndexer';
 import type { IndexEntry, StoryIndex } from '../../../src/types';
@@ -142,49 +146,76 @@ describe('search', () => {
     gap: constantFrom(' ', '/', ' / ', '  '),
   });
 
-  oracle({
-    law: 'For every query, the search finds the entries whose title or story name has every typed word, in any order or case, and no others',
-    authority: 'docs/get-started/browse-stories.md: "The search matches titles and story names"',
-    inputs: record({
-      stories: array(story, { maxLength: 6 }),
-      query: array(typed, { minLength: 1, maxLength: 3 }),
-    }),
-    edges: [
-      // a title as the docs write it
-      {
-        stories: [{ title: ['FORM', 'Button'], name: ['login'], tags: [], slash: '/' }],
-        query: [
-          { word: 'FORM', length: 6, upper: false, gap: '/' },
-          { word: 'Button', length: 6, upper: false, gap: '/' },
-        ],
-      },
-      // a word that is only a tag
-      {
-        stories: [{ title: ['FORM'], name: ['x-1'], tags: ['login'], slash: '/' }],
-        query: [{ word: 'login', length: 6, upper: false, gap: ' ' }],
-      },
-    ],
-    check: async ({ stories, query }) => {
-      const entries = stories.map((s, i) => ({
+  const inputs = record({
+    stories: array(story, { maxLength: 6 }),
+    query: array(typed, { minLength: 1, maxLength: 3 }),
+  });
+  type Case = typeof inputs extends Arbitrary<infer T> ? T : never;
+  const edges: Case[] = [
+    // a title as the docs write it
+    {
+      stories: [{ title: ['FORM', 'Button'], name: ['login'], tags: [], slash: '/' }],
+      query: [
+        { word: 'FORM', length: 6, upper: false, gap: '/' },
+        { word: 'Button', length: 6, upper: false, gap: '/' },
+      ],
+    },
+    // a word that is only a tag
+    {
+      stories: [{ title: ['FORM'], name: ['x-1'], tags: ['login'], slash: '/' }],
+      query: [{ word: 'login', length: 6, upper: false, gap: ' ' }],
+    },
+    // a word that is only the name of a story
+    {
+      stories: [{ title: ['FORM'], name: ['login'], tags: [], slash: '/' }],
+      query: [{ word: 'login', length: 6, upper: false, gap: ' ' }],
+    },
+  ];
+  const indexFor = ({ stories }: Case): StoryIndex =>
+    indexOf(
+      stories.map((s, i) => ({
         ...entry(s.title.join(s.slash), s.name.join(' '), s.tags),
         id: String(i),
-      }));
-      const text = query
-        .map((q) => {
-          const start = q.word.slice(0, q.length);
-          return `${q.upper ? start.toUpperCase() : start.toLowerCase()}${q.gap}`;
-        })
-        .join('');
-      const expected = stories.flatMap((s, i) =>
-        query.every((q) =>
-          [...s.title, ...s.name].some((w) =>
-            w.toLowerCase().includes(q.word.slice(0, q.length).toLowerCase()),
-          ),
-        )
-          ? [String(i)]
-          : [],
-      );
-      expect([...(filterEntries(indexOf(entries), text) ?? [])]).toEqual(expected);
+      })),
+    );
+  const starts = ({ query }: Case): string[] => query.map((q) => q.word.slice(0, q.length));
+  const textOf = (drawn: Case): string =>
+    starts(drawn)
+      .map((start, i) => {
+        const { upper, gap } = drawn.query[i] ?? { upper: false, gap: '' };
+        return `${upper ? start.toUpperCase() : start.toLowerCase()}${gap}`;
+      })
+      .join('');
+  /** The stories of which some of the words `within` names have what was typed. */
+  const idsWith = (drawn: Case, within: (s: Case['stories'][number]) => string[]): string[] =>
+    drawn.stories.flatMap((s, i) =>
+      starts(drawn).every((start) =>
+        within(s).some((w) => w.toLowerCase().includes(start.toLowerCase())),
+      )
+        ? [String(i)]
+        : [],
+    );
+
+  oracle({
+    law: 'For every query, the search finds the entries whose title or story name has every typed word, in any order or case, and no others',
+    authority:
+      'docs/get-started/browse-stories.md: "components, stories and docs pages whose names have every word you type"',
+    inputs,
+    edges,
+    check: async (drawn) => {
+      const found = filterEntries(indexFor(drawn), textOf(drawn)) ?? [];
+      expect([...found]).toEqual(idsWith(drawn, (s) => [...s.title, ...s.name]));
+    },
+  });
+
+  oracle({
+    law: 'For every query, the filter of the sidebar keeps all stories of the components whose title has every typed word, and nothing for the name of a story',
+    authority: 'docs/get-started/browse-stories.md: "It does not look at story names"',
+    inputs,
+    edges,
+    check: async (drawn) => {
+      const kept = filterComponents(indexFor(drawn), textOf(drawn)) ?? [];
+      expect([...kept]).toEqual(idsWith(drawn, (s) => s.title));
     },
   });
 });

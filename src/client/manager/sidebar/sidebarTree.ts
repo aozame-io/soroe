@@ -186,6 +186,24 @@ export function filterEntries(index: StoryIndex, query: string): Set<string> | n
   return out;
 }
 
+/**
+ * The sidebar's own filter: every word must appear in the title, which names the component and its
+ * groups. All stories of a component stay. Returns null without a query.
+ */
+export function filterComponents(index: StoryIndex, query: string): Set<string> | null {
+  const terms = words(query);
+  if (terms.length === 0) return null;
+  const fits = (e: IndexEntry): boolean => {
+    const title = words(e.title).join(' ');
+    return terms.every((t) => title.includes(t));
+  };
+  return new Set(
+    Object.values(index.entries)
+      .filter(fits)
+      .map(({ id }) => id),
+  );
+}
+
 /** Flat list of visible leaves in order — used for keyboard navigation. */
 export function leafOrder(index: StoryIndex, rules: RootRules = {}): IndexEntry[] {
   const out: IndexEntry[] = [];
