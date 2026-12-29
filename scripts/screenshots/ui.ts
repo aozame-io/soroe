@@ -103,14 +103,12 @@ export function createUi(page: Page, locale: Locale): Ui {
   };
 }
 
-/** 意味の近いものを探すアドオンは、初めの 1 回だけモデルの用意に時間がかかる。「準備しています…」が消えるまで待つ */
-export async function searchIsReady(page: Page): Promise<void> {
-  const hits = page.locator('#soroe-search [data-kind="page"]');
-  await hits.first().waitFor();
-  await page
-    .locator('#soroe-search')
-    .getByText(/Getting ready…|準備しています…|正在准备…/u)
-    .waitFor({ state: 'hidden', timeout: 30_000 });
+/**
+ * ブラウザーの「データを節約する」を入れる（`addInitScript` に渡す）。意味で探すアドオンは、これが入っていると何もしない。
+ * ショーケースには入っているが npm には出していないので、ガイドの画面には写さない
+ */
+export function saveData(): void {
+  Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
 }
 
 /** `region` の範囲（CSS ピクセル）。`window` は画面全体なので undefined */

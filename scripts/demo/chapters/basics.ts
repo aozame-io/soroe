@@ -1,6 +1,5 @@
 /** デモの台本: 基本の使い方。書き方は index.ts。 */
 import { story } from '../../screenshots/feature';
-import { searchIsReady } from '../../screenshots/ui';
 import { branch, LABEL, type Chapter } from './chapter';
 
 export const BASICS: Chapter[] = [
@@ -30,9 +29,8 @@ export const BASICS: Chapter[] = [
       });
       await click(page.locator('aside button', { hasText: t('Search') }).first());
       await type('milestone');
-      await searchIsReady(page);
       await pause(300);
-      await click(page.locator('#soroe-search [data-kind="page"]').first());
+      await click(page.locator('#soroe-search [role="option"]').last());
       await preview.locator('#docs-root:not([hidden])').waitFor();
       await pause(2000);
     },

@@ -9,7 +9,6 @@ import { docs, story, type Feature } from './feature';
 import { ADDONS } from './featuresAddons';
 import { OLDER } from './featuresOlder';
 import { TOOLS } from './featuresTools';
-import { searchIsReady } from './ui';
 
 export type { Feature } from './feature';
 
@@ -24,7 +23,7 @@ export const FEATURES: Feature[] = [
         .first()
         .click();
       await page.locator('#soroe-search input').fill('milestone');
-      await searchIsReady(page);
+      await page.locator('#soroe-search [data-kind="page"]').first().waitFor();
     },
   },
   {
