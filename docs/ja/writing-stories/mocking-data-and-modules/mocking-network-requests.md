@@ -51,6 +51,10 @@ export default definePreview({ addons: [addonMsw()] });
 
 この場合、ストーリーでは `beforeEach({ msw }) { msw.use(...) }` でハンドラーを足します。この書き方は `mswLoader()` と一緒でも使えます。
 
+カタログを閉じても、worker はブラウザーに登録されたまま残ります。次に開いたページがすぐに使えるようにするためです。
+モックするストーリーがない間は、リクエストをすべてそのまま通します。登録を消すには Chrome の DevTools の
+**Application > Service workers** を使います。
+
 ### msw-storybook-addon から移る {#coming-from-msw-storybook-addon}
 
 インポートの `msw-storybook-addon` を `@soroe/soroe/addons/msw` に置き換え（`/csf3`、`/preview`、`/types` もあります）、
@@ -204,4 +208,4 @@ await mock.module('msw/browser', async () => {
 
 `soroe test` は本物のブラウザーで動くので、カタログと同じく service worker を使います。
 
-<!-- translated from: 28653d1d4f14 -->
+<!-- translated from: 995fcb902b1d -->

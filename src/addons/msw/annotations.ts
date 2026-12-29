@@ -6,6 +6,7 @@ import { isCommonAssetRequest } from 'msw';
 import { isRecord } from '../../guards';
 import type { PreviewAddon } from '../../previewApi';
 import type { HookContext } from '../../types';
+import { keepRegistered } from './keepWorker';
 import type { MswApi, SetupFunction } from './types';
 
 /** The catalog's own requests, which no handler is expected to answer. */
@@ -40,18 +41,25 @@ const workerUrl = (): string =>
 
 /** MSW waits a second for a worker that has just been registered: one that answers does so by then. */
 const ANSWER_MS = 2000;
+/** A worker the browser does not have yet is downloaded first. */
+const DOWNLOAD_MS = 10_000;
+/** To stop is one message and its answer. */
+const STOP_MS = 500;
 const TRIES = 4;
 
-/** Whether it has finished before a worker that is there would have answered. */
-function answered(starting: Promise<unknown>): Promise<boolean> {
+/**
+ * Whether it has finished within `ms`. MSW waits for the worker's answers without a limit, and a worker
+ * that has been replaced or unregistered meanwhile never gives them.
+ */
+function finished(action: Promise<unknown>, ms: number): Promise<boolean> {
   const done = async (): Promise<boolean> => {
-    await starting;
+    await action;
     return true;
   };
   return Promise.race([
     done(),
     new Promise<boolean>((resolve) => {
-      setTimeout(resolve, ANSWER_MS, false);
+      setTimeout(resolve, ms, false);
     }),
   ]);
 }
@@ -85,24 +93,34 @@ export const defaultSetup: SetupFunction = async () => {
     await start(url);
     return worker;
   }
+  keepRegistered();
   await navigator.locks.request('soroe/msw', async () => {
     const registered = await registeredUrl(url);
-    await start(registered ?? url);
-    // When a catalog is reloaded, the old page has the worker unregister itself while the new page
-    // starts. The new page may then be given that same worker, and as a worker only takes over pages
-    // when it is new, every request would go to the real network. Another address makes it a new one.
+    let isStarted = await finished(
+      start(registered ?? url),
+      registered === undefined ? DOWNLOAD_MS : ANSWER_MS,
+    );
+    // A worker can still be on its way out: the one of a page that did not keep it (MSW without this
+    // addon does not). This page may then be given that same worker, and as a worker only takes over
+    // pages when it is new, every request would go to the real network. Another address makes it a new one.
     // (With a worker registered and no control, the page was reloaded past it: MSW reloads it again.)
-    if (registered !== undefined || navigator.serviceWorker.controller !== null) return;
-    // While the old worker is on its way out, the new start may never be answered, and every canvas
-    // behind this lock would wait with it: it is given up and tried again at an address nothing has used.
-    let isStarted = false;
+    if (isStarted && (registered !== undefined || navigator.serviceWorker.controller !== null))
+      return;
+    // The new start may never be answered either, and every canvas behind this lock would wait with it:
+    // it is given up and tried again at an address nothing has used.
+    isStarted = false;
     // oxlint-disable-next-line no-restricted-syntax -- one after another: each replaces the one before
     for (let n = 0; !isStarted && n < TRIES; n += 1) {
       // oxlint-disable-next-line no-await-in-loop -- as above
-      await worker.stop();
+      await finished(Promise.resolve(worker.stop()), STOP_MS);
       // oxlint-disable-next-line no-await-in-loop -- the same
-      isStarted = await answered(start(`${url}?new${n === 0 ? '' : String(Date.now())}`));
+      isStarted = await finished(
+        start(`${url}?new${n === 0 ? '' : String(Date.now())}`),
+        ANSWER_MS,
+      );
     }
+    if (!isStarted)
+      console.warn('The service worker of MSW does not answer: requests go to the real network.');
   });
   return worker;
 };

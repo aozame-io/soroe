@@ -108,9 +108,7 @@ test.describe('grid of components', () => {
     catalog,
   }) => {
     const { page } = catalog;
-    // MSW を使わないカタログで見る。react では、読み直した直後に MSW の Service Worker が
-    // 答えないことがあり、一覧とは関わりのない理由でストーリーが描かれない
-    await page.goto(`${catalog.url('vanilla')}/?${GRID}`);
+    await page.goto(`${catalog.url('react')}/?${GRID}`);
     const links = page.locator(part('grid-name'));
     const count = await links.count();
     await expect(previews(page)).toHaveCount(count);
@@ -129,8 +127,8 @@ test.describe('grid of components', () => {
     await expect(page.locator(part('grid-row'))).toHaveCount(count);
     await expect(previews(page)).toHaveCount(count);
     await expect.poll(width).toBe(160);
-    await page.getByRole('searchbox', { name: 'Filter by name' }).fill('counter');
-    await expect(links.first()).toHaveText('CounterButton');
+    await page.getByRole('searchbox', { name: 'Filter by name' }).fill('button');
+    await expect(links.first()).toHaveText('Button');
     // The whole line is the link, also over the group at its end
     const line = page.locator(part('grid-row')).first();
     const box = await line.boundingBox();
@@ -171,10 +169,9 @@ test.describe('grid of components', () => {
     const { page } = catalog;
     await page.goto(`${catalog.url('react')}/?${GRID}`);
     await expect(previews(page).first()).toBeVisible();
-    // The Service Worker of the mocks (MSW) is on its way out with the page before while every cell
-    // starts it again: a start that gets no answer then is given up and made again, which takes seconds
+    // Every cell starts the mocks (MSW) again, with the Service Worker of the page before
     await page.goto(`${catalog.url('react')}/?${GRID}&globals=rendering.browserZoom:2`);
-    await expect(previews(page).first()).toBeVisible({ timeout: 20_000 });
+    await expect(previews(page).first()).toBeVisible();
   });
 
   test.describe('on a phone', () => {
