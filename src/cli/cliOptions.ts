@@ -66,7 +66,7 @@ ${log.bold('Options')}
   --docs             dev / build: docs pages only in the sidebar (docs.docsMode)
   --compare <url>    dev / build: compare stories with this catalog, before and after (compare).
                      Several, as <title>=<url>, give points in the past to choose from
-  --review <ref>     build: add a review page of the stories changed since this git ref (e.g.
+  --review <ref>     build: mark the stories changed since this git ref (e.g.
                      origin/main). Several go with the --compare catalogs, in their order
   --mcp <host>       build: add the function that answers /mcp on this host from the built
                      files (cloudflare)

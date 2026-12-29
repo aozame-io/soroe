@@ -546,8 +546,7 @@ export const ja = {
   'Changed only': '変わったものだけ',
   'Stories in the sidebar': 'サイドバーに出すストーリー',
   'Compare mode': '比較モード',
-  'List of changes': '変わったものの一覧',
-  'Back to the list': '一覧に戻る',
+  'See all changes': '変わったものを並べて見る',
   'Stop comparing': '比較をやめる',
   'Only the stories of this catalog can be compared. Choose one in the sidebar.':
     '比較できるのは、このカタログのストーリーだけです。サイドバーから選んでください。',
@@ -560,24 +559,15 @@ export const ja = {
   Deleted: '削除',
   'Open the page': 'ページを開く',
   'Docs pages': 'ドキュメントページ',
-  'Their text changed. Open one to see the lines that were added and removed.':
-    '文章が変わりました。開くと、追加した行と削除した行が見られます。',
+  'Changed components': '変わったコンポーネント',
   'Changed stories': '変わったストーリー',
   'Every story uses these changed files, so look through the others too:':
     '次のファイルはすべてのストーリーに関わります。ほかのストーリーも確認してください:',
-  'Look through the stories that changed': '変わったストーリーを順に見る',
-  'Modified stories': '変更されたストーリー',
-  'New stories': '新しいストーリー',
   'No list of changed stories was built for “{title}”. To get one, give the catalog the git ref it was built from: `ref` in `compare`, or one more `--review`.':
     '「{title}」には、変わったストーリーの一覧がビルドされていません。一覧を出すには、このカタログをビルドした git の ref を指定します。`compare` の `ref` に書くか、`--review` をもう 1 つ足してください。',
   'No story changed since `{ref}`.': '`{ref}` から変わったストーリーはありません。',
   'No story uses these changed files:':
     '変更された次のファイルは、どのストーリーでも使われていません:',
-  'Related stories': '関係するストーリー',
-  'Their component, its styles or the story file changed.':
-    'コンポーネントかそのスタイル、またはストーリーのファイルが変わりました。',
-  'Their story files were added.': 'ストーリーのファイルが追加されました。',
-  'They use something that changed.': '変わったものを使っています。',
   'What changed since `{ref}`.': '`{ref}` からの変更です。',
   'All components': 'すべてのコンポーネント',
   'All stories': 'すべてのストーリー',
@@ -586,6 +576,9 @@ export const ja = {
   'No group': 'グループなし',
   'Filter by name': '名前で絞り込み',
   Show: '表示するもの',
+  View: '並べ方',
+  Cards: 'カード',
+  List: 'リスト',
   Components: 'コンポーネント',
   Size: '大きさ',
   Small: '小',

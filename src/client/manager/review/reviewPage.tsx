@@ -2,43 +2,27 @@
 /** @jsxImportSource #preact */
 /**
  * The review page (`?path=/review/`): the review's title and summary, its groups of stories as
- * live previews, and banners for a newer review and for files changed since this one was made. In a
- * catalog built with `--review` it lists the stories that a branch changed.
+ * live previews, and banners for a newer review and for files changed since this one was made.
  */
 import { useEffect, useId, useState } from '#preact';
 import { cx } from '#ui';
 import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, WarningIcon } from '#ui/icons';
 import { Button, Tool } from '#ui/jsx';
 
+import type { ReviewState } from '../../../options/reviews';
 import type { IndexEntry, StoryIndex } from '../../../types';
 import { t } from '../../i18n';
 import { Icon } from '../icon';
 import { InlineMarkdown } from '../inlineMarkdown';
 import { ago } from '../relativeTime';
 import { copy } from '../ui';
-import type { Review } from './changedStories';
-import { Points } from './compareView';
-import { DocsRows } from './docsCompare';
 
 import s from './review.module.css';
 
+type Review = NonNullable<ReviewState['current']>;
+
 export type ReviewView = {
   review: Review | null;
-  /** The review is the list of a branch's changes, not an agent's. */
-  changed?:
-    | {
-        /** Changed files that every story uses. */
-        shared: string[];
-        /** Changed files that no story uses. */
-        unreachable: string[];
-      }
-    | undefined;
-  /** Chooses the point in the past whose changes are listed, when the catalog has several. */
-  points?: ((id: string) => void) | undefined;
-  /** The page belongs to the comparison: closing it ends the comparison. */
-  comparing?: boolean;
-  /** The list of changes is still on its way. */
-  loading?: boolean;
   /** A newer review waits. */
   pending: boolean;
   index: StoryIndex;
@@ -130,7 +114,7 @@ function Group({ view, group, first }: GroupProps) {
     >
       <header>
         <h2 id={`${id}-title`}>{group.title}</h2>
-        <span class={s['review-count']}>{(group.docs ?? group.storyIds).length}</span>
+        <span class={s['review-count']}>{group.storyIds.length}</span>
         <Tool
           className={s['review-toggle']}
           aria-expanded={collapsed ? 'false' : 'true'}
@@ -142,42 +126,17 @@ function Group({ view, group, first }: GroupProps) {
         </Tool>
       </header>
       <p class={s['review-rationale']}>{group.rationale}</p>
-      <div id={id} class={group.docs === undefined ? s['review-grid'] : s['review-rows']}>
-        {group.docs === undefined ? (
-          cards.map(({ storyId, place }) => (
-            <Card
-              key={place}
-              entry={view.index.entries[storyId]}
-              id={storyId}
-              onOpen={() => view.open(place)}
-            />
-          ))
-        ) : (
-          <DocsRows
-            docs={group.docs}
-            index={view.index}
-            open={(docsId) => view.open(first + group.storyIds.indexOf(docsId))}
+      <div id={id} class={s['review-grid']}>
+        {cards.map(({ storyId, place }) => (
+          <Card
+            key={place}
+            entry={view.index.entries[storyId]}
+            id={storyId}
+            onOpen={() => view.open(place)}
           />
-        )}
+        ))}
       </div>
     </section>
-  );
-}
-
-/** Changed files whose effect the list of stories cannot show. */
-function Files({ text, files }: { text: string; files: string[] }) {
-  if (files.length === 0) return null;
-  return (
-    <div class={s['review-files']}>
-      <p>{text}</p>
-      <ul>
-        {files.map((file) => (
-          <li key={file}>
-            <code>{file}</code>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
@@ -206,14 +165,13 @@ function useSteadyScroll(): void {
 
 function Review({ view, review }: { view: ReviewView; review: NonNullable<ReviewView['review']> }) {
   useSteadyScroll();
-  const n = count(review.collections.filter((c) => c.docs === undefined));
+  const n = count(review.collections);
   const groups = review.collections.map((group, i) => ({
     group,
     first: count(review.collections.slice(0, i)),
   }));
   const when = ago(review.createdAt);
-  const { changed } = view;
-  const leave = t(view.comparing === true ? 'Stop comparing' : 'Close review screen');
+  const leave = t('Close review screen');
   return (
     <div class={s['review']}>
       <header class={s['review-header']}>
@@ -232,39 +190,25 @@ function Review({ view, review }: { view: ReviewView; review: NonNullable<Review
             {when === '' ? '' : ` • ${when}`}
           </p>
         </div>
-        {changed === undefined ? (
-          <Button onClick={() => void view.dismiss()}>{t('Dismiss')}</Button>
-        ) : null}
-        {view.points === undefined ? null : <Points labelled onSource={view.points} />}
+        <Button onClick={() => void view.dismiss()}>{t('Dismiss')}</Button>
       </header>
       <Banner view={view} />
       <div class={s['review-summary']}>
-        {changed === undefined ? <strong>{`${t('Summary:')} `}</strong> : null}
+        <strong>{`${t('Summary:')} `}</strong>
         <InlineMarkdown text={review.description} />
-        {changed === undefined ? null : (
-          <>
-            <Files
-              text={t('Every story uses these changed files, so look through the others too:')}
-              files={changed.shared}
-            />
-            <Files text={t('No story uses these changed files:')} files={changed.unreachable} />
-          </>
-        )}
       </div>
       {groups.map(({ group, first }) => (
         <Group key={first} view={view} group={group} first={first} />
       ))}
-      {changed === undefined ? (
-        <p class={s['review-footer']}>
-          {t(
-            n === 1
-              ? 'This review shows the {n} story most relevant for you to spot-check right now.'
-              : 'This review shows the {n} stories most relevant for you to spot-check right now.',
-            { n },
-          )}{' '}
-          {t('Because this is AI-curated, results may be inaccurate or incomplete.')}
-        </p>
-      ) : null}
+      <p class={s['review-footer']}>
+        {t(
+          n === 1
+            ? 'This review shows the {n} story most relevant for you to spot-check right now.'
+            : 'This review shows the {n} stories most relevant for you to spot-check right now.',
+          { n },
+        )}{' '}
+        {t('Because this is AI-curated, results may be inaccurate or incomplete.')}
+      </p>
     </div>
   );
 }
@@ -278,9 +222,7 @@ export function ReviewPage({ view }: { view: ReviewView }) {
       {view.pending ? (
         <Banner view={view} />
       ) : (
-        <p class={s['review-waiting']}>
-          {view.loading === true ? null : t('Waiting for the agent to display a review…')}
-        </p>
+        <p class={s['review-waiting']}>{t('Waiting for the agent to display a review…')}</p>
       )}
     </div>
   );

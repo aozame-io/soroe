@@ -10,6 +10,7 @@ import type { InferOutput } from '#vendor/valibot.js';
 import { readBody } from '../../../model/read';
 import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../../status/statusStore';
 import type { App } from '../app';
+import type { Change } from '../grid/gridEntries';
 import { filterableEntries, matchesTags } from '../search/tagFilter';
 import { Changes } from '../serverMessages';
 import { matchesStatuses } from '../sidebar/statuses';
@@ -69,7 +70,7 @@ searchRow.after(row);
 const CHANGED: readonly StatusValue[] = config.review ? [NEW, MOD, RELATED] : [NEW, MOD];
 
 /** Changed stories among those the other filters let through. */
-function countChanged(): number {
+export function countChanged(): number {
   const all = internal_fullStatusStore.getAll();
   return filterableEntries(state.index).filter(
     (e) =>
@@ -77,6 +78,15 @@ function countChanged(): number {
       matchesStatuses(e) &&
       Object.values(all[e.id] ?? {}).some(({ value }) => CHANGED.includes(value)),
   ).length;
+}
+
+/** How the story differs from before. */
+export function changeOf(id: string): Change | undefined {
+  const statuses = Object.values(internal_fullStatusStore.getAll()[id] ?? {});
+  const values = new Set(statuses.map(({ value }) => value));
+  if (values.has(NEW)) return 'new';
+  if (values.has(MOD)) return 'modified';
+  return values.has(RELATED) ? 'affected' : undefined;
 }
 
 /** Whether the sidebar lists only changed stories. */

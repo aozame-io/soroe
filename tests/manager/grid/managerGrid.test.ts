@@ -67,6 +67,10 @@ describe('the grid page', () => {
     expect($('.soroe-grid-count').textContent).toBe('2');
   });
 
+  test('says nothing of changes in a catalog that does not know what changed', () => {
+    expect($$('.soroe-grid-only, .soroe-grid-change, .soroe-since')).toHaveLength(0);
+  });
+
   test('marks no row of the sidebar, because no story is on screen', async () => {
     // Open the groups down to the stories
     // oxlint-disable-next-line no-restricted-syntax -- 1 段ずつ開く
@@ -183,6 +187,44 @@ describe('the grid page', () => {
     await press(all('Expand all'));
     expect(names()).toEqual(['Button', 'Home']);
     await choose('Stories');
+  });
+
+  test('lists names and groups without drawing a component, and remembers it', async () => {
+    await choose('Components');
+    await choose('List');
+    const rows = (): string[] =>
+      $$('.soroe-grid-row').map((row) => [...row.children].map((e) => e.textContent).join('|'));
+    expect(rows()).toEqual(['Button|Forms', 'Home|Pages']);
+    expect($$('.soroe-grid [data-story]')).toHaveLength(0);
+    expect(localStorage.getItem('soroe:gridView')).toBe('"list"');
+    // Nothing there has a size
+    expect(tool('Zoom in').disabled).toBe(true);
+    const small = $$('.soroe-grid-choices label').find((e) => e.textContent === 'Small');
+    expect(small?.querySelector('input')?.disabled).toBe(true);
+
+    const all = (title: string) =>
+      $$('.soroe-grid-folds button').find((b) => b.textContent === title);
+    all('Collapse all')?.click();
+    await flush();
+    expect(rows()).toEqual([]);
+    await searchFor('secondary');
+    expect(rows()).toEqual(['Button|Forms']);
+    expect($('.soroe-grid-name').getAttribute('href')).toBe('?path=/story/forms/button--secondary');
+    const { liveText } = await import('../../../src/client/manager/ui');
+    expect(liveText.textContent).toBe('1 result');
+    await searchFor('');
+    all('Expand all')?.click();
+    await flush();
+    await choose('Stories');
+    expect(rows()).toEqual([
+      'Primary|Forms / Button',
+      'Secondary|Forms / Button',
+      'Basic|Pages / Home',
+    ]);
+
+    await choose('Cards');
+    expect($$('.soroe-grid [data-story]')).toHaveLength(3);
+    expect(tool('Zoom in').disabled).toBe(false);
   });
 
   test('a cell opens its story; the button and Back show the grid again', async () => {

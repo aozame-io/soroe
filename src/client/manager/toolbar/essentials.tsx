@@ -13,7 +13,7 @@ import { isRecord } from '../../../guards';
 import { t } from '../../i18n';
 import type { App } from '../app';
 import { listenToA11yHighlight, syncA11yHighlight } from '../canvas/a11yHighlight';
-import { resizeGrid } from '../canvas/grid';
+import { onGridList, resizeGrid } from '../canvas/grid';
 import { toggleOutline } from '../canvas/outline';
 import { setZoom } from '../layout';
 import { actionCalls } from '../panels/actionCalls';
@@ -95,16 +95,19 @@ function registerTools(app: App): void {
         <ToolButton
           icon={<ZoomInIcon />}
           label={t('Zoom in')}
+          disabled={onGridList()}
           onClick={() => (onGrid() ? resizeGrid(1) : setZoom(state.zoom * 1.25))}
         />
         <ToolButton
           icon={<ZoomOutIcon />}
           label={t('Zoom out')}
+          disabled={onGridList()}
           onClick={() => (onGrid() ? resizeGrid(-1) : setZoom(state.zoom / 1.25))}
         />
         <ToolButton
           icon={<ResetIcon />}
           label={t('Reset zoom')}
+          disabled={onGridList()}
           onClick={() => (onGrid() ? resizeGrid(0) : setZoom(1))}
         />
       </>

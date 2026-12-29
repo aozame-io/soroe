@@ -45,6 +45,10 @@
   padding: var(--soroe-space-m) var(--soroe-space-xl) 0;
 }
 
+.grid-only {
+  margin-inline-start: auto;
+}
+
 .grid-body {
   position: relative;
   padding: var(--soroe-space-l) var(--soroe-space-xl) var(--soroe-space-3xl);
@@ -129,6 +133,62 @@
   outline: 0;
 }
 
+/* On the line of the name, which leaves it the room */
+.grid-cell:has(.grid-change) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.grid-cell:has(.grid-change) > .grid-picture {
+  grid-column: 1 / -1;
+}
+
+.grid-change {
+  padding-inline-end: var(--soroe-space-m);
+  margin-inline-start: auto;
+}
+
+/* The list: a line for each, without a preview */
+.grid-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  background: var(--soroe-story-bg);
+  border: 1px solid var(--soroe-border);
+}
+
+.grid-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.grid-row + .grid-row {
+  border-top: 1px solid var(--soroe-border);
+}
+
+.grid-row .grid-name {
+  flex: 0 1 40%;
+}
+
+.grid-group {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: var(--soroe-space-m);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .grid-row {
+    min-height: 44px;
+  }
+}
+
 .grid-layer {
   position: absolute;
   inset: 0;
@@ -152,6 +212,10 @@
 
 /* Phones: a fixed number of columns, as wide as the screen allows */
 @container (width < 600px) {
+  .grid-folds {
+    flex-wrap: wrap;
+  }
+
   .grid-head,
   .grid-folds,
   .grid-body {
@@ -159,11 +223,16 @@
   }
 
   .grid-choices {
+    width: 100%;
     margin-inline-start: 0;
   }
 
   .grid-search {
     width: 100%;
+  }
+
+  .grid-row .grid-name {
+    flex-basis: 60%;
   }
 
   .grid-cells {
