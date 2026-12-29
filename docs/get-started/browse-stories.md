@@ -71,14 +71,21 @@ _Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
 ![The grid page: small previews of every component, grouped as in the sidebar, with size buttons at the top](../images/grid.webp)
 
 The grid button next to the catalog's name opens a page with all components, each drawn live from its
-first story. Click one to open the story; the browser's back button takes you back to the same place.
+first story. Click one to open the story; the browser's back button takes you back to the same place. The grid button is
+highlighted while the page is open. Press it again to go back to the story you had open.
 
 The toolbar works on all of them at once: change the theme, the language, the background or the
 [viewport](../essentials/viewport.md), and every component follows. Tools that need one story, such as
 the rulers, are disabled there.
 
+Each group has a heading that closes and opens it, with the number of components in it. **Expand all** and **Collapse all**
+at the top do that for every group. Your browser remembers which groups are closed.
+
 At the top of the page, choose:
 
+- a name to filter by. Every word you type must be in the name of the component, the story or the group. A component whose name does
+  not match is drawn from its first story that does: `disabled` shows each component that has such a story, in that state. Closed groups
+  open while you search;
 - one group of the sidebar, or all of them;
 - **Components**, or **Stories** to see every story under its component;
 - the size of the cells. The zoom buttons of the toolbar change it, too.

@@ -2,9 +2,12 @@
 /** @jsxImportSource #preact */
 /** The grid page (./grid.ts): components side by side, each a link to its story. */
 import { useEffect, useRef } from '#preact';
-import { Empty, Select, SegmentedControl } from '#ui/jsx';
+import { cx } from '#ui';
+import { ChevronRightIcon } from '#ui/icons';
+import { Button, Empty, SearchField, Select, SegmentedControl } from '#ui/jsx';
 
 import { t } from '../../i18n';
+import { Icon } from '../icon';
 import type { GridOf, GridSection } from './gridEntries';
 
 import s from './componentGrid.module.css';
@@ -18,6 +21,12 @@ export type GridPageProps = {
   /** The groups to choose from, and the chosen one (`''`: all). */
   groups: readonly string[];
   group: string;
+  /** What is searched for, `''` for nothing. */
+  query: string;
+  /** The titles of the closed sections. */
+  closed: ReadonlySet<string>;
+  onSearch: (typed: string) => void;
+  onFold: (titles: readonly string[], close: boolean) => void;
   onOf: (of: GridOf) => void;
   onSize: (size: GridSize) => void;
   onGroup: (group: string) => void;
@@ -54,22 +63,67 @@ function Cells({ section, onOpen }: { section: GridSection; onOpen: (id: string)
   );
 }
 
+type SectionProps = {
+  section: GridSection;
+  /** `undefined`: it is the only one and has no title, so there is nothing to close. */
+  open: boolean | undefined;
+  onFold: GridPageProps['onFold'];
+  onOpen: (id: string) => void;
+};
+
+/** A closed section has no cells, so that their previews are free for others. */
+function Section({ section, open, onFold, onOpen }: SectionProps) {
+  const { title, cells } = section;
+  return (
+    <section class={s['grid-section']}>
+      {open === undefined ? null : (
+        <h2>
+          <Button
+            quiet
+            aria-expanded={open ? 'true' : 'false'}
+            onClick={() => onFold([title], open)}
+          >
+            <span class={cx(s['grid-chevron'], open && s['is-open'])}>
+              <Icon name={ChevronRightIcon} />
+            </span>
+            {title === '' ? t('No group') : spaced(title)}
+            <span class={s['grid-count']}>{cells.length}</span>
+          </Button>
+        </h2>
+      )}
+      {open === false ? null : <Cells section={section} onOpen={onOpen} />}
+    </section>
+  );
+}
+
 export function GridPage(p: GridPageProps) {
-  const { sections, of, size, groups, group, onOpen, onCells, onLeave } = p;
+  const { sections, of, size, groups, group, query, closed, onFold } = p;
+  const { onOpen, onCells, onLeave } = p;
   const list = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => onLeave, [onLeave]);
   useEffect(() => {
     if (list.current === null || layer.current === null) return;
     onCells([...list.current.querySelectorAll<HTMLElement>('[data-story]')], layer.current);
-  }, [sections, size, onCells]);
+  }, [sections, closed, size, onCells]);
   const n = sections.reduce((sum, { cells }) => sum + cells.length, 0);
+  const titles = sections.map(({ title }) => title);
+  const isPlain = titles.length === 1 && titles[0] === '';
   return (
     <div class={s['grid']} data-size={size}>
       <header class={s['grid-head']}>
         <h1>{t(of === 'components' ? 'All components' : 'All stories')}</h1>
         <span class={s['grid-count']}>{n}</span>
         <span class={s['grid-choices']}>
+          <span class={s['grid-search']}>
+            <SearchField
+              aria-label={t('Filter by name')}
+              placeholder={t('Filter by name')}
+              clearLabel={t('Clear search')}
+              defaultValue={query}
+              onInput={(e) => p.onSearch(e.currentTarget.value)}
+            />
+          </span>
           {groups.length < 2 ? null : (
             <Select
               aria-label={t('Group')}
@@ -105,14 +159,34 @@ export function GridPage(p: GridPageProps) {
           />
         </span>
       </header>
-      {n === 0 ? <Empty>{t('No stories to show. Check the filters of the sidebar.')}</Empty> : null}
+      {/* Not away while searching: what is found would jump */}
+      {titles.length < 2 && query === '' ? null : (
+        <div class={s['grid-folds']}>
+          <Button size="s" onClick={() => onFold(titles, false)}>
+            {t('Expand all')}
+          </Button>
+          <Button size="s" onClick={() => onFold(titles, true)}>
+            {t('Collapse all')}
+          </Button>
+        </div>
+      )}
+      {n === 0 ? (
+        <Empty>
+          {query === ''
+            ? t('No stories to show. Check the filters of the sidebar.')
+            : t('No stories match your search.')}
+        </Empty>
+      ) : null}
       <div class={s['grid-body']}>
         <div ref={list}>
           {sections.map((section) => (
-            <section key={section.title} class={s['grid-section']}>
-              {section.title === '' ? null : <h2>{spaced(section.title)}</h2>}
-              <Cells section={section} onOpen={onOpen} />
-            </section>
+            <Section
+              key={section.title}
+              section={section}
+              open={isPlain ? undefined : !closed.has(section.title)}
+              onFold={onFold}
+              onOpen={onOpen}
+            />
           ))}
         </div>
         <div ref={layer} class={s['grid-layer']} aria-hidden="true" inert />

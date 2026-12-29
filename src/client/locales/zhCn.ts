@@ -546,6 +546,8 @@ export const zhCn: Messages = {
   'All stories': '所有故事',
   Group: '分组',
   'All groups': '所有分组',
+  'No group': '无分组',
+  'Filter by name': '按名称筛选',
   Show: '显示内容',
   Components: '组件',
   Size: '大小',

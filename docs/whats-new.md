@@ -30,6 +30,8 @@ Changed:
   reason. They were left out without a word before. A title of more than 500 characters is cut
 - Titles and names of stories and docs pages can have 500 characters, and descriptions 20,000. Longer ones are cut, and `soroe dev` and
   `soroe build` name the file and the export. Ids and links stay the same
+- The [page with all components](./get-started/browse-stories.md#see-components-side-by-side) can be filtered by name, and its groups open
+  and close, one by one or all at once. Pressing its button in the sidebar again goes back to the story
 - One wrong value in `env`, `define`, or a list of the config no longer turns off the others
 - `--port` refuses anything but a whole number from 0 to 65535, and options that need a value refuse an empty one
 - The [tools for AI agents](./ai/tools.md) check every argument, and say which part does not fit and why. An entry of `stories` that
