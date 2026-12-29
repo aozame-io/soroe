@@ -39,7 +39,7 @@ export default defineConfig({
   storySort: {
     order: [
       'Pages',
-      ['Dashboard', ['Default', '*'], '*'],
+      ['Dashboard', ['Default', '*'], 'Tasks', ['Default', '*'], 'Projects', 'Member', '*'],
       'Components',
       ['Button', ['Overview', '*'], '*'],
       'Quality',

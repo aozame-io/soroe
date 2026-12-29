@@ -472,6 +472,14 @@ export const zhCn: Messages = {
   'Large addons panel': '放大插件面板',
   'Another command already has these keys.': '其他命令已使用此按键组合。',
   'Color picker for {name}': '选择 {name} 的颜色',
+  'Tab indents. To leave the field, press Esc, then Tab.':
+    '按 Tab 缩进。要离开输入框，请先按 Esc，再按 Tab。',
+  'Write JavaScript': '编写 JavaScript',
+  'Back to the original': '恢复原样',
+  'Error when it was called: {message}': '调用时出错：{message}',
+  'Write a function, such as {example}.': '请写一个函数，例如 {example}。',
+  'The Content-Security-Policy of this page does not let code written here run.':
+    '此页面的 Content-Security-Policy 不允许运行在这里编写的代码。',
   'This is not valid JSON, so it was not applied.': 'JSON 格式无效，因此未应用。',
   '{n} result': '找到 {n} 个结果',
   '{n} results': '找到 {n} 个结果',

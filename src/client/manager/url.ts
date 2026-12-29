@@ -42,7 +42,14 @@ export function urlArgsApplied(): void {
 }
 
 function argsParam(): string {
-  return pendingUrlArgs ? rawArgs() : buildArgsParam(state.initialArgs, state.args);
+  if (pendingUrlArgs) return rawArgs();
+  // Neither the code that was written for a function nor a trace of it
+  const args = Object.entries(state.args).filter(([key]) => !Object.hasOwn(state.code, key));
+  const own = Object.keys(state.code).map((key): [string, unknown] => [
+    key,
+    state.initialArgs[key],
+  ]);
+  return buildArgsParam(state.initialArgs, Object.fromEntries([...args, ...own]));
 }
 
 function globalsParam(): string {

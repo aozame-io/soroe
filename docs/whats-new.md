@@ -30,6 +30,11 @@ Changed:
   button at the top of the sidebar. All results are in one list without **Show more**, next to a preview of the chosen one. The field
   in the sidebar now filters the components only
 
+Added:
+
+- [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
+  panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
+
 Fixed:
 
 - [Angular](./get-started/frameworks/angular.md): `soroe build` stopped in projects where a component imports a type in the same way as a

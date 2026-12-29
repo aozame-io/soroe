@@ -65,6 +65,8 @@ export const translations: Record<string, Record<string, string>> = {
       '太陽・月のボタン: カタログとページが一緒に暗くなります。',
     'Locale menu: the same page in Japanese, Chinese or Arabic.':
       'ロケールのメニュー: 同じページを、英語・中国語・アラビア語でも見られます。',
+    'Click the menu, a task or someone in the team: the story of that page opens.':
+      'メニュー、タスク、チームの人のどれかをクリックすると、そのページのストーリーが開きます。',
     'Viewport menu: the same page on a phone.':
       'ビューポートのメニュー: 同じページをスマートフォンの大きさで見られます。',
     'The workload at the end of the page comes from a mocked server.':
@@ -113,6 +115,8 @@ export const translations: Record<string, Record<string, string>> = {
       'ツールバー: ストーリーのすべての要素を、まとめて同じ状態にできます。',
     'Switch Theme to Sunset, then the catalog to dark: all states follow.':
       'テーマを Sunset に、カタログをダークに切り替えると、すべての状態が付いてきます。',
+    'Click the menu of the page: each page is a story, and the stories open each other.':
+      'ページのメニューをクリックしてみてください。どのページも 1 つのストーリーで、互いに行き来できます。',
     'Links between stories': 'ストーリーどうしのリンク',
     'Click the button: it opens the New project page, like a click-through prototype.':
       'ボタンを押すと、クリックで進むプロトタイプのように New project のページが開きます。',
@@ -236,6 +240,8 @@ export const translations: Record<string, Record<string, string>> = {
       '太阳 / 月亮按钮：目录和页面会一起变暗。',
     'Locale menu: the same page in Japanese, Chinese or Arabic.':
       '区域设置菜单：同一页面的英语、日语或阿拉伯语版本。',
+    'Click the menu, a task or someone in the team: the story of that page opens.':
+      '点击菜单、任务或团队成员：会打开对应页面的故事。',
     'Viewport menu: the same page on a phone.': '视口菜单：在手机尺寸下查看同一页面。',
     'The workload at the end of the page comes from a mocked server.':
       '页面末尾的空闲时间数据来自模拟服务器。',
@@ -280,6 +286,8 @@ export const translations: Record<string, Record<string, string>> = {
       '工具栏：为故事中的所有元素启用某个状态。',
     'Switch Theme to Sunset, then the catalog to dark: all states follow.':
       '将主题切换为 Sunset，再把目录切换为深色：所有状态都会随之变化。',
+    'Click the menu of the page: each page is a story, and the stories open each other.':
+      '点击页面中的菜单：每个页面都是一个故事，彼此可以互相打开。',
     'Links between stories': '故事之间的链接',
     'Click the button: it opens the New project page, like a click-through prototype.':
       '点击按钮：像可点击的原型一样打开 New project 页面。',

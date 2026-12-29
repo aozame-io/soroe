@@ -85,6 +85,11 @@ export const en = {
   focusing: 'Focusing',
   readyToFocus: 'Ready to focus',
   notificationsOn: 'Notifications are still on',
+  details: 'Details',
+  activity: 'Activity',
+  doneActivity: '{{name}} finished the task',
+  reviewActivity: '{{name}} asked for a review',
+  blockedActivity: '{{name}} is waiting for an answer',
 };
 
 export const ja: typeof en = {
@@ -172,6 +177,11 @@ export const ja: typeof en = {
   focusing: '集中しています',
   readyToFocus: 'いつでも始められます',
   notificationsOn: '通知がオンのままです',
+  details: '詳細',
+  activity: '履歴',
+  doneActivity: '{{name}} がタスクを終えました',
+  reviewActivity: '{{name}} が確認を頼みました',
+  blockedActivity: '{{name}} が返事を待っています',
 };
 
 export const ar: typeof en = {
@@ -259,6 +269,11 @@ export const ar: typeof en = {
   focusing: 'وقت التركيز',
   readyToFocus: 'جاهز للتركيز',
   notificationsOn: 'الإشعارات ما زالت مفعّلة',
+  details: 'التفاصيل',
+  activity: 'النشاط',
+  doneActivity: 'أُنجزت المهمة: {{name}}',
+  reviewActivity: 'طُلبت مراجعة: {{name}}',
+  blockedActivity: 'في انتظار رد: {{name}}',
 };
 
 export const zh: typeof en = {
@@ -346,4 +361,9 @@ export const zh: typeof en = {
   focusing: '专注中',
   readyToFocus: '可以开始专注',
   notificationsOn: '通知仍处于开启状态',
+  details: '详情',
+  activity: '动态',
+  doneActivity: '{{name}} 完成了任务',
+  reviewActivity: '{{name}} 请求审核',
+  blockedActivity: '{{name}} 正在等待答复',
 };

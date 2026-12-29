@@ -6,6 +6,7 @@ import { unknown } from '#vendor/valibot.js';
 import { readJson } from '../../model/read';
 import type { ArgType, ControlConfig } from '../../types';
 import { t, uiLang } from '../i18n';
+import { functionInput, type FunctionInput } from './functionInput';
 import { objectTree } from './objectTree';
 import { dateInput, fileInput, type Input, type Set } from './pickers';
 import { unsetButton } from './unset';
@@ -204,7 +205,7 @@ function textInput({ id, name, value, set }: Input): HTMLElement {
   return input;
 }
 
-const INPUTS: Record<ControlConfig['type'], (input: Input) => HTMLElement> = {
+const INPUTS: Record<Exclude<ControlConfig['type'], 'function'>, (input: Input) => HTMLElement> = {
   boolean: booleanInput,
   number: numberInput,
   range: numberInput,
@@ -226,25 +227,41 @@ function configOf(control: ArgType['control']): ControlConfig | undefined {
   return typeof control === 'string' ? { type: control } : control;
 }
 
+type Written = { idPrefix?: string | undefined } & Pick<FunctionInput, 'code' | 'write' | 'reset'>;
+
+const NOTHING_WRITTEN: Written = { write: () => undefined, reset: () => undefined };
+
+/** `written`: for the args that are functions, the code of this one and what to do with other code. */
 export function controlFor(
   key: string,
   at: ArgType,
   value: unknown,
   set: Set,
-  idPrefix = '',
+  { idPrefix = '', ...written }: Written = NOTHING_WRITTEN,
 ): HTMLElement {
-  if (at.action !== undefined && at.action !== false) {
-    return muted('action → ', h('code', null, typeof at.action === 'string' ? at.action : key));
-  }
   const config = configOf(at.control);
+  const id = `ctl-${idPrefix}${key}`;
+  const name = at.name ?? key;
+  const listed = at.action !== undefined && at.action !== false;
+  const action = listed ? (typeof at.action === 'string' ? at.action : key) : undefined;
+  if (config?.type === 'function')
+    return functionInput({
+      arg: key,
+      id,
+      name,
+      action,
+      readonly: at.table?.readonly === true,
+      ...written,
+    });
+  if (action !== undefined) return muted('action → ', h('code', null, action));
   if (config === undefined) return muted('—');
   // The type comes from the project's argTypes: one that isn't known gets a text field instead of an error
   const input: (input: Input) => HTMLElement = Object.hasOwn(INPUTS, config.type)
     ? INPUTS[config.type]
     : textInput;
   const given: Input = {
-    id: `ctl-${idPrefix}${key}`,
-    name: at.name ?? key,
+    id,
+    name,
     value,
     config,
     options: at.options ?? [],

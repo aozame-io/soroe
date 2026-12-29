@@ -32,7 +32,7 @@ import { createLoader, embeddedIndex, entriesOf, fetchIndex } from './loader';
 import { createRecorder, pageIsEmpty, resetPage } from './recorder';
 import { revealing } from './reveal';
 import { steadyScreen } from './steady';
-import { followStoryUpdates, reloadedFor } from './storyUpdates';
+import { editArgs, followStoryUpdates, reloadedFor } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
 import { unhandledDuring } from './unhandledErrors';
 import { endCapture, prepareCapture, untilLoaded } from './visual';
@@ -152,12 +152,10 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         void run(() => select(msg));
         break;
       }
-      case 'updateArgs': {
-        void run(() => controller.updateArgs(msg.args));
-        break;
-      }
+      case 'updateArgs':
+      case 'setCode':
       case 'resetArgs': {
-        void run(() => controller.resetArgs(msg.keys));
+        void run(() => editArgs(controller, msg));
         break;
       }
       case 'setGlobals': {
