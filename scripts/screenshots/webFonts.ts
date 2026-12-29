@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import type { BrowserContext, CDPSession, Frame, Page } from '@playwright/test';
 
 import { pieces } from '../../site/japaneseFont';
+import { others, withoutLatin, writtenIn } from './fontText';
 import type { Locale } from './ui';
 
 const cssOf = (name: string, from: string): string =>
@@ -48,22 +49,7 @@ const FAMILIES = [
 /** 明朝の見本（examples/themes/sumi）。英字も明朝で出す */
 const SERIF_FAMILIES = ['Hiragino Mincho ProN'];
 
-/** これより前は英字と記号。Geist で出す */
-const FIRST = 0x6_00;
-
 type Face = { script: Script; file: string; range: string; families: string[] };
-
-/** `U+20-7E, U+3000` から、英字と記号を除く */
-export const withoutLatin = (range: string): string =>
-  range
-    .split(',')
-    .map((part) => part.trim())
-    .filter((part) => {
-      const start = Number.parseInt(part.slice(2), 16);
-      // 矢印や引用符（U+2000 台）も、英字の書体と並びの続きに任せる
-      return start >= FIRST && !(start >= 0x20_00 && start < 0x2e_80);
-    })
-    .join(', ');
 
 async function facesOf(script: Script): Promise<Face[]> {
   const css = await Bun.file(SOURCES[script]).text();
@@ -149,43 +135,6 @@ export async function injectWebFonts(target: BrowserContext | Page, locale: Loca
     });
   } else injectIntoFrames(target, fonts);
 }
-
-type DomNode = {
-  nodeId: number;
-  nodeType: number;
-  nodeValue: string;
-  children?: DomNode[];
-  shadowRoots?: DomNode[];
-  contentDocument?: DomNode;
-};
-/** `all` は、中の要素の文字まで含む（Chrome が答える字の数もそう数える） */
-type Written = { nodeId: number; text: string; all: string };
-
-const TEXT = 3;
-/** 端末の書体で出てはいけない字。英字は、端末の書体で出すと決めている例（system-ui）があるので見ない */
-const OURS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Arabic}]/u;
-
-const textOf = (node: DomNode): string =>
-  node.nodeType === TEXT ? node.nodeValue : (node.children ?? []).map(textOf).join('');
-
-/** 日本語・中国語・アラビア語を直に書いている要素 */
-export function writtenIn(node: DomNode): Written[] {
-  const children = node.children ?? [];
-  const text = children
-    .filter(({ nodeType }) => nodeType === TEXT)
-    .map(textOf)
-    .join('');
-  const inside = [
-    ...children,
-    ...(node.shadowRoots ?? []),
-    ...(node.contentDocument === undefined ? [] : [node.contentDocument]),
-  ].flatMap(writtenIn);
-  return OURS.test(text) ? [{ nodeId: node.nodeId, text, all: textOf(node) }, ...inside] : inside;
-}
-
-/** 端末の書体が受け持ってよい数。矢印や絵文字のように、ウェブフォントに無い字と、英字と空白だけ（Chrome は空白も 1 字と数える） */
-const others = (text: string): number =>
-  text.replaceAll(new RegExp(OURS, 'gu'), '').replaceAll(/\s+/gu, ' ').length;
 
 async function strangers(session: CDPSession): Promise<string[]> {
   await session.send('DOM.enable');

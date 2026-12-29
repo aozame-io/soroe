@@ -1,7 +1,7 @@
-/** 撮る画面の書体（scripts/screenshots/webFonts.ts）が、受け持つ字と調べる字を間違えない */
+/** 撮る画面の書体（scripts/screenshots/fontText.ts）が、受け持つ字と調べる字を間違えない */
 import { describe, expect, test } from 'bun:test';
 
-import { withoutLatin, writtenIn } from '../../scripts/screenshots/webFonts';
+import { others, withoutLatin, writtenIn } from '../../scripts/screenshots/fontText';
 
 const text = (nodeValue: string) => ({ nodeId: 0, nodeType: 3, nodeValue });
 const element = (nodeId: number, inside: object = {}) => ({
@@ -38,4 +38,10 @@ describe('writtenIn', () => {
       { nodeId: 8, text: '组件', all: '组件' },
     ]);
   });
+});
+
+test('others は、端末の書体で出てもよい字（英字・記号・続いた空白は 1 つ）を数える', () => {
+  expect(others('保存する')).toBe(0);
+  expect(others('カート: 1 点')).toBe(5);
+  expect(others('Soroe  を\n 使う')).toBe(7);
 });
