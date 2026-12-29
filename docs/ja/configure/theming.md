@@ -35,6 +35,9 @@ addons.setConfig({
 | `inputBg`、`inputBorder`、`inputTextColor`、`inputBorderRadius`                            | フォームの入力欄                           |
 | `brandTitle`、`brandUrl`、`brandImage`、`brandTarget`                                      | サイドバーの一番上のタイトルかロゴ         |
 
+縦と横の長さがほぼ同じ `brandImage` は、プロジェクトに独自のアイコンがなければ、ブラウザーのタブのアイコンにもなります。
+横長のロゴを使うときは、[タブのアイコン](./images-and-assets.md#the-browser-tabs-icon)も指定してください。
+
 `@soroe/soroe/theming` の `themes.light` と `themes.dark` は完全な 2 つの基本テーマです。`themes.normal`（既定）は OS の設定に
 従います。
 
@@ -211,4 +214,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: abfc19b0244d -->
+<!-- translated from: 8e2d3729342d -->

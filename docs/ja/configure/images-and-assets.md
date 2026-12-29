@@ -54,12 +54,33 @@ export default defineConfig({
 
 `{ from, to }` の項目は `to` の下に置かれるので、`brand/logo.svg` は `/brand/logo.svg` になります。
 
-```svg file=brand/logo.svg
+```svg file=brand/logo.svg project=main,favicon
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" /></svg>
 ```
 
 2 つのフォルダに同じファイルがあるときは、先に書いたフォルダのものが使われます。`staticDirs` に書いたフォルダが存在しなければ、エラーを出して
 ビルドを止めます。
+
+## ブラウザーのタブのアイコン {#the-browser-tabs-icon}
+
+`public/` のようにルートで配信するフォルダに `favicon.svg` か `favicon.ico` があると、Storybook と同じく、カタログを開いた
+ブラウザーのタブのアイコンになります。ほかの画像を使うときは `favicon` に指定します。指定できるのは、`staticDirs` にある
+ファイルのアドレスか、`data:` または `https:` のアドレスです。
+
+```ts file=soroe.config.ts project=favicon
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  staticDirs: [{ from: './brand', to: '/brand' }],
+  favicon: './brand/logo.svg',
+});
+```
+
+`managerHead` にアイコンがあれば、この 2 つの代わりにそれを使います。どれもなければ、タブには Soroe のアイコンが出ます。
+ただし、[テーマ](./theming.md)の `brandImage` の縦と横の長さがほぼ同じなら、その画像が出ます。
+
+アイコンは `.soroe/manager.ts` のスクリプトからではなく、ここに挙げた方法で指定してください。そうすると、アイコンは最初から
+ページに含まれます。Safari がアイコンを探すのは、ページを読み込むときの 1 回だけです。
 
 ## キャンバスの `<head>` にタグを足す {#adding-tags-to-the-canvas-head}
 
@@ -82,8 +103,8 @@ import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   previewBody: (body) => `${body}<div id="portal-root"></div>`,
-  managerHead: (head) => `${head}<link rel="icon" href="/favicon.svg" />`,
+  managerHead: (head) => `${head}<link rel="stylesheet" href="/fonts.css" />`,
 });
 ```
 
-<!-- translated from: 1829c6950d46 -->
+<!-- translated from: 09971cd77daa -->

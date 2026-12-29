@@ -44,6 +44,7 @@ export default defineConfig({
 | `share`                 | `{ url, image?, pictures? }`：为粘贴到其他地方的链接加上标题和图片                                                                                                                                                                                                            | [链接](../sharing/links.md)                                                |
 | `mocks`                 | 模块路径或包名，或 `{ path, spy }`                                                                                                                                                                                                                                            | [模拟模块](../writing-stories/mocking-data-and-modules/mocking-modules.md) |
 | `staticDirs`            | 提供服务并复制到构建结果中的文件夹：`'public'` 或 `{ from, to }`。如果存在，默认为 `['public']`                                                                                                                                                                               | [资源](../configure/images-and-assets.md)                                  |
+| `favicon`               | 浏览器标签页的图标：`staticDirs` 中文件的地址，或者 `data:`、`https:` 地址。默认为静态文件夹中的 `favicon.svg` 或 `favicon.ico`                                                                                                                                               | [资源](../configure/images-and-assets.md#the-browser-tabs-icon)            |
 | `previewHead`           | 添加到画布页面 `<head>` 的 HTML，或函数 `(head) => html`                                                                                                                                                                                                                      | [资源](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)   |
 | `previewBody`           | 添加到画布页面 `<body>` 开头的 HTML，或函数                                                                                                                                                                                                                                   | [资源](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)   |
 | `managerHead`           | 添加到目录界面 `<head>` 的 HTML，或函数                                                                                                                                                                                                                                       | [资源](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)   |
@@ -158,4 +159,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 642522033c4e -->
+<!-- translated from: 66187b2d9b76 -->

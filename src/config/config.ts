@@ -57,6 +57,8 @@ export type ResolvedConfig = {
   staticDirs: StaticDir[];
   /** No `staticDirs` in the config: a Vite config may name another folder than `public/`. */
   defaultStaticDirs?: boolean | undefined;
+  /** The tab's icon, as the config names it (../build/favicon.ts has the others). */
+  favicon?: string | undefined;
   previewHead: string;
   previewBody: string;
   managerHead: string;
@@ -222,6 +224,7 @@ export async function loadConfig(
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Soroe',
     port: user.port ?? 6006,
+    favicon: user.favicon,
     previewHead: noted(() => resolveHtml('previewHead', user.previewHead)),
     previewBody: noted(() => resolveHtml('previewBody', user.previewBody)),
     managerHead: noted(() => resolveHtml('managerHead', user.managerHead)),

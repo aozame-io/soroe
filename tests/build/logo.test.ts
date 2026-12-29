@@ -15,7 +15,7 @@ test('the icon fits an attribute, and is the same drawing as the mark', () => {
   expect(LOGO_MARK).not.toMatch(/currentColor|var\(/u);
 });
 
-test("the tests' dot can be added: a 16×16 box, and `</svg>` at the end (testFavicon.ts)", () => {
+test("the tests' dot can be added: a 16×16 box, and `</svg>` at the end (tabIcon.ts)", () => {
   expect(LOGO_ICON).toContain("viewBox='0 0 16 16'");
   expect(LOGO_ICON).toEndWith('%3C/svg%3E');
 });

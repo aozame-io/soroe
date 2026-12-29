@@ -36,6 +36,9 @@ pass. The variable names are Storybook's:
 | `inputBg`, `inputBorder`, `inputTextColor`, `inputBorderRadius`                            | Form fields                                 |
 | `brandTitle`, `brandUrl`, `brandImage`, `brandTarget`                                      | The title or logo at the top of the sidebar |
 
+`brandImage` also becomes the icon of the browser tab when it is about as wide as it is high and the project has no
+icon of its own. For a wide logo, [set the tab's icon](./images-and-assets.md#the-browser-tabs-icon) too.
+
 `themes.light` and `themes.dark` from `@soroe/soroe/theming` are the two complete base themes, and
 `themes.normal` follows the operating system (the default).
 

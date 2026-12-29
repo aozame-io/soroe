@@ -89,6 +89,11 @@ export type UserConfig = {
   outDir?: string | undefined;
   /** Title shown in the manager UI. */
   title?: string | undefined;
+  /**
+   * The icon of the browser's tab: an image of `staticDirs` (`'./brand/mark.svg'`), or a `data:` or
+   * `https:` address. Default: `favicon.svg` or `favicon.ico` of a static folder, as in Storybook.
+   */
+  favicon?: string | undefined;
   port?: number | undefined;
   /**
    * HTML added to the preview iframe's `<head>`. As in Storybook's main.ts, a function gets the

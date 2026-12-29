@@ -14,7 +14,7 @@ const DRAWING = `<rect width='16' height='16' rx='4' fill='${TILE}'/><g fill='wh
 /** The mark for a page. The title stands beside it, so it is not read out. */
 export const LOGO_MARK = `<svg viewBox='0 0 16 16' aria-hidden='true'>${DRAWING}</svg>`;
 
-/** The same mark as a `data:` URL. testFavicon.ts adds a dot before its `%3C/svg%3E`, in this 16×16 box. */
+/** The same mark as a `data:` URL. src/client/manager/sidebar/tabIcon.ts adds a dot before its `%3C/svg%3E`, in this 16×16 box. */
 export const LOGO_ICON = `data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>${DRAWING}</svg>`
   .replaceAll('<', '%3C')
   .replaceAll('>', '%3E')

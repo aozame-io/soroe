@@ -15,6 +15,7 @@ import { onRight, syncPanelValue } from './panels/panelSize';
 import { getConfig, registry } from './registry';
 import { DARK, docsColors, lightShade, uiTheme } from './settings/uiMode';
 import { syncNavValue } from './sidebar/navSize';
+import { showLogoInTab } from './sidebar/tabIcon';
 import { config, state, store } from './state';
 import { withoutStory } from './storyOnly';
 import { drawToolbarOnce } from './toolbar/toolbarOnce';
@@ -72,6 +73,7 @@ export function applyTheme(app: App): void {
     image: theme?.brandImage,
     target: theme?.brandTarget,
   });
+  showLogoInTab(theme?.brandImage);
 }
 
 /** Draws the colors again when something else than the user's choice changes them. */

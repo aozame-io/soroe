@@ -1,7 +1,7 @@
 import type { ResolvedConfig } from '../config/config';
 /** The manager page (`index.html`): the catalog UI around the preview iframe. */
-import { LOGO_ICON } from '../options/logo';
 import type { ManagerBundle } from './builder';
+import { iconTag } from './favicon';
 import type { FirstEntries } from './firstEntries';
 import { VERSION } from './version';
 
@@ -86,7 +86,7 @@ export function managerHtml(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(config.title)}</title>${more.tags === undefined ? '' : `\n${more.tags}`}
-<link rel="icon" href="${LOGO_ICON}">
+${iconTag(config)}
 <script>${FIRST_PAINT}</script>
 <link rel="stylesheet" href="./${bundle.css}">
 <script type="application/json" id="soroe-config">${cfg}</script>

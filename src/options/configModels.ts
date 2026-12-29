@@ -105,6 +105,9 @@ const Compared = union([
 
 const Docs = union([itemsOf(Path), fieldsOf({ defaultName: Title, docsMode: boolean() })]);
 
+/** A `data:` address holds the whole image. */
+const IconAddress = text('IconAddress', { min: 1, max: 1_000_000 });
+
 const HtmlOption = union([Html, Fn]);
 
 /** The fields that need no more than a look at their shape. userConfig.ts adds the others. */
@@ -117,6 +120,7 @@ export const PLAIN_FIELDS = {
   staticDirs: StaticDirs,
   outDir: Path,
   title: Title,
+  favicon: IconAddress,
   port: Port,
   previewHead: HtmlOption,
   previewBody: HtmlOption,

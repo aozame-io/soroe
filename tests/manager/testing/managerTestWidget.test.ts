@@ -1,6 +1,7 @@
 /** The sidebar's test widget, the test section of the ⋯ menu, and the dot on the tab's icon. */
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
+import { LOGO_ICON } from '../../../src/options/logo';
 import type { StatusValue } from '../../../src/status/statusStore';
 import { INITIAL_STATE, type TestWidgetState } from '../../../src/status/testWidgetState';
 import { flush, setupDom } from '../../dom';
@@ -16,7 +17,6 @@ import {
   sentToDevServer,
 } from '../../managerBoot';
 
-const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E";
 setupDom(managerConfigScript({ wsToken: 'secret', serverChannel: true, features: { a11y: true } }));
 
 const tags = ['dev', 'test'];
@@ -66,7 +66,7 @@ const openMenu = (row: string): void => {
 beforeAll(async () => {
   const link = document.createElement('link');
   link.rel = 'icon';
-  link.href = ICON;
+  link.href = LOGO_ICON;
   document.head.append(link);
   await bootManager({ url: '/?path=/story/input--basic', entries: ENTRIES });
 });
@@ -192,7 +192,7 @@ test('problems are counted, and lead to their story and panel', async () => {
   $('#clear-statuses').click();
   await flush();
   expect(sent()).toContainEqual({ type: 'tests', action: 'clear' });
-  expect(icon()).toBe(ICON);
+  expect(icon()).toBe(LOGO_ICON);
   await show({ status: 'running' });
   await show({ status: 'succeeded' });
   expect(text('.soroe-test-live')).toBe('Test run finished. No results.');
