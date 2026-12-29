@@ -63,7 +63,7 @@ const choose = async (value: string): Promise<void> => {
   await flush();
 };
 /** The stories the sidebar marks as changed. */
-const marked = (): string => $('.soroe-review-entry').textContent.replace('Review · ', '');
+const marked = (): string => $('.soroe-review-entry').textContent.replace('List of changes · ', '');
 
 test('opens with the list of the first point, and loads no other', () => {
   expect($('.soroe-review-summary').textContent).toContain('What changed since origin/main.');
@@ -106,7 +106,7 @@ test('a point without a list says so and how to get one, instead of the changes 
     'No list of changed stories was built for “old”. To get one, give the catalog the git ref it was built from: ref in compare, or one more --review.',
   );
   expect($$('.soroe-review-card')).toHaveLength(0);
-  expect(marked()).toBe('Review');
+  expect(marked()).toBe('List of changes');
   expect(points().getAttribute('aria-label')).toBe('Compare with: old');
   // The other points are still a choice away
   await choose('v1-0');

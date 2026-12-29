@@ -26,8 +26,10 @@ In the source, but not on npm yet.
 
 Changed:
 
-- On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
-  bottom is now only for phones and tablets
+- [Comparing](./sharing/compare.md) is now a mode of its own. **Compare mode** at the top of the sidebar leads into it and back to the
+  catalog as usual. The list of changed stories and its filter are only there in that mode
+- Under the search box, **All** and **Changed only** replace the button whose name changed from "Show" to "Showing"
+- **Before** and **After** stand in one row with the views of the comparison, so one of them is always marked
 - The [list of changed stories](./sharing/compare.md#the-stories-that-changed) follows the names that stories import. In a library with
   one entry, such as `components/index.ts`, a change to one component no longer lists the stories of all the others. The stories of the
   changed component itself come first, and comments, types and formatting list nothing. The marks in the sidebar of `soroe dev` and the
@@ -41,6 +43,8 @@ Changed:
 - The [tools for AI agents](./ai/tools.md) check every argument, and say which part does not fit and why. An entry of `stories` that
   names no story was skipped before
 - `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
+- On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
+  bottom is now only for phones and tablets
 
 Removed:
 
