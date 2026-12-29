@@ -6,6 +6,14 @@ import { type CatalogPage, expect, test } from './fixtures';
 const button = (catalog: CatalogPage): Locator => catalog.previewRoot().getByRole('button').first();
 const field = (catalog: CatalogPage, prop: string): Locator =>
   catalog.panelContent().getByLabel(prop, { exact: true }).first();
+/**
+ * Clicks the field first, as a person does. WebKit loses what is typed right after a field with a list to
+ * choose from (`<datalist>`) comes up, and `fill` alone is that fast: "24px" became "" or "4px".
+ */
+const write = async (catalog: CatalogPage, prop: string, value: string): Promise<void> => {
+  await field(catalog, prop).click();
+  await field(catalog, prop).fill(value);
+};
 const press = (catalog: CatalogPage, name: string): Promise<void> =>
   catalog.panelContent().getByRole('button', { name, exact: true }).first().click();
 
@@ -49,10 +57,10 @@ test.describe('addon-devtools elements', () => {
 
   test('should show changed styles at once, keep them, and take them back', async ({ catalog }) => {
     await button(catalog).click();
-    await field(catalog, 'border-radius').fill('24px');
+    await write(catalog, 'border-radius', '24px');
     await expect(button(catalog)).toHaveCSS('border-radius', '24px');
     // Not a value yet: the last one stays
-    await field(catalog, 'border-radius').fill('24p');
+    await write(catalog, 'border-radius', '24p');
     await expect(field(catalog, 'border-radius')).toHaveAttribute('aria-invalid', 'true');
     await expect(button(catalog)).toHaveCSS('border-radius', '24px');
     await field(catalog, 'border-radius').press('Enter');
