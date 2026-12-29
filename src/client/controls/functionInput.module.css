@@ -1,0 +1,18 @@
+/* The control of a function arg (functionInput.ts) */
+.closed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s) var(--soroe-space-m);
+  align-items: center;
+}
+
+.written {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+  align-items: flex-start;
+}
+
+.written > div {
+  width: 100%;
+}

@@ -82,9 +82,11 @@ describe('Controls panel', () => {
       options,
       args: {},
       initialArgs: {},
+      code: {},
       argTypes: types,
       globals: {},
       onChange: () => undefined,
+      onCode: () => undefined,
       onReset: () => undefined,
     });
   };

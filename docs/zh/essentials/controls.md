@@ -19,15 +19,35 @@
 | 看起来像颜色的字符串    | 颜色选择器                               |
 | `Date`                  | 日期和时间选择器                         |
 | 对象或数组              | 树形编辑器（可切换为 JSON 文本）         |
-| 函数（`fn()` 间谍函数） | 无（记录在“操作”面板中）                 |
+| 函数（`fn()` 间谍函数） | 记录在“操作”面板中，并可编写 JavaScript  |
 | 带有 `options` 的 arg   | 4 个选项以内为单选按钮，更多则为下拉选择 |
 
 与 Storybook 一样，Soroe 还会读取 meta 的 `component` 的 props（docgen），因此 `args` 中没有值的 prop 也会根据其类型获得控件：`'sm' | 'md' | 'lg'` 这样的字符串字面量
-联合类型为单选按钮（5 个值以内，更多则为下拉选择），TypeScript 的 `enum` 以及 `boolean | null` 这样包含 `null` 的联合类型也是如此，`boolean` 为开关，`number` 和 `string` 为输入框，对象和数组为 树形编辑器，函数则没有控件。读取的内容参见
+联合类型为单选按钮（5 个值以内，更多则为下拉选择），TypeScript 的 `enum` 以及 `boolean | null` 这样包含 `null` 的联合类型也是如此，`boolean` 为开关，`number` 和 `string` 为输入框，对象和数组为 树形编辑器，函数则为编写 JavaScript 的输入框。读取的内容参见
 [Docgen](../writing-docs/autodocs.md#docgen)。你写的 `argTypes` 始终优先。
 
 与 Storybook 一样，对象和数组以树的形式显示。点击某个值即可就地编辑：输入的内容按 JSON 解析（`41`、`true`、`null`、`["a"]`），
 不是 JSON 时则作为文本。对象或数组的 **+** 按钮添加一项，垃圾桶按钮删除一项，铅笔按钮可在树和整个值的 JSON 文本之间切换。
+
+## 为函数编写 JavaScript {#writing-javascript-for-a-function}
+
+`onClick` 这样的函数 arg 带有**编写 JavaScript** 按钮。点击后会打开一个输入框，其中已有一个空函数。停止输入后，故事会立即使用你写的代码：
+
+```js nocheck
+(event) => {
+  event.currentTarget.textContent = 'Saved';
+};
+```
+
+- 调用仍会列在[操作](./actions.md)面板中，`fn()` 间谍函数也仍会记录调用。
+- 代码带有语法颜色。按 <kbd>Tab</kbd> 增加两个空格，按 <kbd>Shift</kbd>+<kbd>Tab</kbd> 减少缩进，换行时保持缩进。要用键盘离开输入框，请先按 <kbd>Esc</kbd>，再按 <kbd>Tab</kbd>。
+- **恢复原样**会让该 arg 重新使用故事自己的函数。浏览器的撤销功能可以逐步撤销。
+- 代码中的错误以及调用时的错误会显示在输入框下方。组件仍留在页面上，该调用返回 `undefined`。要查看组件如何处理失败，请返回被拒绝的 Promise（`async () => { throw new Error('no') }`）。
+- 请编写 JavaScript，不支持 TypeScript 和 JSX。代码可以使用页面中已有的内容（`document`、`fetch`、`console`），但不能使用故事文件中导入的内容。
+- 代码不会写入 URL，因此打开链接不会运行他人的代码。打开其他故事或重新加载页面后，代码会消失。如需保留，请复制到故事中。
+- 如果页面的 Content-Security-Policy 禁止 `unsafe-eval`，则无法运行代码，输入框下方会给出提示。
+
+使用 `control: false` 或 `table: { readonly: true }` 时不会显示该按钮。
 
 ## 用 argTypes 选择控件 {#choosing-controls-with-argtypes}
 
@@ -56,7 +76,7 @@ export const Playground: StoryObj<typeof meta> = {};
 ```
 
 控件类型：`text`、`number`、`range`（带 `min`、`max`、`step`）、`boolean`、`color`（带 `presetColors`）、`date`、`object`、`select`、`multi-select`、`radio`、`inline-radio`、
-`check`、`inline-check`、`file`（带 `accept`；arg 得到的是所选文件的对象 URL 数组）。`labels` 更改选项在 UI 中的名称。`control: false` 隐藏某个 arg 的控件。
+`check`、`inline-check`、`function`、`file`（带 `accept`；arg 得到的是所选文件的对象 URL 数组）。`labels` 更改选项在 UI 中的名称。`control: false` 隐藏某个 arg 的控件。
 
 - **分组**：`table.category` 把各行归到一个标题下，`table.subcategory` 在其中再加一级标题。
 - **只读行**：`table.readonly` 显示控件，但不允许修改。
@@ -113,4 +133,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 要隐藏单个控件，请使用 `argTypes.<name>.control: false` 或 `table: { disable: true }`。
 
-<!-- translated from: 6c2417c27765 -->
+<!-- translated from: eba8919ac631 -->

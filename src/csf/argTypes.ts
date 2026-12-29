@@ -73,6 +73,12 @@ export function filterArgTypes(
 
 export type ArgTypesSort = 'none' | 'alpha' | 'requiredFirst';
 
+/** Whether the arg has a value to set. A function has none, as in Storybook, but its code can be written. */
+export const hasValueControl = ({ control }: ArgType): boolean =>
+  control !== undefined &&
+  control !== false &&
+  (typeof control === 'string' ? control : control.type) !== 'function';
+
 export const isRequired = (at: ArgType): boolean =>
   typeof at.type === 'object' && at.type.required === true;
 
@@ -97,13 +103,13 @@ const TYPE_CONTROLS: Record<string, ControlConfig | false> = {
   string: { type: 'text' },
   object: { type: 'object' },
   array: { type: 'object' },
-  function: false,
+  function: { type: 'function' },
   symbol: false,
 };
 
 function inferControl(at: ArgType, value: unknown): ControlConfig | false {
   if (at.options !== undefined) return { type: at.options.length <= 4 ? 'inline-radio' : 'select' };
-  if (at.action !== undefined && at.action !== false) return false;
+  if (at.action !== undefined && at.action !== false) return { type: 'function' };
   // A declared type that is none of the above (a named interface, a union, a node) gets the object
   // control, as in Storybook; with a value, the value decides below
   if (value === undefined && typeof at.type === 'object')
@@ -122,7 +128,7 @@ function inferControl(at: ArgType, value: unknown): ControlConfig | false {
       return { type: 'date' };
     }
     case 'function': {
-      return false;
+      return { type: 'function' };
     }
     case 'undefined': {
       return { type: 'text' };

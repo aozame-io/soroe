@@ -20,12 +20,16 @@ function controls(app: App): HTMLElement {
   table = renderControls({
     options: state.parameters['controls'],
     args: state.args,
+    code: state.code,
     initialArgs: state.initialArgs,
     argTypes: state.argTypes,
     globals: state.globals,
     onChange: (patch) => {
       Object.assign(state.args, patch);
       app.post({ type: 'updateArgs', args: patch });
+    },
+    onCode: (arg, code) => {
+      app.post({ type: 'setCode', arg, code });
     },
     onReset: (keys) =>
       app.post(keys === undefined ? { type: 'resetArgs' } : { type: 'resetArgs', keys }),
