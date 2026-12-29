@@ -3,5 +3,9 @@
 
 *.png binary
 *.woff2 binary
+# ガイドの検索のモデル（scripts/searchModel.ts）
+*.onnx binary
+site/search/model/*.bin binary
+site/search/model/words.txt -text linguist-generated
 # 外から写したスキル（yomiyasu）。上流と 1 バイトも変えず、言語の統計と PR の差分から外す
 .claude/skills/yomiyasu/** -text linguist-vendored linguist-generated
