@@ -24,20 +24,30 @@
 
 .review-bar {
   position: absolute;
+  inset-inline: 12px;
   bottom: 12px;
-  left: 50%;
   z-index: var(--soroe-layer-raised);
+  display: flex;
+  justify-content: center;
+  container-type: inline-size;
+
+  /* As wide as the canvas, which the sidebar narrows, not the window. The story beside the box takes clicks */
+  pointer-events: none;
+}
+
+.review-bar-box {
   display: flex;
   gap: var(--soroe-space-m);
   align-items: center;
-  max-width: calc(100% - 24px);
+  min-width: 0;
+  max-width: 100%;
   padding: var(--soroe-space-xs) var(--soroe-space-m);
   white-space: nowrap;
+  pointer-events: auto;
   background: var(--soroe-surface);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-full);
   box-shadow: var(--soroe-shadow-m);
-  transform: translateX(-50%);
 }
 
 .review-bar[hidden] {
@@ -47,6 +57,15 @@
 .review-back {
   font-weight: var(--soroe-weight-medium);
   color: var(--soroe-accent);
+}
+
+/* The story and the way to the ones next to it */
+.review-bar-story {
+  display: flex;
+  flex: 1;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-width: 0;
 }
 
 .review-bar-title {
@@ -74,18 +93,24 @@
   border-radius: var(--soroe-radius-s);
 }
 
-/* On a phone the buttons need the room */
-@media (width < 480px) {
+/* Beside the buttons only the first letter of the name is left: a line for it, and one for them */
+@container (width < 640px) {
   .review-progress-track {
     display: none;
   }
 
-  .review-bar {
+  .review-bar-box {
     flex-wrap: wrap;
-    row-gap: 0;
-    justify-content: center;
-    width: max-content;
+    gap: var(--soroe-space-xs);
+    justify-content: space-between;
+    padding-inline: var(--soroe-space-s);
     border-radius: var(--soroe-radius-m);
+  }
+
+  .review-bar-story {
+    flex-basis: 100%;
+    order: -1;
+    padding-inline-start: var(--soroe-space-m);
   }
 }
 
