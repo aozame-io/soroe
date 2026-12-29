@@ -560,6 +560,8 @@ export const ja = {
   'All stories': 'すべてのストーリー',
   Group: 'グループ',
   'All groups': 'すべてのグループ',
+  'No group': 'グループなし',
+  'Filter by name': '名前で絞り込み',
   Show: '表示するもの',
   Components: 'コンポーネント',
   Size: '大きさ',
