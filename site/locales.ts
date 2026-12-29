@@ -32,6 +32,13 @@ export type Locale = {
   channel: { prerelease: string; unreleased: string; released: string };
   /** 原文が変わったのに訳が追いついていないページの上に出す */
   outdated: { text: string; link: string };
+  /** 検索の窓で、言葉の結果と一緒に出す「意味の近いページ」（theme/MeaningResults.ts） */
+  near: {
+    title: string;
+    loading: string;
+    /** データ節約の設定の人にだけ出すボタン */
+    load: string;
+  };
   theme: DefaultTheme.Config;
   search: NonNullable<DefaultTheme.LocalSearchOptions['translations']>;
 };
@@ -64,6 +71,11 @@ export const ENGLISH = {
     unreleased:
       'These pages describe the main branch, which may have features that are not on npm yet.',
     released: 'See the released version',
+  },
+  near: {
+    title: 'Similar in meaning',
+    loading: 'Getting ready…',
+    load: 'Search by meaning too (downloads 17 MB)',
   },
 } satisfies Partial<Locale>;
 
@@ -100,6 +112,11 @@ export const LOCALES: Record<string, Locale> = {
     outdated: {
       text: 'このページの訳は、英語版の最近の変更にまだ追いついていません。',
       link: '英語版を読む',
+    },
+    near: {
+      title: '意味の近いページ',
+      loading: '準備中…',
+      load: '意味の近いページも探す（17 MB を読み込みます）',
     },
     theme: {
       outline: { level: [2, 3], label: 'このページの内容' },
@@ -164,6 +181,11 @@ export const LOCALES: Record<string, Locale> = {
     outdated: {
       text: '本页译文尚未跟上英文版的最新改动。',
       link: '阅读英文版',
+    },
+    near: {
+      title: '意思相近的页面',
+      loading: '准备中…',
+      load: '同时按意思搜索（需下载 17 MB）',
     },
     theme: {
       outline: { level: [2, 3], label: '本页内容' },

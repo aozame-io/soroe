@@ -2,7 +2,7 @@
  * 同梱アドオンが、ツールバーやパネルからストーリーの中まで通して動くか。1 つにつき、使う人がする操作を 1 回ずつ。
  * 細かい分岐は tests/ の単体テストが見る。measure・devtools・a11y には別の spec がある。
  */
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { type CatalogPage, expect, test } from './fixtures';
 
@@ -194,7 +194,6 @@ test('msw: should still answer after the catalog is reloaded again and again', a
   await catalog.open('react', 'path=/story/patterns-profilecard--default');
   const name = catalog.previewRoot().getByRole('heading', { name: 'Aoki Sato' });
   await expect(name).toBeVisible();
-  // The page before has its worker unregister itself while this one starts: a race, lost in about half
   // oxlint-disable-next-line no-restricted-syntax -- 同じページを続けて読み直す試験
   for (let i = 0; i < 6; i += 1) {
     // oxlint-disable-next-line no-await-in-loop -- 同上
@@ -219,5 +218,57 @@ test('msw: should answer in two canvases that start at once, also after a reload
     if (i > 0) await page.reload();
     // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 1 回の読み直しごとに、両方が出るのを待つ
     for (const name of both) await expect(name).toBeVisible();
+  }
+});
+
+/** The addresses of the workers that the browser has for this page. */
+const workersOf = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => {
+    const all = await navigator.serviceWorker.getRegistrations();
+    return all.map(({ active }) => new URL(active?.scriptURL ?? '', location.href).pathname);
+  });
+
+test('msw: should keep the worker for the next page', async ({ catalog }) => {
+  const { page } = catalog;
+  await catalog.open('react', 'path=/story/patterns-profilecard--default');
+  await expect(catalog.previewRoot().getByRole('heading', { name: 'Aoki Sato' })).toBeVisible();
+  // A page of the same site without the catalog. A worker that goes away does so within this second,
+  // and takes with it what the next page loads
+  await page.goto(`${catalog.url('react')}/index.json`);
+  await page.waitForTimeout(1000);
+  expect(await workersOf(page)).toEqual(['/mockServiceWorker.js']);
+});
+
+test('msw: should start with another worker when the one there never answers', async ({
+  catalog,
+}) => {
+  const { page } = catalog;
+  await catalog.open('react', 'path=/story/patterns-profilecard--default');
+  const name = catalog.previewRoot().getByRole('heading', { name: 'Aoki Sato' });
+  await expect(name).toBeVisible();
+  // As if it were gone: what is sent to it gets lost, also the message that stops it
+  await page.addInitScript(() => {
+    const { prototype } = ServiceWorker;
+    const send = Reflect.get(prototype, 'postMessage');
+    Reflect.set(prototype, 'postMessage', function (this: ServiceWorker, ...args: unknown[]) {
+      if (!this.scriptURL.endsWith('/mockServiceWorker.js')) Reflect.apply(send, this, args);
+    });
+  });
+  await page.reload();
+  await expect(name).toBeVisible({ timeout: 15_000 });
+});
+
+test('msw: should show the next page after one that still waits for an answer', async ({
+  catalog,
+}) => {
+  // To replace a worker takes until it has finished everything, and this request never is
+  // oxlint-disable-next-line no-restricted-syntax -- 同じ行き来を続けてくり返す試験
+  for (let i = 0; i < 4; i += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await catalog.open('react', 'path=/story/patterns-profilecard--loading');
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await catalog.open('react', 'path=/story/patterns-profilecard--default');
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await expect(catalog.previewRoot().getByRole('heading', { name: 'Aoki Sato' })).toBeVisible();
   }
 });

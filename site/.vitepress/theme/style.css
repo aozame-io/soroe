@@ -314,3 +314,84 @@ h1:lang(ja),
 .soroe-not-found-link:hover {
   background: var(--vp-c-brand-2);
 }
+
+/* 検索の窓の「意味の近いページ」（MeaningResults.ts）。行の形は、VitePress の結果に合わせる */
+.soroe-near-host {
+  flex: none;
+}
+
+.soroe-near-host:empty {
+  display: none;
+}
+
+.soroe-near-title {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--vp-c-text-2);
+}
+
+.soroe-near-title span {
+  font-weight: 400;
+}
+
+.soroe-near ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.soroe-near-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 12px;
+  line-height: 1.3;
+  outline: none;
+  border: 2px solid var(--vp-local-search-result-border);
+  border-radius: 4px;
+}
+
+.soroe-near-row span:not(:last-child)::after {
+  margin-left: 4px;
+  color: var(--vp-c-text-3);
+  content: "›";
+}
+
+.soroe-near-row span:last-child {
+  font-weight: 500;
+}
+
+.soroe-near-row.selected {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-local-search-result-selected-bg);
+  border-color: var(--vp-local-search-result-selected-border);
+}
+
+/* 選んでいる行は、いつも 1 つに見せる */
+.soroe-near-host:has(.is-picked) ~ .results .result.selected,
+.results:has(~ .soroe-near-host .is-picked) .result.selected {
+  --vp-local-search-result-bg: transparent;
+
+  border-color: var(--vp-local-search-result-border);
+}
+
+.soroe-near-host:has(.is-picked) ~ .results .result.selected :is(.titles, .title-icon),
+.results:has(~ .soroe-near-host .is-picked) .result.selected :is(.titles, .title-icon) {
+  color: inherit !important;
+}
+
+.soroe-near-arrived > :not(.search-bar) {
+  pointer-events: none;
+}
+
+.soroe-near-load {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--vp-c-brand-1);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+}

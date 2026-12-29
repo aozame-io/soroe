@@ -15,6 +15,7 @@ import { linkJapaneseFont, writeJapaneseFont } from '../site/japaneseFont';
 import { LLMS_FILE, llmsPages, llmsText } from '../site/llms';
 import { ENGLISH } from '../site/locales';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
+import { writeMeaningSearch } from '../site/search/build';
 import { headingProblems, inspectTranslations } from './docsTranslations';
 import { buildReviewedShowcase } from './reviewedShowcase';
 
@@ -80,7 +81,7 @@ const html = new Map(
 const channel = currentChannel(process.env);
 const base = BASE + channel.path;
 stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
-await writeJapaneseFont(root, dist);
+await Promise.all([writeJapaneseFont(root, dist), writeMeaningSearch(html, dist)]);
 await writeLlms(SITE + channel.path);
 // oxlint-disable-next-line no-restricted-syntax -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
 for (const [name, dir] of Object.entries(DEMOS)) {
