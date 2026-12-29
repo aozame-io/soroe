@@ -60,7 +60,7 @@ export async function addBand(page: Page, locale: Locale): Promise<void> {
       #demo-caption {
         position: fixed; inset: auto 0 0; z-index: 2147483645; box-sizing: border-box; height: ${String(band)}px;
         display: grid; place-items: center; padding: 0 200px; background: #17171c; color: #fff;
-        font: 700 35px/1.35 system-ui, "Hiragino Sans", "Noto Sans CJK JP", sans-serif; text-align: center;
+        font: 700 35px/1.35 var(--soroe-font); text-align: center;
         text-wrap: balance; word-break: auto-phrase; pointer-events: none;
       }
       #demo-frame {
@@ -70,7 +70,7 @@ export async function addBand(page: Page, locale: Locale): Promise<void> {
       #demo-title {
         position: fixed; inset: 0; z-index: 2147483647; display: grid; place-content: center; gap: 12px;
         background: #17171c; color: #fff; text-align: center; pointer-events: none;
-        font: 700 76px/1.3 system-ui, "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+        font: 700 76px/1.3 var(--soroe-font);
       }
       #demo-title small { font-size: 36px; font-weight: 400; opacity: .75; }
       #demo-locale {
@@ -79,7 +79,7 @@ export async function addBand(page: Page, locale: Locale): Promise<void> {
       }
       #demo-locale button {
         padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer; background: transparent; color: #fff;
-        font: 600 13px system-ui, sans-serif;
+        font: 600 13px var(--soroe-font);
       }
       #demo-locale button[aria-pressed="true"] { background: #5b5bd6; }
     `;

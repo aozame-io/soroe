@@ -29,6 +29,7 @@ import { FEATURES } from './screenshots/features';
 import { serveFolder } from './screenshots/serveFolder';
 import { LOCALES, type Locale } from './screenshots/ui';
 import { record, VIDEOS, type Video } from './screenshots/videos';
+import { checkFonts, injectWebFonts } from './screenshots/webFonts';
 
 type Shot = {
   /** docs/images/<name>.png。`gallery/<id>` は site/gallery/<id>.jpg（一覧に小さく並べる） */
@@ -158,8 +159,10 @@ async function take(browser: Browser, base: string, shot: Shot): Promise<void> {
     reducedMotion: 'reduce',
   });
   page.setDefaultTimeout(10_000);
+  await injectWebFonts(page, 'en');
   await page.goto(`${base}/${folderOf(shot)}/?${shot.query}`);
   await settle(page, shot);
+  await checkFonts(page);
   const file = isThumbnail ? `site/${shot.name}.jpg` : `docs/images/${shot.name}.png`;
   await page.screenshot({
     path: join(root, file),

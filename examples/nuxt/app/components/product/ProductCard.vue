@@ -26,6 +26,10 @@ const { add } = useCart();
   border-radius: 8px;
 }
 
+button {
+  font: inherit;
+}
+
 .name {
   font-weight: 700;
   color: #1c1c28;

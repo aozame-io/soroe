@@ -4,6 +4,7 @@
  *   PR_BODY=<PR の本文> PR_TITLE=<題> PR_URL=<URL> bun scripts/prShotsTake.ts <base のフォルダー> <PR のフォルダー> <写真の置き場>
  *
  * カタログごとに、両方のフォルダーで静的にビルドして `soroe preview` で配り、同じ場所を同じ大きさで撮る。
+ * 日本語と中国語はウェブフォントで写し、変更後に端末の書体で描かれた字があれば、その画面は撮らずに訳を書く。
  * 一覧に操作（steps）があれば、開いたあとにその順で動かしてから撮る。video を頼まれた画面は、その間を動画にも撮る。
  * base に無いカタログやビルドできないものは、変更後だけになる。結果は <置き場>/shots.json（scripts/prShots.ts が読む）。
  */
@@ -14,6 +15,7 @@ import { chromium, type Browser, type Page } from '@playwright/test';
 
 import type { ShotResult, Taken } from './prShots';
 import { parseRecipe, type Shot, type Step } from './prShotsRecipe';
+import { checkFonts, injectWebFonts } from './screenshots/webFonts';
 
 type Side = 'before' | 'after';
 type Served = { url: string; stop: () => void };
@@ -72,6 +74,7 @@ async function take(
   base: string,
   shot: Shot,
   file: string,
+  side: Side,
 ): Promise<string | undefined> {
   const viewport = { width: shot.width, height: shot.height };
   const context = await browser.newContext({
@@ -80,6 +83,7 @@ async function take(
     reducedMotion: 'reduce',
     ...(shot.video ? { recordVideo: { dir: dirname(file), size: viewport } } : {}),
   });
+  await injectWebFonts(context, 'ja');
   const page = await context.newPage();
   try {
     await page.goto(base + shot.path, { waitUntil: 'networkidle' });
@@ -92,6 +96,8 @@ async function take(
       // oxlint-disable-next-line no-await-in-loop -- 同上
       await page.waitForTimeout(300);
     }
+    // 変更前は、書体の間違いを直す PR でも並べて見られるように、止めない
+    if (side === 'after') await checkFonts(page);
     await page.screenshot({ path: file, fullPage: shot.fullPage });
   } finally {
     await context.close();
@@ -137,7 +143,7 @@ export async function main([baseArg, headArg, outArg]: readonly string[]): Promi
           for (const { r, i } of mine) {
             const file = `${side}-${String(i + 1)}.png`;
             // oxlint-disable-next-line no-await-in-loop -- 同上
-            const video = await take(browser, served.url, r, join(out, file));
+            const video = await take(browser, served.url, r, join(out, file), side);
             r[side] = file;
             if (video !== undefined) r[side === 'before' ? 'videoBefore' : 'videoAfter'] = video;
           }

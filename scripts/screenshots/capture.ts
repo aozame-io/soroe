@@ -6,6 +6,7 @@ import { devices, type Browser } from '@playwright/test';
 import { startDevShowcase, type DevShowcase } from './devShowcase';
 import { SHOWCASE_EXAMPLE, type Feature } from './feature';
 import { boxOf, createUi, LOCALES, saveData, waitForPreview, type Locale } from './ui';
+import { injectWebFonts } from './webFonts';
 
 const VIEWPORT = { width: 1280, height: 800 };
 /** 大きさと倍率は、ほかの画面と同じ決め方にする */
@@ -35,6 +36,7 @@ export function createCapture(browser: Browser, base: string, root: string): Cap
       });
       page.setDefaultTimeout(10_000);
       await page.addInitScript(saveData);
+      await injectWebFonts(page, locale);
       const ui = createUi(page, locale);
       await feature.prepare?.(page);
       const catalog =

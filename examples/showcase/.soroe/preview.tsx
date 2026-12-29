@@ -78,7 +78,7 @@ const preview = definePreview({
         page={false}
         locale={String(locale)}
         theme={useDarkMode() ? 'dark' : 'light'}
-        tokens={tokensOf(theme)}
+        tokens={tokensOf(theme, locale)}
         words={uiWords}
       >
         <div className="app">

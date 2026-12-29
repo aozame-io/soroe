@@ -3,11 +3,12 @@
  *
  * 画面の言葉は言語で変わるので、ボタンは英語の文言（`src/client/locales` のキー）で指し、ここで訳してから探す。
  */
-import type { FrameLocator, Locator, Page } from '@playwright/test';
+import type { FrameLocator, Locator, Page, Request } from '@playwright/test';
 
 import { part } from '../../e2e/part';
 import { ja } from '../../src/client/locales/ja';
 import { zhCn } from '../../src/client/locales/zhCn';
+import { checkFonts } from './webFonts';
 
 /** 英語の文言。カタログの UI の辞書のキー */
 type Words = keyof typeof ja;
@@ -52,7 +53,43 @@ export type Ui = {
   settle: () => Promise<void>;
 };
 
+/** 通信がこれだけ途切れたら、読み終わったとみなす */
+const QUIET_MS = 500;
+/** 一覧（grid）は枠が多く、読み終わるまで時間がかかる */
+const IDLE_MS = 30_000;
+
+/**
+ * 通信が落ち着くのを待つ関数を返す。
+ * Playwright の `networkidle` は、枠の多い一覧に書体を読ませると、通信が 1 つも残っていなくても来ないことがある
+ */
+function watchRequests(page: Page): () => Promise<void> {
+  const open = new Set<Request>();
+  let changed = Date.now();
+  const end = (request: Request): void => {
+    if (open.delete(request)) changed = Date.now();
+  };
+  page.on('request', (request) => {
+    // つなぎっぱなしのもの（開発サーバーの知らせ）は待たない
+    if (request.resourceType() === 'eventsource') return;
+    open.add(request);
+    changed = Date.now();
+  });
+  page.on('requestfinished', end);
+  page.on('requestfailed', end);
+  const wait = async (until: number): Promise<void> => {
+    if (open.size === 0 && Date.now() - changed >= QUIET_MS) return;
+    if (Date.now() > until)
+      throw new Error(`読み終わらない: ${[...open].map((r) => r.url()).join(' ')}`);
+    await page.waitForTimeout(50);
+    await wait(until);
+  };
+  return async () => {
+    await wait(Date.now() + IDLE_MS);
+  };
+}
+
 export function createUi(page: Page, locale: Locale): Ui {
+  const idle = watchRequests(page);
   const { words } = LOCALES[locale];
   const t = (text: Words): string => words?.[text] ?? text;
   const preview = page.frameLocator('#storybook-preview-iframe');
@@ -87,8 +124,7 @@ export function createUi(page: Page, locale: Locale): Ui {
       return { x: box.x + (at?.x ?? box.width / 2), y: box.y + (at?.y ?? box.height / 2) };
     },
     async settle() {
-      // 一覧（grid）は枠が多く、既定の 10 秒では読み終わらないことがある
-      await page.waitForLoadState('networkidle', { timeout: 30_000 });
+      await idle();
       await page.evaluate(async () => {
         await document.fonts.ready;
         await new Promise<void>((resolve) => {
@@ -99,6 +135,7 @@ export function createUi(page: Page, locale: Locale): Ui {
           });
         });
       });
+      await checkFonts(page);
     },
   };
 }

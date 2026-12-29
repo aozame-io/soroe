@@ -14,6 +14,9 @@
         "@astrojs/react": "7.1.11",
         "@fontsource-variable/fira-code": "6.0.0",
         "@fontsource-variable/lora": "6.0.1",
+        "@fontsource-variable/noto-sans-arabic": "6.0.0",
+        "@fontsource-variable/noto-sans-sc": "6.0.1",
+        "@fontsource-variable/noto-serif-jp": "6.0.1",
         "@fontsource-variable/nunito": "6.0.1",
         "@fontsource-variable/outfit": "6.0.0",
         "@fontsource-variable/pixelify-sans": "6.0.0",
@@ -523,7 +526,13 @@
 
     "@fontsource-variable/lora": ["@fontsource-variable/lora@6.0.1", "", {}, "sha512-1fPtwynkNqGzY6aM5zlGQxA+akDED07+AdyQw49XWrSuk9Zt13AcLop6Y1PovZaygMz8p69xfboiveoglqFsvQ=="],
 
+    "@fontsource-variable/noto-sans-arabic": ["@fontsource-variable/noto-sans-arabic@6.0.0", "", {}, "sha512-hcKBV9zNxmJ0yM8d9OO9QouFynbXTTl0iT/exv2dJfMDiv7Ar9qffK6kVdukeItOyduLOE/qclTNNltMFzfL5Q=="],
+
     "@fontsource-variable/noto-sans-jp": ["@fontsource-variable/noto-sans-jp@6.0.0", "", {}, "sha512-REF7DsBPeqQQQTVAngz/1Bg16+aPirMq9KcZogW1hdYk3tRHJXpSPl3h+xOQmtN7LDmV9hRVfZA1yUQBfwbiuw=="],
+
+    "@fontsource-variable/noto-sans-sc": ["@fontsource-variable/noto-sans-sc@6.0.1", "", {}, "sha512-r0MRzKz3oF4+Owc1/Pc5mI6H/gMBL/TW8qWmdqhiSPuXmS1F+t4lAz5VpuXD9y/F7BOvqAglnDIK8JY+KOrJlA=="],
+
+    "@fontsource-variable/noto-serif-jp": ["@fontsource-variable/noto-serif-jp@6.0.1", "", {}, "sha512-ZI6N47bxIDWXyQhzdJXCUQU6L/is+OaNYmpr+Gkfc2TX7tmle0yiOHBA8c2f+uzEYrKfF8NDgxW6kbQlaBvdRQ=="],
 
     "@fontsource-variable/nunito": ["@fontsource-variable/nunito@6.0.1", "", {}, "sha512-F6mASrzArPyGJWAeMdOsan5cLml6bpAsDKNBCK8MwHkbB9B1f4xfJRLDh4DRL1QDTxSU1tplFIFa3bYIpcvYpg=="],
 
