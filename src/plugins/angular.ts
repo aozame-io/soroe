@@ -15,21 +15,25 @@
  * - `input()`, `output()`, `model()`, `viewChild()`… get their decorators (angular/jit.ts);
  * - `templateUrl`, `styleUrl` and `styleUrls` become the files' text. Sass, Less and Stylus are
  *   compiled, and the project's PostCSS config applies, as for any stylesheet;
- * - decorators are compiled the way Angular expects (`experimentalDecorators`), with the types of
- *   constructor parameters kept for dependency injection, whatever the project's tsconfig says;
+ * - decorators are compiled the way Angular expects (`experimentalDecorators`), whatever the
+ *   project's tsconfig says, and the types of constructor parameters are kept for dependency
+ *   injection (angular/ctorParameters.ts);
  * - components and directives get their docgen (angular/docgen.ts).
+ *
+ * Where the project's tsconfig sets `emitDecoratorMetadata`, the files with other decorators are
+ * compiled here too, without it: Angular's CLI ignores the setting, and Bun would import types.
  */
 import { dirname, resolve } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
+import { withoutBrandFields } from '../angular/brandFields';
 import { angularDocgen } from '../angular/docgen';
 import { jitSource, RESOURCE } from '../angular/jit';
-import { angularProject } from '../angular/project';
+import { angularProject, emitsMetadata } from '../angular/project';
 import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
 import { setupSingleCopy } from '../bundler/singleCopy';
 import { hotStory } from '../indexer/storyHot';
-import { ownPath } from '../ownPaths';
 import {
   resourceModule,
   resourceText,
@@ -40,7 +44,8 @@ import { setSassOptions } from '../styles/sass';
 
 const NAMESPACE = 'soroe-angular';
 const DECORATED = /@(?:Component|Directive|Pipe|Injectable|NgModule)\s*\(/u;
-const REFLECT = ownPath('#internal/angular/reflect');
+/** A decorator of any kind, at the start of a line. */
+const ANY_DECORATOR = /^[ \t]*@[\w$]/mu;
 
 /** Angular's own settings: legacy decorators, and fields set in the constructor (after its parameters). */
 const transpiler = new Bun.Transpiler({
@@ -50,7 +55,8 @@ const transpiler = new Bun.Transpiler({
   tsconfig: {
     compilerOptions: {
       experimentalDecorators: true,
-      emitDecoratorMetadata: true,
+      // names types as values; ctorParameters.ts writes what injection needs
+      emitDecoratorMetadata: false,
       useDefineForClassFields: false,
     },
   },
@@ -74,7 +80,7 @@ export function compileAngular(
   const jit = jitSource(source, (resource) => specifiers?.get(resource) ?? RESOURCE + resource);
   // oxlint-disable-next-line node/no-sync -- 型を外すだけ。1 ファイルずつ同期で足りる
   const js = transpiler.transformSync(jit.code);
-  return `${js}\nimport ${JSON.stringify(REFLECT)};\n${angularDocgen(source, path, jit.classes)}`;
+  return `${js}\n${angularDocgen(source, path, jit.classes)}`;
 }
 
 /** Registers the loaders for Angular sources and for the templates and styles they name. */
@@ -82,12 +88,19 @@ export function setupAngular(build: PluginBuilder): void {
   const root = pluginRoot(build);
   const dev = isDevServer(build);
   const { includePaths } = angularProject(root);
+  const metadata = emitsMetadata(root);
   if (includePaths.length > 0) setSassOptions(root, { loadPaths: includePaths });
 
   build.onLoad({ filter: /(?<!\.d)\.ts$/u }, async ({ path }) => {
     if (path.includes('/node_modules/')) return undefined;
-    const source = await Bun.file(path).text();
-    if (!DECORATED.test(source)) return undefined;
+    const written = await Bun.file(path).text();
+    const source = withoutBrandFields(written);
+    if (!DECORATED.test(source)) {
+      if (source === written && (!metadata || !ANY_DECORATOR.test(source))) return undefined;
+      // oxlint-disable-next-line node/no-sync -- 型を外すだけ
+      const contents = hotStory(transpiler.transformSync(source), path, source);
+      return { contents, loader: 'ts' };
+    }
     // The dev server gets each template and style as a module of its own, which is written anew
     // when its file changes; a build reads them through the loader below
     const specifiers = new Map<string, string>();
@@ -101,7 +114,8 @@ export function setupAngular(build: PluginBuilder): void {
     }
     return {
       contents: hotStory(compileAngular(source, path, specifiers), path, source),
-      loader: 'js',
+      // no types are left, but Bun lets `export { SomeInterface } from './a'` pass only in TypeScript
+      loader: 'ts',
     };
   });
 

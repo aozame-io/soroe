@@ -10,7 +10,7 @@ import {
   testEntry,
   toId,
 } from '../csf/csf';
-import { extractMetaSource, matchStringArray } from '../csf/csfSource';
+import { exportedStrings, extractMetaSource, matchStringArray } from '../csf/csfSource';
 import { sortEntriesBy } from '../csf/storySort';
 import { isRecord } from '../guards';
 import { at, noting } from '../model/notes';
@@ -190,16 +190,15 @@ async function indexFile(
 }
 
 /**
- * Storybook's project tags: the defaults plus `tags` of the preview's default export, read
- * statically (Storybook also requires an inline array there).
+ * Storybook's project tags: the defaults plus `tags` of the preview, in its default export or as
+ * an export of its own, read statically (Storybook also requires an inline array there).
  */
 async function readProjectTags(preview: string | undefined): Promise<string[]> {
   if (preview === undefined) return DEFAULT_TAGS;
-  const meta = extractMetaSource(await Bun.file(preview).text());
-  return combineTags(
-    ...DEFAULT_TAGS,
-    ...(meta === undefined ? [] : matchStringArray(meta, 'tags')),
-  );
+  const source = await Bun.file(preview).text();
+  const meta = extractMetaSource(source);
+  const own = meta === undefined ? exportedStrings(source, 'tags') : matchStringArray(meta, 'tags');
+  return combineTags(...DEFAULT_TAGS, ...(own ?? []));
 }
 
 /** A docs page generated from a CSF file (not a Markdown or MDX page). */

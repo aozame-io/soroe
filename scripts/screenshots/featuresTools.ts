@@ -57,14 +57,6 @@ export const TOOLS: Feature[] = [
     },
   },
   {
-    name: 'toolbar-globals',
-    query: story('components-taskstable--default'),
-    region: 'main',
-    async act({ page }) {
-      await page.getByRole('toolbar').locator('button[aria-label^="Density"]').click();
-    },
-  },
-  {
     name: 'measure',
     viewport: WIDE,
     query: story('components-taskstable--default'),

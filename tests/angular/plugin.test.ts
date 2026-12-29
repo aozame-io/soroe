@@ -19,14 +19,14 @@ afterAll(async () => {
 });
 
 describe('compileAngular', () => {
-  test('legacy decorators with the constructor types, the reflect shim and the docgen', () => {
+  test('legacy decorators with the constructor types and the docgen', () => {
     const code = compileAngular(CARD, '/p/card.ts');
-    // TypeScript's helpers for `experimentalDecorators` + `emitDecoratorMetadata`
+    // TypeScript's helper for `experimentalDecorators`, without `emitDecoratorMetadata`
     expect(code).toContain('__legacyDecorateClassTS');
-    expect(code).toContain('"design:paramtypes"');
+    expect(code).not.toContain('design:');
+    expect(code).toContain('static ctorParameters = () => [{ type: ɵsoroeTypes0.Greeter');
     // an import only used as a type is dropped, as TypeScript does
     expect(code).toContain('import { Component, Input } from "@angular/core";');
-    expect(code).toContain('/src/angular/reflect.ts";');
     expect(code).toContain(
       'CardComponent.__docgenInfo = {"displayName":"CardComponent","description":"A card."',
     );
@@ -58,9 +58,59 @@ describe('a build', () => {
     const text = (await result.outputs[0]?.text()) ?? '';
     expect(text).toContain('`<h3>{{ heading }}</h3>\n`');
     expect(text).toMatch(/h3 \{\n\s+color: #0a7;/u);
-    // the constructor's types reach Angular through the shim
-    expect(text).toContain('reflect["getOwnMetadata"]');
+    // the constructor's types reach Angular
+    expect(text).toContain('static ctorParameters = () => [{ type: Greeter, decorators: [] }]');
     expect(text).toContain('CardComponent.__docgenInfo');
+  });
+
+  test('types that are imported and exported like values do not stop it', async () => {
+    const files = {
+      'src/types.ts': `export type Size = 's' | 'm';\nexport interface Options { size: Size }\nexport const TOKEN = 'options';\n`,
+      'src/box.ts': [
+        `import { Directive, HostListener, Inject, Input } from '@angular/core';`,
+        `import { Options, Size, TOKEN } from './types';`,
+        `import { Greeter } from './greeter';`,
+        // both on purpose: a type that is exported on, and one no decorator says a word about
+        `export { Greeter, Options } from './index';`,
+        `@Directive({ selector: '[box]' })`,
+        `export class Box {`,
+        `  @Input() size: Size = 'm';`,
+        `  @Input() set options(value: Options) {}`,
+        `  constructor(@Inject(TOKEN) private o: Options, private g: Greeter, private s: Options) {}`,
+        `  @HostListener('click', ['$event']) click(event: Size): Options { return this.o; }`,
+        `}`,
+      ].join('\n'),
+      'src/index.ts': `export { Greeter } from './greeter';\nexport { Options } from './types';\n`,
+      // no Angular in it, but the tsconfig asks for the types of what is decorated
+      'src/measured.ts': [
+        `import { Options } from './types';`,
+        `const log = (...of: unknown[]): any => of;`,
+        `export class Measured {`,
+        `  @log`,
+        `  run(options: Options): Options { return options; }`,
+        `}`,
+      ].join('\n'),
+      'src/all.ts': `export { Box, Options } from './box';\nexport { Measured } from './measured';\n`,
+      'tsconfig.base.json': `{ "compilerOptions": { "experimentalDecorators": true, "emitDecoratorMetadata": true, }, }`,
+      'tsconfig.json': `{ "extends": "./tsconfig.base" }`,
+    };
+    const workspace = await angularWorkspace(files);
+    try {
+      const result = await Bun.build({
+        entrypoints: [join(workspace.root, 'src/all.ts')],
+        root: workspace.root,
+        target: 'browser',
+        external: ['@angular/*'],
+        plugins: [angularPlugin],
+        throw: false,
+      });
+      expect(result.logs.filter((log) => log.level === 'error').map(String)).toEqual([]);
+      const text = (await result.outputs[0]?.text()) ?? '';
+      expect(text).toContain('type: Greeter, decorators: []');
+      expect(text).not.toContain('design:');
+    } finally {
+      await workspace.remove();
+    }
   });
 });
 
