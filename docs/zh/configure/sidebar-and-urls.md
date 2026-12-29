@@ -23,7 +23,7 @@ addons.setConfig({
 
 ## 顺序 {#order}
 
-条目按文件被找到的顺序排列：先按 `stories` 中各模式的顺序，同一模式内按文件路径，同一文件内的故事按书写顺序（文档页排在最前）。在 `soroe.config.ts` 中设置
+条目按文件被找到的顺序排列：先按 `stories` 中各模式的顺序，同一模式内按文件路径，同一文件内的故事按书写顺序（文档页排在最前）。只由 `docs` 找到的页面排在所有这些之后，因此欢迎页在设置顺序之前会出现在末尾。在 `soroe.config.ts` 中设置
 `storySort` 可以排序，它接受的值与 Storybook 的 `options.storySort` 相同，排序方式也相同：
 
 ```ts file=soroe.config.ts
@@ -107,4 +107,4 @@ id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-c
 
 没有 `dev` 标签的故事不会列出，带有配置了 `hideFromSidebar` 的标签的条目则始终隐藏（参见[标签](../writing-stories/tags.md)）。
 
-<!-- translated from: f61a444acd47 -->
+<!-- translated from: 4f4a6d543109 -->

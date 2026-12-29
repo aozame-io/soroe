@@ -6,6 +6,8 @@ import { join } from 'node:path';
 
 import { init } from '../../src/cli/init';
 import { runCommand } from '../../src/cli/initProject';
+import { loadConfig } from '../../src/config/config';
+import { buildIndex } from '../../src/indexer/indexer';
 
 const made: string[] = [];
 const out: string[] = [];
@@ -93,6 +95,21 @@ test('a Next.js project gets the preset, its plugin and the public env names', a
   const bunfig = await read(dir, 'bunfig.toml');
   expect(bunfig).toContain('plugins = ["@soroe/soroe/nextjs/plugin"]');
   expect(bunfig).toContain('env = "NEXT_PUBLIC_*"');
+});
+
+test('a welcome page comes first in a new catalog, then components, pages and the rest', async () => {
+  const dir = await project(['react', 'react-dom'], {
+    'docs/Welcome.md': '---\ntitle: Welcome\n---\n# Hello\n',
+    'src/A.stories.ts': "export default { title: 'Pages/Home' };\nexport const Default = {};\n",
+    'src/B.stories.ts':
+      "export default { title: 'Components/Card' };\nexport const Default = {};\n",
+  });
+  await mkdir(join(dir, 'node_modules/@soroe'), { recursive: true });
+  await symlink(join(import.meta.dir, '../..'), join(dir, 'node_modules/@soroe/soroe'), 'dir');
+  await init(dir);
+  const { index } = await buildIndex(await loadConfig(dir));
+  const titles = new Set(Object.values(index.entries).map((entry) => entry.title));
+  expect([...titles]).toEqual(['Welcome', 'Components/Card', 'Pages/Home', 'Example/Button']);
 });
 
 test('the command to run next is the one of the package manager that ran init', () => {

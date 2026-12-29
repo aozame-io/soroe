@@ -35,16 +35,17 @@ export default defineConfig({
   staticDirs: ['public', '../apps/shared/public'],
   // Left out of the sidebar until someone asks for it in the filter next to the component filter
   tags: { experimental: { defaultFilterSelection: 'exclude' } },
-  // The address without a story opens the first entry: the dashboard
+  // What to read first, then the parts, the screens made of them, and the samples of checks. The
+  // address without a story opens the first entry: the welcome page, with the dashboard on it
   storySort: {
     order: [
-      'Pages',
-      ['Dashboard', ['Default', '*'], 'Tasks', ['Default', '*'], 'Projects', 'Member', '*'],
+      'Guide',
+      ['Welcome', 'Everything to try', 'Foundations', '*'],
       'Components',
       ['Button', ['Overview', '*'], '*'],
+      'Pages',
+      ['Dashboard', ['Default', '*'], 'Tasks', ['Default', '*'], 'Projects', 'Member', '*'],
       'Quality',
-      'Guide',
-      ['Welcome', 'Everything to try', '*'],
     ],
     includeNames: true,
   },

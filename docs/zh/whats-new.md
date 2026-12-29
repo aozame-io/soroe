@@ -30,6 +30,7 @@ npm view @soroe/soroe dist-tags
 
 变更：
 
+- `soroe init` 生成的配置中包含 [`storySort`](./configure/sidebar-and-urls.md#order)：欢迎页和指南在前，然后是组件，最后是页面。已有的配置文件不会改动
 - [搜索](./get-started/browse-stories.md#search-in-docs-and-descriptions)现在在单独的窗口中打开，按 `⌘ K` / `Ctrl K` 或点击侧边栏顶部的按钮即可。所有结果都在一个列表中，无需点击**显示更多**，旁边是所选结果的预览。侧边栏中的输入框现在只用于筛选组件
 - [`soroe build --review`](./sharing/compare.md#the-stories-that-changed) 中更改的故事不再有单独的页面，改为显示在[显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)上：可以用**仅更改的**筛选，每个组件都带有新增、已修改或相关的标记。指向 `?path=/review/` 的链接会打开筛选后的该页面
 - 如果当前故事没有更改，点击**比较模式**会打开第一个更改的故事。以前打开的是列表
@@ -495,4 +496,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: dbf48158aaab -->
+<!-- translated from: 9e6087f9633f -->
