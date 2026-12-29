@@ -15,6 +15,7 @@
  *   packages postcss-import does that with are left out.
  * - vendor/preact.js + .d.ts: Preact, which draws the catalog's own screens (not the preview).
  * - vendor/valibot.js + .d.ts: Valibot, which checks the data that comes from outside (docs/DATA.md).
+ * - vendor/acorn.js + .d.ts: acorn, which reads the project's modules for the list of changed stories.
  * - vendor/ui/: the parts of Najimu that Soroe's own screens are made of (scripts/vendor/najimu.ts).
  * - vendor/LICENSES.md: the license of every package bundled above.
  *
@@ -39,6 +40,7 @@ const MARKDOWN_ENTRY = 'scripts/vendor/markdown.ts';
 const POSTCSS_ENTRY = 'scripts/vendor/postcssImport.ts';
 const PREACT_ENTRY = 'scripts/vendor/preact.ts';
 const VALIBOT_ENTRY = 'scripts/vendor/valibot.ts';
+const ACORN_ENTRY = 'scripts/vendor/acorn.ts';
 // vendor/ の外に置く（公開物に入れない）。node_modules ごと消えれば作り直す
 const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
@@ -59,6 +61,7 @@ async function stamp(): Promise<string> {
     POSTCSS_ENTRY,
     PREACT_ENTRY,
     VALIBOT_ENTRY,
+    ACORN_ENTRY,
   ];
   const texts = await Promise.all(files.map((file) => readFile(file)));
   texts.forEach((text) => {
@@ -94,7 +97,7 @@ const withoutDefaults: BunPlugin = {
 /** Bundles the entries into OUT (`<entry name>.js`, shared code in `chunk-<hash>.js`). */
 async function bundle(
   entries: string[],
-  options: Pick<Bun.BuildConfig, 'target' | 'plugins'> = {},
+  options: Pick<Bun.BuildConfig, 'target' | 'plugins' | 'minify'> = {},
 ): Promise<Set<string>> {
   const result = await Bun.build({
     target: 'browser',
@@ -233,6 +236,7 @@ async function write(): Promise<void> {
   const postcss = await bundle([POSTCSS_ENTRY], { target: 'bun', plugins: [withoutDefaults] });
   const preact = await bundle([PREACT_ENTRY]);
   const valibot = await bundle([VALIBOT_ENTRY]);
+  const acorn = await bundle([ACORN_ENTRY], { target: 'bun', minify: true });
   await writeFile(join(OUT, 'testing.d.ts'), await types());
   // spy.js is a part of testing.js, so its types are those of testing.d.ts
   await writeFile(join(OUT, 'spy.d.ts'), SPY_TYPES);
@@ -257,8 +261,17 @@ export declare function postcssImport(options: {
   );
   // Also only for this repository: the types that users read are written out, without Valibot's
   await writeFile(join(OUT, 'valibot.d.ts'), await readFile(VALIBOT_ENTRY));
+  await writeFile(join(OUT, 'acorn.d.ts'), await readFile(ACORN_ENTRY));
   const najimu = await vendorNajimu(join(OUT, 'ui'));
-  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact, ...valibot, ...najimu]);
+  const dirs = new Set([
+    ...testing,
+    ...markdown,
+    ...postcss,
+    ...preact,
+    ...valibot,
+    ...acorn,
+    ...najimu,
+  ]);
   await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));
   await mkdir(dirname(STAMP), { recursive: true });
   await writeFile(STAMP, `${want}\n`);

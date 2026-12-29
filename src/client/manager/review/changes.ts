@@ -1,7 +1,7 @@
 /**
  * Change detection in the sidebar (Storybook 11's): the dev server's new / modified / related
- * stories become statuses of type `storybook/change-detection`, and a button under the search
- * shows only the new and modified ones.
+ * stories become statuses of type `storybook/change-detection`, and a switch under the search
+ * chooses between all stories and the changed ones.
  */
 import { jsx, render } from '#preact';
 import { h } from '#ui';
@@ -12,18 +12,20 @@ import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../../stat
 import type { App } from '../app';
 import { filterableEntries, matchesTags } from '../search/tagFilter';
 import { Changes } from '../serverMessages';
-import { matchesStatuses, type StatusSelection } from '../sidebar/statuses';
-import { state } from '../state';
+import { matchesStatuses } from '../sidebar/statuses';
+import { config, state } from '../state';
 import { experimental_getStatusStore, internal_fullStatusStore } from '../statusApi';
 import { searchRow } from '../ui';
 import { syncUrl } from '../url';
-import { ChangesButton } from './changesButton';
+import { ChangesSwitch } from './changesSwitch';
+import { hasComparedList } from './compareSource';
 
 import s from './changes.module.css';
 
 const ENDPOINT = '__soroe/changes';
 const NEW = 'status-value:new';
 const MOD = 'status-value:modified';
+const RELATED = 'status-value:affected';
 export type ChangeValues = Readonly<Record<string, InferOutput<typeof Changes>[string]>>;
 
 const store = experimental_getStatusStore(CHANGE_DETECTION_STATUS_TYPE_ID);
@@ -63,40 +65,50 @@ export async function loadChanges(): Promise<void> {
 const row = h('div', { class: s['changes'], hidden: true });
 searchRow.after(row);
 
-/** New and modified stories among those the other filters let through. */
-function counts(): { added: number; modified: number } {
+/** What the switch narrows the sidebar to: with a list of changes, all that the list has. */
+const CHANGED: readonly StatusValue[] = config.review ? [NEW, MOD, RELATED] : [NEW, MOD];
+
+/** Changed stories among those the other filters let through. */
+function countChanged(): number {
   const all = internal_fullStatusStore.getAll();
-  let added = 0;
-  let modified = 0;
-  filterableEntries(state.index).forEach((e) => {
-    if (!matchesTags(e, state.tagFilters) || !matchesStatuses(e)) return;
-    const values = new Set(Object.values(all[e.id] ?? {}).map(({ value }) => value));
-    if (values.has(NEW)) added += 1;
-    if (values.has(MOD)) modified += 1;
-  });
-  return { added, modified };
+  return filterableEntries(state.index).filter(
+    (e) =>
+      matchesTags(e, state.tagFilters) &&
+      matchesStatuses(e) &&
+      Object.values(all[e.id] ?? {}).some(({ value }) => CHANGED.includes(value)),
+  ).length;
 }
 
-/** The "Show new and modified stories" button (with the sidebar). */
-export function renderChangesButton(app: App): void {
+/** Whether the sidebar lists only changed stories. */
+export const showsOnlyChanged = (): boolean =>
+  CHANGED.some((value) => state.statusFilters.included.includes(value));
+
+/** Lists only the changed stories, or all. The other filters stay. Whoever calls it draws the screen. */
+export function showOnlyChanged(only: boolean): void {
+  const others = (list: StatusValue[]): StatusValue[] => list.filter((v) => !CHANGED.includes(v));
   const { included, excluded } = state.statusFilters;
-  const active = included.includes(NEW) && included.includes(MOD);
-  const { added, modified } = counts();
-  row.hidden = added === 0 && modified === 0;
-  if (row.hidden) return;
-  const set = (next: StatusSelection): void => {
-    state.statusFilters = next;
-    syncUrl();
-    app.renderSidebar();
+  state.statusFilters = {
+    included: [...others(included), ...(only ? CHANGED : [])],
+    excluded: only ? others(excluded) : excluded,
   };
-  const others = (list: StatusValue[]): StatusValue[] => list.filter((v) => v !== NEW && v !== MOD);
+}
+
+/** The switch between all stories and the changed ones, under the search (with the sidebar). */
+export function renderChangesSwitch(app: App): void {
+  const only = showsOnlyChanged();
+  // Where the list belongs to the comparison, so does the switch
+  const offered = countChanged() > 0 && (!hasComparedList() || state.compare !== undefined);
+  // While it narrows the list it stays: without it, nothing would say why stories are missing
+  row.hidden = !only && !offered;
+  if (row.hidden) return;
   render(
-    jsx(ChangesButton, {
-      active,
-      added: added > 0,
-      modified: modified > 0,
-      onShow: () => set({ included: [...others(included), NEW, MOD], excluded: others(excluded) }),
-      onClear: () => set({ included: others(included), excluded: others(excluded) }),
+    jsx(ChangesSwitch, {
+      only,
+      onChange: (next) => {
+        showOnlyChanged(next);
+        syncUrl();
+        app.renderSidebar();
+      },
     }),
     row,
   );

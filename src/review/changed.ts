@@ -3,12 +3,13 @@
  * `review.json`. A published catalog has no server and no git, so the list is made at build time;
  * the manager shows it on the review page (`?path=/review/`).
  */
-import { resolve, sep } from 'node:path';
+import { sep } from 'node:path';
 
 import type { ResolvedConfig } from '../config/config';
 import { changedFiles, changedPath } from '../project/git';
-import { importGraph } from '../project/graph';
-import { listChanged } from '../project/listChanged';
+import { storyGraph } from '../project/graph';
+import { listChanged, partsOfChange, storyUsage } from '../project/listChanged';
+import { usageGraph } from '../project/usage';
 import type { Project } from '../tools/toolset';
 import type { StoryIndex } from '../types';
 
@@ -28,45 +29,45 @@ export type ChangedReview = {
 
 const STYLE_SHEET = /\.(?:css|scss|sass|less|styl|pcss)$/u;
 
-/** What a build looks at for every list: the stories, and what they and the preview import. */
+/** What a build looks at for every list: what the stories and the preview use. */
 async function reviewProject(config: ResolvedConfig, index: StoryIndex) {
-  const entries = Object.values(index.entries).filter((e) => e.type === 'story');
-  const globals = [config.configFile, config.preview].filter((f) => f !== undefined);
-  // Style sheets count too: they are most of what a design review looks at
-  const [graph, common] = await Promise.all([
-    importGraph(
-      entries.map((e) => resolve(config.root, e.importPath)),
-      { assets: true },
-    ),
-    importGraph(config.preview === undefined ? [] : [config.preview], { assets: true }),
+  const { configFile, preview } = config;
+  const globals = [configFile, preview].filter((f) => f !== undefined);
+  const [usage, common] = await Promise.all([
+    storyUsage(config.root, index),
+    usageGraph([], preview === undefined ? [] : [preview]),
   ]);
   const project: Project = {
     root: config.root,
     configDir: config.configDir,
     index,
-    graph: () => Promise.resolve(graph),
+    graph: () => storyGraph(config.root, index),
+    usage: () => Promise.resolve(usage),
     unreadable: [],
     configFiles: globals,
     a11y: false,
     port: config.port,
   };
-  return { project, graph, common, globals };
+  return { project, usage, common, globals };
 }
 
 async function changedSince(
   config: ResolvedConfig,
-  { project, graph, common, globals }: Awaited<ReturnType<typeof reviewProject>>,
+  { project, usage, common, globals }: Awaited<ReturnType<typeof reviewProject>>,
   since: string,
 ): Promise<ChangedReview> {
   const files = await changedFiles(config.root, since);
   if (typeof files === 'string') throw new Error(`--review: ${files}`);
-  const found = await listChanged(project, since);
+  const [found, parts] = await Promise.all([
+    listChanged(project, since),
+    partsOfChange(files, common),
+  ]);
   if (typeof found === 'string') throw new Error(`--review: ${found}`);
   const absolute = (file: string): string => changedPath(files, file);
   const isShared = (file: string): boolean =>
-    common.has(absolute(file)) || globals.includes(absolute(file));
+    globals.includes(absolute(file)) || common.users(parts.get(file) ?? []).length > 0;
   const changed = [...files.changed, ...files.new].toSorted((a, b) => a.localeCompare(b));
-  const styles = changed.filter((f) => STYLE_SHEET.test(f) && !graph.has(absolute(f)));
+  const styles = changed.filter((f) => STYLE_SHEET.test(f) && !usage.files.has(absolute(f)));
   const ids = (status: 'new' | 'modified' | 'affected'): string[] =>
     found.stories.filter((s) => s.status === status).map((s) => s.storyId);
   return {
@@ -77,7 +78,7 @@ async function changedSince(
     shared: changed.filter((f) => isShared(f)),
     // In a monorepo, the changes to other packages say nothing about this catalog
     unreachable: [...new Set([...found.unreachable, ...styles])].filter(
-      (f) => !isShared(f) && absolute(f).startsWith(config.root + sep),
+      (f) => !common.files.has(absolute(f)) && absolute(f).startsWith(config.root + sep),
     ),
   };
 }

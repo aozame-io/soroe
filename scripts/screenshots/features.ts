@@ -122,7 +122,10 @@ export const FEATURES: Feature[] = [
     query: story('components-statcard--up'),
     dev: true,
     async act({ page }) {
-      await page.locator(`aside ${part('changes-toggle')}`).click();
+      await page
+        .locator(`aside ${part('changes')} label`)
+        .last()
+        .click();
     },
   },
   ...OLDER,

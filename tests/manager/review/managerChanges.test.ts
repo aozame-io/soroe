@@ -1,4 +1,4 @@
-/** Change detection in the sidebar: the dev server's statuses, the rows' icons and the button. */
+/** Change detection in the sidebar: the dev server's statuses, the rows' icons and the switch. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../dom';
@@ -26,7 +26,18 @@ const icons = (label: string): string[] => {
     (s) => s.dataset['status'] ?? '',
   );
 };
-const toggle = (): HTMLElement => $('.soroe-changes-toggle');
+/** The choices of the switch, the chosen one in brackets. */
+const choices = (): string[] =>
+  $$('.soroe-changes label').map((l) =>
+    l.querySelector('input')?.checked === true ? `[${l.textContent}]` : l.textContent,
+  );
+const choose = async (name: string): Promise<void> => {
+  $$('.soroe-changes label')
+    .find((l) => l.textContent === name)
+    ?.querySelector('input')
+    ?.click();
+  await flush();
+};
 
 beforeAll(async () => {
   await bootManager({
@@ -55,18 +66,13 @@ describe('change detection', () => {
     expect(icons('Badge')).toEqual(['new']);
     expect(icons('Button')).toEqual([]);
     expect(icons('Card')).toEqual([]);
-    expect(toggle().textContent).toBe('Show new and modified stories');
-    expect(toggle().getAttribute('aria-label')).toBe(
-      'Show new and modified stories since last commit',
-    );
+    expect(choices()).toEqual(['[All]', 'Changed only']);
   });
 
-  test('the button shows only the new and modified stories, and clears again', async () => {
-    toggle().click();
-    await flush();
+  test('the switch shows only the new and modified stories, and all again', async () => {
+    await choose('Changed only');
     expect(statusesParam()).toBe('modified;new');
-    expect(toggle().textContent).toBe('Showing new and modified stories');
-    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(choices()).toEqual(['All', '[Changed only]']);
     $$('.soroe-branch').forEach((branch) => {
       if (branch.closest('li')?.getAttribute('aria-expanded') === 'false') branch.click();
     });
@@ -74,12 +80,9 @@ describe('change detection', () => {
     expect(shown().toSorted()).toEqual(['badge--basic', 'button--primary', 'button--secondary']);
     // with the modified filter on, modified rows show their mark too
     expect(icons('Primary')).toEqual(['modified']);
-    $('.soroe-changes [aria-label="Clear"]').click();
-    await flush();
+    await choose('All');
     expect(statusesParam()).toBeNull();
-    toggle().click();
-    toggle().click();
-    expect(statusesParam()).toBeNull();
+    expect(choices()).toEqual(['[All]', 'Changed only']);
   });
 
   test('a test status shows next to the change mark', async () => {
@@ -100,16 +103,22 @@ describe('change detection', () => {
     await flush();
   });
 
-  test('the dev server pushes new changes; with none, the button goes away', async () => {
+  test('the dev server pushes new changes; with none, the switch goes away once it shows all', async () => {
     await devMessage({ type: 'changes', changes: { 'card--basic': 'status-value:modified' } });
-    expect(toggle().textContent).toBe('Show modified stories');
+    expect($('.soroe-changes').hidden).toBe(false);
     expect(icons('Badge')).toEqual([]);
     await devMessage({ type: 'changes', changes: { 'card--basic': 'status-value:new' } });
-    expect(toggle().textContent).toBe('Show new stories');
+    expect(icons('Card')).toEqual(['new']);
     // the same changes again: nothing to redo
     await devMessage({ type: 'changes', changes: { 'card--basic': 'status-value:new' } });
     await devMessage({ type: 'changes', changes: 'nope' });
+    await choose('Changed only');
     await devMessage({ type: 'changes', changes: {} });
+    // Nothing is left to list, and only the switch says why
+    expect(shown()).toEqual([]);
+    expect(choices()).toEqual(['All', '[Changed only]']);
+    await choose('All');
     expect($('.soroe-changes').hidden).toBe(true);
+    expect(shown().length).toBeGreaterThan(0);
   });
 });
