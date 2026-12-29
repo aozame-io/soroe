@@ -1,0 +1,46 @@
+{
+  "name": "@soroe/addon-semantic-search",
+  "version": "0.1.0-beta.2",
+  "//private": "まだ npm に出していない。名前を作って信頼を設定したら private を外す（docs/RELEASE.md の「パッケージを足すとき」）",
+  "private": true,
+  "description": "Finds components, stories and docs pages of a Soroe catalog by meaning, with a small model that runs in the browser",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": "https://github.com/aozame-io/soroe/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git",
+    "directory": "packages/addon-semantic-search"
+  },
+  "exports": {
+    "./preset": "./src/preset.ts",
+    "./manager": "./src/manager.ts"
+  },
+  "files": [
+    "src",
+    "model",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "//dependencies": "onnxruntime-web（MIT）がモデルを動かす。ビルドのときは Bun で、検索するときはブラウザーで。valibot（MIT、依存なし）は外から来るデータを確かめる",
+  "dependencies": {
+    "onnxruntime-web": "^1.31.1",
+    "valibot": "^1.6.0"
+  },
+  "//peerDependencies": "検索に足す口（experimental_setSearchSource・experimental_searchFiles）がある版から。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
+  "peerDependencies": {
+    "@soroe/soroe": ">=0.1.0-beta.2"
+  },
+  "peerDependenciesMeta": {
+    "@soroe/soroe": {
+      "optional": true
+    }
+  }
+}

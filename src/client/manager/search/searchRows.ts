@@ -3,8 +3,9 @@ import type { IndexEntry, StoryIndex } from '../../../types';
 import type { Reveal } from '../../channel';
 import { filterEntries } from '../sidebar/sidebarTree';
 import { itemOf, type RecentItem } from './recent';
+import type { SearchFinding } from './searchSource';
 import { revealOf } from './textResults';
-import { marked, type Piece, type TextHit } from './textSearch';
+import { marked, placesIn, type Piece, type TextHit } from './textSearch';
 
 export type SearchRow = {
   key: string;
@@ -93,3 +94,23 @@ export const textRows = (hits: readonly TextHit[]): SearchRow[] =>
     text: hit.text,
     reveal: revealOf(hit),
   }));
+
+/** What an addon found, as far as the sidebar shows it. */
+export function sourceRows(index: StoryIndex, findings: readonly SearchFinding[]): SearchRow[] {
+  const placeOf = placesIn(index);
+  return findings.flatMap(({ kind, id, name, text }) => {
+    const entry = placeOf({ kind, id })?.owner;
+    if (entry === undefined) return [];
+    return [
+      {
+        key: `source ${kind} ${id} ${name}`,
+        kind,
+        entry,
+        title: plain(name === '' ? entry.name : name),
+        path: entry.title.split('/').join(' / '),
+        text: plain(text),
+        reveal: revealOf({ entry, kind, words: [], under: name }),
+      },
+    ];
+  });
+}

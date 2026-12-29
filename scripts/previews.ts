@@ -42,7 +42,7 @@ export type Preview = { pr: number; sha: string };
 /** サイトの全チャンネルを入れた artifact。site.yml の build が上げる */
 export const CHANNELS = 'site-channels';
 
-/** 1 つで 20 MB ほど */
+/** 1 つで 40 MB ほど。入りきらない分は `fitting` が古いものから外す */
 const MOST = 20;
 
 /** GitHub Pages に置けるのは全部で 1 GB まで。超えるとサイトごと出せないので、手前で止める */

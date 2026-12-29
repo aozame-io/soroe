@@ -10,7 +10,7 @@ import { keepRegistered } from './keepWorker';
 import type { MswApi, SetupFunction } from './types';
 
 /** The catalog's own requests, which no handler is expected to answer. */
-const CATALOG_REQUEST = /\.eot$|\.mdx$|iframe\.html|\/_bun\/|\.stories\./u;
+const CATALOG_REQUEST = /\.eot$|\.mdx$|iframe\.html|\/_bun\/|\.stories\.|\/soroe-search\//u;
 
 const ignored = (request: Request): boolean =>
   isCommonAssetRequest(request) || CATALOG_REQUEST.test(request.url);

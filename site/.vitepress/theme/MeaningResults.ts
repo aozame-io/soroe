@@ -15,9 +15,9 @@ import {
   Teleport,
 } from 'vue';
 
+import { wordsComeFirst } from '../../../packages/addon-semantic-search/src/order';
 import { ENGLISH, LOCALES } from '../../locales';
 import type { Answer, Ask, ShownSection } from '../../search/files';
-import { wordsComeFirst } from '../../search/order';
 
 /** VitePress の検索が打ち終わりを待つ長さと同じ */
 const WAIT = 200;

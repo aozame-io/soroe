@@ -8,18 +8,18 @@ import { buildStatic } from '../../src/build/static';
 import { loadConfig, type ConfigOverrides } from '../../src/config/config';
 import { startDevServer } from '../../src/dev/server';
 import { buildIndex } from '../../src/indexer/indexer';
-import { buildSearch } from '../../src/manifest/searchBuild';
+import { collectSearch } from '../../src/manifest/searchBuild';
 import { SEARCH_FILE, toParts } from '../../src/search/parts';
 
 const root = join(tmpdir(), `soroe-search-${process.pid}`);
 const options: ConfigOverrides = { renderer: 'react' };
 
-const lines = (json: string): string[] =>
-  toParts(JSON.parse(json)).map((p) => `${p.kind} ${p.id} | ${p.name} | ${p.text}`);
+const lines = (json: unknown): string[] =>
+  toParts(json).map((p) => `${p.kind} ${p.id} | ${p.name} | ${p.text}`);
 async function searchOf(over: ConfigOverrides = {}): Promise<string[]> {
   const config = await loadConfig(root, { ...options, ...over });
   const { index } = await buildIndex(config);
-  return lines(await buildSearch(config, index));
+  return lines(await collectSearch(config, index));
 }
 
 beforeAll(async () => {
@@ -101,7 +101,7 @@ describe('the texts of a catalog', () => {
         features: { componentsManifest },
       });
       // oxlint-disable-next-line no-await-in-loop -- 同上
-      expect(lines(await Bun.file(join(outDir, SEARCH_FILE)).text())).toEqual(everything);
+      expect(lines(await Bun.file(join(outDir, SEARCH_FILE)).json())).toEqual(everything);
     }
   });
 
@@ -113,7 +113,7 @@ describe('the texts of a catalog', () => {
         const res = await fetch(`${dev.url}${SEARCH_FILE}`, { headers: { origin: local } });
         // another catalog on this machine may compose this one
         expect(res.headers.get('access-control-allow-origin')).toBe(local);
-        return lines(await res.text());
+        return lines(await res.json());
       };
       expect(await read()).toEqual(everything);
       const rebuilt = dev.rebuild();

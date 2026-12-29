@@ -49,6 +49,8 @@ await rm(out, { recursive: true, force: true });
 await build(root, out, process.env, ['--compare', '../before/showcase/', '--review', target]);
 await withTrees(async ({ at, env }) => {
   await build(await at(mergeBase.trim()), join(out, 'before'), env);
+  // 比べる相手では検索しない。意味で探すモデル（16 MB）を 2 つ置かない
+  await rm(join(out, 'before/showcase/soroe-search'), { recursive: true, force: true });
 });
 // 短いアドレス（<サイト>/pr/<番号>/）でも開けるように
 await Bun.write(

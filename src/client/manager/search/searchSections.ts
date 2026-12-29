@@ -5,11 +5,31 @@ import { rootRules } from '../sidebar/refs';
 import { leafOrder } from '../sidebar/sidebarTree';
 import { state } from '../state';
 import { recentlyOpened } from './recent';
-import { nameRows, recentRows, type SearchRow, textRows } from './searchRows';
+import { nameRows, recentRows, type SearchRow, sourceRows, textRows } from './searchRows';
+import { askSource, refreshSource, type SourceState, sourceState } from './searchSource';
 import { loadTexts, refreshTexts, textHits } from './textResults';
 
-/** `start`: the place of its first row among the rows of all sections. */
-export type SearchSection = { title: string; rows: SearchRow[]; start: number; isCounted: boolean };
+export type SearchSection = {
+  title: string;
+  rows: SearchRow[];
+  /** The place of its first row among the rows of all sections. */
+  start: number;
+  isCounted: boolean;
+  /** Stands under the title until there are rows. */
+  note?: string | undefined;
+};
+
+export type SearchLists = {
+  sections: SearchSection[];
+  /** The texts are not there yet, only the names. */
+  loading: boolean;
+  /** The row to start on. */
+  first: number;
+  /** Rows before this place are of what was typed before; the new ones come in a moment. */
+  staleUntil: number;
+  /** An addon's results are still to come. */
+  isWaiting: boolean;
+};
 
 export const LIST = 'soroe-search-list';
 export const rowId = (at: number): string => `soroe-search-row-${String(at)}`;
@@ -29,36 +49,68 @@ function sidebarOrder(index: StoryIndex): IndexEntry[] {
   return ordered.entries;
 }
 
-/** `loading`: the texts are not there yet, only the names. */
-export function searchSections(
+const withStarts = (sections: readonly Omit<SearchSection, 'start'>[]): SearchSection[] =>
+  sections.map((section, i) => {
+    const start = sections.slice(0, i).reduce((sum, { rows }) => sum + rows.length, 0);
+    return Object.assign(section, { start });
+  });
+
+/** An addon's results are left out below a list of words that is this long, and cut to as many. */
+const FEW = 5;
+
+/** The component, or the page: what all entries of it share in their ids. */
+const componentOf = ({ entry }: SearchRow): string => entry.id.split('--')[0] ?? entry.id;
+const titleOf = (row: SearchRow): string => row.title.map(({ text }) => text).join('');
+
+/** The section of an addon's results, and whether it stands over the others. */
+function sourceSection(
   index: StoryIndex,
   query: string,
-): { sections: SearchSection[]; loading: boolean } {
+  words: readonly SearchRow[],
+): { section: Omit<SearchSection, 'start'>; isFirst: boolean; state: SourceState['state'] } | null {
+  const found = sourceState(query);
+  if (found === undefined) return null;
+  const { source, findings, state: progress } = found;
+  const isFirst = source.isFirst(query, words.slice(0, FEW).map(titleOf));
+  if (!isFirst && words.length >= FEW) return null;
+  // Below the words, only what they have not found
+  const listed = new Set(isFirst ? [] : words.map(componentOf));
+  const rows = sourceRows(index, findings).filter((row) => !listed.has(componentOf(row)));
+  const note = progress === 'loading' ? source.loading() : undefined;
+  const section = { title: source.title(), rows: rows.slice(0, FEW), isCounted: false, note };
+  return { section, isFirst, state: progress };
+}
+
+export function searchSections(index: StoryIndex, query: string): SearchLists {
+  const settled = { loading: false, staleUntil: 0, isWaiting: false };
   if (query.trim() === '') {
     const rows = recentRows(index, recentlyOpened(index));
     const recent = { title: t('Recently opened'), rows, start: 0, isCounted: false };
-    return { sections: [recent], loading: false };
+    // The one before the one on screen
+    const first = rows.length > 1 && rows[0]?.entry.id === state.selectedId ? 1 : 0;
+    return { ...settled, sections: [recent], first };
   }
   const hits = textHits(index, query);
   const names = nameRows(sidebarOrder(index), query);
   const texts = textRows(hits ?? []);
+  const words = [
+    { title: t('In names'), rows: names, isCounted: true },
+    { title: t('In docs and descriptions'), rows: texts, isCounted: true },
+  ];
+  const own = sourceSection(index, query, [...names, ...texts]);
+  const all =
+    own === null ? words : own.isFirst ? [own.section, ...words] : [...words, own.section];
+  const hasWords = names.length + texts.length > 0;
+  const isStale = own?.state === 'stale' && (own.isFirst || !hasWords);
+  const staleUntil = isStale ? own.section.rows.length : 0;
   return {
-    sections: [
-      { title: t('In names'), rows: names, start: 0, isCounted: true },
-      {
-        title: t('In docs and descriptions'),
-        rows: texts,
-        start: names.length,
-        isCounted: true,
-      },
-    ],
+    sections: withStarts(all),
     loading: hits === undefined,
+    first: hasWords ? staleUntil : 0,
+    staleUntil,
+    isWaiting: own !== null && own.state !== 'ready',
   };
 }
-
-/** The row to start on. In the list of what was opened last, the one before the one on screen. */
-export const firstRow = (rows: readonly SearchRow[], query: string): number =>
-  query.trim() === '' && rows.length > 1 && rows[0]?.entry.id === state.selectedId ? 1 : 0;
 
 const watchers = new Set<() => void>();
 
@@ -79,12 +131,15 @@ export function redrawSearch(): void {
 
 /** The sources changed (dev server). */
 export async function refreshSearch(): Promise<void> {
+  refreshSource(redrawSearch);
   await refreshTexts();
   redrawSearch();
 }
 
-/** Loads the texts for the first search. The names are found at once. */
-export async function showTexts(): Promise<void> {
+/** Loads the texts for the first search, and asks an addon. The names are found at once. */
+export async function searchFor(query: string): Promise<void> {
+  askSource(query, redrawSearch);
+  if (query.trim() === '') return;
   await loadTexts();
   redrawSearch();
 }

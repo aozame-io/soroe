@@ -1,6 +1,6 @@
 /**
- * ガイドの検索が使うモデルを、ブラウザーに送れる大きさに切り詰める（`bun scripts/searchModel.ts`）。
- * 出したもの（site/search/model/）はコミットする。サイトのビルドは Hugging Face に頼らず、同じモデルを使い続ける。
+ * ガイドの検索と意味検索のアドオンが使うモデルを、ブラウザーに送れる大きさに切り詰める（`bun scripts/searchModel.ts`）。
+ * 出したもの（packages/addon-semantic-search/model/）はコミットする。サイトのビルドは Hugging Face に頼らず、同じモデルを使い続ける。
  * モデルを替えるときだけ動かす。
  *
  * 元は bekko-embedding-v1-a8m（MIT）。106 MB のうち 98 MB は 25 万 6 千語の表なので、
@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 
 import { array, custom, object, pipe, transform, tuple } from '#vendor/valibot.js';
 
-import { DIMENSIONS, FIRST_WORD, WORDS_INPUT } from '../site/search/encoder';
+import { DIMENSIONS, FIRST_WORD, WORDS_INPUT } from '../packages/addon-semantic-search/src/encoder';
 import { readJson } from '../src/model/read';
 import { amount, text } from '../src/model/text';
 
@@ -40,7 +40,7 @@ const TOKENIZER_JSON = object({
     ),
   }),
 });
-const OUT = resolve(import.meta.dir, '../site/search/model');
+const OUT = resolve(import.meta.dir, '../packages/addon-semantic-search/model');
 
 /** 2 文字以上の語を残す数。1 文字の語は全部残し、知らない言葉も 1 文字ずつなら読めるようにする */
 const KEPT = 24_000;

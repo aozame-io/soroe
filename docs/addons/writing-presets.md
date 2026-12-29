@@ -163,6 +163,32 @@ export const experimental_manifests = async (
 An addon's panel or preview file can then `fetch` it. When the function throws, the error is logged and the
 build goes on.
 
+## Adding files for the search
+
+_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._
+
+`experimental_searchFiles(existing, options)` makes the files that an addon's own way to search reads. Storybook has
+no such function. It gets the files so far by name and returns all of them, as strings, `Uint8Array`s or `Blob`s. Each one is
+written to `soroe-search/<name>`, and the dev server makes them when one is asked for. `options` has the `parts`
+(names, descriptions and docs text that the search reads), the story `index` and the project's `root`:
+
+```ts file=addons/synonyms/preset.ts
+type Options = {
+  parts: { kind: string; id: string; name: string; text: string }[];
+};
+
+export const experimental_searchFiles = (
+  existing: Record<string, unknown>,
+  { parts }: Options,
+) => ({
+  ...existing,
+  'synonyms.json': JSON.stringify(parts.filter(({ kind }) => kind === 'component')),
+});
+```
+
+The addon's manager file loads them and [adds the results to the search](./addons-api.md#search). When the function
+throws, the error is logged and the build goes on. `soroe test` and `--preview-only` builds do not call it.
+
 ## Compiling MDX
 
 A preset can also export `mdxCompiler(options)`, which returns (a promise of) a function

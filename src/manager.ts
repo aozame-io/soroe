@@ -46,7 +46,11 @@ export {
   useStorybookState,
   type StorybookState,
 } from './client/manager/hooks';
-export type { ManagerConfig } from './client/manager/registry';
+export {
+  setSearchSource as experimental_setSearchSource,
+  type ManagerConfig,
+} from './client/manager/registry';
+export type { SearchFinding, SearchSource } from './client/manager/search/searchSource';
 export {
   experimental_getStatusStore,
   experimental_useStatusStore,

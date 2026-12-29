@@ -104,6 +104,50 @@ addons.register('acme/lint', () => {
 });
 ```
 
+### 検索 {#search}
+
+_0.1.0-beta.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+`experimental_setSearchSource(source)` は、[検索の窓](../get-started/browse-stories.md#search-in-docs-and-descriptions)に、アドオン独自の結果の欄を
+足します。Storybook にはない関数です。登録できるのは 1 つで、あとから呼ぶと置き換わります。検索で使うファイルはアドオンのプリセットの
+[`experimental_searchFiles`](./writing-presets.md#adding-files-for-the-search) で作ります。
+
+```ts file=addons/synonyms/manager.ts
+import { experimental_setSearchSource, type SearchFinding } from '@soroe/soroe/manager';
+
+const SYNONYMS = new Map([
+  ['modal', 'dialog'],
+  ['dropdown', 'select'],
+]);
+
+let components: Promise<SearchFinding[]> | undefined;
+async function load(): Promise<SearchFinding[]> {
+  const response = await fetch('./soroe-search/synonyms.json');
+  return response.json();
+}
+
+experimental_setSearchSource({
+  title: () => 'Synonyms',
+  loading: () => 'Getting ready…',
+  find: async (query) => {
+    const meant = SYNONYMS.get(query.toLowerCase());
+    if (meant === undefined) return [];
+    components ??= load();
+    return (await components).filter(({ name }) => name.toLowerCase().includes(meant));
+  },
+  isFirst: () => true,
+});
+```
+
+- `title()` は欄の見出しです。`loading()` は、最初の結果が出るまで見出しの横に表示されます。
+- `find(query)` は、プリセットの `parts` と同じ形の結果を、よく合うものから順に返します。入力が止まったときに呼ばれます。失敗すると
+  この欄が消え、言葉での検索はそのまま使えます。
+- `isFirst(query, titles)` は、言葉での検索結果より上に欄を置くかどうかを返します。`titles` は、その検索結果の先頭の数件の題名です。
+  下に置いた欄は、言葉での検索結果が 5 件より少ないときだけ表示されます。
+- `refresh()` は省略できます。開発サーバーでソースが変わったときに呼ばれます。
+
+表示される結果は 5 件までです。
+
 ### UI を作る {#building-ui}
 
 `render` 関数は DOM を返します。`h(tag, attributes, ...children)` で要素を作れます。`toolButton`、`toolSelect`（値の一覧を開くボタン）、
@@ -206,4 +250,4 @@ resetFrameArgs(frame, ['disabled']);
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: 45da76b2260d -->
+<!-- translated from: 792773761c5f -->

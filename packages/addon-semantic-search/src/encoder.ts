@@ -1,38 +1,38 @@
 /**
- * 文を、意味の近さを比べられる数の並び（ベクトル）にする。ビルド（Bun）とブラウザーの両方で動く。
- * モデルは scripts/searchModel.ts が切り詰めたもの。
+ * Turns a text into numbers (a vector) that are near those of texts with a like meaning. Runs in
+ * builds (Bun) and in the browser. The model was made smaller by scripts/searchModel.ts.
  */
 import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
 
-/** ベクトルの長さ */
+/** The length of a vector. */
 export const DIMENSIONS = 384;
-/** 切り詰めたモデルで、語の表の行を渡す入力の名前 */
+/** The input of the model that takes the rows of the word table. */
 export const WORDS_INPUT = 'embeddings.tok_embeddings.weight_quantized';
-/** 表の行 0 は文の始まり、1 は終わり。語はこの行から */
+/** Row 0 of the table starts a text and row 1 ends it: the words start here. */
 export const FIRST_WORD = 2;
-/** 元の表の 0 の位置（scripts/searchModel.ts が出す） */
+/** Where zero is in the original table (scripts/searchModel.ts prints it). */
 const ZERO = 128;
-/** 1 つの文から読む語の数。長い節は初めだけを読む */
+/** Words read of one text: only the start of a long one. */
 const LONGEST = 160;
 const HALF = DIMENSIONS / 2;
 
 export type ModelFiles = {
-  /** ONNX Runtime の wasm */
+  /** The wasm of ONNX Runtime. */
   runtime: Uint8Array<ArrayBuffer>;
   encoder: Uint8Array<ArrayBuffer>;
-  /** 語の表（1 つの値が 4 ビット） */
+  /** The word table, 4 bits for each value. */
   words: Uint8Array;
-  /** 行ごとの 1 目盛りの大きさ */
+  /** The size of one step, for each row. */
   steps: Float32Array<ArrayBuffer>;
-  /** 表の順に並んだ語 */
+  /** The words, in the order of the table. */
   names: readonly string[];
 };
 
-/** 言葉を、表にある語に分ける。隣どうしを、表で先に出るものからつないでいく（BPE） */
+/** Cuts a word into words of the table: joins neighbours, those that are first in the table first (BPE). */
 function split(word: string, order: ReadonlyMap<string, number>): string[] {
-  // oxlint-disable-next-line typescript/no-misused-spread -- 表も 1 文字をコードポイントで数える
+  // oxlint-disable-next-line typescript/no-misused-spread -- the table counts code points too
   const parts = [...word];
-  // oxlint-disable-next-line no-restricted-syntax -- つなぐたびに、次につなげる組が変わる
+  // oxlint-disable-next-line no-restricted-syntax -- each join changes which pairs are next
   while (parts.length > 1) {
     const ranks = parts.map((part, i) => order.get(part + (parts[i + 1] ?? '\0')) ?? Infinity);
     const best = Math.min(...ranks);
@@ -46,7 +46,7 @@ function split(word: string, order: ReadonlyMap<string, number>): string[] {
 export async function createEncoder(
   files: ModelFiles,
 ): Promise<(text: string) => Promise<Float32Array>> {
-  // GitHub Pages では、スレッドに要るヘッダーを付けられない
+  // Threads need headers that static hosts such as GitHub Pages do not send
   env.wasm.numThreads = 1;
   env.wasm.wasmBinary = files.runtime.buffer;
   const session = await InferenceSession.create(files.encoder, {

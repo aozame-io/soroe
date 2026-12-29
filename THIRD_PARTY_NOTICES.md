@@ -20,10 +20,12 @@ collaboration with basement.studio. The license is in `vendor/ui/fonts/OFL.txt`.
 
 ## bekko-embedding-v1-a8m and ONNX Runtime Web
 
-The search of the guide site finds pages by meaning in the reader's browser. `site/search/model/` holds
+The search of the guide site, and of catalogs with `@soroe/addon-semantic-search`, finds things by meaning in the
+reader's browser. `packages/addon-semantic-search/model/` holds
 `hotchpotch/bekko-embedding-v1-a8m`, made smaller by `scripts/searchModel.ts` (fewer words, in 4 bits each). Source:
-<https://huggingface.co/hotchpotch/bekko-embedding-v1-a8m>, MIT License. The site runs it with ONNX Runtime Web
-(<https://github.com/microsoft/onnxruntime>, MIT License, Copyright (c) Microsoft Corporation). Neither is in the npm packages.
+<https://huggingface.co/hotchpotch/bekko-embedding-v1-a8m>, MIT License. It runs with ONNX Runtime Web
+(<https://github.com/microsoft/onnxruntime>, MIT License, Copyright (c) Microsoft Corporation). Neither is in
+the `@soroe/soroe` package.
 
 ## storybook-addon-tag-badges
 

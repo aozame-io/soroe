@@ -38,6 +38,8 @@ Added:
 - The browser [says that it is the device](./essentials/viewport.md#what-the-browser-says-it-is) chosen in the viewport menu:
   `navigator.userAgent` and the like, and `matchMedia()` for touch. Your own options do the same with a `device`; those that are only a
   size work as before
+- Addons can add their own results to the search: [`experimental_searchFiles`](./addons/writing-presets.md#adding-files-for-the-search)
+  in a preset makes the files, and [`experimental_setSearchSource`](./addons/addons-api.md#search) shows what is found with them
 
 Changed:
 

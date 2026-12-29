@@ -17,15 +17,7 @@ import { clearRecent } from './recent';
 import { SearchPreview } from './searchPreview';
 import { SearchResults } from './searchResults';
 import type { SearchRow } from './searchRows';
-import {
-  firstRow,
-  focusSearch,
-  LIST,
-  rowId,
-  searchSections,
-  showTexts,
-  watchSearch,
-} from './searchSections';
+import { focusSearch, LIST, rowId, searchFor, searchSections, watchSearch } from './searchSections';
 
 import s from './searchWindow.module.css';
 
@@ -34,12 +26,14 @@ const COMBOBOX = { role: 'combobox', 'aria-autocomplete': 'list' } as const;
 
 /** Rows are drawn as the reader gets to them: a short word can be in thousands of texts. */
 const STEP = 50;
+/** Results that arrive late push the others down: a click just then was meant for another row. */
+const GUARD = 400;
 
 export type SearchWindowProps = {
-  /** The words, and the row that is chosen: the first one where it is left out. */
-  start: { query: string; at?: number | undefined };
+  /** The words, and the key of the row that is chosen. */
+  start: { query: string; row?: string | undefined };
   /** Tells where the reader is, for the next time. */
-  onMove: (query: string, at: number) => void;
+  onMove: (query: string, row: string | undefined) => void;
   onOpen: (row: SearchRow) => void;
   close: () => void;
 };
@@ -47,10 +41,12 @@ export type SearchWindowProps = {
 export function SearchWindow({ start, onMove, onOpen, close }: SearchWindowProps) {
   const [query, setQuery] = useState(start.query);
   const { index } = sidebarData();
-  const { sections, loading } = searchSections(index, query);
+  const { sections, loading, first, staleUntil, isWaiting } = searchSections(index, query);
   const rows = sections.flatMap((section) => section.rows);
-  const [chosen, setChosen] = useState(start.at);
-  const at = Math.max(0, Math.min(chosen ?? firstRow(rows, query), rows.length - 1));
+  const [chosen, setChosen] = useState(start.row);
+  const place = rows.findIndex(({ key }) => key === chosen);
+  const at = place === -1 ? first : place;
+  const chosenKey = rows[at]?.key;
   const [limit, setLimit] = useState(STEP);
   const drawn = Math.max(limit, at + STEP / 2);
   const [, redraw] = useState({});
@@ -67,32 +63,49 @@ export function SearchWindow({ start, onMove, onOpen, close }: SearchWindowProps
     };
   }, []);
   useEffect(() => {
-    if (query.trim() !== '') void showTexts();
+    void searchFor(query);
   }, [query]);
   useEffect(() => {
-    onMove(query, at);
+    onMove(query, chosenKey);
     document.querySelector(`#${rowId(at)}`)?.scrollIntoView({ block: 'nearest' });
-  }, [query, at, onMove]);
+  }, [query, at, chosenKey, onMove]);
 
   const open = (row: SearchRow): void => {
     close();
     onOpen(row);
   };
+  const guardedUntil = useRef(0);
+  const isLate = sections.some(({ note }) => note !== undefined);
+  useEffect(() => {
+    if (!isLate) return undefined;
+    return () => {
+      guardedUntil.current = performance.now() + GUARD;
+    };
+  }, [isLate]);
+  /** Enter was pressed while every row is about to be replaced. */
+  const [opensNext, setOpensNext] = useState(false);
+  const isAboutToChange = isWaiting && !isLate && rows.length <= staleUntil;
+  useEffect(() => {
+    const row = rows[at];
+    if (opensNext && !isAboutToChange && row !== undefined) open(row);
+  });
   const onKey = (e: KeyboardEvent): void => {
     // The keys of an input method are about the word that is being written
     if (e.isComposing) return;
     if (e.key === 'Escape') close();
     else if (e.key === 'Enter') {
       const row = rows[at];
-      if (row !== undefined) open(row);
+      if (isAboutToChange) setOpensNext(true);
+      else if (row !== undefined) open(row);
     } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && rows.length > 0) {
-      setChosen((at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length);
+      const next = (at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+      setChosen(rows[next]?.key);
     } else return;
     e.preventDefault();
     e.stopPropagation();
   };
 
-  const isEmpty = query.trim() !== '' && !loading && rows.length === 0;
+  const isEmpty = query.trim() !== '' && !loading && !isWaiting && rows.length === 0;
   const n = rows.length;
   return (
     <Dialog
@@ -120,6 +133,7 @@ export function SearchWindow({ start, onMove, onOpen, close }: SearchWindowProps
             onInput={(e) => {
               setQuery(e.currentTarget.value);
               setChosen(undefined);
+              setOpensNext(false);
               setLimit(STEP);
               list.current?.scrollTo({ top: 0 });
             }}
@@ -140,8 +154,10 @@ export function SearchWindow({ start, onMove, onOpen, close }: SearchWindowProps
               sections={sections}
               drawn={drawn}
               chosen={at}
-              onChoose={setChosen}
-              onOpen={open}
+              onChoose={(row) => setChosen(row.key)}
+              onOpen={(row) => {
+                if (performance.now() >= guardedUntil.current) open(row);
+              }}
             />
             {loading ? <p class={s['note']}>{t('Searching docs and descriptions…')}</p> : null}
             {isEmpty ? <Empty>{t('Nothing found.')}</Empty> : null}
@@ -150,7 +166,7 @@ export function SearchWindow({ start, onMove, onOpen, close }: SearchWindowProps
         </div>
         <div class={s['foot']}>
           <span role="status">
-            {query.trim() === '' || loading
+            {query.trim() === '' || loading || (isWaiting && n === 0)
               ? ''
               : isEmpty
                 ? t('Nothing found.')

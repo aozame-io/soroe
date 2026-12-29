@@ -9,6 +9,7 @@ import type { ColorMode, ThemeVars } from '../../theming';
 import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from '../../types';
 import type { ViewMode } from '../channel';
 import type { ManagerConfig } from './managerConfig';
+import type { SearchSource } from './search/searchSource';
 import { matchShortcut, type KeyCollection, type KeyEventLike } from './settings/shortcut';
 import { keysOf } from './settings/shortcuts';
 
@@ -113,6 +114,8 @@ type Registry = {
   /** Theme choices of addons for the settings pages, by addon id. Read each time the page is drawn. */
   themeSettings: Map<string, () => ComponentSetting | undefined>;
   uiMode: UiMode | undefined;
+  /** An addon's own way to search, in the search window. */
+  searchSource?: SearchSource | undefined;
   /** Sends the colors of docs pages to the canvas: for an addon whose `uiMode.canvas()` changed. */
   sendCanvasColors: () => void;
   config: ManagerConfig;
@@ -173,6 +176,11 @@ export function addTool(tool: ToolSpec): void {
 /** A theme choice for the components on the settings pages; undefined while there is nothing to choose. */
 export function addThemeSetting(id: string, read: () => ComponentSetting | undefined): void {
   registry().themeSettings.set(id, read);
+}
+
+/** Adds a section with an addon's own results to the search window. The last one set counts. */
+export function setSearchSource(source: SearchSource): void {
+  registry().searchSource = source;
 }
 
 export function addShortcut(shortcut: ShortcutEntry): void {

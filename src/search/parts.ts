@@ -12,6 +12,8 @@ import { cutText } from '../model/text';
 
 /** Next to `index.json`. Not a plain `search.json`: a project may have a file of that name in `staticDirs`. */
 export const SEARCH_FILE = 'soroe-search.json';
+/** The folder of what addons add to the search (`experimental_searchFiles`). */
+export const SEARCH_DIR = 'soroe-search';
 
 const KINDS = ['page', 'component', 'prop', 'story'] as const;
 

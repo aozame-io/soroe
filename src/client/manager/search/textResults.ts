@@ -38,7 +38,12 @@ export function textHits(index: StoryIndex, query: string): TextHit[] | undefine
 }
 
 /** What the preview shows of the page: the words, where it is a page of this catalog. */
-export const revealOf = ({ entry, kind, words, under }: TextHit): Reveal | undefined =>
+export const revealOf = ({
+  entry,
+  kind,
+  words,
+  under,
+}: Pick<TextHit, 'entry' | 'kind' | 'words' | 'under'>): Reveal | undefined =>
   kind !== 'tag' && entry.type === 'docs' && refEntryOf(entry.id) === undefined
     ? { id: entry.id, words, under }
     : undefined;

@@ -29,6 +29,8 @@ export default defineConfig({
     '@soroe/soroe/addons/draw',
     // Stories as PNG, WebP, SVG or PDF, and the built catalog as a ZIP
     '@soroe/soroe/addons/export',
+    // The search window also finds what is near in meaning
+    '@soroe/addon-semantic-search',
   ],
   // Not src/docs/ja/ and src/docs/zh/: the English pages show those
   docs: ['src/docs/*.mdx', 'src/components/*.mdx', 'docs/**/*.md'],

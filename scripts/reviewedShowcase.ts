@@ -138,6 +138,8 @@ export async function buildReviewedShowcase(
     await git('commit', '--quiet', '--message=before');
     // ビルドは出力先を空にするので、「前」は隣に作っておき、後から中に移す
     await build(beside, '');
+    // 比べる相手では検索しない。意味で探すモデル（16 MB）を、サイトに 2 つ置かない
+    await rm(join(beside, 'soroe-search'), { recursive: true, force: true });
     await git('switch', '--quiet', '--create=change');
     await copy();
     await git('add', '--all');
