@@ -1,4 +1,6 @@
 /** マウスを使わずに、Soroe の画面を一通り動かせるか（WCAG 2.1.1・2.1.2・2.4.3・2.4.11）。 */
+import { devices } from '@playwright/test';
+
 import { expect, test } from './fixtures';
 import { part } from './part';
 
@@ -131,25 +133,29 @@ test.describe('keyboard', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 
-  test('should keep the focus out of what the sidebar covers in a narrow window', async ({
-    catalog,
-  }) => {
-    const { page } = catalog;
-    await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto(`${catalog.url('react')}/?${STORY}`);
-    const opener = page.getByRole('button', { name: /: Show sidebar$/u });
-    await opener.press('Enter');
-    await expect(page.getByRole('tree')).toBeVisible();
-    // oxlint-disable-next-line no-restricted-syntax -- キーを 1 回押すごとに、フォーカスの場所を見る
-    for (let i = 0; i < 12; i += 1) {
-      await page.keyboard.press('Tab');
-      expect(await page.evaluate(() => document.activeElement?.closest('main') === null)).toBe(
-        true,
-      );
-    }
-    await page.getByRole('tree').locator('[tabindex="0"]').first().focus();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('tree')).toBeHidden();
-    await expect(opener).toBeFocused();
+  test.describe('on a phone', () => {
+    test.use({ userAgent: devices['iPhone 13'].userAgent });
+
+    test('should keep the focus out of what the sidebar covers in a narrow window', async ({
+      catalog,
+    }) => {
+      const { page } = catalog;
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.goto(`${catalog.url('react')}/?${STORY}`);
+      const opener = page.getByRole('button', { name: /: Show sidebar$/u });
+      await opener.press('Enter');
+      await expect(page.getByRole('tree')).toBeVisible();
+      // oxlint-disable-next-line no-restricted-syntax -- キーを 1 回押すごとに、フォーカスの場所を見る
+      for (let i = 0; i < 12; i += 1) {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => document.activeElement?.closest('main') === null)).toBe(
+          true,
+        );
+      }
+      await page.getByRole('tree').locator('[tabindex="0"]').first().focus();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('tree')).toBeHidden();
+      await expect(opener).toBeFocused();
+    });
   });
 });

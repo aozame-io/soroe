@@ -48,6 +48,8 @@ npm view @soroe/soroe dist-tags
 - [AI エージェント向けのツール](./ai/tools.md)はすべての引数を検査し、合わない箇所とその理由を返します。これまでは `stories` に
   ストーリーを特定できない項目があると、その項目を無視していました
 - `soroeTest()` のオプションと、Next.js のプリセットが読む `next.config` の値も、使えないものは警告に出します
+- パソコンではウィンドウをどれだけ狭めても、[サイドバーが左に残ります](./get-started/browse-stories.md#phones-and-tablets)。画面の下のバーが出るのは、
+  スマートフォンとタブレットだけになりました
 
 次の機能を外しました。
 
@@ -556,4 +558,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: d829696af193 -->
+<!-- translated from: 03a3d1cad1ec -->
