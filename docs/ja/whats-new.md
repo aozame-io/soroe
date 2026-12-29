@@ -26,12 +26,6 @@ npm view @soroe/soroe dist-tags
 
 ソースには入っていますが、npm にはまだありません。
 
-次の動作が変わりました。
-
-- [検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)が専用の窓で開くようになりました。`⌘ K` / `Ctrl K` か、
-  サイドバーの上のボタンで開きます。結果は**もっと見る**を押さなくても 1 つの一覧に並び、選んだもののプレビューが隣に出ます。
-  サイドバーの欄はコンポーネントの絞り込みだけに使います
-
 次の機能を追加しました。
 
 - コントロールパネルで、`onClick` などの[関数の JavaScript](./essentials/controls.md#writing-javascript-for-a-function) を書いて、
@@ -611,4 +605,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9aa119964922 -->
+<!-- translated from: 46b412b820b5 -->

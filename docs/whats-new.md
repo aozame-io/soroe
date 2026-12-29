@@ -24,12 +24,6 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
-Changed:
-
-- [Search](./get-started/browse-stories.md#search-in-docs-and-descriptions) opens in a window of its own, with `⌘ K` / `Ctrl K` or the
-  button at the top of the sidebar. All results are in one list without **Show more**, next to a preview of the chosen one. The field
-  in the sidebar now filters the components only
-
 Added:
 
 - [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls

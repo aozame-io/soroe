@@ -21,10 +21,6 @@ npm view @soroe/soroe dist-tags
 
 已在源代码中，但尚未发布到 npm。
 
-变更：
-
-- [搜索](./get-started/browse-stories.md#search-in-docs-and-descriptions)现在在单独的窗口中打开，按 `⌘ K` / `Ctrl K` 或点击侧边栏顶部的按钮即可。所有结果都在一个列表中，无需点击**显示更多**，旁边是所选结果的预览。侧边栏中的输入框现在只用于筛选组件
-
 新增：
 
 - 可以在控件面板中为 `onClick` 等[函数编写 JavaScript](./essentials/controls.md#writing-javascript-for-a-function)，并立即运行。代码有语法颜色，按 Tab 插入两个空格，并有按钮可以恢复原样。写下的代码不会放进链接
@@ -482,4 +478,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9aa119964922 -->
+<!-- translated from: 46b412b820b5 -->
