@@ -6,6 +6,7 @@ import { DEVICE_VIEWPORTS } from '@soroe/soroe/viewport';
 import '../src/showcase.css';
 import { docsTexts } from './docsTexts';
 import i18n from './i18next';
+import { inWordsOf, sampleTexts } from './sampleTexts';
 
 type DocsWords = { kind: string; id: string; text: string };
 
@@ -54,6 +55,15 @@ const preview = definePreview({
     },
   },
   decorators: [
+    // The sample texts of the args, in the language of the Locale menu
+    (Story, { args, globals }) => {
+      const texts = sampleTexts[String(globals.locale)] ?? {};
+      return (
+        <Story
+          args={Object.fromEntries(Object.entries(args).map(([k, v]) => [k, inWordsOf(texts, v)]))}
+        />
+      );
+    },
     (Story) => (
       <div className="app">
         <Story />

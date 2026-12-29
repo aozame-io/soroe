@@ -23,7 +23,11 @@ const meta = {
     },
     action: { table: { category: 'Content' } },
     audience: {
-      control: 'inline-check',
+      // The same words, so that `docs.translate` gives them in other languages
+      control: {
+        type: 'inline-check',
+        labels: { 'Free plan': 'Free plan', 'Team plan': 'Team plan', Enterprise: 'Enterprise' },
+      },
       options: ['Free plan', 'Team plan', 'Enterprise'],
       table: { category: 'Content' },
     },

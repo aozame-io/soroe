@@ -24,6 +24,7 @@ const meta = {
       description: 'How large',
       options: ['s', 'm'],
       control: { type: 'select', labels: { s: 'Small', m: 'Medium' } },
+      table: { category: 'Look', subcategory: 'Space' },
     },
   },
   parameters: { docs: { subtitle: 'For actions', description: { component: 'Runs *something*' } } },
@@ -40,6 +41,7 @@ const WORDS: Record<string, string> = {
   'story comp-button--primary <p>First</p>': 'いちばん大事なもの',
   'arg comp-button--label Label text': 'ラベルの文字',
   'option comp-button--size--s Small': '小',
+  'category comp-button--size--category Look': '見た目',
   'toc comp-button--docs On this page': 'このページの内容',
   'toc page--docs On this page': 'このページの内容',
 };
@@ -129,7 +131,10 @@ describe('parameters.docs.translate', () => {
     expect(message).toMatchObject({
       argTypes: {
         label: { description: 'ラベルの文字' },
-        size: { control: { type: 'select', labels: { s: '小', m: 'Medium' } } },
+        size: {
+          control: { type: 'select', labels: { s: '小', m: 'Medium' } },
+          table: { category: '見た目', subcategory: 'Space' },
+        },
       },
     });
     const { argTypes } = prepared;

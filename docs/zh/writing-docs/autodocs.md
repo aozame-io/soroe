@@ -187,14 +187,14 @@ export default {
 
 第一个参数包含以下值：
 
-| 键     | 值                                                                                                                                                                             |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `kind` | `'title'`（标题的一部分）、`'name'`（故事名称）、`'subtitle'`、`'component'`、`'story'`、`'arg'`（各自的说明）、`'option'`（`control.labels` 中的标签）、`'toc'`（目录的标题） |
-| `id`   | 组件的 id、故事的 id；参数为 `components-button--size`，选项为 `components-button--size--small`，`'toc'` 则为文档页的 id                                                       |
-| `text` | 没有译文时显示的文字。来自注释的说明是 HTML，因此请用 `id` 查找译文                                                                                                            |
+| 键     | 值                                                                                                                                                                                                                                      |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind` | `'title'`（标题的一部分）、`'name'`（故事名称）、`'subtitle'`、`'component'`、`'story'`、`'arg'`（各自的说明）、`'option'`（`control.labels` 中的标签）、`'category'`（`table.category` 或 `table.subcategory`）、`'toc'`（目录的标题） |
+| `id`   | 组件的 id、故事的 id；参数为 `components-button--size`，选项为 `components-button--size--small`，分类为 `components-button--size--category`（或 `--subcategory`），`'toc'` 则为文档页的 id                                              |
+| `text` | 没有译文时显示的文字。来自注释的说明是 HTML，因此请用 `id` 查找译文                                                                                                                                                                     |
 
-说明请以 Markdown 返回，可以使用 `**粗体**`、`` `代码` ``、链接和列表；参数表中不支持列表。“控件”面板也会显示翻译后的参数说明和标签。
+说明请以 Markdown 返回，可以使用 `**粗体**`、`` `代码` ``、链接和列表；参数表中不支持列表。“控件”面板也会显示翻译后的参数说明、标签和分类。
 
 侧边栏请参阅[自定义标签](../configure/sidebar-and-urls.md#custom-labels)，MDX 页面请参阅[多种语言的页面](./mdx.md#pages-in-more-than-one-language)。
 
-<!-- translated from: a79bd9cf2377 -->
+<!-- translated from: 098d9704ee00 -->

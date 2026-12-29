@@ -25,10 +25,10 @@ const CHANGES = [
     file: 'src/components/PromoBanner.tsx',
     now: `      <p className="promo__audience">{audience.join(' · ')}</p>
       <h2 className="promo__title">{title}</h2>
-      <p className="promo__discount">{\`\${String(discount)}% off\`}</p>
+      <p className="promo__discount">{t('percentOff', { discount })}</p>
 `,
     before: `      <h2 className="promo__title">{title}</h2>
-      <p>{\`\${String(discount)} percent off for \${audience.join(', ')}\`}</p>
+      <p>{\`\${t('percentOff', { discount })} (\${audience.join(', ')})\`}</p>
 `,
   },
   // 一覧のページは「変わったストーリー」のほかに、文章の変わったページも並べる
