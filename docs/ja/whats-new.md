@@ -5,11 +5,11 @@
 「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
 「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 以降が、
 「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 以降が必要です。
-0.1.0-beta.3 には、そのすべてと、「0.1.0-beta.1 より後に追加」「0.1.0-beta.2 より後に追加」の節の機能が入っています。`@beta` で入れるプレリリースです。普通に入れると 0.0.5 になります。
+0.1.0-beta.4 には、そのすべてと、「0.1.0-beta.1 より後に追加」「0.1.0-beta.2 より後に追加」「0.1.0-beta.3 より後に追加」の節の機能が入っています。`@beta` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.3
+bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -22,9 +22,18 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-beta.3 より後 {#after-010-beta3}
+## 0.1.0-beta.4 {#010-beta4}
 
-ソースには入っていますが、npm にはまだありません。
+0.1.0-beta.3 から、次の機能を追加しました。
+
+- [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) に、表、タブ、折りたたみ、アイコンだけのボタン、ボタンの形のリンク、ファイルの入力欄、
+  キーの表示を追加しました
+
+次の動作が変わりました。
+
+- `@soroe/soroe/ui` の `button` に渡す `tone: 'primary'` は `emphasis: 'strong'` に、`quiet` は `emphasis: 'quiet'` に変わりました。赤く塗ったボタンには
+  `tone: 'danger'` と `emphasis: 'strong'` の両方を渡します
+- [コントロール](./essentials/controls.md)のチェックボックス、ラジオボタン、色見本が大きくなり、props とコントロールの表の見出しがすっきりしました
 
 次の不具合を直しました。
 
@@ -674,4 +683,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: df748cc9eb96 -->
+<!-- translated from: db96690d54af -->
