@@ -439,6 +439,11 @@ description = "公開するサイトの全チャンネル（npm に出した正�
 depends = ["setup"]
 run = "bun scripts/siteChannels.ts"
 
+[tasks."site:pr"]
+description = "いまのブランチの Soroe でビルドしたショーケースを、分かれる前のものと見くらべられる形で site/.vitepress/preview に作る（PR のプレビュー。<サイト>/pr/<番号>/ に出る）。`-- <比べるブランチ>`（既定は origin/main）"
+depends = ["setup"]
+run = "bun scripts/prPreview.ts"
+
 [tasks."site:preview"]
 description = "ビルド済みのサイトを配信する（http://localhost:4173/soroe/）"
 depends = ["setup"]
