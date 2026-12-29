@@ -167,7 +167,9 @@ the catalog's theme and work in the preview too (_added after 0.1.0-beta.2_):
 - Tabs: `tabList`, `tab`, `selectTab`
 - Text and data: `table`, `tableSection`, `disclosure`, `badge`, `kbd`, `muted`, `empty`, `errorBox`, `panelHeader`, `icon` with `drawing`
 
-`button` takes `emphasis` (`strong` or `quiet`), `tone: 'danger'` and `size` (`s` or `l`). Each part returns an element, so it goes into `h` like any other child:
+The links, `iconButton`, `fileField`, the tabs, `table`, `tableSection`, `disclosure` and `kbd` were added after 0.1.0-beta.3, and so were the
+attributes of `button`: `emphasis` (`strong` or `quiet`), `tone: 'danger'` and `size` (`s` or `l`). In 0.1.0-beta.3 they were `tone: 'primary'`
+and `quiet`. Each part returns an element, so it goes into `h` like any other child:
 
 ```ts nocheck
 import { button, textField } from '@soroe/soroe/ui';
