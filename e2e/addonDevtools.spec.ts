@@ -87,11 +87,12 @@ test.describe('addon-devtools', () => {
     await expect(button).toHaveCSS('font-size', '28px');
     const width = (): Promise<number> => catalog.previewBody().evaluate(() => innerWidth);
     expect(await width()).toBe(402);
+    const before = await catalog.iframe().boundingBox();
     await menu.getByLabel('Browser zoom').selectOption({ label: '200%' });
     await expect.poll(width).toBe(201);
     // On screen the device is as large as before
     const box = await catalog.iframe().boundingBox();
-    expect(box?.width).toBeCloseTo(402, 0);
+    expect(box?.width).toBeCloseTo(before?.width ?? 0, 0);
     // Two browsers offer 200%; the row shows it all the same
     await expect(menu.getByLabel('Browser zoom')).toHaveValue('2');
     await expect(menu.getByLabel('Text size')).toHaveValue('{"textZoom":2}');

@@ -18,6 +18,33 @@ test.describe('addon-viewport', () => {
     await expect(catalog.iframe()).toHaveCSS('height', '568px');
   });
 
+  test('should fit a large viewport into the canvas, and zoom on from there', async ({
+    catalog,
+  }) => {
+    const { page } = catalog;
+    const reset = page.getByRole('button', { name: /^(?:Fit into the canvas|Reset zoom): /u });
+    const zoom = async (): Promise<number> =>
+      Number.parseInt((await reset.textContent()) ?? '', 10);
+    await expect(reset).toHaveText('100%');
+    await catalog.pickTool('Viewport', /^MacBook Air 13-inch/u);
+    // 0.99: 縮めた端は画素の途中に来るので、ぴったり 1 にはならない
+    await expect.poll(zoom).toBeLessThan(100);
+    const fit = await zoom();
+    await expect(catalog.iframe()).toBeInViewport({ ratio: 0.99 });
+    // 縮めても、ストーリーから見た大きさは端末のまま
+    const html = catalog.preview().locator('html');
+    expect(await html.evaluate(() => innerWidth)).toBe(1470);
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect.poll(zoom).toBeGreaterThan(fit);
+    await expect(catalog.iframe()).not.toBeInViewport({ ratio: 0.99 });
+    await reset.click();
+    await expect.poll(zoom).toBe(fit);
+    // 窓が低くなっても収まり直す
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await expect.poll(zoom).toBeLessThan(fit);
+    await expect(catalog.iframe()).toBeInViewport({ ratio: 0.99 });
+  });
+
   test('should rotate the viewport', async ({ catalog }) => {
     await catalog.pickTool('Viewport', /^Small mobile/u);
     await catalog.page.getByRole('button', { name: 'Rotate viewport' }).click();
@@ -47,6 +74,8 @@ test.describe('addon-viewport', () => {
 
   test('should follow the drag of an edge and of the corner', async ({ catalog }) => {
     const { page } = catalog;
+    // 縮めずに出せる広さにして、引いた長さと大きさの変わりを同じ px で比べる
+    await page.setViewportSize({ width: 1280, height: 1200 });
     await catalog.pickTool('Viewport', /^Small mobile/u);
     // 端末のサイズは変えられない。「Custom size」にすると、そのサイズから変えられる
     await expect(page.getByRole('group', { name: 'Viewport size' })).toContainText('320 × 568');

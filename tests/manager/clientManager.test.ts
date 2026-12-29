@@ -839,7 +839,7 @@ describe('manager', () => {
     expect($('.soroe-canvas').classList.contains('is-fixed')).toBe(true);
     tool('Zoom in').click();
     expect($('.soroe-frame-wrap').style.width).toBe('400px');
-    tool('Reset zoom').click();
+    tool('Fit into the canvas').click();
     const rotate = (): HTMLElement => $('[aria-label="Viewport size"] [title="Rotate viewport"]');
     rotate().click();
     expect(iframe.style.width).toBe('568px');
