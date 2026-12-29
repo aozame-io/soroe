@@ -16,27 +16,29 @@ export const REVIEWER: Chapter[] = [
     reviewed: true,
     title: { en: 'See only what changed', ja: '変わった所だけを見る', zh: '只看有变化的地方' },
     query: story('pages-dashboard--default', '&panel=false'),
-    async act({ page, button, t, say, click, moveTo, pause }) {
-      const entry = page.getByTitle(t('Look through the stories that changed'));
+    async act({ page, button, say, click, moveTo, pause }) {
+      const mode = button('Compare mode');
       await say({
-        en: 'When something has changed, a Review button appears at the top left.',
-        ja: '変更があると、左上に|「レビュー」のボタンが出ます。',
-        zh: '有变更时，左上角会出现“审查”按钮。',
+        en: 'To see what changed, there is a compare mode button at the top left.',
+        ja: '変わった所を見る|「比較モード」のボタンが、|左上にあります。',
+        zh: '要查看有变化的地方，左上角有“比较模式”按钮。',
       });
-      await moveTo(entry);
+      await moveTo(mode);
       await say({
-        en: 'Click it, and the parts and screens that may look different are listed.',
-        ja: 'これを押すと|、見た目が変わりそうな部品と画面が、一覧になります。',
-        zh: '点击后，会列出外观可能有变化的组件和页面。',
+        en: 'Click it, and the first change opens, before and after.',
+        ja: 'これを押すと、|最初に変わった部品が、|変更前と変更後を重ねて開きます。',
+        zh: '点击后，会打开第一个有变化的组件，并对比变更前后。',
       });
-      await click(entry);
-      await page.locator('button:has(iframe)').first().waitFor();
+      await click(mode);
+      await pause(1500);
       await say({
-        en: 'Open one from the list.',
-        ja: 'この中から 1 つ|開いてみます。',
-        zh: '从中打开一个。',
+        en: 'All that changed can also be seen side by side.',
+        ja: '変わったものを、|並べて見ることもできます。',
+        zh: '也可以并排查看所有变化。',
       });
-      await click(page.locator('button[aria-label*="PromoBanner / Playground"]'));
+      await click(button('See all changes'));
+      await pause(2500);
+      await click(page.getByRole('link', { name: 'StatCard' }));
       await pause(1200);
       await say({
         en: 'Then go through them in order.',

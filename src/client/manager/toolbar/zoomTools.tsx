@@ -6,7 +6,7 @@ import { Tool } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import { shownZoom } from '../canvas/canvasSize';
-import { resizeGrid } from '../canvas/grid';
+import { onGridList, resizeGrid } from '../canvas/grid';
 import { hasSize } from '../canvas/viewportResize';
 import { Icon } from '../icon';
 import { stepZoom } from '../layout';
@@ -16,6 +16,8 @@ import s from './tools.module.css';
 
 export function ZoomTools() {
   const grid = onGrid();
+  // A list has no cells to size
+  const off = onGridList();
   const step = grid ? resizeGrid : stepZoom;
   const percent = Math.round(shownZoom() * 100);
   const text = `${String(percent)}%`;
@@ -28,6 +30,7 @@ export function ZoomTools() {
         aria-label={t('Zoom in')}
         title={t('Zoom in')}
         active={!grid && percent > 100}
+        disabled={off}
         onClick={() => step(1)}
       >
         <Icon name={ZoomInIcon} size="l" />
@@ -36,6 +39,7 @@ export function ZoomTools() {
         aria-label={t('Zoom out')}
         title={t('Zoom out')}
         active={!grid && percent < 100}
+        disabled={off}
         onClick={() => step(-1)}
       >
         <Icon name={ZoomOutIcon} size="l" />
@@ -45,6 +49,7 @@ export function ZoomTools() {
         aria-label={name}
         title={name}
         data-label={reset}
+        disabled={off}
         onClick={() => step(0)}
       >
         <Icon name={ResetIcon} size="l" />

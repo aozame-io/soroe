@@ -151,6 +151,9 @@ export default meta;
 Storybook と同じように、`polyfills` に無くても Angular 20 なら zone.js を読み込みます。読み込むかどうかは
 `experimentalZoneless` で変えられます。
 
+zone.js はブラウザーの `await` を追えません。このため zone.js を使うときは、Angular CLI と同じように、プロジェクトの `async` 関数を書き換えます。
+書き換えにはプロジェクトに入っている TypeScript を使います。パッケージの `async` 関数は書き換えません。
+
 ## 引数の表 {#args-table}
 
 [引数の表](../../writing-docs/autodocs.md#docgen)とコントロールはコンポーネントのソースから作ります。入力、出力、プロパティ、
@@ -206,4 +209,4 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   Storybook は、省略可能でないメンバーすべてに印を付けます。
 - private と protected のメンバー、ライフサイクルのフック（`ngOnInit` など）は、引数の表に出しません。
 
-<!-- translated from: 4c9845d2b3c4 -->
+<!-- translated from: df4e37308e0e -->
