@@ -3,6 +3,9 @@
  * (`include`, `exclude`, `sort`) and one tab per `subcomponents` entry next to the component.
  * A subcomponent's rows come from its docgen (`parameters.docs.extractArgTypes`, else the renderer's).
  */
+import { tabList, toggleClass } from '#ui';
+import tabStyles from '#ui/styles/tabs';
+
 import { filterArgTypes, sortArgTypes, toSort } from '../../csf/argTypes';
 import { csfMeta, unwrapFactory } from '../../csf/factoryTags';
 import { isRecord } from '../../guards';
@@ -75,29 +78,51 @@ function table(argTypes: ArgTypes, args: Args, settings: Resolved): HTMLElement 
   return out.childElementCount === 0 ? noInputs() : out;
 }
 
+/** Which tab a key of the tab list goes to, as the ARIA guide has it: the ends meet. */
+function tabForKey(key: string, at: number, count: number): number | undefined {
+  if (key === 'ArrowRight') return (at + 1) % count;
+  if (key === 'ArrowLeft') return (at + count - 1) % count;
+  if (key === 'Home') return 0;
+  return key === 'End' ? count - 1 : undefined;
+}
+
 function tabs(panels: [string, HTMLElement][]): HTMLElement {
-  const list = h('div', { class: s['args-tabs'], role: 'tablist' });
-  const wrap = h('div', {}, list);
-  panels.forEach(([name, panel], i) => {
-    const tab = h(
-      'button',
-      { type: 'button', role: 'tab', 'aria-selected': String(i === 0), class: s['args-tab'] },
-      name,
-    );
-    panel.setAttribute('role', 'tabpanel');
-    panel.hidden = i !== 0;
-    tab.addEventListener('click', () => {
-      [...list.children].forEach((other) => {
-        other.setAttribute('aria-selected', String(other === tab));
-      });
-      panels.forEach(([, p], j) => {
-        p.hidden = j !== i;
-      });
+  const buttons = panels.map(([name]) =>
+    h('button', { type: 'button', role: 'tab', class: tabStyles.tab }, name),
+  );
+  const show = (chosen: number): void => {
+    buttons.forEach((tab, i) => {
+      const isChosen = i === chosen;
+      toggleClass(tab, tabStyles['is-active'], isChosen);
+      tab.setAttribute('aria-selected', String(isChosen));
+      tab.tabIndex = isChosen ? 0 : -1;
     });
-    list.append(tab);
-    wrap.append(panel);
+    panels.forEach(([, panel], i) => {
+      panel.hidden = i !== chosen;
+    });
+  };
+  buttons.forEach((tab, i) => {
+    tab.addEventListener('click', () => {
+      show(i);
+    });
+    tab.addEventListener('keydown', (e) => {
+      const next = tabForKey(e.key, i, buttons.length);
+      if (next === undefined) return;
+      e.preventDefault();
+      show(next);
+      buttons[next]?.focus();
+    });
   });
-  return wrap;
+  panels.forEach(([name, panel]) => {
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-label', name);
+  });
+  show(0);
+  const list = tabList(
+    { class: s['args-tabs'], 'aria-label': t('Components'), ...uiLang() },
+    buttons,
+  );
+  return h('div', {}, list, ...panels.map(([, panel]) => panel));
 }
 
 /** `main` next to a tab for each of the meta's `subcomponents` (only `main` when there are none). */
