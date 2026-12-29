@@ -10,7 +10,8 @@ type Job = {
   name: string;
   if?: string;
   needs?: string | string[];
-  steps: { run: string; env: Record<string, string> }[];
+  outputs?: Record<string, string>;
+  steps: { id?: string; if?: string; run: string; env: Record<string, string> }[];
 };
 
 const file = join(import.meta.dir, '../../.github/workflows/ci.yml');
@@ -18,13 +19,11 @@ const { jobs } = Bun.YAML.parse(await Bun.file(file).text()) as { jobs: Record<s
 const step = jobs['mergeable']?.steps[0];
 const table = step?.env['JOBS'] ?? '';
 
-/** Results of an ordinary pull request whose changes start every job. */
+/** Results of an ordinary pull request. */
 const PASSED: Record<string, string> = {
-  'needs.changes.outputs.e2e': 'true',
-  'needs.changes.outputs.stories': 'true',
   'needs.version.outputs.release': 'false',
   ...Object.fromEntries(
-    ['changes', 'check', 'test', 'stories', 'e2e', 'e2e-webkit', 'version'].map((job) => [
+    ['check', 'test', 'stories', 'e2e', 'e2e-webkit', 'version'].map((job) => [
       `needs.${job}.result`,
       'success',
     ]),
@@ -69,17 +68,8 @@ test('it waits for every job, and its table has a line for each', () => {
   expect(jobs['mergeable']?.if).toContain('always()');
 });
 
-test('an ordinary pull request passes, also when jobs that it does not need were skipped', async () => {
+test('an ordinary pull request passes', async () => {
   expect(await verdict()).toBe(0);
-  expect(
-    await verdict({
-      'needs.changes.outputs.e2e': 'false',
-      'needs.changes.outputs.stories': 'false',
-      'needs.stories.result': 'skipped',
-      'needs.e2e.result': 'skipped',
-      'needs.e2e-webkit.result': 'skipped',
-    }),
-  ).toBe(0);
 });
 
 test('any job that failed or was cancelled stops it', async () => {
@@ -115,4 +105,23 @@ test('a version check that failed is not passed over by the approval that it ski
   expect(
     await verdict({ 'needs.version.result': 'failure', 'needs.version.outputs.release': '' }),
   ).toBe(1);
+});
+
+test('the mark that lets main skip the tests is left only when every one of them ran', () => {
+  // A job that needed no tests also ends in success: its `ran` says so
+  const mark = jobs['mergeable']?.steps[1];
+  ['test', 'stories', 'e2e', 'e2e-webkit'].forEach((job) => {
+    expect(mark?.if).toContain(`needs.${job}.outputs.ran == 'true'`);
+    expect(jobs[job]?.outputs?.['ran']).toBe(`$\{{ steps.needed.outputs.run }}`);
+    // Every step after the decision, but those that only report, waits for it
+    const steps = jobs[job]?.steps ?? [];
+    const after = steps.slice(steps.findIndex((s) => s.id === 'needed') + 1);
+    expect(after.length).toBeGreaterThan(2);
+    expect(
+      after.filter(
+        (s) => !/steps\.needed\.outputs\.run == 'true'|failure|steps\./u.test(s.if ?? ''),
+      ),
+    ).toEqual([]);
+  });
+  expect(mark?.if).not.toContain('always()');
 });

@@ -9,11 +9,11 @@
 # **main のルールセットの必須チェックは「マージしてよいか」（mergeable ジョブ）の 1 つだけ。** ほかのジョブの結果をまとめて判定する。
 # `needs` はワークフローをまたげないので、版の検査とリリースの承認もこのファイルに置いている。
 #
-# **PR では、関係する変更があるときだけブラウザの試験を回す（待ち時間を短くするため）。** changes ジョブが
-# 変わったファイルを見て決め、要らないジョブはスキップする（要らないと決めたスキップは「マージしてよいか」が通すので、PR は止まらない）。
-# changes が落ちたときは、スキップせずに回す（!= 'false'）。
-# main への push では変更によらず全部回す。Release は main の CI が通った commit だけを出すので、公開するものは必ず全部入りを通っている。
-# 版を上げる PR も package.json が変わるので全部回る。
+# **PR では、関係する変更があるときだけブラウザの試験を回す（待ち時間を短くするため）。** 決めるのは各ジョブの初めの段
+# （.github/actions/needed）で、要らなければすぐ終わる。先に別のジョブで決めると、ランナーの順番を 2 度待つことになる。
+# main への push では、変更によらず全部回す。ただし、まったく同じ中身が PR の CI で全部走って全部通っているときは、
+# 「検査とビルド」だけを回す（印の成果物を「マージしてよいか」が残す）。Release は main の CI が通った commit だけを出すので、
+# 公開するものは必ず全部入りを通っている。版を上げる PR は package.json が変わるので全部回り、main でももう一度全部回す。
 # Safari のエンジンの E2E だけは、ふだんは差が出やすい試験に絞り、版を上げる PR と、それが main に入ったときに全部回す（あおきの決定）。
 #
 # **速さのために、mise のツール（mise-action の cache）と bun のパッケージ（~/.bun/install/cache）を
@@ -49,44 +49,6 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
-  changes:
-    name: 関係する変更を見る
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    outputs:
-      stories: ${{ steps.changed.outputs.stories }}
-      e2e: ${{ steps.changed.outputs.e2e }}
-      version: ${{ steps.changed.outputs.version }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # PR の checkout は「base に PR を取り込んだ commit」。その 1 つ前（HEAD^1）との差が PR の変更になる
-          fetch-depth: 2
-      - id: changed
-        # 迷うものは回す側に入れる。src は、どの E2E も触らない所だけを E2E から外す（main では回る）。
-        # 外す所は tests/repo/ciPaths.test.ts が見張る: 無くなった場所、外から読まれている場所、E2E のカタログが使うレンダラーは外せない
-        run: |
-          common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml .github/actions scripts/e2eLibraries.ts scripts/vendor.ts scripts/vendor scripts/bundleTypes.ts)
-          stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
-          e2e=(src packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla tests/releases.ts tests/fixtures/released
-            ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
-            ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts')
-          decide() {
-            local job=$1 run=true
-            shift
-            # main への push では必ず回す。PR では、差が無いとき（終了コード 0）だけ飛ばす
-            if [[ $GITHUB_EVENT_NAME == pull_request ]] && git diff --quiet HEAD^1 HEAD -- "${common[@]}" "$@"; then run=false; fi
-            echo "$job=$run" | tee -a "$GITHUB_OUTPUT"
-          }
-          decide stories "${stories[@]}"
-          decide e2e "${e2e[@]}"
-          # 版を上げる変更か（Safari のエンジンの E2E を全部回すかを決める）。読めなければ same と書かず、全部回す
-          base=$(git show HEAD^1:package.json)
-          before=$(jq -er .version <<<"$base")
-          after=$(jq -er .version package.json)
-          echo "version=$([[ $before == "$after" ]] && echo same || echo changed)" | tee -a "$GITHUB_OUTPUT"
-
   check:
     name: 検査とビルド（lint・型・鍵・導入・配る大きさ）
     runs-on: ubuntu-24.04
@@ -98,15 +60,13 @@ jobs:
           persist-credentials: false
           # gitleaks が履歴を見るので全部取る
           fetch-depth: 0
-      - &bun-cache
-        name: bun のパッケージをキャッシュ
+      - name: bun のパッケージをキャッシュ
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
-      - &mise
-        name: mise（ツールと依存関係）
+      - name: mise（ツールと依存関係）
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
@@ -143,33 +103,61 @@ jobs:
     name: テスト（カバレッジ込み）
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      # 本当に回したか（「マージしてよいか」が、全部回った PR にだけ印を残す）
+      ran: ${{ steps.needed.outputs.run }}
+      tree: ${{ steps.needed.outputs.tree }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # 鍵（GITHUB_TOKEN）を .git に残さない（zizmor の artipacked）
           persist-credentials: false
-      - *bun-cache
-      - *mise
+          # 1 つ前の commit との差を見る
+          fetch-depth: 2
+      - id: needed
+        name: 回す試験か
+        uses: $/.github/actions/needed
+        with:
+          tests: test
+      - &bun-cache
+        name: bun のパッケージをキャッシュ
+        if: ${{ steps.needed.outputs.run == 'true' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - &mise
+        name: mise（ツールと依存関係）
+        if: ${{ steps.needed.outputs.run == 'true' }}
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
+          version: 2026.12.20
+          cache: true
       # Chrome を 1 度だけ単独で起こして、本体をディスクから読んでおく。まっさらなランナーでは最初の起動が遅く、
       # 並列に走る試験のファイルが一斉に起こすと、60 秒の待ちでも足りないことがある。
       # ここで失敗しても、使えるかどうかは後の試験が確かめる
       - name: Chrome を温める
+        if: ${{ steps.needed.outputs.run == 'true' }}
         run: google-chrome --headless --user-data-dir="$RUNNER_TEMP/chrome-warm" --dump-dom about:blank
         timeout-minutes: 3
         continue-on-error: true
-      - run: mise run test:coverage
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:coverage
       # Rust（cargo test）。Rust が無ければ何もしない
-      - run: mise run test:rust
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:rust
       # 例のカタログのストーリーを bun test で（@soroe/soroe/bun-test。数秒で終わるので同じジョブに足す）
-      - run: mise run test:examples
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:examples
 
   stories:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.stories != 'false' }}
     name: ストーリーの試験（描画・play・a11y・見た目の差分・docs のサンプル）
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
+      ran: ${{ steps.needed.outputs.run }}
       # PR に付けるコメント（visual-comment ジョブが書く）。fresh は、コメントがまだ無い PR にも付けるか
       comment: ${{ steps.comment.outputs.body }}
       fresh: ${{ steps.comment.outputs.fresh }}
@@ -180,29 +168,43 @@ jobs:
           # 見た目の差分で PR の base を別の作業ツリーに出すので、base のブランチまで取る
           # （`cond && 0 || 1` は 0 が偽なので常に 1 になる。小さいリポジトリなので素直に全部取る）
           fetch-depth: 0
+      - id: needed
+        name: 回す試験か
+        uses: $/.github/actions/needed
+        with:
+          tests: stories
       - *bun-cache
       - *mise
-      - run: mise run test:stories
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:stories
       # 実アプリ風のカタログ（7 フレームワーク）を初回ビルドから全ストーリー描画・play・a11y
-      - run: mise run test:apps
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:apps
       # 本物の Nuxt 4 / 3 を入れたプロジェクト（nuxt.config・レイヤー・モジュール・自動インポート）
-      - run: mise run test:nuxt
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:nuxt
       # 本物の Next.js / SvelteKit / Astro を入れた、実プロジェクトらしい設定のプロジェクト（next.config・MDX・i18n・preprocess・Tailwind・島など）
-      - run: mise run test:next
-      - run: mise run test:kit
-      - run: mise run test:astro
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:next
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:kit
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:astro
       # 本物の Vite 8 / 6 / 5 と Vitest を入れたプロジェクト（vite.config の別名・プラグイン・env・CSS）
-      - run: mise run test:vite
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:vite
       # Storybook の MCP ライブラリ（npm から入れる）で、例のマニフェストが読めるか、`soroe tools docs` の出力がそれと同じか
-      - run: mise run test:manifest-mcp
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:manifest-mcp
       # docs/ のコードサンプル（型チェック・ビルド・描画・play・単体テスト）
-      - run: mise run test:docs
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:docs
       # 基準画像はコミットせず、同じジョブで base と PR の両方を撮って比べる（OS・フォント・Chrome の版の揺れが入らない）。
       # 意図した見た目の変更でも差分は出るので、ジョブは落とさずに知らせるだけ。
       # 中身はジョブのサマリー（表）と成果物 visual-report（HTML。基準・今回・差分の画像つき）で見る
       - name: 見た目の差分（PR の base と比べる）
         id: visual
-        if: github.event_name == 'pull_request'
+        if: ${{ github.event_name == 'pull_request' && steps.needed.outputs.run == 'true' }}
         continue-on-error: true
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -274,8 +276,6 @@ jobs:
           fi
 
   e2e:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.e2e != 'false' }}
     name: 画面の E2E（manager と preview・${{ matrix.mode }}）
     # 一番長いジョブなので、dev サーバー相手とビルド相手に分けて並べる
     strategy:
@@ -285,21 +285,33 @@ jobs:
         mode: [dev, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      # 本当に回したか（「マージしてよいか」が、全部回った PR にだけ印を残す）
+      ran: ${{ steps.needed.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # 1 つ前の commit との差を見る
+          fetch-depth: 2
+      - id: needed
+        name: 回す試験か
+        uses: $/.github/actions/needed
+        with:
+          tests: e2e
       - *bun-cache
       - *mise
-      - uses: $/.github/actions/e2e-browser
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        uses: $/.github/actions/e2e-browser
         with:
           browser: chromium
-      - run: mise run "test:e2e:$MODE"
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run "test:e2e:$MODE"
         env:
           MODE: ${{ matrix.mode }}
       # npm に出した版のカタログと比べられるか。画面が読む形を変えて昔のカタログが開けなくなったら、変えた PR で気づくため。
       # ビルドしたものどうしなので、ビルドの側で 1 度だけ
-      - if: matrix.mode == 'build'
+      - if: ${{ matrix.mode == 'build' && steps.needed.outputs.run == 'true' }}
         run: mise run test:releases
       - &e2e-report
         name: 落ちたときは Playwright のレポートとトレースを残す
@@ -317,23 +329,33 @@ jobs:
   # Safari のエンジンでは、差が出やすい試験（e2e/webkitPicks.ts の一覧）だけ。全部は Chromium で回す（上の e2e）。
   # 版を上げるときは、Safari のエンジンでも全部回す。同じジョブなので、落ちればマージできない
   e2e-webkit:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.e2e != 'false' }}
     name: 画面の E2E（Safari のエンジン）
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      # 本当に回したか（「マージしてよいか」が、全部回った PR にだけ印を残す）
+      ran: ${{ steps.needed.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # 1 つ前の commit との差を見る
+          fetch-depth: 2
+      - id: needed
+        name: 回す試験か
+        uses: $/.github/actions/needed
+        with:
+          tests: e2e
       - *bun-cache
       - *mise
-      - uses: $/.github/actions/e2e-browser
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        uses: $/.github/actions/e2e-browser
         with:
           browser: webkit
-      - run: mise run "$TASK"
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run "$TASK"
         env:
-          TASK: ${{ needs.changes.outputs.version == 'same' && 'test:e2e:webkit:picked' || 'test:e2e:webkit' }}
+          TASK: ${{ steps.needed.outputs.version == 'same' && 'test:e2e:webkit:picked' || 'test:e2e:webkit' }}
       - *e2e-report
 
   # ここから下は PR だけ。main への push では飛ばす（Release は main の CI の結果を合図に動くので、そこに条件を足さない）。
@@ -424,7 +446,7 @@ jobs:
   approval:
     name: リリースの承認
     # ほかのジョブが通ってから承認を待つ。先に待たせると、試験が落ちたときに、承認を片付けるまで落ちたジョブを回し直せない
-    needs: [version, changes, check, test, stories, e2e, e2e-webkit]
+    needs: [version, check, test, stories, e2e, e2e-webkit]
     # 環境に Required reviewers を設定したら、リポジトリの変数 RELEASE_APPROVAL を true にする。それまでは動かさない
     # （保護の無い環境だと承認なしで通ってしまい、「承認された」と見えて紛らわしいため）。
     # 動かないまま正式版に上げる PR は、下の「マージしてよいか」が落とす
@@ -443,22 +465,21 @@ jobs:
   # 承認待ちのあいだは始まらず、チェックは保留のまま（マージできない）
   mergeable:
     name: マージしてよいか
-    needs: [changes, check, test, stories, e2e, e2e-webkit, version, approval]
+    needs: [check, test, stories, e2e, e2e-webkit, version, approval]
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
     steps:
-      - name: 全部のジョブが成功か、要らないと分かって飛ばしたものか
+      - name: 全部のジョブが成功か
         env:
-          # 1 行に「ジョブ 結果 飛ばしてよいか」。3 つ目が無いジョブは、スキップも通さない
+          # 1 行に「ジョブ 結果 飛ばしてよいか」。3 つ目が無いジョブは、スキップを通さない
           JOBS: |
-            changes ${{ needs.changes.result }}
             check ${{ needs.check.result }}
             test ${{ needs.test.result }}
-            stories ${{ needs.stories.result }} ${{ needs.changes.outputs.stories == 'false' }}
-            e2e ${{ needs.e2e.result }} ${{ needs.changes.outputs.e2e == 'false' }}
-            e2e-webkit ${{ needs.e2e-webkit.result }} ${{ needs.changes.outputs.e2e == 'false' }}
+            stories ${{ needs.stories.result }}
+            e2e ${{ needs.e2e.result }}
+            e2e-webkit ${{ needs.e2e-webkit.result }}
             version ${{ needs.version.result }}
             approval ${{ needs.approval.result }} ${{ needs.version.outputs.release == 'false' }}
         run: |
@@ -475,3 +496,18 @@ jobs:
             fi
           done <<<"${JOBS%$'\n'}"
           exit "$bad"
+      # 1 つも飛ばさずに通ったら、試した中身の印を残す。同じ中身のまま main に入ったら、main で同じ試験を回さない
+      # （読むのは .github/actions/needed）。残せなくても、main で全部回るだけなので落とさない
+      - name: 全部の試験を回して通った印を作る
+        id: passed
+        if: ${{ needs.test.outputs.ran == 'true' && needs.stories.outputs.ran == 'true' && needs.e2e.outputs.ran == 'true' && needs.e2e-webkit.outputs.ran == 'true' }}
+        run: echo "$GITHUB_SHA" >"$RUNNER_TEMP/passed.txt"
+      - name: 印を残す
+        if: ${{ steps.passed.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: passed-${{ needs.test.outputs.tree }}
+          path: ${{ runner.temp }}/passed.txt
+          retention-days: 7
+          overwrite: true
