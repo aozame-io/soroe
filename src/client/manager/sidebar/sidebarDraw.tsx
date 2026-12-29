@@ -3,6 +3,7 @@
 /** Puts the sidebar tree on the page. */
 import { render, type ComponentChildren } from '#preact';
 
+import { keepPlace } from './reveal';
 import { Sidebar, type SidebarProps } from './sidebar';
 
 /** Draws the tree in `body`, with `after` below it; or `instead`, where there is one. */
@@ -11,13 +12,15 @@ export function drawSidebar(
   p: SidebarProps,
   { after, instead }: { after?: ComponentChildren; instead?: ComponentChildren } = {},
 ): void {
-  render(
-    instead ?? (
-      <>
-        <Sidebar p={p} />
-        {after}
-      </>
-    ),
-    body,
-  );
+  keepPlace(body, instead === undefined && p.matches === null, () => {
+    render(
+      instead ?? (
+        <>
+          <Sidebar p={p} />
+          {after}
+        </>
+      ),
+      body,
+    );
+  });
 }

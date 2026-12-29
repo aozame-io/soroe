@@ -83,6 +83,9 @@ npm view @soroe/soroe dist-tags
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
 - **アクション**タブの数字が行の数だったため、ボタンを 6 回押しても 1 のままになることがありました。パネルの中の数字と同じ、
   [呼び出しの回数](./essentials/actions.md)になりました
+- サイドバーの一覧をスクロールしても、表示中のストーリーの位置に戻されることがあった。カタログを開いて数秒のうちにスクロールバーで
+  動かしたときと、すべてのコンポーネントが並ぶページなどから戻ったときに起きていた。検索のあとは一番上に戻っていた。今はスクロールした位置に
+  とどまる
 
 ## 0.1.0-beta.1 {#010-beta1}
 
@@ -577,4 +580,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b3c17a378f91 -->
+<!-- translated from: 4821736f16cb -->
