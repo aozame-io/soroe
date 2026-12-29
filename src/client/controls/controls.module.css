@@ -87,11 +87,6 @@ tbody tr:not(.is-changed) .col-reset button {
   color: var(--soroe-text-muted);
 }
 
-/* The code of a color stays beside its patch in a panel at the side */
-.controls .color > :has(> input) {
-  flex-basis: 9em;
-}
-
 /* The panel at the side, or in a narrow window, and a narrow docs page: a column takes the width it is
    given, however long the names in it are, and nothing scrolls sideways. */
 @container (width <= 640px) {

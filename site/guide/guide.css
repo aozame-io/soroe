@@ -20,69 +20,6 @@
 #guide .g-places {
   gap: var(--najimu-space-m);
   align-self: stretch;
-  margin-inline-end: auto;
-}
-
-/*
- * バーの並び。左から、名前と版、横のメニューのボタン、主なページ。右の端に、目次のボタン。
- * どちらのボタンも、開け閉めする欄の側に置く
- */
-.g-head .g-home,
-#guide [data-sidebar] div:has(> .g-home) {
-  flex: none;
-}
-
-@media (width > 1000px) {
-  #guide header > div:has(.g-head) {
-    flex: none;
-  }
-
-  #guide header > span:has(> [aria-controls$="-pages"]) {
-    margin-inline-end: 0;
-  }
-}
-
-@media (width > 760px) {
-  #guide header > span:has(> [aria-controls$="-aside"], > [commandfor$="-aside-drawer"]) {
-    order: 2;
-  }
-
-  #guide header:has([aria-controls$="-pages"][aria-expanded="false"]) {
-    /* メニューを閉じているあいだは、メニューの幅を空けておかずに詰める */
-    & > div:has(.g-head) {
-      width: auto;
-      margin-inline-end: 0;
-    }
-
-    & > span:has(> [aria-controls$="-pages"]) {
-      margin-inline-end: 0;
-    }
-  }
-}
-
-/*
- * 狭い画面では、題名と目次のボタンが重ならないようにする。版の名前はメニューの中にもあるので帯には出さず、
- * 名前まで入らない幅ではロゴだけにする（文字の大きさを 0 にして、読み上げには残す）
- */
-@media (width <= 760px) {
-  #guide header .g-head {
-    container-type: inline-size;
-    font-size: 0;
-  }
-
-  #guide header .g-head .g-home {
-    font-size: var(--najimu-text-l);
-  }
-
-  @container (width < 86px) {
-    #guide header .g-head .g-home {
-      font-size: 0;
-    }
-  }
-}
-
-#guide .g-tools {
-  margin-inline-start: auto;
 }
 
 #guide .g-places a {
