@@ -64,7 +64,7 @@
   place-items: center;
   min-height: 120px;
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .sheet h2 {
@@ -341,7 +341,7 @@
   width: min(560px, 85vw);
   padding: 28px;
   color: #fff;
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .promo .promo__title {
@@ -363,7 +363,7 @@
   color: #1b1f29;
   text-decoration: none;
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--najimu-radius-s);
 }
 
 .cover {
@@ -392,7 +392,7 @@
 .card__picture {
   padding: 16px;
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .card h2 {
@@ -476,7 +476,7 @@
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .wizard ol {
@@ -514,7 +514,7 @@
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--muted);
-  border-radius: 8px;
+  border-radius: var(--najimu-radius-s);
 }
 
 /* One task */
@@ -566,7 +566,7 @@
   padding: 16px;
   color: #4b5563;
   background: #fff;
-  border-radius: 12px;
+  border-radius: var(--najimu-radius-m);
 }
 
 .hint--faint {

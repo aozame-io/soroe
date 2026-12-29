@@ -1,6 +1,6 @@
 /**
  * Soroe's look for Najimu's components (`@najimu/ui`), as the `tokens` of `UiProvider`: the colors of
- * Soroe's own screens, light and dark, corners like those of its mark, and its text size. The colors
+ * Soroe's own screens, light and dark, and its corners, control heights and text sizes. The colors
  * come from the published theme, which a test holds against scripts/vendor/palette.css.
  */
 import type { Tokens } from '@najimu/ui/react';
@@ -34,10 +34,10 @@ export const soroeTokens: Tokens = {
   // Soroe Sans under the name it has in Najimu, whose fonts.css the page needs. Japanese in the typeface
   // that the website brings along
   font: light.fontBase.replace("'Soroe Sans',", "'Najimu Sans', 'Noto Sans JP Variable',"),
-  radius: 8,
-  controlHeight: 36,
+  radius: 4,
+  controlHeight: 32,
   fontSize: 16,
-  headingSize: 26,
+  headingSize: 22,
 };
 
 /** The tokens by the name in the Theme menu: one object each, so that a story drawn again gets the same. */
