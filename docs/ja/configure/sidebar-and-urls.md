@@ -26,7 +26,8 @@ addons.setConfig({
 ## 並び順 {#order}
 
 項目は、ファイルが見つかった順に並びます。`stories` のパターンの順、パターンの中ではパスの順、ファイルの中ではストーリーを
-書いた順です（ドキュメントページが先頭）。並べ替えるには `soroe.config.ts` で `storySort` を設定します。Storybook の
+書いた順です（ドキュメントページが先頭）。`docs` だけで見つかったページは、そのすべての後に並びます。「ようこそ」のような
+案内のページも、並び順を設定するまでは最後に出ます。並べ替えるには `soroe.config.ts` で `storySort` を設定します。Storybook の
 `options.storySort` と同じ値を取り、並べ方も同じです。
 
 ```ts file=soroe.config.ts
@@ -116,4 +117,4 @@ id は Storybook の規則に従うので（[コンポーネントの名前](../
 `dev` タグの無いストーリーは一覧に出ません。`hideFromSidebar` を設定したタグのストーリーは常に隠れます
 （[タグ](../writing-stories/tags.md)）。
 
-<!-- translated from: f61a444acd47 -->
+<!-- translated from: 4f4a6d543109 -->

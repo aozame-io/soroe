@@ -24,10 +24,18 @@ const bunfig = (name: string, more = ''): Bunfig => ({
   file: `[serve.static]\nplugins = ["${name}"]\n${more}`,
 });
 
+/** An order to start from: without one, pages of `docs` come after all stories. Names not there yet do nothing. */
+const ORDER = `  // Order of the sidebar: what to read first, then the parts, then whole screens ('*' is the rest)
+  storySort: { order: ['Welcome', 'Guide', 'Components', 'Pages', '*'] },
+`;
+
 const preset = (name: string, call: string): string => `import { defineConfig } from '@soroe/soroe';
 import { ${name} } from '@soroe/soroe/${name}';
 
-export default defineConfig({ ...${call}, title: 'My Catalog' });
+export default defineConfig({
+  ...${call},
+  title: 'My Catalog',
+${ORDER}});
 `;
 
 /** The frameworks that have a preset, by the dependency that tells them. The first found wins. */
@@ -118,7 +126,7 @@ export default defineConfig({
   stories: ['src/**/*.stories.{${extensions}}'],
   renderer: '${renderer}',
   title: 'My Catalog',
-});
+${ORDER}});
 `,
     bunfig: await componentPlugin(renderer, viteConfig),
     example: renderer,

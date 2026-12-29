@@ -44,6 +44,18 @@ test('「試してみよう」の文には日本語と中国語があり、使�
   });
 });
 
+test('一覧は案内のページから始まり、部品、画面、検査の見本の順に並ぶ', async () => {
+  const { index } = await buildIndex(await loadConfig(root));
+  const titles = Object.values(index.entries).map((entry) => entry.title);
+  expect(titles[0]).toBe('Guide/Welcome');
+  expect([...new Set(titles.map((title) => title.split('/')[0]))]).toEqual([
+    'Guide',
+    'Components',
+    'Pages',
+    'Quality',
+  ]);
+});
+
 /** ドキュメントのページで訳す文。説明は id、引数の説明と選択肢の名前は英語の文 */
 async function docsKeys(): Promise<string[]> {
   const { index } = await buildIndex(await loadConfig(root));
