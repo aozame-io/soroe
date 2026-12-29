@@ -24,7 +24,7 @@ import {
 } from '../grid/gridEntries';
 import { closedSections, foldSections } from '../grid/gridFolds';
 import { gridFrames, type GridFrames } from '../grid/gridFrames';
-import { GridPage, type GridSize } from '../grid/gridPage';
+import { GridPage, type GridSize, type GridView } from '../grid/gridPage';
 import { backToStory } from '../settings/backToStory';
 import { addPage, renderPage, showPage } from '../settings/pages';
 import { docsColors, lightShade } from '../settings/uiMode';
@@ -42,6 +42,11 @@ const SIZES: readonly GridSize[] = ['s', 'm', 'l'];
 
 const chosenSize = (): GridSize => store.get('gridSize') ?? 'm';
 const chosenOf = (): GridOf => store.get('gridOf') ?? 'components';
+const chosenView = (): GridView => store.get('gridView') ?? 'cards';
+const chosenGroup = (): string => state.page?.slice(GRID_PATH.length) ?? '';
+
+/** The list of names is open: it draws no component, so there are no cells to zoom. */
+export const onGridList = (): boolean => onGrid() && chosenView() === 'list';
 
 /** What the page is searched for. It stays while the catalog is open, for the way back from a story. */
 let query = '';
@@ -173,11 +178,18 @@ function chooseSize(size: GridSize): void {
   renderPage();
 }
 
+function chooseView(app: App, view: GridView): void {
+  store.set('gridView', view);
+  renderPage();
+  app.renderToolbar(); // its zoom belongs to the cards
+}
+
 const drawFound = debounce((): void => {
   if (!onGrid()) return;
   renderPage();
   // The cells change away from the search box, so a screen reader is told
-  const n = pageOverCanvas.querySelectorAll('[data-story]').length;
+  const { sections } = shownNow(chosenOf(), chosenGroup());
+  const n = sections.reduce((sum, { cells }) => sum + cells.length, 0);
   liveText.textContent = query === '' ? '' : t(n === 1 ? '{n} result' : '{n} results', { n });
 }, 60);
 
@@ -203,10 +215,11 @@ export function registerGrid(app: App): void {
   );
   addPage('grid', { url: GRID_PATH, title: t('All components'), overCanvas: true }, () => {
     const of = chosenOf();
-    const group = state.page?.slice(GRID_PATH.length) ?? '';
+    const group = chosenGroup();
     return jsx(GridPage, {
       ...shownNow(of, group),
       of,
+      view: chosenView(),
       size: chosenSize(),
       group,
       query,
@@ -214,6 +227,7 @@ export function registerGrid(app: App): void {
       onSearch: searchGrid,
       onFold: fold,
       onOf: chooseOf,
+      onView: (view) => chooseView(app, view),
       onSize: chooseSize,
       onGroup: (next) => openGrid(app, next),
       onOpen: (id) => app.select(id),

@@ -48,6 +48,7 @@ npm view @soroe/soroe dist-tags
 
 - [文档页面的比较](./sharing/compare.md#the-stories-that-changed)：`soroe build --review` 的列表也会列出更改过的 MDX 和 Markdown 页面。
   在比较模式下，会像 pull request 那样用 **+** 和 **−** 显示更改的行
+- [显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)新增列表视图：每行一个组件，显示名称和分组。列表不渲染组件，因此在大型目录中也很轻快
 
 移除：
 
@@ -457,4 +458,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 4821736f16cb -->
+<!-- translated from: 81171150e58a -->

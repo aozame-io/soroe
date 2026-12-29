@@ -61,6 +61,8 @@ Added:
 
 - [Docs pages in the comparison](./sharing/compare.md#the-stories-that-changed): `soroe build --review` also lists the MDX and Markdown
   pages that changed. The compare mode shows their lines as a pull request does, with **+** and **−**
+- A list for the [page with all components](./get-started/browse-stories.md#see-components-side-by-side): one line for each, with its
+  name and group. It draws no component, which keeps it light in a large catalog
 
 Removed:
 

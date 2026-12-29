@@ -64,6 +64,8 @@ npm view @soroe/soroe dist-tags
 
 - [ドキュメントページの比較](./sharing/compare.md#the-stories-that-changed)。`soroe build --review` の一覧に、変わった MDX と Markdown の
   ページも並びます。比較モードで開くと、変わった行をプルリクエストの画面のように **+** と **−** で表示します
+- [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)のリスト表示。1 行に 1 つずつ、名前と
+  グループが並びます。コンポーネントを描画しないので、大きなカタログでも軽く動きます
 
 次の機能を外しました。
 
@@ -580,4 +582,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 4821736f16cb -->
+<!-- translated from: 81171150e58a -->
