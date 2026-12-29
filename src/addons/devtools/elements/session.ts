@@ -46,6 +46,8 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
   let inspecting = false;
   let pinned = false;
   let story: { id: string; name: string } | undefined;
+  /** The story went, and what comes in its place is not drawn yet. */
+  let away = true;
   let selected: Element | undefined;
   /** Where it is, for when the story draws another in its place. */
   let place: string | undefined;
@@ -66,7 +68,8 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
     return id;
   };
 
-  const edits = createEdits(() => story?.name);
+  const shown = (): string | undefined => (away ? undefined : story?.name);
+  const edits = createEdits(shown);
   const everyRule = () => allRules(matchMedia);
 
   const targetId = ({ rule, el }: { rule?: MatchedRule | undefined; el: Element }): string => {
@@ -76,7 +79,7 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
       targets.set(
         id,
         rule === undefined
-          ? elementTarget(el, of, () => story?.name === of)
+          ? elementTarget(el, of, () => shown() === of)
           : ruleTarget(rule, everyRule, isOnPage),
       );
     }
@@ -102,7 +105,7 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
 
   const viewNow = (): ElementsView => {
     const tree =
-      watched && story !== undefined
+      watched && !away
         ? treeOf({
             idOf: (node) => {
               const id = idOf(node);
@@ -117,7 +120,7 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
       watched,
       pinned,
       ...tree,
-      selected: watched ? chosen() : undefined,
+      selected: watched && !away ? chosen() : undefined,
       edits: edits.views(),
     };
   };
@@ -125,7 +128,7 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
   const update = (): void => {
     timer = undefined;
     edits.settle();
-    if (selected?.isConnected === false) {
+    if (!away && selected?.isConnected === false) {
       selected = place === undefined ? undefined : find(place);
       if (selected === undefined) pin(false);
     }
@@ -154,7 +157,9 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
   const isPointing = (): boolean => watched && inspecting && !pinned;
 
   // A style sheet comes in late, or again after a save
-  const changes = new MutationObserver(later);
+  const changes = new MutationObserver(() => {
+    if (!away) later();
+  });
   const listen = (): void => {
     if (listening !== undefined) return;
     listening = new AbortController();
@@ -275,11 +280,13 @@ export function createSession({ matchMedia, send, sendHtml, onPinned }: SessionO
         place = undefined;
         pin(false);
       }
+      away = false;
       story = { id, name: `${title} / ${name}` };
       later();
     },
     leave: () => {
       edits.leave();
+      away = true;
       clearTimeout(timer);
       timer = undefined;
       nodes.clear();

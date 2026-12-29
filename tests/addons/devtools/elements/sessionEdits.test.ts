@@ -137,3 +137,15 @@ test('changes of an element wait for their story; those of a rule are there in a
   expect(el('#one').style.opacity).toBe('0.5');
   expect(rootOf().querySelector('b')?.textContent).toBe('B');
 });
+
+test('a story that comes slowly gets nothing of the one before, and can still be cleared', async () => {
+  const chosen = await select('<li id="one"');
+  await setStyle(ruleOf(chosen).id, 'opacity', '0.5');
+  stage.session.leave();
+  // The next one is on the page, and is not done yet
+  rootOf().innerHTML = HTML;
+  await flush(WAIT);
+  expect(el('#one').style.opacity).toBe('');
+  const cleared = await act({ type: 'clear' });
+  expect(cleared).toMatchObject({ edits: [], nodes: [], selected: undefined });
+});

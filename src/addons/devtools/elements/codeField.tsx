@@ -59,15 +59,16 @@ export function CodeField({
         }}
         onPaste={onPaste}
       />
-      {focused ? (
-        <datalist id={list}>
-          {options().map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </datalist>
-      ) : null}
+      {/* Always there, if empty: Chrome 161 crashes when a list comes in while its field gets the focus */}
+      <datalist id={list}>
+        {focused
+          ? options().map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))
+          : null}
+      </datalist>
     </>
   );
 }
