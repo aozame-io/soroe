@@ -40,7 +40,7 @@ import { ffmpeg, startFilm, type Film } from './screenshots/film';
 import { drawPointer } from './screenshots/hand';
 import { serveFolder } from './screenshots/serveFolder';
 import { secondsOf, toWav } from './screenshots/sound';
-import { createUi, LOCALES, waitForPreview, type Locale } from './screenshots/ui';
+import { createUi, LOCALES, saveData, waitForPreview, type Locale } from './screenshots/ui';
 
 const root = resolve(import.meta.dir, '..');
 const { values, positionals } = parseArgs({
@@ -141,6 +141,7 @@ async function openScreen(browser: Browser, language: Locale): Promise<Screen> {
     locale: LOCALES[language].browser,
     colorScheme: 'light',
   });
+  await context.addInitScript(saveData);
   await context.addInitScript(coverPage, DARK);
   await context.addInitScript(drawPointer, 42);
   await context.addInitScript(drawClicks);

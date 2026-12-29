@@ -11,7 +11,7 @@ import type { Browser } from '@playwright/test';
 import { SHOWCASE_EXAMPLE } from './feature';
 import { startFilm } from './film';
 import { createHand, drawPointer, type Hand } from './hand';
-import { createUi, LOCALES, waitForPreview, type Locale, type Ui } from './ui';
+import { createUi, LOCALES, saveData, waitForPreview, type Locale, type Ui } from './ui';
 
 export type Video = {
   /** docs/images/<name>.mp4（訳のページ用は docs/images/ja/ と docs/images/zh/ の同じ名前） */
@@ -139,6 +139,7 @@ export async function record(
 ): Promise<string> {
   const context = await browser.newContext({ viewport: SIZE, locale: LOCALES[locale].browser });
   try {
+    await context.addInitScript(saveData);
     await context.addInitScript(drawPointer, 20);
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
