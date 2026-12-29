@@ -9,6 +9,8 @@ import { DarkModeStoreModel } from './storeModel';
 
 export const DARK_MODE_EVENT_NAME = 'DARK_MODE';
 export const UPDATE_DARK_MODE_EVENT_NAME = 'UPDATE_DARK_MODE';
+/** The preview uses `useDarkMode` or the events: its components can change without the catalog UI. */
+export const FOLLOWS_EVENT = 'soroe/dark-mode/follows';
 export const STORAGE_KEY = 'sb-addon-themes-3';
 
 export type Mode = 'light' | 'dark';
@@ -31,7 +33,7 @@ export type DarkModeParameters = {
 
 export type DarkModeStore = Omit<DarkModeParameters, 'current'> & {
   current?: Mode | undefined;
-  /** The canvas's own mode, picked on the settings page. Unset: the UI's. */
+  /** The canvas's own mode, picked with the button or on the settings page. Unset: the UI's. */
   canvas?: Mode | undefined;
   /** The user clicked the toggle: the OS setting and `current` no longer apply. */
   userHasExplicitlySetTheTheme?: boolean | undefined;

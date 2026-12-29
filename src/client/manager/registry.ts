@@ -5,7 +5,7 @@
  *
  * Kept on `globalThis` so that addons bundled against another copy of the package still land here.
  */
-import type { ColorMode } from '../../theming';
+import type { ColorMode, ThemeVars } from '../../theming';
 import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from '../../types';
 import type { ViewMode } from '../channel';
 import type { ManagerConfig } from './managerConfig';
@@ -99,6 +99,8 @@ export type UiMode = {
   automatic: () => ColorMode;
   /** undefined goes back to automatic. */
   choose: (mode: ColorMode | undefined) => void;
+  /** What the canvas is to show: the UI's mode, or its own. */
+  canvas: () => { mode: ColorMode; theme: ThemeVars };
 };
 
 type Registry = {
@@ -111,6 +113,8 @@ type Registry = {
   /** Theme choices of addons for the settings pages, by addon id. Read each time the page is drawn. */
   themeSettings: Map<string, () => ComponentSetting | undefined>;
   uiMode: UiMode | undefined;
+  /** Sends the colors of docs pages to the canvas: for an addon whose `uiMode.canvas()` changed. */
+  sendCanvasColors: () => void;
   config: ManagerConfig;
   configListeners: Set<(config: ManagerConfig) => void>;
   /** Sends an event to the preview. Unset before the UI started. */
@@ -138,6 +142,7 @@ export function registry(): Registry {
     last: new Map(),
     themeSettings: new Map(),
     uiMode: undefined,
+    sendCanvasColors: () => undefined,
     config: {},
     configListeners: new Set(),
     send: undefined,

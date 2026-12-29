@@ -130,6 +130,8 @@ function select(id: string, push: boolean): void {
   // `arrivedAt`: back or forward in the browser has already put this story in the state
   const changed = id !== state.selectedId || arrivedAt(id);
   if (id !== state.selectedId) resetStoryState();
+  // Back from a page (the grid), or in the history of one entry: the sidebar stays where it is
+  const isBack = id === revealed && (state.page !== undefined || !push);
   state.page = undefined;
   renderPage();
   // Reveal a newly selected story once; the user can still collapse its component afterwards.
@@ -152,15 +154,13 @@ function select(id: string, push: boolean): void {
   noteOpened(id);
   app.renderSidebar();
   app.renderPanel();
-  revealSelected(sidebarBody, !push);
+  if (!isBack) revealSelected(sidebarBody, !push);
 }
 
 let renderTagFilter = (): void => undefined;
 
 installKeyboard(app);
-
 listenToHistory(app, renderPage);
-
 listenToSearch(app);
 listenToResizer();
 listenToSidebarResizer(app);

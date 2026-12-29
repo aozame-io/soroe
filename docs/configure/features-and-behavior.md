@@ -116,7 +116,7 @@ The settings menu also has a **Theme** page, with separate choices for the UI an
 - **Theme of the components**: the items of a `theme` toolbar menu in `globalTypes`, or the themes of the
   [themes addon](../essentials/themes.md). It works like the language of the components above.
 - **Light or dark components**: with the [dark-mode addon](../addons/bundled/dark-mode.md), a mode for
-  the stories alone.
+  the stories and docs pages alone. The addon's toolbar button sets it too.
 
 **Differs from Storybook:** Storybook has no such page.
 

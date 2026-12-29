@@ -40,6 +40,8 @@ npm view @soroe/soroe dist-tags
 - [面向 AI 代理的工具](./ai/tools.md)会检查每个参数，并指出哪一处不符合要求以及原因。以前，`stories` 中无法确定故事的条目会被直接跳过
 - `soroeTest()` 的选项和 Next.js 预设读取的 `next.config` 中的值，如果无法使用，也会给出警告
 - 在电脑上，无论窗口多窄，[侧边栏都会留在左侧](./get-started/browse-stories.md#phones-and-tablets)。底部的栏现在只在手机和平板电脑上显示
+- [dark-mode 插件](./addons/bundled/dark-mode.md)的工具栏按钮现在只切换组件和文档页面。目录界面的浅色或深色在设置的[主题页面](./configure/features-and-behavior.md#theme)中选择。
+  在既没有使用 `stylePreview` 也没有使用 `useDarkMode()` 的目录中，按钮仍像以前一样切换目录界面
 - 工具栏中的[视口](./essentials/viewport.md)按钮现在只显示图标。选择了尺寸时按钮会高亮，鼠标悬停时会显示名称和尺寸
 
 新增：
@@ -59,6 +61,7 @@ npm view @soroe/soroe dist-tags
 - 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
 - `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
 - **操作**标签上的数字以前是行数，因此点击按钮六次也可能只显示 1。现在与面板中的数字一样，显示[调用次数](./essentials/actions.md)
+- 打开目录后的几秒内用滚动条滚动侧边栏，或者从显示所有组件的页面等返回时，侧边栏的列表会跳回当前故事的位置；搜索之后则会回到最上方。现在会停留在滚动到的位置
 - [Angular](./get-started/frameworks/angular.md)：如果组件用与值相同的写法导入类型，或者某个文件导出了包中的类型，`soroe build` 会中断。通过构造函数注入的服务现在无需装饰器元数据也能工作
 - Angular：[`angular.json` 的设置](./get-started/frameworks/angular.md#workspace-settings)以前取自第一个应用，现在取自带有 Storybook 的项目，并会加载其 `polyfills` 中的文件
 - `.stories.ts` 文件中有 `<T>(value: T) => value` 这样的泛型箭头函数时，构建会因“Unexpected const”而中断
@@ -463,4 +466,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9849c943a0a7 -->
+<!-- translated from: 275c703bcf2f -->

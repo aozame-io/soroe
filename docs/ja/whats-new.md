@@ -54,6 +54,9 @@ npm view @soroe/soroe dist-tags
 - `soroeTest()` のオプションと、Next.js のプリセットが読む `next.config` の値も、使えないものは警告に出します
 - パソコンではウィンドウをどれだけ狭めても、[サイドバーが左に残ります](./get-started/browse-stories.md#phones-and-tablets)。画面の下のバーが出るのは、
   スマートフォンとタブレットだけになりました
+- [dark-mode アドオン](./addons/bundled/dark-mode.md)のツールバーのボタンは、コンポーネントとドキュメントページだけを切り替えます。
+  カタログの画面のライトとダークは、設定の[テーマのページ](./configure/features-and-behavior.md#theme)で選びます。`stylePreview` も
+  `useDarkMode()` も使っていないカタログでは、これまでどおりカタログの画面を切り替えます
 - ツールバーの[ビューポート](./essentials/viewport.md)のボタンはアイコンだけになりました。サイズを選んでいるあいだはボタンに色が付き、
   マウスを重ねると名前とサイズが出ます
 
@@ -80,6 +83,9 @@ npm view @soroe/soroe dist-tags
 - `soroe tools inspect` に `--viewport 375` のように幅だけを指定すると、その値を無視してデフォルトのサイズを使っていた
 - **アクション**タブの数字が行の数だったため、ボタンを 6 回押しても 1 のままになることがありました。パネルの中の数字と同じ、
   [呼び出しの回数](./essentials/actions.md)になりました
+- サイドバーの一覧をスクロールしても、表示中のストーリーの位置に戻されることがあった。カタログを開いて数秒のうちにスクロールバーで
+  動かしたときと、すべてのコンポーネントが並ぶページなどから戻ったときに起きていた。検索のあとは一番上に戻っていた。今はスクロールした位置に
+  とどまる
 - [Angular](./get-started/frameworks/angular.md) のプロジェクトで、型を値と同じ書き方でインポートするコンポーネントや、パッケージの型を
   エクスポートするファイルがあると、`soroe build` が止まっていた。コンストラクターで注入するサービスは、デコレーターのメタデータが
   なくても動くようになった
@@ -586,4 +592,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9849c943a0a7 -->
+<!-- translated from: 275c703bcf2f -->

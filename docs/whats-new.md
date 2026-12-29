@@ -51,6 +51,9 @@ Changed:
 - `soroeTest()` and the Next.js preset warn in the same way about an option, or a value of `next.config`, that they cannot use
 - On a computer, [the sidebar stays on the left](./get-started/browse-stories.md#phones-and-tablets) however narrow the window is. The bar at the
   bottom is now only for phones and tablets
+- The toolbar button of the [dark-mode addon](./addons/bundled/dark-mode.md) switches only your components and docs pages. The
+  catalog around them has its own choice on the [Theme page of the settings](./configure/features-and-behavior.md#theme). Where
+  neither `stylePreview` nor `useDarkMode()` is used, the button switches the catalog as before
 - The [viewport](./essentials/viewport.md) tool in the toolbar is only an icon. It is highlighted while a size is chosen, and its tooltip
   has the name and the size
 
@@ -77,6 +80,8 @@ Fixed:
 - `soroe tools inspect --viewport 375` took no notice of a width alone, and used the default size
 - The number on the **Actions** tab counted the rows, so clicking a button six times could show 1. It now counts
   [the calls](./essentials/actions.md), like the number in the panel
+- The list in the sidebar jumped back to the story on screen when you scrolled with the scrollbar in the first seconds, and when
+  you left a page such as the one with all components. After a search it started from the top. It now stays where you left it
 - [Angular](./get-started/frameworks/angular.md): `soroe build` stopped in projects where a component imports a type in the same way as a
   value, or where a file exports a type of a package. Services injected through the constructor now work without decorator metadata
 - Angular: the [settings of `angular.json`](./get-started/frameworks/angular.md#workspace-settings) are those of the project that has the
