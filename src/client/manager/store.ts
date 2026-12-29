@@ -33,6 +33,7 @@ const PREFERENCES = {
   gridClosed: listOf(text('GridSection', { min: 0, max: 1000 })),
   gridOf: picklist(['components', 'stories']),
   gridSize: picklist(['s', 'm', 'l']),
+  gridView: picklist(['cards', 'list']),
   /** Read by the page itself before any script (src/build/managerHtml.ts). */
   lightShade: picklist(['off-white', 'white']),
   locale: nullable(picklist(LOCALES)),

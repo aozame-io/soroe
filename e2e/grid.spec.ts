@@ -104,6 +104,34 @@ test.describe('grid of components', () => {
     await expect(groups.first()).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('should list the names without drawing a component, also the next time', async ({
+    catalog,
+  }) => {
+    const { page } = catalog;
+    await page.goto(`${catalog.url('react')}/?${GRID}`);
+    const links = page.locator(part('grid-name'));
+    const count = await links.count();
+    await expect(previews(page)).toHaveCount(count);
+    await page.getByRole('radio', { name: 'List' }).check({ force: true });
+    await expect(page.locator(part('grid-row'))).toHaveCount(count);
+    await expect(previews(page)).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.locator(part('grid-row'))).toHaveCount(count);
+    await expect(page.locator(part('grid-frame'))).toHaveCount(0);
+    await page.getByRole('searchbox', { name: 'Filter by name' }).fill('button');
+    await expect(links.first()).toHaveText('Button');
+    // The whole line is the link, also over the group at its end
+    const line = page.locator(part('grid-row')).first();
+    const box = await line.boundingBox();
+    await line.click({ position: { x: (box?.width ?? 0) - 10, y: 10 } });
+    await expect(page).toHaveURL(/path=\/story\//u);
+    await page.goBack();
+
+    await page.getByRole('radio', { name: 'Cards' }).check({ force: true });
+    await expect(previews(page).first()).toBeVisible();
+  });
+
   test('should zoom every component as a zoomed browser does', async ({ catalog }) => {
     const { page } = catalog;
     const width = (of: Page): Promise<number> =>

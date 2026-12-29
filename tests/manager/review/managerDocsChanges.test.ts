@@ -1,4 +1,4 @@
-/** Docs pages in a catalog built with `--review`: their changed lines, in the list and in the compare mode. */
+/** Docs pages in a catalog built with `--review`: their changed lines, on the grid and in the compare mode. */
 import { beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../dom';
@@ -96,24 +96,43 @@ test('an unchanged page stays, and the bar says that it did not change', async (
   expect($('.soroe-bar').textContent).toBe('This page has not changed since “origin/main”.');
 });
 
-test('the list has a row for each page, also a deleted one, and leaves out what it does not know', async () => {
-  await press($('.soroe-review-entry'));
-  expect($$('.soroe-review-collection h2').map((h) => h.textContent)).toEqual([
-    'Modified stories',
-    'Docs pages',
-  ]);
-  expect($('.soroe-review-meta').textContent).toBe('Showing 1 story for quick review');
-  const rows = $$('.soroe-review-rows summary');
-  expect(rows.map((r) => r.querySelector('code')?.textContent)).toEqual([
+const rows = (): HTMLElement[] => $$('.soroe-pages summary');
+const showOnly = (): Promise<void> => press($('.soroe-grid-only input'));
+
+test('the grid has a row for each page, also a deleted one, and leaves out what it does not know', async () => {
+  await press($('.soroe-sidebar [aria-label="Show all components in a grid"]'));
+  // Among all components, the pages would be in the way
+  expect(rows()).toHaveLength(0);
+  await showOnly();
+  expect($$('.soroe-grid-name').map((a) => a.textContent)).toEqual(['Button']);
+  expect(rows().map((r) => r.querySelector('code')?.textContent)).toEqual([
     'src/Guide.mdx',
     'src/Gone.mdx',
   ]);
-  expect(rows[0]?.textContent).toContain('Lines added: 2, removed: 1');
-  expect(rows[1]?.textContent).toContain('Deleted');
+  expect(rows()[0]?.textContent).toContain('Lines added: 2, removed: 1');
+  expect(rows()[1]?.textContent).toContain('Deleted');
+});
+
+test('the search finds the pages, too', async () => {
+  const input = $('.soroe-grid-search input');
+  if (!(input instanceof HTMLInputElement)) throw new Error('no search box');
+  const searchFor = async (words: string): Promise<void> => {
+    input.value = words;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await Bun.sleep(80); // it waits for the next key
+    await flush();
+  };
+  await searchFor('gone');
+  expect(rows()).toHaveLength(1);
+  expect($('.soroe-grid').textContent).not.toContain('No stories match');
+  await searchFor('nothing');
+  expect(rows()).toHaveLength(0);
+  expect($('.soroe-grid').textContent).toContain('No stories match your search.');
+  await searchFor('');
 });
 
 test('a row opens to its lines, and to the page', async () => {
-  const row = $('.soroe-review-rows details');
+  const row = $('.soroe-pages details');
   if (!(row instanceof HTMLDetailsElement)) throw new Error('no row');
   row.open = true;
   row.dispatchEvent(new Event('toggle'));

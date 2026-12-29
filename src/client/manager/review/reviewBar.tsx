@@ -23,8 +23,8 @@ type ReviewBarProps = {
 };
 
 /**
- * Over a story opened from the review: back to it, the story's place, the ones next to it. The list of what
- * changed has no place to tell: nothing keeps which stories were seen, and "7 / 15" reads as if it did.
+ * Over a story opened from the review: back to it, the story's place, the ones next to it. While comparing,
+ * there is no place to tell: nothing keeps which stories were seen, and "7 / 15" reads as if it did.
  */
 export function ReviewBar(props: ReviewBarProps) {
   const { storyId, entry, index, count, onOpen, onBack, onExit } = props;
@@ -33,7 +33,7 @@ export function ReviewBar(props: ReviewBarProps) {
     <>
       <Button quiet className={s['review-back']} onClick={onBack}>
         <Icon name={ChevronLeftIcon} size="l" />
-        {t(comparing ? 'Back to the list' : 'Back to review')}
+        {t(comparing ? 'See all changes' : 'Back to review')}
       </Button>
       <span class={s['review-bar-title']} role={comparing ? 'status' : undefined}>
         {entry === undefined ? storyId : `${entry.title.split('/').at(-1) ?? ''} / ${entry.name}`}
