@@ -12,8 +12,8 @@ import { currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, readSidebar } from '../site/docs';
 import { CATALOG_DIR } from '../site/gallery';
 import { linkJapaneseFont, writeJapaneseFont } from '../site/japaneseFont';
-import { LLMS_FILE, llmsPages, llmsText } from '../site/llms';
-import { ENGLISH } from '../site/locales';
+import { LLMS_FILE, llmsText, pageMarkdown } from '../site/llms';
+import { ENGLISH, LOCALES, translationOf } from '../site/locales';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
 import { writeMeaningSearch } from '../site/search/build';
 import { headingProblems, inspectTranslations } from './docsTranslations';
@@ -48,13 +48,22 @@ async function problems(): Promise<string[]> {
   ];
 }
 
-/** llms.txt と、そこから行く Markdown（docs/ のページそのまま）を出力に置く。AI は HTML よりこちらを読む */
-async function writeLlms(home: string): Promise<void> {
-  const sections = await readSidebar(docs);
-  await Bun.write(join(dist, LLMS_FILE), llmsText(home, ENGLISH.description, sections));
-  await Promise.all(
-    llmsPages(sections).map((page) => Bun.write(join(dist, page), Bun.file(join(docs, page)))),
-  );
+/** llms.txt と、ページごとの Markdown を、言語ごとに出力に置く。`pages` は docs/ からのパス。AI は HTML よりこちらを読む */
+async function writeLlms(
+  home: string,
+  version: string | undefined,
+  pages: readonly string[],
+): Promise<void> {
+  const lists = [undefined, ...Object.keys(LOCALES)].map(async (code) => {
+    const { description } = LOCALES[code ?? ''] ?? ENGLISH;
+    const text = llmsText(home, description, await readSidebar(docs, code));
+    await Bun.write(join(dist, code ?? '', LLMS_FILE), text);
+  });
+  const texts = pages.map(async (file) => {
+    const markdown = await Bun.file(join(docs, file)).text();
+    await Bun.write(join(dist, file), pageMarkdown({ file, markdown, home, version }));
+  });
+  await Promise.all([...lists, ...texts]);
 }
 
 function stopOn(found: readonly string[]): void {
@@ -82,7 +91,11 @@ const channel = currentChannel(process.env);
 const base = BASE + channel.path;
 stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
 await Promise.all([writeJapaneseFont(root, dist), writeMeaningSearch(html, dist)]);
-await writeLlms(SITE + channel.path);
+const pages = files
+  .map((file) => file.replaceAll('\\', '/').replace(/\.html$/u, '.md'))
+  // トップページは文章ではなく、404 には元の Markdown が無い
+  .filter((page) => page !== '404.md' && (translationOf(page)?.source ?? page) !== 'index.md');
+await writeLlms(SITE + channel.path, channel.version, pages);
 // oxlint-disable-next-line no-restricted-syntax -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
 for (const [name, dir] of Object.entries(DEMOS)) {
   const out = join(dist, DEMO_DIR, name);

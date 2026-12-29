@@ -1,4 +1,4 @@
-/** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの紹介の動画、訳が古いとき・正式版でないときの知らせを足す。 */
+/** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの紹介の動画、題名の横の「ページをコピー」、訳が古いとき・正式版でないときの知らせを足す。 */
 import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme-without-fonts';
 import { defineComponent, h, onMounted, watch } from 'vue';
@@ -10,6 +10,7 @@ import { Gallery } from './Gallery';
 import { MeaningResults } from './MeaningResults';
 import { NotFound } from './NotFound';
 import { Overview } from './Overview';
+import { PageCopy } from './PageCopy';
 
 import './style.css';
 
@@ -67,7 +68,7 @@ const Layout = defineComponent(() => {
     h(DefaultTheme.Layout, null, {
       'home-hero-before': () => [channelNotice(), outdated()],
       'home-hero-after': () => h(Overview),
-      'doc-before': () => [channelNotice(), outdated()],
+      'doc-before': () => [channelNotice(), outdated(), h(PageCopy)],
       'layout-bottom': () => h(MeaningResults),
       'not-found': () => h(NotFound),
     });
