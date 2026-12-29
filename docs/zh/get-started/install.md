@@ -88,4 +88,4 @@ Bun 的二进制文件是可选的 peer dependency，因此包管理器不会自
 
 Soroe 读取同样的故事文件。让 `stories` 指向它们，把 `.storybook/preview.ts` 的内容移到 `.soroe/preview.ts`，并更改导入即可。完整步骤见[迁移指南](../migration.md)。
 
-<!-- translated from: 802d2b9c9d8c -->
+<!-- translated from: 65c123d47b45 -->
