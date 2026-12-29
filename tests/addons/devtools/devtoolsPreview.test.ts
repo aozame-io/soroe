@@ -53,6 +53,7 @@ describe('preview half', () => {
         emit: (event: string, messages: unknown) => {
           emitted.push([event, messages]);
         },
+        on: () => undefined,
         onStoryRendered: (fn: Hook) => {
           hooks.rendered = fn;
         },

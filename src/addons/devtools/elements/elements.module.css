@@ -1,0 +1,231 @@
+.edits {
+  display: inline-flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  width: auto;
+  padding: 0 var(--soroe-space-s);
+  font-size: var(--soroe-text-m);
+  white-space: nowrap;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.editing,
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s) var(--soroe-space-m);
+  align-items: center;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.editing {
+  background: var(--soroe-accent-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s) var(--soroe-space-m);
+  align-items: center;
+}
+
+.editing .actions,
+.chosen .actions {
+  margin-inline-start: auto;
+}
+
+/* html */
+.tree {
+  flex: 0 1 auto;
+  min-height: 80px;
+  max-height: 45%;
+  padding: var(--soroe-space-s) 0;
+  overflow: auto;
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.node {
+  display: block;
+
+  /* a long line goes on below its own start, not below the arrow */
+  padding: var(--soroe-space-2xs) var(--soroe-space-m);
+  padding-inline-start: calc(
+    var(--level) * var(--soroe-space-l) + var(--soroe-space-xl) + var(--soroe-space-s)
+  );
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  text-indent: calc(-1 * var(--soroe-space-xl));
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.node:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.node[data-selected] {
+  background: var(--soroe-accent-soft);
+}
+
+.space,
+.arrow {
+  display: inline-block;
+  width: var(--soroe-space-xl);
+  text-indent: 0;
+}
+
+.arrow::before {
+  content: "▸";
+}
+
+.arrow[data-open]::before {
+  content: "▾";
+}
+
+.tag,
+.prop {
+  color: var(--soroe-accent);
+}
+
+.attr,
+.context,
+.source {
+  color: var(--soroe-text-muted);
+}
+
+.value {
+  color: var(--soroe-success);
+}
+
+/* styles */
+.styles {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.rules {
+  display: grid;
+  gap: var(--soroe-space-m);
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+}
+
+.rules h3,
+.changes h3 {
+  margin: 0 0 var(--soroe-space-s);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.rule {
+  padding-bottom: var(--soroe-space-m);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.rule ul {
+  padding-inline-start: var(--soroe-space-l);
+  margin: 0;
+  list-style: none;
+}
+
+.source {
+  float: inline-end;
+}
+
+.selector {
+  font-weight: var(--soroe-weight-medium);
+}
+
+.line {
+  min-height: 24px;
+}
+
+.line[data-over] {
+  text-decoration: line-through;
+}
+
+.line[data-edited] {
+  background: var(--soroe-accent-soft);
+}
+
+.field {
+  box-sizing: content-box;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0 var(--soroe-space-xs);
+  font: inherit;
+  color: inherit;
+  field-sizing: content;
+  background: transparent;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.field:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.line[data-over] .field {
+  color: var(--soroe-text-muted);
+  text-decoration: line-through;
+}
+
+.field[aria-invalid="true"] {
+  color: var(--soroe-danger);
+}
+
+.undo {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.end {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+}
+
+/* writing html, and what changed */
+.editor,
+.changes {
+  display: grid;
+  gap: var(--soroe-space-m);
+  align-content: start;
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+}
+
+.changes {
+  overflow: auto;
+}
+
+.changes pre {
+  padding: var(--soroe-space-s) 0;
+  margin: 0;
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.changes pre > div {
+  padding: 0 var(--soroe-space-m);
+}
+
+.changes [data-sign="-"] {
+  background: var(--soroe-danger-soft);
+}
+
+.changes [data-sign="+"] {
+  background: var(--soroe-success-soft);
+}
