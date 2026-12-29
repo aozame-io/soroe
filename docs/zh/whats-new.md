@@ -17,6 +17,15 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0-beta.2 之后 {#after-010-beta2}
+
+已在源代码中，但尚未发布到 npm。
+
+变更：
+
+- [比画布大的视口](./essentials/viewport.md#fit-into-the-canvas)会缩小显示，无需滚动即可看到全部，没有设备边框时也一样。缩放按钮从该比例继续调整
+- 工具栏以百分比显示缩放比例。大于 100% 时放大按钮会着色，小于 100% 时缩小按钮会着色
+
 ## 0.1.0-beta.2 {#010-beta2}
 
 自 0.1.0-beta.1 以来的变更：
@@ -455,4 +464,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2967b1f15af3 -->
+<!-- translated from: c14e243a398d -->

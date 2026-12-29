@@ -103,7 +103,7 @@ _0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）。_
 
 ツールバーにはキャンバスの表示を変えるツールが、左から右へ次のように並びます。
 
-- 拡大、縮小、倍率のリセット
+- 拡大、縮小、今の倍率（押すと元の倍率に戻ります）
 - [背景](../essentials/backgrounds.md)とグリッド
 - [Outline](../essentials/measure-and-outline.md) のツール
 - [ビューポート](../essentials/viewport.md) の大きさと回転
@@ -200,4 +200,4 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 カタログは OS のライト／ダークの設定に従います。ブランドに合わせたり、どちらかに固定したりするには、
 [テーマ](../configure/theming.md)を見てください。
 
-<!-- translated from: c3473a906107 -->
+<!-- translated from: ed0ccf3e2f2e -->

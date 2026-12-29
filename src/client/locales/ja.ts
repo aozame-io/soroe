@@ -319,6 +319,7 @@ export const ja = {
   'Reset to default selection': 'デフォルトの選択に戻す',
   'Reset viewport': 'ビューポートをリセット',
   'Reset zoom': 'ズームをリセット',
+  'Fit into the canvas': 'キャンバスに収める',
   'Reset {name}': '{name} をリセット',
   'Restore defaults': 'デフォルトに戻す',
   Review: 'レビュー',

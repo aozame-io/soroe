@@ -110,7 +110,7 @@ isolation.
 
 From left to right, the toolbar holds the tools that change how the canvas is shown:
 
-- zoom in, zoom out and reset the zoom;
+- zoom in, zoom out, and the zoom there is now, which you press to reset it;
 - the [background](../essentials/backgrounds.md) and grid;
 - the [outline](../essentials/measure-and-outline.md) tool;
 - the [viewport](../essentials/viewport.md) size and rotation;

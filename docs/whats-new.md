@@ -20,6 +20,16 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-beta.2
+
+In the source, but not on npm yet.
+
+Changed:
+
+- A [viewport larger than the canvas](./essentials/viewport.md#fit-into-the-canvas) is shown smaller, so all of it is seen without
+  scrolling, also without the device frame. The zoom buttons go on from that scale
+- The toolbar shows the zoom as a percentage. The zoom in button is colored above 100%, and the zoom out button below it
+
 ## 0.1.0-beta.2
 
 Changed since 0.1.0-beta.1:

@@ -22,6 +22,16 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-beta.2 より後 {#after-010-beta2}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の動作が変わりました。
+
+- [キャンバスより大きいビューポート](./essentials/viewport.md#fit-into-the-canvas)は、全体が見えるように縮めて表示します。端末の枠が
+  無いときも同じです。拡大と縮小のボタンでは、その倍率から変えられます
+- ツールバーに倍率が % で出ます。100% より大きいときは拡大のボタンに、小さいときは縮小のボタンに色が付きます
+
 ## 0.1.0-beta.2 {#010-beta2}
 
 0.1.0-beta.1 から、次の動作が変わりました。
@@ -578,4 +588,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2967b1f15af3 -->
+<!-- translated from: c14e243a398d -->

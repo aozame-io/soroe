@@ -76,7 +76,7 @@ _0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_
 
 工具栏从左到右排列着用于改变画布显示方式的工具：
 
-- 放大、缩小和重置缩放
+- 放大、缩小，以及当前的缩放比例（点击即可重置）
 - [背景](../essentials/backgrounds.md)和网格
 - [Outline](../essentials/measure-and-outline.md) 工具
 - [视口](../essentials/viewport.md)的大小和旋转
@@ -159,4 +159,4 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 目录跟随操作系统的浅色或深色设置。要配合自己的品牌或固定使用一种配色，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: c3473a906107 -->
+<!-- translated from: ed0ccf3e2f2e -->

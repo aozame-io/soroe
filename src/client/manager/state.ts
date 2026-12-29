@@ -109,7 +109,8 @@ export type State = {
   toolbarOpen: boolean;
   panelPosition: 'bottom' | 'right';
   fullscreen: boolean;
-  zoom: number;
+  /** The user's own zoom, `1` for 100%; without one, a viewport is as large as fits. */
+  zoom: number | undefined;
   previewReady: boolean;
   /** Comparing with the catalog of the config's `compare` (`compare=` in the URL). */
   compare: CompareView | undefined;
@@ -158,7 +159,7 @@ export const state: State = {
   toolbarOpen: store.get('toolbarOpen') ?? true,
   panelPosition: store.get('panelPosition') ?? 'bottom',
   fullscreen: false,
-  zoom: 1,
+  zoom: undefined,
   previewReady: false,
   compare: undefined,
   compareWith: undefined,
