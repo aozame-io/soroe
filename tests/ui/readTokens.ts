@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const DECLARATION = /(?<name>--[\w-]+)\s*:\s*(?<value>[^;]+)(?:;|$)/gu;
 const BLOCK = /(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/gu;
 /** `@media` の中。指で触る画面の大きさなど */
-const MEDIA = /@media ?(?<query>[^{]+)\{(?<rules>(?:[^{}]+\{[^{}]*\}\s*)*)\}/gu;
+const MEDIA = /@media ?(?<query>[^{]+)\{(?<rules>(?:[^{}]+\{[^{}]*\})*)\s*\}/gu;
 
 export type Tokens = ReadonlyMap<string, string>;
 export type Theme = 'light' | 'white' | 'dark';
