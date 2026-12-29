@@ -1,5 +1,4 @@
-import { h } from '#ui';
-import b from '#ui/styles/button';
+import { button } from '#ui';
 
 /**
  * An arg without a value, as in Storybook: a "Set boolean" button instead of a switch that looks
@@ -31,22 +30,19 @@ export function unsetButton(
   const seed = input.value === undefined ? seedOf(input.config.type, type) : undefined;
   if (seed === undefined) return undefined;
   const [words, value] = seed;
-  const button = h(
-    'button',
+  const setter = button(
     {
-      type: 'button',
-      class: b.btn,
       id: `set-${input.id}`,
       'aria-label': `${words}: ${input.name}`,
       ...uiLang(),
       onClick: () => {
         const real = build({ ...input, value });
-        button.replaceWith(real);
+        setter.replaceWith(real);
         real.querySelector<HTMLElement>('input,textarea,button')?.focus();
         input.set(value);
       },
     },
     words,
   );
-  return button;
+  return setter;
 }

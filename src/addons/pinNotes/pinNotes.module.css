@@ -10,18 +10,6 @@
   border-bottom: 1px solid var(--soroe-border);
 }
 
-.form textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: var(--soroe-space-s) var(--soroe-space-m);
-  font: inherit;
-  color: inherit;
-  resize: vertical;
-  background: var(--soroe-surface);
-  border: 1px solid var(--soroe-input-border);
-  border-radius: var(--soroe-radius-input);
-}
-
 .actions {
   display: flex;
   gap: var(--soroe-space-m);

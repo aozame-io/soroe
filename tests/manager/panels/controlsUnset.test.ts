@@ -21,7 +21,7 @@ function control(at: ArgType, value: unknown): { el: HTMLElement; sets: unknown[
 
 describe('an arg without a value', () => {
   const cases: [ArgType, string, unknown, string][] = [
-    [{ control: 'boolean' }, 'Set boolean', false, 'input[type=checkbox]'],
+    [{ control: 'boolean' }, 'Set boolean', false, 'input[role=switch]'],
     [{ control: 'number' }, 'Set number', 0, 'input[type=number]'],
     [{ control: 'object' }, 'Set object', {}, 'button[aria-expanded]'],
     [{ control: 'object', type: { name: 'array' } }, 'Set array', [], 'button[aria-expanded]'],
