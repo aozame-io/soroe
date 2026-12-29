@@ -14,7 +14,7 @@ import { Table } from '../../model/lists';
 import { noting } from '../../model/notes';
 import { read, readJson } from '../../model/read';
 import { ownPath } from '../../ownPaths';
-import { NextConfigModel, type NextConfig } from './nextModel';
+import { NextConfigModel } from './nextModel';
 
 /** Storybook's framework option `image`: which image imports become Next.js's image objects. */
 export type ImageFilter = {
@@ -90,6 +90,17 @@ function load(file: string): unknown {
   void Promise.allSettled([config]); // the other process reports a failure
   return readInProcess(file);
 }
+
+/** What `NextConfigModel` gives, written out: it is public, and must not name Valibot, which users do not install. */
+export type NextConfig = {
+  basePath?: string | undefined;
+  trailingSlash?: boolean | undefined;
+  skipTrailingSlashRedirect?: boolean | undefined;
+  publicRuntimeConfig?: Record<string, unknown> | undefined;
+  images?: { disableStaticImages?: boolean | undefined } | undefined;
+  sassOptions?: Record<string, unknown> | undefined;
+  env?: Record<string, unknown> | undefined;
+};
 
 const configs = new Map<string, NextConfig>();
 

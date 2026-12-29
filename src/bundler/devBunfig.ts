@@ -10,8 +10,6 @@
  */
 import { isAbsolute, resolve } from 'node:path';
 
-import type { InferOutput } from '#vendor/valibot.js';
-
 import { fieldsOf, listOf } from '../model/lists';
 import { Path } from '../model/names';
 import { readJson } from '../model/read';
@@ -28,9 +26,13 @@ export const VITE_ENV = 'SOROE_VITE';
 
 const ViteSettings = fieldsOf({ root: Path, configDir: Path });
 
-/** What {@link VITE_ENV} says. */
-export const viteSettings = (json: string | undefined): InferOutput<typeof ViteSettings> =>
-  readJson(ViteSettings, json ?? '') ?? {};
+/** What {@link VITE_ENV} says. The type is written out, as it is public and must not name Valibot. */
+export const viteSettings = (
+  json: string | undefined,
+): {
+  root?: string | undefined;
+  configDir?: string | undefined;
+} => readJson(ViteSettings, json ?? '') ?? {};
 
 const Stories = fieldsOf({ root: Path, globs: listOf(Path) });
 

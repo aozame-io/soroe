@@ -32,8 +32,7 @@ import { imageSize } from './imageSize';
 import { setupMdxImports } from './mdxImports';
 import { sheetKey } from './mocks/font';
 import type { Settings } from './mocks/settings';
-import { nextConfig, nextSettings, type ImageFilter } from './nextConfig';
-import type { NextConfig } from './nextModel';
+import { nextConfig, nextSettings, type ImageFilter, type NextConfig } from './nextConfig';
 import { setupStyledJsx } from './styledJsx';
 
 /** `next/*` module → its stand-in in `./mocks`. */
