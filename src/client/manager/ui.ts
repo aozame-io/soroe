@@ -1,6 +1,7 @@
 import { cx, h, hasClass, tabList, toggleClass } from '#ui';
 import button from '#ui/styles/button';
 
+import { LOGO_MARK } from '../../options/logo';
 import { t } from '../i18n';
 import { icon } from '../icons';
 import { mustFind } from './dom';
@@ -15,6 +16,12 @@ export const app = mustFind('#app');
 toggleClass(app, s['app'], true);
 const brand = h('header', { class: side['brand'] });
 
+function logoMark(): HTMLElement {
+  const mark = h('span', { class: side['logo-mark'] });
+  mark.innerHTML = LOGO_MARK;
+  return mark;
+}
+
 /** Brand in the sidebar header: `brandImage` replaces the mark and title, `brandUrl` the link. */
 export function renderBrand(o: {
   title: string;
@@ -24,7 +31,7 @@ export function renderBrand(o: {
 }): void {
   const content =
     o.image === undefined
-      ? [h('span', { class: side['logo-mark'] }, '◆'), h('span', null, o.title)]
+      ? [logoMark(), h('span', null, o.title)]
       : [h('img', { class: side['logo-image'], src: o.image, alt: o.title })];
   brand.replaceChildren(
     h('a', { href: o.url ?? './', class: side['logo'], target: o.target ?? null }, ...content),
