@@ -94,7 +94,7 @@ function openReview(app: App): void {
   syncUrl(false);
 }
 
-/** From usual browsing to the comparison: the story on screen if it changed, else the list of those that did. */
+/** From usual browsing to the comparison: what is on screen if it changed, else the list of those that did. */
 function enterCompare(app: App): void {
   startCompare();
   if (!config.review) {
@@ -103,8 +103,8 @@ function enterCompare(app: App): void {
   }
   const all = slots();
   showOnlyChanged(all.length > 0);
-  const onStory = state.page === undefined && state.viewMode === 'story';
-  if (onStory && all.some(({ storyId }) => storyId === state.selectedId)) showCompare(app);
+  if (state.page === undefined && all.some(({ storyId }) => storyId === state.selectedId))
+    showCompare(app);
   else openReview(app);
 }
 
@@ -281,6 +281,8 @@ async function showChanged(): Promise<void> {
   slot = undefined;
   applyChanges(changesOf(changed));
   renderReview();
+  // A docs page shows its lines from the list
+  if (state.viewMode === 'docs') appRef?.renderToolbar();
 }
 
 /** A `review` message of the dev server: the review changed. */

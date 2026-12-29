@@ -38,7 +38,7 @@ const CLASSES = new Set([
  * から読むものどうしが、互いを連れてこないように
  */
 const TOGETHER = [
-  ['devices', 'jsx'],
+  ['devices', 'diff', 'jsx'],
   ['color', 'inspect', 'overlay', 'pixel', 'vision'],
 ];
 
@@ -85,6 +85,16 @@ async function writeTokens(out: string): Promise<void> {
   );
 }
 
+/**
+ * 差分の部品が、要るときに読むもののうち束ねるもの。色を付けるのは docs のページ（MDX と Markdown。中のタグのために
+ * xml も読む）だけなので、ほかの言語は束ねない。使わないコメントの部品も同じ
+ */
+const LOADED_LATER = new Set(['core', 'markdown', 'xml']);
+const onlyUsed = (code: string): string =>
+  code.replaceAll(/import\("\.\.?\/(?:highlight\/)?(\w+)\.js"\)/gu, (whole, name: string) =>
+    LOADED_LATER.has(name) ? whole : 'Promise.resolve({})',
+  );
+
 /** CSS は束ねずに残し、使う側の束ね方に任せる（使った部品の CSS だけが入る）。Preact は Soroe が持つものを使う */
 const outside = (styles: Map<string, string>): BunPlugin => ({
   name: 'najimu-outside',
@@ -100,6 +110,10 @@ const outside = (styles: Map<string, string>): BunPlugin => ({
       styles.set(basename(file), file);
       return { path: `./styles/${basename(file)}`, external: true };
     });
+    build.onLoad({ filter: /@najimu[\\/]code[\\/].*\.js$/u }, async ({ path }) => ({
+      contents: onlyUsed(await readFile(path, 'utf8')),
+      loader: 'js',
+    }));
     build.onLoad({ filter: /.*/u, namespace: 'nothing' }, () => ({ contents: '', loader: 'js' }));
   },
 });
