@@ -9,6 +9,7 @@ import { entryIds, fetchJson } from '../helpers';
 
 let dir: string;
 let srv: DevServer;
+let served: unknown[] = [];
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-dev-'));
@@ -22,11 +23,19 @@ beforeAll(async () => {
   await Bun.write(join(dir, '.soroe/manager.ts'), "globalThis.__wcMarker = 'first';\n");
   await Bun.write(join(dir, 'soroe.config.ts'), `export default { title: 'First title' };\n`);
   await Bun.write(join(dir, 'public/hello.txt'), 'static hello');
+  const serve = spyOn(Bun, 'serve');
   srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_006 });
+  served = serve.mock.calls.map(([options]) => options);
+  serve.mockRestore();
 });
 afterAll(async () => {
   await srv.close();
   await rm(dir, { recursive: true, force: true });
+});
+
+test('the first page may take as long as its bundling does', () => {
+  // Bun's own limit closes a connection without an answer after 10 seconds
+  expect(served).toEqual([expect.objectContaining({ idleTimeout: 0 })]);
 });
 
 test('serves manager, preview and index', async () => {

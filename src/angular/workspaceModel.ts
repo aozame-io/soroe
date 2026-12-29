@@ -21,7 +21,10 @@ const oneOrMore = <Item>(item: GenericSchema<unknown, Item>) =>
     listOf(item),
   );
 
+/** Of a build, or of Storybook's own target, which can have the same options and names its build. */
 const Options = fieldsOf({
+  browserTarget: Word,
+  experimentalZoneless: boolean(),
   styles: oneOrMore(union([Path, fieldsOf({ input: Path, inject: boolean() })])),
   polyfills: oneOrMore(Path),
   assets: oneOrMore(union([Path, fieldsOf({ input: Path, output: Path })])),
@@ -29,7 +32,8 @@ const Options = fieldsOf({
 });
 export type BuildOptions = InferOutput<typeof Options>;
 
-const Targets = fieldsOf({ build: fieldsOf({ options: Options }) });
+const Targets = tableOf(Word, fieldsOf({ builder: Word, options: Options }));
+export type Targets = InferOutput<typeof Targets>;
 const Project = fieldsOf({
   projectType: Word,
   /** Empty when the application is the workspace itself. */
@@ -40,3 +44,12 @@ const Project = fieldsOf({
 
 export const Workspace = fieldsOf({ projects: tableOf(Word, Project) });
 export type Workspace = InferOutput<typeof Workspace>;
+
+/** The setting of a tsconfig that makes Bun write types into the compiled code. */
+export const Tsconfig = fieldsOf({
+  extends: oneOrMore(Path),
+  compilerOptions: fieldsOf({ emitDecoratorMetadata: boolean() }),
+});
+
+/** Of `@angular/core`'s package.json. */
+export const Versioned = fieldsOf({ version: Word });

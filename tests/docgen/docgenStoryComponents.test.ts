@@ -120,6 +120,14 @@ test('a story file is read once, and again when its text changed', async () => {
     await Bun.write(file, "import { Card } from 'ui';\nexport default { component: Card };");
     const next = await readStory(root, file);
     expect([next.main, next.imports]).toEqual(['Card', ['ui']]);
+    // `<T>(…) =>` opens a tag in a .tsx file only
+    const plain = join(root, 'Plain.stories.ts');
+    await Bun.write(
+      plain,
+      "import { pick } from './pick';\nconst first = <T>(all: T[]) => {\n  const [one] = all;\n  return pick(one);\n};",
+    );
+    const { imports } = await readStory(root, plain);
+    expect(imports).toEqual(['./pick']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

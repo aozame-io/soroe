@@ -37,6 +37,22 @@ export async function E() {}
     expect(by.get('E')?.source).toBeUndefined();
   });
 
+  // As Storybook's indexer (10.6): Angular story files often export the component they made
+  test('exported classes and enums are not stories', () => {
+    const code = `
+@Component({ selector: 'app-wrapper', template: '' })
+export class WrapperComponent {}
+export abstract class Base {}
+export enum Size { S }
+export const enum Tone { Info }
+export default { title: 'T' };
+// export class Primary {}
+export const Primary = {};
+`;
+    const info = analyzeCsf(code, 'x.stories.ts', 'x.stories.ts');
+    expect(info.stories.map((s) => s.exportName)).toEqual(['Primary']);
+  });
+
   test('a comment behind the last value, and tests named in comments', () => {
     const code = `
 // Primary.test('commented out', () => {});

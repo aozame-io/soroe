@@ -24,14 +24,32 @@ export function matchStringArray(src: string, key: string): string[] {
   return raw?.startsWith('[') === true ? stringsIn(raw) : [];
 }
 
-const ORDER = /export\s+(?:const|let|var)\s+__namedExportsOrder\b[^=]*=\s*\[(?<items>[^\]]*)\]/du;
+/** The strings in `export const name = ['a', 'b']`, or `undefined` without one. */
+export function exportedStrings(code: string, name: string): string[] | undefined {
+  if (!code.includes(name)) return undefined;
+  const list = new RegExp(
+    String.raw`export\s+(?:const|let|var)\s+${name}\b[^=]*=\s*\[(?<items>[^\]]*)\]`,
+    'du',
+  ).exec(codeMask(code))?.indices?.groups?.['items'];
+  return list === undefined ? undefined : stringsIn(code.slice(list[0], list[1]));
+}
 
 /** The names in `export const __namedExportsOrder = ['B', 'A']` (empty without one). */
-export function namedExportsOrder(code: string): string[] {
-  if (!code.includes('__namedExportsOrder')) return [];
-  const [from, to] = ORDER.exec(codeMask(code))?.indices?.groups?.['items'] ?? [0, 0];
-  return stringsIn(code.slice(from, to));
-}
+export const namedExportsOrder = (code: string): string[] =>
+  exportedStrings(code, '__namedExportsOrder') ?? [];
+
+const CLASS_OR_ENUM = new RegExp(
+  String.raw`export\s+(?:(?:abstract\s+)?class|(?:const\s+)?enum)\s+(?<name>${IDENTIFIER})`,
+  'gu',
+);
+
+/** Exported classes and enums, such as an Angular component made for a story: never stories, as in Storybook. */
+export const classesAndEnums = (code: string): Set<string> =>
+  new Set(
+    /\b(?:class|enum)\s/u.test(code)
+      ? [...codeMask(code).matchAll(CLASS_OR_ENUM)].map((m) => m.groups?.['name'] ?? '')
+      : [],
+  );
 
 const REGEXP_LITERAL = /^\/(?<body>(?:\\.|\[(?:\\.|[^\]])*\]|[^/\\\n])+)\/(?<flags>[dgimsuvy]*)$/u;
 

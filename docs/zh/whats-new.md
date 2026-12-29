@@ -26,6 +26,21 @@ npm view @soroe/soroe dist-tags
 - [比画布大的视口](./essentials/viewport.md#fit-into-the-canvas)会缩小显示，无需滚动即可看到全部，没有设备边框时也一样。缩放按钮从该比例继续调整
 - 工具栏以百分比显示缩放比例。大于 100% 时放大按钮会着色，小于 100% 时缩小按钮会着色
 
+修复：
+
+- [Angular](./get-started/frameworks/angular.md)：如果组件用与值相同的写法导入类型，或者某个文件导出了包中的类型，`soroe build` 会中断。通过构造函数注入的服务现在无需装饰器元数据也能工作
+- Angular：[`angular.json` 的设置](./get-started/frameworks/angular.md#workspace-settings)以前取自第一个应用，现在取自带有 Storybook 的项目，并会加载其 `polyfills` 中的文件
+- `.stories.ts` 文件中有 `<T>(value: T) => value` 这样的泛型箭头函数时，构建会因“Unexpected const”而中断
+- 使用 1.68 之前的 Sass 时，加载包中的样式表会失败
+- Sass 和 Less 中的 `url()` 现在能找到包中的文件（`~pkg/a.woff2`），以及写有该 `url()` 的局部文件旁边的文件
+- 预览文件中的 `export const tags = ['autodocs']` 以前不会生成文档页面
+- 故事文件中导出的类和枚举以前会被列为故事
+- 在 `soroe dev` 中，如果首个页面的文件打包超过 10 秒，连接会被关闭，画布一直是空白
+- `parameters.fileName` 现在与 Storybook 一样，包含故事文件的路径
+- Angular：发布的目录不再包含 Angular 的开发检查（`ngDevMode`），与 Storybook 一致。以前这些检查会让部分在 Storybook 中能显示的故事停止，
+  例如在模块元数据中使用 `RouterModule.forRoot()` 的故事
+- Angular：路由器显示首个页面之后，`play` 才会开始
+
 ## 0.1.0-beta.2 {#010-beta2}
 
 自 0.1.0-beta.1 以来的变更：
@@ -464,4 +479,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c14e243a398d -->
+<!-- translated from: 6d1aa8969ff2 -->
