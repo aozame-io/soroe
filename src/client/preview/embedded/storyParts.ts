@@ -64,6 +64,7 @@ async function loadStory(
   const prepared = prepareStory(entry.exportName, story, meta, {}, entry.title, {
     ...rendererOptions(renderer),
     hookScope: `${scope}/`,
+    fileName: entry.importPath,
   });
   const { title, component, argTypes, parameters, initialArgs } = prepared;
   // The id stays the one of the screen: preview hooks start over when it changes

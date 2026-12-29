@@ -30,6 +30,23 @@ Added:
   of the story and the CSS of the element. Both can be changed there, properties can be added, and the story shows it at once.
   A sign in the toolbar leads to the differences, and **Clear** takes them back. Your files stay as they are
 
+Fixed:
+
+- [Angular](./get-started/frameworks/angular.md): `soroe build` stopped in projects where a component imports a type in the same way as a
+  value, or where a file exports a type of a package. Services injected through the constructor now work without decorator metadata
+- Angular: the [settings of `angular.json`](./get-started/frameworks/angular.md#workspace-settings) are those of the project that has the
+  Storybook, with the files in its `polyfills`. The first application was read before
+- A `.stories.ts` file with a generic arrow function, such as `<T>(value: T) => value`, stopped the build with "Unexpected const"
+- Sass older than 1.68 failed on a stylesheet of a package
+- `url()` in Sass and Less finds files of packages (`~pkg/a.woff2`), and files next to the partial that names them
+- `export const tags = ['autodocs']` in the preview file gives docs pages, as in Storybook
+- Exported classes and enums of a story file were listed as stories
+- `soroe dev` closed the connection of the first page when its files took more than 10 seconds to bundle, and the canvas stayed empty
+- `parameters.fileName` has the path of the story file, as in Storybook
+- Angular: a published catalog leaves out Angular's checks for development (`ngDevMode`), as Storybook does. They stopped some stories
+  that Storybook shows, such as one with `RouterModule.forRoot()` in its module metadata
+- Angular: `play` starts after the router has shown its first page
+
 ## 0.1.0-beta.2
 
 Changed since 0.1.0-beta.1:
