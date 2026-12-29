@@ -9,7 +9,7 @@
         "@angular/compiler": "22.3.4",
         "@angular/core": "22.3.4",
         "@angular/platform-browser": "22.3.4",
-        "@aozame/dev-tools": "0.1.10",
+        "@aozame/dev-tools": "0.1.11",
         "@astrojs/compiler": "4.0.0",
         "@astrojs/react": "7.1.11",
         "@fontsource-variable/fira-code": "6.0.0",
@@ -314,7 +314,7 @@
 
     "@angular/platform-browser": ["@angular/platform-browser@22.3.4", "", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/animations": "22.3.4", "@angular/common": "22.3.4", "@angular/core": "22.3.4" }, "optionalPeers": ["@angular/animations"] }, "sha512-TUjE3rK+EgT1CGTRGcRtoQuFoge/SSdqWFUa/eAje4HU7I5bap8GdSaHlDB5ja2TeB/AqcJ/o2+tofAQD588Tw=="],
 
-    "@aozame/dev-tools": ["@aozame/dev-tools@0.1.10", "", { "peerDependencies": { "@playwright/test": ">=1.59", "@types/bun": ">=1.5", "chibi-runtime": ">=0.6", "knip": ">=6", "lefthook": ">=2", "markdownlint": ">=0.41", "markdownlint-cli2": ">=0.25", "postcss": ">=8", "stylelint": ">=18", "stylelint-config-recess-order": ">=7", "stylelint-config-standard": ">=41", "subset-font": ">=2", "syncpack": ">=15" }, "optionalPeers": ["@playwright/test", "@types/bun", "chibi-runtime", "knip", "lefthook", "markdownlint", "markdownlint-cli2", "postcss", "stylelint", "stylelint-config-recess-order", "stylelint-config-standard", "subset-font", "syncpack"], "bin": { "dev-tools": "dist/cli.js" } }, "sha512-GlGTZuiCald4eFiOqnh6Qc/XO/zGlqcn6djgIHixWTObFMNr+fu5Gcp1gOulSKTu0z0FPHbntEN1luPpQ+WpAg=="],
+    "@aozame/dev-tools": ["@aozame/dev-tools@0.1.11", "", { "peerDependencies": { "@playwright/test": ">=1.59", "@types/bun": ">=1.5", "chibi-runtime": ">=0.6", "knip": ">=6", "lefthook": ">=2", "markdownlint": ">=0.41", "markdownlint-cli2": ">=0.25", "postcss": ">=8", "stylelint": ">=18", "stylelint-config-recess-order": ">=7", "stylelint-config-standard": ">=41", "subset-font": ">=2", "syncpack": ">=15" }, "optionalPeers": ["@playwright/test", "@types/bun", "chibi-runtime", "knip", "lefthook", "markdownlint", "markdownlint-cli2", "postcss", "stylelint", "stylelint-config-recess-order", "stylelint-config-standard", "subset-font", "syncpack"], "bin": { "dev-tools": "dist/cli.js" } }, "sha512-8seI5mYN1p6UrXqfPLgWICmXhwy5+bwXOHM+vPuTSY7qTCMy22ndJscDYkiXwQSIxTIX80Olc9JSrVOjM4tS2g=="],
 
     "@astrojs/compiler": ["@astrojs/compiler@4.0.0", "", {}, "sha512-eouss7G8ygdZqHuke033VMcVw5HTZUu+PXd/h06DGDUg/jt5btPYPqh66ENWw/mU78rBrf/oeC4oqoBwMtDMNA=="],
 

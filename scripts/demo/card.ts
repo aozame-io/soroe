@@ -31,8 +31,8 @@ const STYLE = `
   #demo-card .bar:nth-child(2) { color: #4a4ac4; }
   #demo-card .bar:nth-child(2) i { background: #5b5bd6; }
   #demo-card section[data-waiting] i { width: 0 !important; }
-  /* 数字を読む間は、マウスの矢印を隠す（scripts/screenshots/hand.ts）。札と一緒に、このスタイルも消える */
-  #soroe-pointer { display: none; }
+  /* 数字を読む間は、マウスの矢印を隠す（@aozame/dev-tools/film）。札と一緒に、このスタイルも消える */
+  #film-pointer { display: none; }
   #demo-card small { color: #5c6270; font-size: 18px; font-weight: 400; }
 `;
 
