@@ -41,12 +41,8 @@ function eventItem(event: LoggedEvent): HTMLElement {
   const preview =
     oneLine.length > PREVIEW_LENGTH ? `${oneLine.slice(0, PREVIEW_LENGTH)}…` : oneLine;
   const name = labels()[event.type] ?? event.type;
-  const details = disclosure({ title: name }, h('pre', null, json));
-  // Najimu's type takes only text for the title, up to 0.2.0-alpha.6
-  details
-    .querySelector('summary > span')
-    ?.replaceChildren(logName(name), ' ', h('code', null, preview));
-  return h('li', { 'data-event': event.type }, details);
+  const title = [logName(name), ' ', h('code', null, preview)];
+  return h('li', { 'data-event': event.type }, disclosure({ title }, h('pre', null, json)));
 }
 
 function RouterPanel(api: API): HTMLElement {

@@ -164,4 +164,31 @@ test.describe('addon-controls', () => {
       'rgb(255, 0, 0)',
     );
   });
+
+  test('should take a color however it is written', async ({ catalog }) => {
+    await catalog.navigateToStory('components-badge--info');
+    const field = catalog.controlRow('color').getByRole('textbox', { name: 'color', exact: true });
+    const badge = catalog.previewRoot().locator('span').first();
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つの欄に順番に打つ
+    for (const [typed, shown] of [
+      ['tomato', 'rgb(255, 99, 71)'],
+      ['#0f0', 'rgb(0, 255, 0)'],
+      ['transparent', 'rgba(0, 0, 0, 0)'],
+      ['var(--none, rgb(1 2 3))', 'rgb(1, 2, 3)'],
+      ['color-mix(in srgb, red, red)', 'color(srgb 1 0 0)'],
+      ['hsl(240 100% 50%)', 'rgb(0, 0, 255)'],
+      // 色ではない語も、部品の引数（`color="primary"` など）になるので、そのまま渡る
+      ['inherit', 'rgba(0, 0, 0, 0)'],
+      ['primary', 'rgba(0, 0, 0, 0)'],
+      ['', 'rgba(0, 0, 0, 0)'],
+    ] as const) {
+      /* oxlint-disable no-await-in-loop -- 1 つの欄に順番に打つ */
+      await field.fill(typed);
+      await field.blur();
+      await expect(field).toHaveValue(typed);
+      await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+      await expect(badge).toHaveCSS('background-color', shown);
+      /* oxlint-enable no-await-in-loop */
+    }
+  });
 });
