@@ -168,10 +168,19 @@ describe('viewport size', () => {
     expect(size()).toBe('402px 874px');
   });
 
+  test('the button is only an icon; its tooltip has the name and the size as shown', () => {
+    pick(toolSelectOf('Viewport'), 'iphone17');
+    button('Rotate viewport').click();
+    const { textContent, title, dataset } = toolSelectOf('Viewport');
+    expect([textContent, title, dataset['on']]).toEqual(['', 'Viewport: iPhone 17 (874×402)', '']);
+    pick(toolSelectOf('Viewport'), '');
+    expect(toolSelectOf('Viewport').title).toBe('Change the size of the preview');
+  });
+
   test('typed numbers count on Enter and on leaving, and arrows step', () => {
     type('width', '500');
     expect(viewport()).toEqual({ value: '500-874', isRotated: false });
-    expect(toolSelectOf('Viewport').textContent).toBe('Custom size');
+    expect(toolSelectOf('Viewport').title).toBe('Viewport: Custom size (500×874)');
     field('height').value = '600';
     field('height').dispatchEvent(new Event('input', { bubbles: true }));
     expect(size()).toBe('500px 874px');
