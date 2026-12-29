@@ -239,7 +239,7 @@ test.describe('the browser in a viewport', () => {
     await catalog.page.getByRole('treeitem', { name: 'On An I Pad' }).click();
     await expect(device).toHaveText('tablet ipados');
     await expect(catalog.preview().getByTestId('at-import')).toHaveText(/Macintosh/u);
-    await catalog.page.getByRole('treeitem', { name: 'Own' }).click();
+    await catalog.page.getByRole('treeitem', { name: 'Own', exact: true }).click();
     await expect(device).toHaveText('phone ios');
   });
 
