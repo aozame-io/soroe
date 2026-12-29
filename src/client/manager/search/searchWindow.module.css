@@ -147,8 +147,10 @@ dialog.window {
   border-top: 1px solid var(--soroe-border);
 }
 
-.keys {
-  margin-left: auto;
+/* How many were found: in one line, with the rest on the other side */
+.foot > :first-child {
+  margin-right: auto;
+  white-space: nowrap;
 }
 
 .keys kbd {
@@ -174,6 +176,6 @@ dialog.window.is-slim {
 /* No keyboard to press them on */
 @media (hover: none) {
   .keys {
-    visibility: hidden;
+    display: none;
   }
 }

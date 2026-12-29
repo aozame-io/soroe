@@ -87,7 +87,8 @@ export function createUi(page: Page, locale: Locale): Ui {
       return { x: box.x + (at?.x ?? box.width / 2), y: box.y + (at?.y ?? box.height / 2) };
     },
     async settle() {
-      await page.waitForLoadState('networkidle');
+      // 一覧（grid）は枠が多く、既定の 10 秒では読み終わらないことがある
+      await page.waitForLoadState('networkidle', { timeout: 30_000 });
       await page.evaluate(async () => {
         await document.fonts.ready;
         await new Promise<void>((resolve) => {
@@ -100,6 +101,14 @@ export function createUi(page: Page, locale: Locale): Ui {
       });
     },
   };
+}
+
+/**
+ * ブラウザーの「データを節約する」を入れる（`addInitScript` に渡す）。意味で探すアドオンは、これが入っていると何もしない。
+ * ショーケースには入っているが npm には出していないので、ガイドの画面には写さない
+ */
+export function saveData(): void {
+  Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
 }
 
 /** `region` の範囲（CSS ピクセル）。`window` は画面全体なので undefined */
