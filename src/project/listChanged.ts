@@ -5,14 +5,15 @@
 import { basename, resolve, sep } from 'node:path';
 
 import type { StoryIndex } from '../types';
-import { changedFiles, changedPath, type ChangedFiles } from './git';
-import { storiesFor, type StoryGraph } from './graph';
+import { changedParts } from './changedParts';
+import { changedFiles, changedPath, textsBefore, type ChangedFiles } from './git';
+import { usageGraph, type UsageGraph } from './usage';
 
 /** What this needs of the project the tools look at (src/tools/toolset.ts `Project`). */
 type Project = {
   root: string;
   index: StoryIndex;
-  graph: () => Promise<StoryGraph>;
+  usage: () => Promise<UsageGraph>;
   /** The config and preview files (absolute): a change to them can affect every story. */
   configFiles: string[];
 };
@@ -39,36 +40,77 @@ const RENDERING = /\.(?:tsx?|jsx?|vue|svelte)$/u;
 const NOT_RENDERING =
   /\.(?:test|spec|d)\.[cm]?[jt]sx?$|^(?:vite|vitest|soroe|eslint|prettier|tailwind|postcss)\.config\./u;
 
-/** Each story file's status for a change: new or modified where the change is closest. */
+/** How the stories of the index use the files of the project. `whole`: files every story runs. */
+export function storyUsage(
+  root: string,
+  index: StoryIndex,
+  whole: readonly string[] = [],
+): Promise<UsageGraph> {
+  const entries = Object.values(index.entries).filter((e) => e.type === 'story');
+  return usageGraph(
+    entries.map((e) => ({ id: e.id, file: resolve(root, e.importPath), exportName: e.exportName })),
+    whole,
+  );
+}
+
+/**
+ * The parts that changed of each file that a story loads, by its name in `files`. A change to
+ * nothing a story shows (a comment, a type) leaves none.
+ */
+export async function partsOfChange(
+  files: ChangedFiles,
+  usage: UsageGraph,
+): Promise<Map<string, string[]>> {
+  const loaded = [...new Set([...files.changed, ...files.new])].filter((f) =>
+    usage.files.has(changedPath(files, f)),
+  );
+  const before = await textsBefore(files, loaded);
+  const parts = await Promise.all(
+    loaded.map(async (file): Promise<[string, string[]]> => {
+      const path = changedPath(files, file);
+      return [file, await changedParts(path, before.get(file), await Bun.file(path).text())];
+    }),
+  );
+  return new Map(parts);
+}
+
+/**
+ * Each story's status for a change. Where the change is closest it is "modified": the stories of
+ * the changed component itself when there are any, otherwise all that use it directly.
+ */
 async function changedStories(
   project: Project,
   files: ChangedFiles,
 ): Promise<{ statuses: Map<string, Status>; unreachable: string[]; config: string[] }> {
-  const graph = await project.graph();
+  const usage = await project.usage();
+  const parts = await partsOfChange(files, usage);
   const statuses = new Map<string, Status>();
   const unreachable: string[] = [];
   const config: string[] = [];
   const inProject = (abs: string): boolean => abs.startsWith(project.root + sep);
   new Set([...files.changed, ...files.new]).forEach((file) => {
     const absolute = changedPath(files, file);
-    const hits = storiesFor(graph, [absolute]);
     if (project.configFiles.includes(absolute)) config.push(file);
-    if (hits.length === 0) {
+    if (!usage.files.has(absolute)) {
       const name = basename(file);
-      const parts = file.split('/');
+      const folders = file.split('/');
       const skipped =
-        parts.some((s) => s.startsWith('.') || s === 'node_modules' || s === '__tests__') ||
-        parts[0] === 'scripts' ||
+        folders.some((s) => s.startsWith('.') || s === 'node_modules' || s === '__tests__') ||
+        folders[0] === 'scripts' ||
         config.includes(file);
       if (RENDERING.test(name) && !NOT_RENDERING.test(name) && !skipped) unreachable.push(file);
       return;
     }
-    const closest = Math.min(...hits.map((h) => h.depth));
-    hits.forEach(({ storyFile, depth }) => {
+    const uses = usage.users(parts.get(file) ?? []);
+    const closest = Math.min(...uses.map((u) => u.depth));
+    const near = uses.filter((u) => u.depth === closest);
+    const own = near.filter((u) => u.own);
+    const modified = new Set((closest === 0 || own.length === 0 ? near : own).map((u) => u.id));
+    uses.forEach(({ id, depth }) => {
       const status: Status =
-        files.new.has(file) && depth === 0 ? 'new' : depth === closest ? 'modified' : 'affected';
-      const before = statuses.get(storyFile);
-      if (before === undefined || RANK[status] < RANK[before]) statuses.set(storyFile, status);
+        files.new.has(file) && depth === 0 ? 'new' : modified.has(id) ? 'modified' : 'affected';
+      const before = statuses.get(id);
+      if (before === undefined || RANK[status] < RANK[before]) statuses.set(id, status);
     });
   });
   // the project's own files first: they are the likeliest to be components
@@ -87,17 +129,15 @@ export async function listChanged(
 ): Promise<{ stories: ChangedStory[]; unreachable: string[]; config: string[] } | string> {
   const files = await changedFiles(project.root, since);
   if (typeof files === 'string') return files;
+  // Nothing to read the project for: the dev server asks after every save
+  if (files.changed.size + files.new.size === 0)
+    return { stories: [], unreachable: [], config: [] };
   const { statuses, unreachable, config } = await changedStories(project, files);
-  const byFile = storiesByFile(project);
-  const stories = [...statuses].flatMap(([file, status]) =>
-    (byFile.get(file) ?? []).map((s): ChangedStory => ({
-      storyId: s.storyId,
-      title: s.title,
-      name: s.name,
-      importPath: s.importPath,
-      status,
-    })),
-  );
+  const stories = Object.values(project.index.entries).flatMap((e): ChangedStory[] => {
+    const status = statuses.get(e.id);
+    if (status === undefined) return [];
+    return [{ storyId: e.id, title: e.title, name: e.name, importPath: e.importPath, status }];
+  });
   stories.sort((a, b) => RANK[a.status] - RANK[b.status] || a.storyId.localeCompare(b.storyId));
   return { stories, unreachable, config };
 }

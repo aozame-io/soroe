@@ -171,7 +171,7 @@ describe('test run (headless Chrome)', () => {
         [
           '## Result',
           '',
-          '2 changed stories since `main`: selected 2 stories.',
+          '1 changed story since `main`: selected 2 stories.',
           'Passed: 2 component tests passed.',
           'Accessibility: 2 stories checked, no violations.',
         ].join('\n'),

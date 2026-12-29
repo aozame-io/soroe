@@ -5,6 +5,7 @@
 import type { ResolvedConfig } from '../config/config';
 import { buildManifests, type ManifestFiles } from '../manifest/files';
 import { storyGraph } from '../project/graph';
+import { storyUsage } from '../project/listChanged';
 import type { StoryIndex } from '../types';
 import { loadCatalog } from './load';
 import type { Project, ToolContext } from './toolset';
@@ -41,6 +42,7 @@ export function toolSources(
       index,
       unreadable: errors,
       graph: once(() => storyGraph(config.root, index)),
+      usage: once(() => storyUsage(config.root, index)),
       configFiles: [config.configFile, config.preview].filter((f) => f !== undefined),
       a11y: config.features.a11y !== false,
       port: config.port,

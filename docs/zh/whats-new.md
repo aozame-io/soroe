@@ -23,6 +23,8 @@ npm view @soroe/soroe dist-tags
 
 变更：
 
+- [更改的故事](./sharing/compare.md#the-stories-that-changed)列表会跟踪故事导入的名称。对于从 `components/index.ts` 这样的单一入口导入组件的库，更改一个组件
+  不再列出其他所有组件的故事。已更改组件自身的故事排在最前面；只更改注释、类型或格式时，不会列出任何故事。`soroe dev` 侧边栏的标记和 `stories changed` 工具也是如此
 - `soroe dev` 和 `soroe build` 会对[配置中无法使用的值](./api/main-config.md)发出警告，并说明文件、选项和原因。以前这些值会被直接忽略，
   没有任何提示。超过 500 个字符的标题会被截断
 - 故事和文档页面的标题与名称最多 500 个字符，描述最多 20,000 个字符。超出的部分会被截断，`soroe dev` 和 `soroe build` 会指出所在的文件和导出。
@@ -40,6 +42,7 @@ npm view @soroe/soroe dist-tags
 
 修复：
 
+- `soroe dev` 侧边栏中更改的故事的标记，以及 `stories changed` 工具，以前不会反映样式表的更改
 - 在较窄的窗口中，比较的[“差异”](./sharing/compare.md)视图的说明文字会挤在按钮旁边，最多折成六行。现在显示在按钮下方
 - `soroe tools inspect --viewport 375` 会忽略只有宽度的值，并使用默认尺寸
 
@@ -437,4 +440,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 0917adbb9443 -->
+<!-- translated from: a4da751a6994 -->
