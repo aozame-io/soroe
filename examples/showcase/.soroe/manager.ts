@@ -9,6 +9,31 @@ const style = {
   opacity: 0.7,
 };
 
+/** The words of the badges in the other languages of the catalog. */
+const BADGES: Record<string, Record<string, string>> = {
+  ja: {
+    Deprecated: '非推奨',
+    'Do not use it in new pages.': '新しいページでは使わないでください。',
+    Ready: '利用可',
+    'In review': 'レビュー中',
+    'Design status': 'デザインの状態',
+    'A badge this project defines itself.': 'このプロジェクトが自分で決めたバッジです。',
+  },
+  'zh-CN': {
+    Deprecated: '已弃用',
+    'Do not use it in new pages.': '请不要在新页面中使用。',
+    Ready: '可以使用',
+    'In review': '审核中',
+    'Design status': '设计状态',
+    'A badge this project defines itself.': '由本项目自己定义的徽章。',
+  },
+};
+let locale = (): unknown => undefined;
+addons.register('showcase/badges', (api) => {
+  locale = () => api.getGlobals().locale;
+});
+const word = (text: string): string => BADGES[String(locale())]?.[text] ?? text;
+
 addons.setConfig({
   // Room for the name beside the icon: a narrower sidebar has only the icon
   navSize: 300,
@@ -21,15 +46,22 @@ addons.setConfig({
   tagBadges: [
     {
       tags: 'deprecated',
-      badge: { text: 'Deprecated', style, tooltip: 'Do not use it in new pages.' },
+      badge: () => ({
+        text: word('Deprecated'),
+        style,
+        tooltip: word('Do not use it in new pages.'),
+      }),
       display: { toolbar: false },
     },
     {
       tags: { prefix: 'status' },
       badge: ({ getTagSuffix, tag }) => ({
-        text: getTagSuffix(tag) === 'ready' ? 'Ready' : 'In review',
+        text: word(getTagSuffix(tag) === 'ready' ? 'Ready' : 'In review'),
         style,
-        tooltip: { title: 'Design status', desc: 'A badge this project defines itself.' },
+        tooltip: {
+          title: word('Design status'),
+          desc: word('A badge this project defines itself.'),
+        },
       }),
       display: { sidebar: false, toolbar: false, mdx: true },
     },

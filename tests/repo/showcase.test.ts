@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { join, resolve } from 'node:path';
 
 import { docsTexts } from '../../examples/showcase/.soroe/docsTexts';
+import { inWordsOf, sampleTexts } from '../../examples/showcase/.soroe/sampleTexts';
 import { translations } from '../../examples/showcase/addons/try-this/translations';
 import { team } from '../../examples/showcase/src/lib/tasks';
 import { PAGE_TITLES } from '../../examples/showcase/src/pages/links';
@@ -68,7 +69,12 @@ async function docsKeys(): Promise<string[]> {
         const named = isRecord(control) ? control['labels'] : undefined;
         return isRecord(named) ? Object.values(named).map(String) : [];
       });
-      return [[id.replace(/--.*$/u, '')], props, labels].flat();
+      const headings = types.flatMap((type) => {
+        const table = isRecord(type) ? type['table'] : undefined;
+        const { category } = isRecord(table) ? table : {};
+        return typeof category === 'string' ? [category] : [];
+      });
+      return [[id.replace(/--.*$/u, '')], props, labels, headings].flat();
     }),
   );
   const keys = ['On this page', ...described.map((e) => e.id), ...ofPages.flat()];
@@ -81,6 +87,48 @@ test('ドキュメントのページの説明には日本語と中国語があ�
   Object.values(docsTexts).forEach((texts) => {
     expect(Object.keys(texts).toSorted()).toEqual(keys.toSorted());
   });
+});
+
+/** ストーリーの引数に入れた見本の文。データの列（tasks・members など）はアプリの訳が受け持つ */
+function samplesOf(annotations: unknown): string[] {
+  const { args } = isRecord(annotations) ? annotations : {};
+  if (!isRecord(args)) return [];
+  const { label, title, appName, value, audience, action } = args;
+  const inAction = isRecord(action) ? action['label'] : undefined;
+  return [label, title, appName, value, audience, inAction]
+    .flat()
+    .filter((text) => typeof text === 'string')
+    .filter((text) => /[a-z]/iu.test(text));
+}
+
+test('引数の見本の文には日本語と中国語があり、使わなくなった訳も残っていない', async () => {
+  const files = await Array.fromAsync(new Bun.Glob('src/**/*.stories.tsx').scan(root));
+  const modules = await Promise.all(
+    files.map(async (file): Promise<unknown> => import(join(root, file))),
+  );
+  const samples = modules.flatMap((mod) =>
+    isRecord(mod)
+      ? [csfMeta(mod), ...Object.values(mod)].map(unwrapFactory).flatMap(samplesOf)
+      : [],
+  );
+  Object.values(sampleTexts).forEach((texts) => {
+    expect(Object.keys(texts).toSorted()).toEqual([...new Set(samples)].toSorted());
+  });
+});
+
+test('見本の文だけが訳になり、書き換えた文と、文でない値はそのまま', () => {
+  const ja = sampleTexts['ja'] ?? {};
+  const day = new Date(0);
+  const icon = { $$typeof: Symbol.for('react.element'), type: 'svg', label: 'Save' };
+  const args = { label: 'Save', own: 'Save it', list: ['Free plan', 3], action: { label: 'Save' } };
+  expect(inWordsOf(ja, args)).toEqual({
+    label: '保存',
+    own: 'Save it',
+    list: ['無料プラン', 3],
+    action: { label: '保存' },
+  });
+  expect(inWordsOf(ja, day)).toBe(day);
+  expect(inWordsOf(ja, icon)).toBe(icon);
 });
 
 test('案内のページのリンクは、あるストーリーかページを指す', async () => {
