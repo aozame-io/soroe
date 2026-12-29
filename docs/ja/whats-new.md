@@ -26,11 +26,10 @@ npm view @soroe/soroe dist-tags
 
 ソースには入っていますが、npm にはまだありません。
 
-次の動作が変わりました。
+次の機能を追加しました。
 
-- [キャンバスより大きいビューポート](./essentials/viewport.md#fit-into-the-canvas)は、全体が見えるように縮めて表示します。端末の枠が
-  無いときも同じです。拡大と縮小のボタンでは、その倍率から変えられます
-- ツールバーに倍率が % で出ます。100% より大きいときは拡大のボタンに、小さいときは縮小のボタンに色が付きます
+- コントロールパネルで、`onClick` などの[関数の JavaScript](./essentials/controls.md#writing-javascript-for-a-function) を書いて、
+  その場で動かせます。コードには色が付き、Tab で空白が 2 つ入り、ボタンで元に戻せます。書いたコードはリンクに入りません
 
 次の不具合を直しました。
 
@@ -606,4 +605,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 6d1aa8969ff2 -->
+<!-- translated from: 46b412b820b5 -->

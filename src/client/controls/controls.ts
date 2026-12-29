@@ -6,6 +6,7 @@ import {
   type ArgTypesSort,
   groupByCategory,
   groupBySubcategory,
+  hasValueControl,
   includeConditionalArg,
   isRequired,
   sortArgTypes,
@@ -16,7 +17,9 @@ import type { ArgType, Args, ControlConfig, Globals } from '../../types';
 import { t, tNodes, uiLang } from '../i18n';
 import { icon } from '../icons';
 import { inline } from '../inlineMarkdown';
+import type { WrittenCode } from '../writtenCode';
 import { controlFor } from './controlInputs';
+import { tellCalled } from './functionInput';
 
 import s from './controls.module.css';
 
@@ -25,16 +28,22 @@ export type ControlsProps = {
   options?: unknown;
   args: Args;
   initialArgs: Args;
+  /** What was written for function args, by the arg. */
+  code: Record<string, WrittenCode>;
   argTypes: Record<string, ArgType>;
   globals: Globals;
   onChange: (patch: Args) => void;
+  onCode: (key: string, text: string) => void;
   onReset: (keys?: string[]) => void;
   /** Keeps the ids of several tables on one page apart. */
   idPrefix?: string;
 };
 
 /** Same comparison the panel uses to mark a row as changed. */
-function isChanged(value: unknown, initial: unknown): boolean {
+function isChanged(p: Pick<ControlsProps, 'args' | 'initialArgs' | 'code'>, key: string): boolean {
+  const value: unknown = p.args[key];
+  const initial: unknown = p.initialArgs[key];
+  if (Object.hasOwn(p.code, key)) return true;
   return !Object.is(value, initial) && JSON.stringify(value) !== JSON.stringify(initial);
 }
 
@@ -56,7 +65,7 @@ function resetButton(title: string, onClick: () => void): HTMLElement {
 
 function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTMLElement {
   const value: unknown = p.args[key];
-  const changed = isChanged(value, p.initialArgs[key]);
+  const changed = isChanged(p, key);
   const required = isRequired(at);
   const type = typeSummary(at);
   return h(
@@ -95,7 +104,12 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
     h(
       'td',
       { class: s['col-control'] },
-      controlFor(key, at, value, (v) => p.onChange({ [key]: v }), p.idPrefix),
+      controlFor(key, at, value, (v) => p.onChange({ [key]: v }), {
+        idPrefix: p.idPrefix,
+        code: p.code[key],
+        write: (text) => p.onCode(key, text),
+        reset: () => p.onReset([key]),
+      }),
     ),
     h(
       'td',
@@ -122,7 +136,7 @@ const rowKeys = (rows: [string, ArgType][]): string => rows.map(([k]) => k).join
  */
 export function keepWhileTyping(
   table: HTMLElement | null,
-  p: Pick<ControlsProps, 'args' | 'initialArgs' | 'argTypes' | 'globals'>,
+  p: Pick<ControlsProps, 'args' | 'initialArgs' | 'code' | 'argTypes' | 'globals'>,
 ): boolean {
   const { activeElement: focused } = document;
   // A button (reset, swatch) changes the inputs from outside, so they are drawn again.
@@ -133,7 +147,8 @@ export function keepWhileTyping(
   if (!typing) return false;
   table.querySelectorAll<HTMLElement>('tbody tr[data-arg]').forEach((tr) => {
     const key = tr.dataset['arg'] ?? '';
-    toggleClass(tr, s['is-changed'], isChanged(p.args[key], p.initialArgs[key]));
+    toggleClass(tr, s['is-changed'], isChanged(p, key));
+    tellCalled(tr, p.code[key]);
   });
   return true;
 }
@@ -173,7 +188,8 @@ export function renderControls(p: ControlsProps): HTMLElement {
   }
   const { expanded: wantExpanded, sort, presetColors } = controlsOptions(p.options);
   // As in Storybook, the panel is compact (name and control) unless `expanded` or nothing has a control.
-  const expanded = wantExpanded || rows.every(([, at]) => at.control === false);
+  const expanded =
+    wantExpanded || !rows.some(([, at]) => at.control === undefined || hasValueControl(at));
   const head = h(
     'tr',
     null,

@@ -24,11 +24,10 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
-Changed:
+Added:
 
-- A [viewport larger than the canvas](./essentials/viewport.md#fit-into-the-canvas) is shown smaller, so all of it is seen without
-  scrolling, also without the device frame. The zoom buttons go on from that scale
-- The toolbar shows the zoom as a percentage. The zoom in button is colored above 100%, and the zoom out button below it
+- [JavaScript for a function](./essentials/controls.md#writing-javascript-for-a-function) such as `onClick`, written in the Controls
+  panel and used right away. The field has colors, two spaces for Tab, and a button back to the original. The code is never put in the link
 
 Fixed:
 

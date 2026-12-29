@@ -21,10 +21,9 @@ npm view @soroe/soroe dist-tags
 
 已在源代码中，但尚未发布到 npm。
 
-变更：
+新增：
 
-- [比画布大的视口](./essentials/viewport.md#fit-into-the-canvas)会缩小显示，无需滚动即可看到全部，没有设备边框时也一样。缩放按钮从该比例继续调整
-- 工具栏以百分比显示缩放比例。大于 100% 时放大按钮会着色，小于 100% 时缩小按钮会着色
+- 可以在控件面板中为 `onClick` 等[函数编写 JavaScript](./essentials/controls.md#writing-javascript-for-a-function)，并立即运行。代码有语法颜色，按 Tab 插入两个空格，并有按钮可以恢复原样。写下的代码不会放进链接
 
 修复：
 
@@ -479,4 +478,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 6d1aa8969ff2 -->
+<!-- translated from: 46b412b820b5 -->

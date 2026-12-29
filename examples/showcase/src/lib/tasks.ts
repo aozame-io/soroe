@@ -1,5 +1,6 @@
 /** Tasks of the last 60 days, the same on every run. */
-export type TaskStatus = 'done' | 'review' | 'blocked';
+export const STATUSES = ['done', 'review', 'blocked'] as const;
+export type TaskStatus = (typeof STATUSES)[number];
 export type Task = {
   id: string;
   /** A key of src/lib/messages.ts */
@@ -11,16 +12,21 @@ export type Task = {
   status: TaskStatus;
 };
 
+/** `#1420` as it stands in an address: `1420` */
+export const taskNumber = (id: Task['id']): string => id.slice(1);
+
+export type Member = { name: string; role: string };
+
 export const team = [
   { name: 'Aiko Tanaka', role: 'planner' },
   { name: 'Ben Carter', role: 'designer' },
   { name: 'Chloé Martin', role: 'developer' },
   { name: 'Daniel Kim', role: 'tester' },
   { name: 'Eva Novak', role: 'support' },
-];
+] satisfies [Member, ...Member[]];
 
 const TITLES = ['login', 'invoices', 'export', 'icons', 'welcome', 'slowSearch'];
-const STATUSES: TaskStatus[] = ['review', 'done', 'done', 'blocked', 'done', 'done', 'done'];
+const CYCLE: TaskStatus[] = ['review', 'done', 'done', 'blocked', 'done', 'done', 'done'];
 const TODAY = Date.UTC(2026, 11, 20);
 const DAY = 86_400_000;
 
@@ -34,7 +40,7 @@ export const tasks: Task[] = Array.from({ length: 112 }, (_, i) => ({
   assignee: team[(i * 3) % team.length]?.name ?? '',
   date: daysAgo(Math.floor(i / 2)),
   hours: 2 + ((i * 7) % 5) + (i < 60 ? 1.5 : 1),
-  status: STATUSES[i % STATUSES.length] ?? 'done',
+  status: CYCLE[i % CYCLE.length] ?? 'done',
 }));
 
 function summary(rows: Task[]) {

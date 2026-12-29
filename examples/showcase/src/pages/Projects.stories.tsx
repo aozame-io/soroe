@@ -2,13 +2,14 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 
 import { projects } from '../lib/projects';
+import { openPage } from './links';
 import { Projects } from './Projects';
 
 const meta = {
   title: 'Pages/Projects',
   component: Projects,
   tags: ['status:ready'],
-  args: { projects, onPin: fn() },
+  args: { projects, onPin: fn(), onOpen: openPage },
   parameters: {
     layout: 'fullscreen',
     tryThis: {

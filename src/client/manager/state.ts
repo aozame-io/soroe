@@ -13,6 +13,7 @@ import type {
   StorySource,
   ViewMode,
 } from '../channel';
+import type { WrittenCode } from '../writtenCode';
 import { pageConfig } from './pageConfig';
 import type { StatusSelection } from './sidebar/statuses';
 import { store } from './store';
@@ -75,6 +76,8 @@ export type State = {
   selectedId: string | undefined;
   viewMode: ViewMode;
   args: Args;
+  /** What the user wrote for function args in Controls. Not kept in the URL: a link must not run code. */
+  code: Record<string, WrittenCode>;
   initialArgs: Args;
   argTypes: Record<string, ArgType>;
   parameters: Record<string, unknown>;
@@ -133,6 +136,7 @@ export const state: State = {
   selectedId: undefined,
   viewMode: 'story',
   args: {},
+  code: {},
   initialArgs: {},
   argTypes: {},
   parameters: {},

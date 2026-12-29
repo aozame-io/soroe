@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AppBar, type AppBarProps } from '../components/AppBar';
 import { ProjectCard } from '../components/ProjectCard';
 import { PHASES, type Phase, type Project } from '../lib/projects';
 
-export type ProjectsProps = { projects: Project[]; onPin?: (id: Project['id']) => void };
+export type ProjectsProps = {
+  projects: Project[];
+  onPin?: (id: Project['id']) => void;
+  onOpen?: AppBarProps['onOpen'];
+};
 
 /** All projects of the team: filter them by phase, pin the ones you follow. */
-export function Projects({ projects, onPin }: ProjectsProps) {
+export function Projects({ projects, onPin, onOpen }: ProjectsProps) {
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase | 'all'>('all');
   const [pinned, setPinned] = useState<Project['id'][]>([]);
@@ -15,16 +20,15 @@ export function Projects({ projects, onPin }: ProjectsProps) {
   const isPinned = ({ id }: Project): boolean => pinned.includes(id);
   return (
     <div className="projects">
-      <header className="projects__bar">
-        <strong>{t('app')}</strong>
+      <AppBar appName={t('app')} current="projects" onOpen={onOpen}>
         <span role="status">{`${t('pinned')} (${String(pinned.length)})`}</span>
-      </header>
+      </AppBar>
       <main>
         <div className="projects__hero">
           <h1>{t('headline')}</h1>
           <div>
             <p>{t('lead')}</p>
-            <div className="projects__filter" role="group" aria-label={t('filter')}>
+            <div className="filter" role="group" aria-label={t('filter')}>
               {(['all', ...PHASES] as const).map((value) => (
                 <button
                   key={value}

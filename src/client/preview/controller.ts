@@ -19,6 +19,7 @@ import { editsOf, overriddenArgs, type Current } from './overrides';
 import { createPlaySession, type PlayAction } from './play/session';
 import { createRedraws, type Redraws } from './redraws';
 import { watchUnhandledErrors } from './unhandledErrors';
+import { withCode } from './written';
 
 export type Controller = ReturnType<typeof createController>;
 
@@ -77,6 +78,11 @@ export function createController(o: ControllerOptions) {
 
   const tell = async (c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> => {
     post(await storyMessage(c, type, renderer, globals));
+  };
+
+  /** Something about the args changed that needs no drawing. */
+  const retell = (): void => {
+    if (current !== undefined) void tell(current, 'argsUpdated');
   };
 
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
@@ -187,7 +193,8 @@ export function createController(o: ControllerOptions) {
     docsRoot.hidden = true;
     root.hidden = false;
     const prepared = prepareEntry(entry, mod, preview, renderer);
-    const c: Current = { entry, prepared, args: overriddenArgs(prepared, over) };
+    const args = overriddenArgs(prepared, over, retell);
+    const c: Current = { entry, prepared, args };
     current = c;
     startPage('story', entry.id, prepared.parameters['layout']);
     await tell(c, 'storyPrepared');
@@ -230,20 +237,20 @@ export function createController(o: ControllerOptions) {
     return render(token, false);
   }
 
+  /** The user, or the story itself, changes the args of the story on screen. */
+  async function edit(change: (c: Current) => Args): Promise<void> {
+    if (current === undefined) return;
+    current.args = change(current);
+    await tell(current, 'argsUpdated');
+    await rerender();
+  }
+
   return {
     select,
-    async updateArgs(patch: Args): Promise<void> {
-      if (current === undefined) return;
-      current.args = patchArgs(current.args, patch);
-      await tell(current, 'argsUpdated');
-      await rerender();
-    },
-    async resetArgs(keys?: string[]): Promise<void> {
-      if (current === undefined) return;
-      current.args = resetArgs(current.args, current.prepared.initialArgs, keys);
-      await tell(current, 'argsUpdated');
-      await rerender();
-    },
+    updateArgs: (patch: Args) => edit((c) => patchArgs(c.args, patch)),
+    setCode: (arg: string, code: string) =>
+      edit((c) => withCode(c.args, { [arg]: code }, c.prepared.initialArgs, retell)),
+    resetArgs: (keys?: string[]) => edit((c) => resetArgs(c.args, c.prepared.initialArgs, keys)),
     async setGlobals(patch: Globals): Promise<void> {
       globals = { ...globals, ...patch };
       if (current && isTranslated(current.prepared.parameters)) await tell(current, 'argsUpdated');

@@ -76,6 +76,69 @@ test.describe('addon-controls', () => {
     await expect(catalog.previewRoot().getByRole('button')).toContainText('♥');
   });
 
+  test('should run the JavaScript written for a function, and go back', async ({ catalog }) => {
+    const row = catalog.controlRow('onClick');
+    const button = catalog.previewRoot().getByRole('button');
+    const { keyboard } = catalog.page;
+    await row.getByRole('button', { name: /Write JavaScript/u }).click();
+    const field = row.getByRole('textbox', { name: 'onClick' });
+    await expect(field).toBeFocused();
+    // The caret is in the empty line of the body, one step in
+    await keyboard.type('if (event) {');
+    await keyboard.press('Enter');
+    await keyboard.type("event.currentTarget.title = 'pressed';");
+    await keyboard.press('Enter');
+    await keyboard.type('}');
+    await expect(field).toHaveValue(
+      "(event) => {\n  if (event) {\n    event.currentTarget.title = 'pressed';\n  }\n}",
+    );
+    // The code is used once typing pauses, and nothing on the page says so: a person is slower than this
+    await expect(async () => {
+      await button.click();
+      await expect(button).toHaveAttribute('title', 'pressed', { timeout: 200 });
+    }).toPass();
+    await expect(catalog.page).not.toHaveURL(/args=/u);
+
+    // Its calls are still listed, and the field is there again on the way back
+    await catalog.viewAddonPanel('Actions');
+    await expect(catalog.panelContent()).toContainText('onClick');
+    await catalog.viewAddonPanel('Controls');
+    await expect(field).toHaveValue(/pressed/u);
+
+    await field.fill('(event) => nothing.here');
+    await expect(async () => {
+      await button.click();
+      await expect(row.getByRole('alert')).toContainText('nothing is not defined', {
+        timeout: 200,
+      });
+    }).toPass();
+    await expect(button).toBeVisible();
+    await field.fill('(event) => {');
+    await field.blur();
+    await expect(row.getByRole('alert')).toContainText('SyntaxError');
+
+    await row.getByRole('button', { name: 'Back to the original' }).click();
+    await expect(field).toHaveCount(0);
+    await expect(row.getByRole('button', { name: /Write JavaScript/u })).toBeVisible();
+  });
+
+  test('should write code with the keyboard, undo it, and leave the field', async ({ catalog }) => {
+    const row = catalog.controlRow('onClick');
+    const { keyboard } = catalog.page;
+    await row.getByRole('button', { name: /Write JavaScript/u }).click();
+    const field = row.getByRole('textbox', { name: 'onClick' });
+    await keyboard.press('Tab');
+    await keyboard.type('a');
+    await expect(field).toHaveValue('(event) => {\n    a\n}');
+    await keyboard.press('Shift+Tab');
+    await expect(field).toHaveValue('(event) => {\n  a\n}');
+    await keyboard.press('ControlOrMeta+z');
+    await expect(field).toHaveValue('(event) => {\n    a\n}');
+    await keyboard.press('Escape');
+    await keyboard.press('Tab');
+    await expect(field).not.toBeFocused();
+  });
+
   test('should show the args of the selected story', async ({ catalog }) => {
     await catalog.navigateToStory('components-button--danger');
     await expect(catalog.controlRow('label').getByRole('textbox')).toHaveValue('Delete');
