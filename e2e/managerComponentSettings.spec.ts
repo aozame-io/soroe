@@ -50,10 +50,11 @@ test.describe('settings of the components', () => {
     const canvas = page.locator('main iframe').first();
     await expect(canvas).toHaveCSS('background-color', 'rgb(237, 240, 245)');
     await page.getByRole('radio', { name: 'White', exact: true }).click();
-    await expect(canvas).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 247, 249)');
 
+    // キャンバスは設定ページのあいだ隠れている。WebKit は隠れた要素の色を前に読んだまま返すので、閉じてから見る
     await page.getByRole('button', { name: 'Close settings page' }).click();
+    await expect(canvas).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(catalog.previewRoot().locator('.acme-root')).toHaveAttribute('data-theme', 'dark');
     await expect(catalog.tool('Change components to light mode')).toBeVisible();
 
