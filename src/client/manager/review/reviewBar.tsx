@@ -22,7 +22,10 @@ type ReviewBarProps = {
   onExit: () => void;
 };
 
-/** Over a story opened from the review: back to it, the story's place, the ones next to it. */
+/**
+ * Over a story opened from the review: back to it, the story's place, the ones next to it. The list of what
+ * changed has no place to tell: nothing keeps which stories were seen, and "7 / 15" reads as if it did.
+ */
 export function ReviewBar(props: ReviewBarProps) {
   const { storyId, entry, index, count, onOpen, onBack, onExit } = props;
   const comparing = props.comparing === true;
@@ -32,18 +35,20 @@ export function ReviewBar(props: ReviewBarProps) {
         <Icon name={ChevronLeftIcon} size="l" />
         {t(comparing ? 'Back to the list' : 'Back to review')}
       </Button>
-      <span class={s['review-bar-title']}>
+      <span class={s['review-bar-title']} role={comparing ? 'status' : undefined}>
         {entry === undefined ? storyId : `${entry.title.split('/').at(-1) ?? ''} / ${entry.name}`}
       </span>
-      <span class={s['review-progress']} role="status" aria-label={t('Review progress')}>
-        {t('{i} of {n}', { i: index + 1, n: count })}
-        <span class={s['review-progress-track']}>
-          <span
-            class={s['review-progress-fill']}
-            style={{ width: `${String(((index + 1) / count) * 100)}%` }}
-          />
+      {comparing ? null : (
+        <span class={s['review-progress']} role="status" aria-label={t('Review progress')}>
+          {t('{i} of {n}', { i: index + 1, n: count })}
+          <span class={s['review-progress-track']}>
+            <span
+              class={s['review-progress-fill']}
+              style={{ width: `${String(((index + 1) / count) * 100)}%` }}
+            />
+          </span>
         </span>
-      </span>
+      )}
       <ToolButton
         icon={<ChevronLeftIcon />}
         label={t('Previous story')}

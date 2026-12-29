@@ -1,0 +1,82 @@
+/* The changed lines of docs pages (./docsCompare.tsx) */
+.layer {
+  position: absolute;
+  inset: 0;
+  padding: var(--soroe-space-l);
+
+  /* The bar with the next story lies over the end */
+  padding-block-end: calc(var(--soroe-space-xl) * 4);
+  overflow: auto;
+  pointer-events: auto;
+  background: var(--soroe-bg);
+}
+
+.views {
+  grid-column: 2;
+}
+
+.rows {
+  display: grid;
+  gap: var(--soroe-space-s);
+}
+
+.row {
+  min-width: 0;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.row > summary {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  cursor: pointer;
+}
+
+.row > summary::before {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  content: "";
+  border: solid var(--soroe-text-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+
+.row[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 var(--soroe-space-m);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.title code {
+  color: var(--soroe-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  color: var(--soroe-text-muted);
+}
+
+.counts {
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.added {
+  color: var(--soroe-success);
+}
+
+.removed {
+  color: var(--soroe-danger);
+}

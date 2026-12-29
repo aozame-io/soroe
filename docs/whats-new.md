@@ -32,6 +32,8 @@ Changed:
   catalog as usual. The list of changed stories and its filter are only there in that mode
 - Under the search box, **All** and **Changed only** replace the button whose name changed from "Show" to "Showing"
 - **Before** and **After** stand in one row with the views of the comparison, so one of them is always marked
+- The bar over a compared story no longer shows its number and a progress bar. They looked like a record of what was reviewed,
+  which Soroe does not keep
 - The [list of changed stories](./sharing/compare.md#the-stories-that-changed) follows the names that stories import. In a library with
   one entry, such as `components/index.ts`, a change to one component no longer lists the stories of all the others. The stories of the
   changed component itself come first, and comments, types and formatting list nothing. The marks in the sidebar of `soroe dev` and the
@@ -52,6 +54,13 @@ Changed:
 - The toolbar button of the [dark-mode addon](./addons/bundled/dark-mode.md) switches only your components and docs pages. The
   catalog around them has its own choice on the [Theme page of the settings](./configure/features-and-behavior.md#theme). Where
   neither `stylePreview` nor `useDarkMode()` is used, the button switches the catalog as before
+- The [viewport](./essentials/viewport.md) tool in the toolbar is only an icon. It is highlighted while a size is chosen, and its tooltip
+  has the name and the size
+
+Added:
+
+- [Docs pages in the comparison](./sharing/compare.md#the-stories-that-changed): `soroe build --review` also lists the MDX and Markdown
+  pages that changed. The compare mode shows their lines as a pull request does, with **+** and **−**
 
 Removed:
 

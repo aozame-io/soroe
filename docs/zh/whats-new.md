@@ -27,6 +27,7 @@ npm view @soroe/soroe dist-tags
 - [比较更改前后](./sharing/compare.md)现在是一个单独的模式。用侧边栏顶部的**比较模式**进入，再次点击回到平常的显示。更改的故事列表及其筛选只在该模式下出现
 - 搜索框下方改用**全部**和**仅更改的**来切换。以前的按钮点击后名称会从“显示”变为“正在显示”，不容易看出当前的状态
 - 比较中的**更改前**和**更改后**与各个视图排在同一行，当前的视图始终会被标出
+- 比较故事时，故事上方的工具条不再显示序号和进度条。它们看起来像是审查进度的记录，而 Soroe 并不保存这样的记录
 - [更改的故事](./sharing/compare.md#the-stories-that-changed)列表会跟踪故事导入的名称。对于从 `components/index.ts` 这样的单一入口导入组件的库，更改一个组件
   不再列出其他所有组件的故事。已更改组件自身的故事排在最前面；只更改注释、类型或格式时，不会列出任何故事。`soroe dev` 侧边栏的标记和 `stories changed` 工具也是如此
 - `soroe dev` 和 `soroe build` 会对[配置中无法使用的值](./api/main-config.md)发出警告，并说明文件、选项和原因。以前这些值会被直接忽略，
@@ -41,6 +42,12 @@ npm view @soroe/soroe dist-tags
 - 在电脑上，无论窗口多窄，[侧边栏都会留在左侧](./get-started/browse-stories.md#phones-and-tablets)。底部的栏现在只在手机和平板电脑上显示
 - [dark-mode 插件](./addons/bundled/dark-mode.md)的工具栏按钮现在只切换组件和文档页面。目录界面的浅色或深色在设置的[主题页面](./configure/features-and-behavior.md#theme)中选择。
   在既没有使用 `stylePreview` 也没有使用 `useDarkMode()` 的目录中，按钮仍像以前一样切换目录界面
+- 工具栏中的[视口](./essentials/viewport.md)按钮现在只显示图标。选择了尺寸时按钮会高亮，鼠标悬停时会显示名称和尺寸
+
+新增：
+
+- [文档页面的比较](./sharing/compare.md#the-stories-that-changed)：`soroe build --review` 的列表也会列出更改过的 MDX 和 Markdown 页面。
+  在比较模式下，会像 pull request 那样用 **+** 和 **−** 显示更改的行
 
 移除：
 
@@ -449,4 +456,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a4d641692139 -->
+<!-- translated from: b3c17a378f91 -->

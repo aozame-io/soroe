@@ -24,6 +24,7 @@
         "@happy-dom/global-registrator": "21.0.4",
         "@mdx-js/mdx": "3.1.1",
         "@mswjs/interceptors": "0.45.16",
+        "@najimu/code": "0.2.0-alpha.3",
         "@najimu/devtools": "0.2.0-alpha.3",
         "@najimu/icons": "0.2.0-alpha.3",
         "@najimu/theme": "0.2.0-alpha.3",
@@ -630,9 +631,13 @@
 
     "@mswjs/interceptors": ["@mswjs/interceptors@0.45.16", "", { "dependencies": { "@open-draft/until": "^3.0.1", "@types/debug": "^4.1.13", "debug": "^4.4.3", "is-node-process": "^1.2.0", "outvariant": "^1.4.3", "rettime": "^0.11.12" } }, "sha512-OHIAaRTqvQcYe1NUvVS18qJh77oDeuXxylu+2ND65KinKxn4sPdYkKKjs/6XCj3Y03/mVnCzMJLQ2koQw0M3mQ=="],
 
+    "@najimu/code": ["@najimu/code@0.2.0-alpha.3", "", { "dependencies": { "@najimu/core": "0.2.0-alpha.3", "@najimu/files": "0.2.0-alpha.3", "@najimu/theme": "0.2.0-alpha.3", "@najimu/ui": "0.2.0-alpha.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-cMyD3TKlF2y4srDiORNKKHhno4jJbVKHYN+Qaae2M4GliaWwoN251y5B1OIX8QauSa92822ZnIKwsvlRCIRclg=="],
+
     "@najimu/core": ["@najimu/core@0.2.0-alpha.3", "", { "dependencies": { "@najimu/theme": "0.2.0-alpha.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-zAkSmpEFd/zLoiDUU4zh7I2y8ucTSsobTIUwOFZvTY7SJMtuusmUb7Y+iOGzMkKcuO3fbszQ8P6ijA1f+30U8g=="],
 
     "@najimu/devtools": ["@najimu/devtools@0.2.0-alpha.3", "", { "dependencies": { "@najimu/core": "0.2.0-alpha.3", "@najimu/theme": "0.2.0-alpha.3", "@najimu/ui": "0.2.0-alpha.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-hfvPFYacv23phXB+SsAF3LYcxawYro/Y/bspwTF+4+FuDQwCLjgW0xovDT5vb5epm2du/IAV9uMkTC+XO/YI4w=="],
+
+    "@najimu/files": ["@najimu/files@0.2.0-alpha.3", "", { "dependencies": { "@najimu/core": "0.2.0-alpha.3", "@najimu/theme": "0.2.0-alpha.3", "@najimu/ui": "0.2.0-alpha.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-31jbadJ3i7ngnjj6soxhZ0sfwuGdRhXwR9r0X/DuoxUpaZRV5bK3T17R4HjiuM4OUc2Yacm8G45VKibp72+LiQ=="],
 
     "@najimu/icons": ["@najimu/icons@0.2.0-alpha.3", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-8AkVc5pij8yNLflvZPVtRhT6up+drKBEH8HEZ7ZrDtWn7Vz2Rg64yPU92vNlcPf5PnU8DCg8caRmyD1uEu54Qw=="],
 
