@@ -26,6 +26,8 @@ In the source, but not on npm yet.
 
 Changed:
 
+- The light catalog is a cool gray instead of white, and so is the canvas behind your components. **Light background** on the
+  [Theme page of the settings](./configure/features-and-behavior.md#theme) turns both white again. A background of your own stays as it is
 - [Comparing](./sharing/compare.md) is now a mode of its own. **Compare mode** at the top of the sidebar leads into it and back to the
   catalog as usual. The list of changed stories and its filter are only there in that mode
 - Under the search box, **All** and **Changed only** replace the button whose name changed from "Show" to "Showing"
