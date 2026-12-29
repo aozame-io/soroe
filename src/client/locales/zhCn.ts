@@ -473,6 +473,8 @@ export const zhCn: Messages = {
   'Large addons panel': '放大插件面板',
   'Another command already has these keys.': '其他命令已使用此按键组合。',
   'Color picker for {name}': '选择 {name} 的颜色',
+  'Tab indents. To leave the field, press Esc, then Tab.':
+    '按 Tab 缩进。要离开输入框，请先按 Esc，再按 Tab。',
   'This is not valid JSON, so it was not applied.': 'JSON 格式无效，因此未应用。',
   '{n} result': '找到 {n} 个结果',
   '{n} results': '找到 {n} 个结果',

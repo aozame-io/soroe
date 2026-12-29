@@ -485,6 +485,8 @@ export const ja = {
   'Large addons panel': 'アドオンパネルを大きくする',
   'Another command already has these keys.': 'このキーはほかのコマンドで使われています。',
   'Color picker for {name}': '{name} の色を選ぶ',
+  'Tab indents. To leave the field, press Esc, then Tab.':
+    'Tab で字下げします。欄の外へ出るには、Esc を押してから Tab を押します。',
   'This is not valid JSON, so it was not applied.': 'JSON として正しくないため、反映していません。',
   '{n} result': '{n} 件見つかりました',
   '{n} results': '{n} 件見つかりました',
