@@ -6,12 +6,12 @@
 // oxlint-disable node/no-sync -- 解決は 1 つずつ、同期の Bun.resolveSync で足りる
 import { dirname, isAbsolute, join } from 'node:path';
 
-import type { ViteProject } from '.';
 import { packageEntry } from '../bundler/singleCopy';
 import { isRecord, stringOr } from '../guards';
 import { isFile } from '../styles/resolve';
 import { hookContext, type Loaded } from './context';
 import { hookOf, type Plugin } from './filter';
+import type { ViteProject } from './types';
 
 export const withoutQuery = (id: string): string => id.replace(/[?#].*$/u, '');
 export const queryOf = (id: string): string => /\?.*$/u.exec(id)?.[0] ?? '';

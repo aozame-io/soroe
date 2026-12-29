@@ -20,6 +20,15 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-beta.3
+
+In the source, but not on npm yet.
+
+Fixed:
+
+- With `skipLibCheck` off, `tsc` failed with "Cannot find module 'bun'" in projects that import `@soroe/soroe/vitest` and do not
+  have `@types/bun`
+
 ## 0.1.0-beta.3
 
 Added since 0.1.0-beta.2:
