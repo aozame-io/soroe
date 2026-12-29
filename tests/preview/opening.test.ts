@@ -3,7 +3,8 @@ import { beforeAll, expect, test } from 'bun:test';
 
 import type { ToManager } from '../../src/client/channel';
 import type { Controller } from '../../src/client/preview/controller';
-import type { CsfModule, IndexEntry, RendererModule } from '../../src/types';
+import type { CsfModule } from '../../src/story/compose';
+import type { IndexEntry, RendererModule } from '../../src/types';
 import { flush, setupDom } from '../dom';
 
 setupDom(
@@ -32,6 +33,7 @@ const entries = {
 const renderer: RendererModule = {
   render: (storyFn, root) => {
     root.textContent = String(storyFn());
+    return Promise.resolve();
   },
   unmount: (root) => {
     root.textContent = '';
