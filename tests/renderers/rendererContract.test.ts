@@ -60,6 +60,7 @@ const CONTRACT = [
   'reloadOnUpdate',
   'defaultRender',
   'jsx',
+  'written',
   'sourceSnippet',
   'extractArgTypes',
 ] as const satisfies readonly (keyof RendererModule)[];

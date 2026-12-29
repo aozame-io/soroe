@@ -21,6 +21,10 @@ npm view @soroe/soroe dist-tags
 
 已在源代码中，但尚未发布到 npm。
 
+新增：
+
+- 可以在[“代码”标签页](./writing-docs/code-panel.md#editing-the-code)中修改代码，故事的显示会随之更新。点击**撤销所有编辑**可以恢复原来的代码。编辑不会保存到文件，链接中也不包含代码
+
 变更：
 
 - 浅色的目录界面和组件背后的画布，从白色改为偏冷的浅灰色。在设置的[主题页面](./configure/features-and-behavior.md#theme)用**浅色背景**可以把两者改回白色。你自己设置的背景不受影响
@@ -446,4 +450,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a95255da8999 -->
+<!-- translated from: 116319a8d112 -->

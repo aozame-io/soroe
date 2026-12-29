@@ -7,11 +7,18 @@ import type { Overrides } from '../channel';
 import { patchArgs } from './docsArgs';
 
 /** The story on screen. */
-export type Current = { entry: IndexEntry; prepared: PreparedStory; args: Args };
+export type Current = {
+  entry: IndexEntry;
+  prepared: PreparedStory;
+  args: Args;
+  /** The reader's code in the Code tab that `prepared` was made of, and the story of the file. */
+  written?: { code: string; original: PreparedStory } | undefined;
+};
 
 /** What the user changed in the story on screen, to select it again with. */
 export function editsOf(current: Current): Overrides {
-  return { args: argsDelta(current.prepared.initialArgs, current.args) };
+  const { prepared, args, written } = current;
+  return { args: argsDelta(prepared.initialArgs, args), code: written?.code };
 }
 
 export function overriddenArgs(prepared: PreparedStory, over: Overrides): Args {

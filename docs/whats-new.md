@@ -24,6 +24,11 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
+Added:
+
+- The code in the [Code tab](./writing-docs/code-panel.md#editing-the-code) can be edited, and the story follows. **Undo all edits** brings
+  the story's own code back. Nothing is saved, and links do not carry the code
+
 Changed:
 
 - The light catalog is a cool gray instead of white, and so is the canvas behind your components. **Light background** on the

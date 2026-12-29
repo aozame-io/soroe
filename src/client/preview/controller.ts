@@ -10,11 +10,12 @@ import type { Overrides, ToManager, ViewMode } from '../channel';
 import { showDocsRoot } from '../fonts';
 import { createA11yReports } from './a11yReports';
 import { createActions } from './actions';
-import { cleanupSlot, prepareEntry, storyMessage, type ControllerOptions } from './controllerParts';
+import { cleanupSlot, storyMessage, type ControllerOptions } from './controllerParts';
 import { createDocsEdits, patchArgs, resetArgs } from './docsArgs';
 import { drawDocs, loadDocs } from './docsPage';
 import { isTranslated } from './docsTranslate';
 import { applyGlobals, mustFind, showError, startPage, StoryNotFoundError } from './dom';
+import { createEditing, prepareWritten } from './edited/prepare';
 import { editsOf, overriddenArgs, type Current } from './overrides';
 import { createPlaySession, type PlayAction } from './play/session';
 import { createRedraws, type Redraws } from './redraws';
@@ -23,7 +24,7 @@ import { watchUnhandledErrors } from './unhandledErrors';
 export type Controller = ReturnType<typeof createController>;
 
 export function createController(o: ControllerOptions) {
-  const { index, renderer, preview, load, post, globals: initialGlobals } = o;
+  const { index, renderer, load, post, globals: initialGlobals } = o;
   const root = mustFind('#storybook-root');
   const docsRoot = mustFind('#docs-root');
   const errorEl = mustFind('#error-display');
@@ -37,8 +38,7 @@ export function createController(o: ControllerOptions) {
   let resetPage: (() => void) | undefined;
   const docsEdits = createDocsEdits();
   let token = 0;
-  /** An entry is being loaded, and the one before is still on the page. */
-  let opening = false;
+  let opening = false; // an entry is being loaded, and the one before is still on the page
   const a11y = createA11yReports(root, post, (mine) => mine === token);
   const beforeEachCleanup = cleanupSlot(); // what the story's beforeEach hooks returned
   const plays = createPlaySession();
@@ -181,17 +181,18 @@ export function createController(o: ControllerOptions) {
 
   async function showStory(entry: IndexEntry, mine: number, over: Overrides): Promise<void> {
     const mod = await load(entry.importPath);
+    const { prepared, written, error } = await prepareWritten(entry, mod, o, over.code);
     if (mine !== token) return;
     if (current?.entry.id !== entry.id && !(await makeRoom(mine, 'story'))) return;
     opening = false;
     docsRoot.hidden = true;
     root.hidden = false;
-    const prepared = prepareEntry(entry, mod, preview, renderer);
-    const c: Current = { entry, prepared, args: overriddenArgs(prepared, over) };
+    const c: Current = { entry, prepared, args: overriddenArgs(prepared, over), written };
     current = c;
     startPage('story', entry.id, prepared.parameters['layout']);
     await tell(c, 'storyPrepared');
     if (mine !== token) return;
+    if (over.code !== undefined) post({ type: 'codeChecked', id: entry.id, error });
     const held = over.autoplay === false && prepared.play !== undefined;
     // A play that renders the story itself runs up to its first interaction
     if (!held || prepared.usesMount) return render(mine, true, held ? 0 : undefined);
@@ -244,6 +245,17 @@ export function createController(o: ControllerOptions) {
       await tell(current, 'argsUpdated');
       await rerender();
     },
+    editCode: createEditing(
+      o,
+      () => current,
+      async (next) => {
+        current = next;
+        await tell(next, 'storyPrepared');
+        if (current !== next) return;
+        token += 1; // not a redraw of the story as it was first drawn: that one has the code before
+        await render(token, false);
+      },
+    ),
     async setGlobals(patch: Globals): Promise<void> {
       globals = { ...globals, ...patch };
       if (current && isTranslated(current.prepared.parameters)) await tell(current, 'argsUpdated');

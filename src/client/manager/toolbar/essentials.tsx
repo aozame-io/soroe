@@ -15,9 +15,11 @@ import { listenToA11yHighlight, syncA11yHighlight } from '../canvas/a11yHighligh
 import { resizeGrid } from '../canvas/grid';
 import { toggleOutline } from '../canvas/outline';
 import { setZoom } from '../layout';
+import { isEdited } from '../panels/codeEdits';
+import { CodePanel } from '../panels/codePanel';
 import { ControlsPanel } from '../panels/controlsPanel';
 import { A11yPanel } from '../panels/panelA11y';
-import { ActionsPanel, CodePanel, InteractionsPanel } from '../panels/panelViews';
+import { ActionsPanel, InteractionsPanel } from '../panels/panelViews';
 import { addPanel, addShortcut, addTool } from '../registry';
 import { keepLabels } from '../sidebar/sidebarLabels';
 import { feature, state } from '../state';
@@ -80,7 +82,8 @@ function registerPanels(app: App): void {
     // As in Storybook 11: shown unless `parameters.docs.codePanel` is false
     match: ({ parameters }) =>
       !(isRecord(parameters['docs']) && parameters['docs']['codePanel'] === false),
-    render: () => <CodePanel />,
+    badge: () => (isEdited() ? t('Edited') : undefined),
+    render: () => <CodePanel app={app} />,
   });
 }
 

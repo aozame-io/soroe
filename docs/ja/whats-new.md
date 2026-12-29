@@ -26,6 +26,11 @@ npm view @soroe/soroe dist-tags
 
 ソースには入っていますが、npm にはまだありません。
 
+次の機能を足しました。
+
+- [コードタブ](./writing-docs/code-panel.md#editing-the-code)でコードを書き換えると、ストーリーの表示に反映されます。**編集前に戻す**で元のコードに
+  戻せます。ファイルには保存されず、リンクにもコードは含まれません
+
 次の動作が変わりました。
 
 - ライトのカタログの画面と、コンポーネントの後ろの背景が、白から青みのある薄い灰色になりました。設定の
@@ -563,4 +568,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: a95255da8999 -->
+<!-- translated from: 116319a8d112 -->

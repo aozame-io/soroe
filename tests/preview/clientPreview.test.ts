@@ -402,6 +402,16 @@ describe('preview runtime', () => {
     expect(posted('storyRendered').length).toBe(before + 1);
   });
 
+  test('code for a renderer that cannot run it leaves the story as it is', async () => {
+    deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story' });
+    await flush();
+    const before = posted('storyRendered').length;
+    deliver({ type: 'editCode', id: 'button--primary', code: '<b>Mine</b>' });
+    await flush();
+    expect(root().textContent).toBe('Hi');
+    expect(posted('storyRendered').length).toBe(before);
+  });
+
   test('function args are reported as actions', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'button--clickable', viewMode: 'story' });

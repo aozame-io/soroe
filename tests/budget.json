@@ -16,15 +16,15 @@
       "packedKB": 19
     },
     "@soroe/soroe": {
-      "files": 1204,
-      "unpackedKB": 6042,
-      "packedKB": 1629
+      "files": 1249,
+      "unpackedKB": 6347,
+      "packedKB": 1705
     }
   },
   "build": {
-    "modules": 163,
-    "sourceKB": 733,
+    "modules": 166,
+    "sourceKB": 728,
     "outputFiles": 55,
-    "outputKB": 2741
+    "outputKB": 2998
   }
 }

@@ -21,6 +21,8 @@ export type Overrides = {
   urlArgs?: Args | undefined;
   /** `false`: the story opens as it is before its play function, which waits for the user. */
   autoplay?: boolean | undefined;
+  /** What the reader wrote in the Code tab, in the place of the story's own code. Never from the URL. */
+  code?: string | undefined;
 };
 
 /** Words found by the search on docs page `id`, under a heading or a prop's name (or neither). */
@@ -44,6 +46,8 @@ export type ToPreview =
     })
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] | undefined }
+  /** The reader edited the code of story `id` in the Code tab; without `code`, the story's own is back. */
+  | { type: 'editCode'; id: string; code?: string | undefined }
   | { type: 'setGlobals'; globals: Globals }
   /** The UI was switched to light or dark, or got another theme (`theme`: of a pair, for docs pages). */
   | {
@@ -96,8 +100,8 @@ export type A11yResults = {
   incomplete: A11yViolation[];
 };
 
-/** Snippet for the Code panel. */
-export type StorySource = { code: string; language: string };
+/** Snippet for the Code panel. `editable`: the preview can draw what the reader makes of it. */
+export type StorySource = { code: string; language: string; editable?: boolean | undefined };
 
 export type A11yMode = 'error' | 'todo' | 'off';
 
@@ -127,6 +131,8 @@ export type ToManager =
       storyGlobals: Globals;
       source?: StorySource | undefined;
     }
+  /** The code written in the Code tab was taken, or `error` says why not (the story stays as it was). */
+  | { type: 'codeChecked'; id: string; error?: string | undefined }
   | { type: 'storyRendered'; id: string; ms: number }
   | { type: 'storyError'; id: string; message: string; stack?: string | undefined }
   /**

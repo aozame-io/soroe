@@ -6,6 +6,7 @@ Soroe installs no dependencies. The libraries its preview runs (Testing Library,
 jest-dom, Vitest's expect / spy, chai and marked, with their own dependencies), Preact and
 Najimu, with which the catalog's own screens are drawn (it holds modern-screenshot, for PNG and WebP pictures),
 Valibot, which checks the data that comes from outside, acorn, which reads modules for the list of changed stories,
+Sucrase, which compiles the TSX that is written in the Code tab,
 and postcss-import, which its bundler runs in projects with a PostCSS config, are bundled into `vendor/` when the package
 is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled package with its license. axe-core (MPL-2.0) is not bundled: `@soroe/addon-a11y` depends on it.
 

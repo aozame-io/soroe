@@ -262,6 +262,15 @@ export const zhCn: Messages = {
   'No router events yet. Wrap the story with {withRouter} to log its navigations, route matches, actions and loaders here.':
     '暂无路由事件。用 {withRouter} 包裹故事后，导航、路由匹配、action 和 loader 会记录在这里。',
   'No source available.': '没有可用的源代码。',
+  'Code of the story': '故事的代码',
+  Edited: '已编辑',
+  'Undo all edits': '撤销所有编辑',
+  'Edited. Only this page shows it, until you reload.': '已编辑。仅在此页面显示，重新加载后消失。',
+  'Controls do not change it.': '控件的更改不会反映到其中。',
+  'Only the names that the story file uses can be used here.': '此处只能使用故事文件中用到的名称。',
+  'Line {line}, column {column}': '第 {line} 行第 {column} 个字符',
+  '{path} cannot be imported here. The names of the story file can be used.':
+    '无法在此处导入 {path}。可以使用故事文件中已有的名称。',
   'No stories found. Check the "stories" globs in your config.':
     '未找到故事。请检查配置中的 "stories" glob。',
   'No stories match your search.': '没有与搜索匹配的故事。',

@@ -32,7 +32,7 @@ import { createLoader, embeddedIndex, entriesOf, fetchIndex } from './loader';
 import { createRecorder, pageIsEmpty, resetPage } from './recorder';
 import { revealing } from './reveal';
 import { steadyScreen } from './steady';
-import { followStoryUpdates, reloadedFor } from './storyUpdates';
+import { followStoryUpdates, reloadedFor, run } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
 import { unhandledDuring } from './unhandledErrors';
 import { endCapture, prepareCapture, untilLoaded } from './visual';
@@ -50,15 +50,6 @@ export type PreviewOptions = {
   hideFromAutodocs?: string[];
   importers: Record<string, () => Promise<CsfModule>>;
 };
-
-/** Fire-and-forget for message handlers: failures are already shown in the canvas, log the rest. */
-async function run(task: () => Promise<void>): Promise<void> {
-  try {
-    await task();
-  } catch (error) {
-    console.error(error);
-  }
-}
 
 export type Preview = {
   /** Called by the generated entry when Bun's dev server hot-updates story modules. */
@@ -141,7 +132,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   if (options.features?.['highlight'] !== false) installHighlights();
   followCatalogLinks(mustFind('#docs-root'), post);
   setUpAddons(addons);
-  if (!embedded) followStoryUpdates(controller, run, modeKeys);
+  if (!embedded) followStoryUpdates(controller, modeKeys);
 
   const select = revealing(controller);
   listenToManager((msg) => {
@@ -158,6 +149,10 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       }
       case 'resetArgs': {
         void run(() => controller.resetArgs(msg.keys));
+        break;
+      }
+      case 'editCode': {
+        void run(() => controller.editCode(msg.id, msg.code));
         break;
       }
       case 'setGlobals': {

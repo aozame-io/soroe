@@ -1,11 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-/** Contents of the Actions, Interactions and Code tabs. */
+/** Contents of the Actions and Interactions tabs. */
 import { cx } from '#ui';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  CopyIcon,
   PlayIcon,
   ReloadIcon,
   SkipBackIcon,
@@ -27,16 +26,14 @@ import {
 
 import { isRecord } from '../../../guards';
 import type { PlayStatus, PlayStep } from '../../channel';
-import { highlightInto } from '../../highlight';
 import { t, tNodes } from '../../i18n';
 import type { App } from '../app';
 import { Icon } from '../icon';
 import { state } from '../state';
 import { isHeld, runInteractions, setAutoplay } from '../toolbar/autoplay';
-import { copy } from '../ui';
 import { Awaited } from './awaited';
 import { CallTree } from './callTree';
-import { isAwaited, isPlayAwaited } from './isAwaited';
+import { isPlayAwaited } from './isAwaited';
 import { PLAY_TONES } from './playTones';
 
 import s from './panels.module.css';
@@ -189,43 +186,6 @@ export function InteractionsPanel({ app }: { app: App }) {
         ))}
       </ol>
       {unattributed ? <ErrorBox className={s['play-error']}>{error}</ErrorBox> : null}
-    </div>
-  );
-}
-
-function LineNumbers({ code }: { code: string }) {
-  const count = [...code.matchAll(/\n/gu)].length + 1;
-  return (
-    <span class={s['code-lines']} aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => `${String(i + 1)}\n`).join('')}
-    </span>
-  );
-}
-
-export function CodePanel() {
-  const { source } = state;
-  if (isAwaited()) return <Awaited />;
-  if (source === undefined || source.code === '') return <Empty>{t('No source available.')}</Empty>;
-  const { code, language } = source;
-  return (
-    <div class={s['code']}>
-      <div class={s['code-head']}>
-        <span class={s['code-lang']}>{language}</span>
-        <Button onClick={() => void copy(code, t('Copied'))}>
-          <Icon name={CopyIcon} />
-          {t('Copy')}
-        </Button>
-      </div>
-      <pre>
-        <LineNumbers code={code} />
-        {/* The docs pages, which have no Preact, color their code with the same function */}
-        <code
-          class={`language-${language}`}
-          ref={(el) => {
-            if (el !== null && el.textContent !== code) highlightInto(el, code);
-          }}
-        />
-      </pre>
     </div>
   );
 }

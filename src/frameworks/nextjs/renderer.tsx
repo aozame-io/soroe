@@ -20,6 +20,7 @@ export {
   extractArgTypes,
   fastRefresh,
   jsx,
+  written,
   sourceSnippet,
   unmount,
 } from '../../renderers/react';

@@ -50,6 +50,25 @@ export const HandWritten: Story = {
 };
 ```
 
+## Editing the code
+
+_Added after 0.1.0-beta.1._
+
+In the Code tab, the code is a text field. The story follows a moment after you stop typing, in `soroe dev` and in a
+published catalog alike. **Undo all edits** brings the story's own code back.
+
+- Only your page shows the edit. It is not saved to the file and not part of the link, and it is gone when you reload.
+  An edit stays while you look at other stories
+- You can use what the story file uses: its imports, its own functions and constants, and for React, Preact and Hono also
+  hooks such as `useState`. An `import` of anything else does not work here
+- With an error in the code, the tab says what is wrong, and the last version that worked stays on screen
+- Generated markup keeps the values you write in it, so controls do not change it while it is edited. A story shown as
+  written in the file still follows them. A handler that you leave as `() => {}` is still logged in Actions
+- A changed `play` function runs when you rerun the story
+
+**Not yet supported:** the markup of Vue and Svelte, stories of Angular, and the code on docs pages. A site whose
+Content Security Policy forbids `unsafe-eval` cannot run edited code.
+
 ## Hiding the tab
 
 Set `parameters.docs.codePanel: false` on a story, a meta or the preview to leave out the Code tab.
