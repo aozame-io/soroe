@@ -9,13 +9,18 @@ import type {
 import type { API } from '../../../src/manager';
 import { flush, setupDom } from '../../dom';
 
-setupDom();
+setupDom('<div id="app"></div>');
 
 let globals: Record<string, unknown> = { measureEnabled: true };
 let storyGlobals: Record<string, unknown> = {};
 let state: unknown;
 let shortcut: (() => void) | undefined;
-const listeners: Record<string, (value: unknown) => void> = {};
+const listeners = new Map<string, ((value: unknown) => void)[]>();
+const tell = (event: string, value?: unknown): void => {
+  listeners.get(event)?.forEach((fn) => {
+    fn(value);
+  });
+};
 const api = {
   getGlobals: () => globals,
   getStoryGlobals: () => storyGlobals,
@@ -31,8 +36,15 @@ const api = {
     shortcut = s.action;
   },
   on: (event: string, fn: (value: unknown) => void) => {
-    listeners[event] = fn;
+    listeners.set(event, [...(listeners.get(event) ?? []), fn]);
   },
+  emit: () => undefined,
+  refresh: () => undefined,
+  getIsPanelShown: () => true,
+  togglePanel: () => undefined,
+  getSelectedPanel: () => 'controls',
+  setSelectedPanel: () => undefined,
+  togglePanelPosition: () => undefined,
 } as unknown as API;
 
 const ctx = { storyId: 'a--b', viewMode: 'story', parameters: {} } as unknown as ManagerContext;
@@ -169,7 +181,7 @@ test('Console: lists messages, counts repeats, clears by button and with the sto
   expect(title()).toBe('Console');
   expect(draw().textContent).toContain('What the story writes');
   const say = (level: string, text: string): void => {
-    listeners['soroe/devtools/console']?.([{ level, text }]);
+    tell('soroe/devtools/console', [{ level, text }]);
   };
   say('warn', 'w');
   say('warn', 'w');
@@ -182,6 +194,6 @@ test('Console: lists messages, counts repeats, clears by button and with the sto
   draw().querySelector('button')?.click();
   expect(title()).toBe('Console');
   say('error', 'e');
-  listeners['storyChanged']?.(undefined);
+  tell('storyChanged');
   expect(title()).toBe('Console');
 });

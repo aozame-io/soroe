@@ -29,6 +29,7 @@ const KINDS: readonly (readonly (string | null)[])[] = [
     'soroe/color-picker/tool',
     'storybook/pseudo-states/tool',
     'soroe/devtools/inspect',
+    'soroe/devtools/edits',
   ],
   // A review with other people, and what is handed to them
   ['soroe/pin-notes/tool', 'soroe/draw/tool', 'soroe/export/tool'],

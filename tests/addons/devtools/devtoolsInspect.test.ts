@@ -40,6 +40,7 @@ beforeAll(async () => {
   expect(addon.initialGlobals).toEqual({ inspect: false });
   addon.setup?.({
     emit: () => undefined,
+    on: () => undefined,
     onDocsRendered: () => undefined,
     onStoryRendered: (fn: typeof rendered) => {
       rendered = fn;

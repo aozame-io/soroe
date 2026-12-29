@@ -28,6 +28,7 @@ export {
   Switch,
   Tab,
   Tabs,
+  TextArea,
   TextField,
   ToggleButton,
   Tool,
