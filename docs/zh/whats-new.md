@@ -17,6 +17,14 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0-beta.3 之后 {#after-010-beta3}
+
+已在源代码中，但尚未发布到 npm。
+
+修复：
+
+- 关闭 `skipLibCheck` 且没有安装 `@types/bun` 时，在导入 `@soroe/soroe/vitest` 的项目中，`tsc` 以前会报错“Cannot find module 'bun'”
+
 ## 0.1.0-beta.3 {#010-beta3}
 
 自 0.1.0-beta.2 以来新增：
@@ -507,4 +515,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c6fabedfbab2 -->
+<!-- translated from: a85c387815df -->

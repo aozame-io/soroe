@@ -3,6 +3,7 @@
  * - 読む先が宣言だけで、相対パスに拡張子まで書いてあるか（1 つでもソースに戻ると、使う側の tsc はそこからまたソースを
  *   検査する。拡張子が無いと、使う側の moduleResolution が node16・nodenext のとき、型が全部消える）
  * - Soroe の開発にだけ要るパッケージ（束ねて配る Valibot など）の名前が出てこないか（使う側には入らないので、型が消える）
+ * - Bun の型を読む宣言が、Bun のプラグインの入口からだけ届くか（Node で Vitest を動かす使う側には、`@types/bun` が無い）
  * - 入口の型からたどれない宣言を消す
  */
 import { readdir, readFile, rm, rmdir } from 'node:fs/promises';
@@ -118,6 +119,44 @@ async function reads(dir: string, published: Json, file: string): Promise<string
   return found.filter((_, i) => there[i] === true);
 }
 
+/** `files` と、そこからたどれる宣言の全部 */
+async function reachable(dir: string, published: Json, files: string[]): Promise<Set<string>> {
+  const kept = new Set<string>();
+  let next = files;
+  // oxlint-disable-next-line no-restricted-syntax -- 1 段ずつたどる（段の中は同時に読む）
+  while (next.length > 0) {
+    const fresh = [...new Set(next)].filter((file) => !kept.has(file));
+    fresh.forEach((file) => {
+      kept.add(file);
+    });
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    const found = await Promise.all(fresh.map((file) => reads(dir, published, file)));
+    next = found.flat();
+  }
+  return kept;
+}
+
+/** Bun のプラグインを渡す入口。読むのは Bun で束ねる人だけなので、Bun の型があってよい */
+const BUN_PLUGINS = /^\.\/(?:plugins\/.+|.+\/plugin|storybook-compat)$/u;
+
+/** Bun のプラグインではない入口からたどれるのに、Bun の型を読む宣言を返す */
+export async function readsBun(dir: string): Promise<string[]> {
+  const published = await publishManifestOf(dir);
+  const all = isRecord(published['exports']) ? published['exports'] : {};
+  const files = Object.entries(all)
+    .filter(([name]) => !BUN_PLUGINS.test(name))
+    .flatMap(([, value]) => typesTargets(value))
+    .map((target) => resolve(dir, target));
+  const paths = [...(await reachable(dir, published, files))];
+  const texts = await Promise.all(paths.map((file) => readFile(file, 'utf8')));
+  return paths
+    .filter((_, i) => {
+      const text = texts[i] ?? '';
+      return allSpecifiers(text).includes('bun') || /\bBun\.\w/u.test(withoutComments(text));
+    })
+    .map((file) => `${join(dir, relative(resolve(dir), file))}: bun`);
+}
+
 /** 中身の無くなったフォルダを、下から消す */
 async function removeEmpty(folder: string): Promise<void> {
   const items = await readdir(folder, { withFileTypes: true });
@@ -137,18 +176,11 @@ async function removeEmpty(folder: string): Promise<void> {
 export async function prune(dir: string): Promise<number> {
   const root = resolve(dir, TYPES_DIR);
   const published = await publishManifestOf(dir);
-  const kept = new Set<string>();
-  let next = typesTargets(published['exports']).map((target) => resolve(dir, target));
-  // oxlint-disable-next-line no-restricted-syntax -- 1 段ずつたどる（段の中は同時に読む）
-  while (next.length > 0) {
-    const fresh = [...new Set(next)].filter((file) => !kept.has(file));
-    fresh.forEach((file) => {
-      kept.add(file);
-    });
-    // oxlint-disable-next-line no-await-in-loop -- 同上
-    const found = await Promise.all(fresh.map((file) => reads(dir, published, file)));
-    next = found.flat();
-  }
+  const kept = await reachable(
+    dir,
+    published,
+    typesTargets(published['exports']).map((target) => resolve(dir, target)),
+  );
   const paths = await Array.fromAsync(new Bun.Glob('**/*.ts').scan({ cwd: root }));
   const unused = paths.map((path) => join(root, path)).filter((file) => !kept.has(file));
   await Promise.all(unused.map((file) => rm(file)));

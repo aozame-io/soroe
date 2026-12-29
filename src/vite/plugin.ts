@@ -10,7 +10,6 @@ import { dirname, isAbsolute, sep } from 'node:path';
 
 import type { BunPlugin, JavaScriptLoader, OnLoadResult, PluginBuilder } from 'bun';
 
-import type { ViteProject } from '.';
 import { isDevServer } from '../bundler/pluginRoot';
 import { isOwnFile, setupSingleCopy } from '../bundler/singleCopy';
 import { hotStory } from '../indexer/storyHot';
@@ -27,6 +26,7 @@ import {
 import type { Loaded } from './context';
 import { type Catalog, queryModule } from './query';
 import { plainSyntax } from './syntax';
+import type { ViteProject } from './types';
 
 const NAMESPACE = 'soroe-vite';
 const PROJECT = String.raw`^(?!.*[\\/]node_modules[\\/]).*`;

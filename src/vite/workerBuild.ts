@@ -8,13 +8,14 @@ import { resolve } from 'node:path';
 
 import { picklist } from '#vendor/valibot.js';
 
-import { type Mode, withVite } from '.';
+import { withVite } from '.';
 import { BuildError, formatLog } from '../bundler/buildError';
 import { loadConfig } from '../config/config';
 import { fieldsOf } from '../model/lists';
 import { Path } from '../model/names';
 import { readJson } from '../model/read';
 import { vitePlugin } from './plugin';
+import type { Mode } from './types';
 
 /** A worker script with everything it imports, in one file. */
 export async function buildWorker(

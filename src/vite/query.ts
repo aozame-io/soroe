@@ -2,7 +2,6 @@
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import type { ViteProject } from '.';
 import { BuildError } from '../bundler/buildError';
 import { STORIES_ENV } from '../bundler/devBunfig';
 import { isRecord, stringArray } from '../guards';
@@ -11,6 +10,7 @@ import { compileStyle } from '../styles/compile';
 import { inlineAssets } from '../styles/dev';
 import { STYLESHEET } from '../styles/languages';
 import { scriptType } from './container';
+import type { ViteProject } from './types';
 
 /** The catalog a module is made for. */
 export type Catalog = { root: string; configDir?: string | undefined };

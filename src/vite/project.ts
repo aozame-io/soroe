@@ -9,7 +9,6 @@ import { dirname, relative, resolve } from 'node:path';
 
 import { unknown } from '#vendor/valibot.js';
 
-import type { Alias, Mode, ViteProject } from '.';
 import { BuildError } from '../bundler/buildError';
 import type { ResolvedConfig } from '../config/config';
 import { fileEnv } from '../frameworks/env';
@@ -22,6 +21,7 @@ import { registerSteps } from './finish';
 import { frameworkPlugins } from './frameworks';
 import { applyStyles } from './styles';
 import { tsconfigAliases } from './tsconfig';
+import type { Alias, Mode, ViteProject } from './types';
 
 /**
  * Plugins of frameworks that take over the app's build. Soroe has its own support for them (or, as

@@ -21,7 +21,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-import { prune, unclosed } from './declarationImports';
+import { prune, readsBun, unclosed } from './declarationImports';
 import { entries, TYPES_DIR } from './publishManifest';
 import { manifest, packages } from './releasePackages';
 
@@ -132,10 +132,10 @@ export async function declarations(): Promise<string[]> {
   await rm(WORK, { recursive: true, force: true });
   // 入口からたどれないものは配らない（消したあとで、残りが閉じているかを確かめる）
   await Promise.all(dirs.map(prune));
-  const found = await Promise.all(dirs.map(unclosed));
+  const found = await Promise.all([...dirs.map(unclosed), ...dirs.map(readsBun)]);
   const bad = found.flat();
   if (bad.length > 0)
-    throw new Error(`型の宣言が、宣言ではないものを読んでいる:\n${bad.join('\n')}`);
+    throw new Error(`型の宣言が、使う側では読めないものを読んでいる:\n${bad.join('\n')}`);
   return dirs;
 }
 

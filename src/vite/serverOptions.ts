@@ -1,12 +1,12 @@
+import { isRecord, stringOr } from '../guards';
+import { log } from '../log';
+import type { ProxyRule } from './devProxy';
 /**
  * What `server` and `build` of the Vite config mean for the catalog. Storybook's Vite builder runs
  * Vite inside its own server, where `server.proxy` and `server.headers` apply and the port, the host
  * and HTTPS do not: the catalog has those of its own (the app's port is taken by the app).
  */
-import type { ViteProject } from '.';
-import { isRecord, stringOr } from '../guards';
-import { log } from '../log';
-import type { ProxyRule } from './devProxy';
+import type { ViteProject } from './types';
 
 const record = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {});
 

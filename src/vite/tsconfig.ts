@@ -3,8 +3,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-import type { Alias } from '.';
 import { isRecord, stringArray, stringOr } from '../guards';
+import type { Alias } from './types';
 
 const record = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {});
 

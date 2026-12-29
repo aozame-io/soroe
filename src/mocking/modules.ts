@@ -22,18 +22,9 @@ import { fieldsOf, listOf } from '../model/lists';
 import { Path } from '../model/names';
 import { readJson } from '../model/read';
 import { ownPath } from '../ownPaths';
+import type { MockEntry } from './entry';
 
 export type MockSpec = string | { path: string; spy?: boolean | undefined };
-
-export type MockEntry = {
-  /** As written (`./lib/session`, `uuid`); only used to pre-filter import specifiers. */
-  spec: string;
-  /** Absolute path of the real module. */
-  path: string;
-  /** Absolute path of the `__mocks__` file, when there is one. */
-  replacement?: string | undefined;
-  spy: boolean;
-};
 
 const RUNTIME = ownPath('#internal/mocking/runtime');
 const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];

@@ -7,7 +7,8 @@ import { isRecord } from '../guards';
 import { toIndexerHook, type IndexerHook } from '../indexer/customIndexer';
 import { storySpecsOf, type TitleSpec, toTitleSpec } from '../indexer/storiesSpec';
 import { setLogLevel, type LogLevel } from '../log';
-import { resolveMocks, type MockEntry } from '../mocking/modules';
+import type { MockEntry } from '../mocking/entry';
+import { resolveMocks } from '../mocking/modules';
 import type {
   AddonEntry,
   Features,
@@ -29,7 +30,8 @@ import { toShare, type ShareConfig } from '../options/share';
 import { mcpEndpoint } from '../request/mcpHttp';
 import { toVisualSettings } from '../visual/visualModel';
 import type { VisualSettings } from '../visual/visualSettings';
-import { findViteConfig, type ViteProject } from '../vite';
+import { findViteConfig } from '../vite';
+import type { ViteProject } from '../vite/types';
 import { A11Y_ADDON, resolveAddons, type ResolvedAddon } from './addonResolve';
 import { autoRefs } from './autoRefs';
 import { bunfigPlugins } from './bunfigPlugins';
