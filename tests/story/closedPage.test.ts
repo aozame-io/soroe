@@ -1,7 +1,7 @@
 /** A preview page that the browser gives no storage, as in an iframe with `sandbox="allow-scripts"`. */
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 
-import { iframeHtml, OPEN_CLOSED_PAGE } from '../../src/server/build/iframe';
+import { iframeHtml, OPEN_CLOSED_PAGE, PAGE_DEVICE } from '../../src/server/build/iframe';
 import { openClosedPage } from '../../src/story/run/closedPage';
 import { setupDom } from '../dom';
 
@@ -128,10 +128,10 @@ test('a page with its storage stays as it is', () => {
 
 test('iframe.html does it before every other script, and the text needs nothing around it', () => {
   const page = iframeHtml([], 'iframe.js', '<script>theirs</script>');
-  const scripts = [...page.matchAll(/<script[^>]*>(?<code>[\s\S]*?)<\/script>/gu)].map(
-    (m) => m.groups?.['code'],
-  );
-  expect(scripts.indexOf(OPEN_CLOSED_PAGE)).toBeLessThan(scripts.indexOf('theirs'));
+  const at = page.indexOf(OPEN_CLOSED_PAGE);
+  expect(at).toBeGreaterThan(0);
+  expect(at).toBeLessThan(page.indexOf(PAGE_DEVICE));
+  expect(at).toBeLessThan(page.indexOf('theirs'));
   close();
   // oxlint-disable-next-line typescript/no-implied-eval, no-new-func -- as the page runs it
   Reflect.apply(new Function(OPEN_CLOSED_PAGE), undefined, []);
