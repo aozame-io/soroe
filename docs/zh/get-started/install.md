@@ -39,7 +39,7 @@ Next.js、Nuxt、SvelteKit 或 Astro 项目（依赖中有 `next`、`nuxt`、`@s
 
 ### 预发布版本 {#pre-releases}
 
-尚未正式发布的版本以各自的标签发布，绝不会取代默认版本。0.1.0-beta.4 就是其中之一，包含标有“0.0.5 之后新增”“0.1.0-alpha.8 之后新增”“0.1.0-alpha.9 之后新增”“0.1.0-beta.1 之后新增”“0.1.0-beta.2 之后新增”和“0.1.0-beta.3 之后新增”的功能。预发布版本并不总是存在：`bun info @soroe/soroe dist-tags` 会列出现有的标签。要提前试用即将推出的更改，可以安装其中一个：
+尚未正式发布的版本以各自的标签发布，绝不会取代默认版本。0.1.0-rc.1 就是其中之一，包含标有“0.0.5 之后新增”“0.1.0-alpha.8 之后新增”“0.1.0-alpha.9 之后新增”“0.1.0-beta.1 之后新增”“0.1.0-beta.2 之后新增”和“0.1.0-beta.3 之后新增”的功能。预发布版本并不总是存在：`bun info @soroe/soroe dist-tags` 会列出现有的标签。要提前试用即将推出的更改，可以安装其中一个：
 
 ```sh
 bun add -d @soroe/soroe@rc      # release candidate: expected to become the next release unchanged
@@ -88,4 +88,4 @@ Bun 的二进制文件是可选的 peer dependency，因此包管理器不会自
 
 Soroe 读取同样的故事文件。让 `stories` 指向它们，把 `.storybook/preview.ts` 的内容移到 `.soroe/preview.ts`，并更改导入即可。完整步骤见[迁移指南](../migration.md)。
 
-<!-- translated from: 40d7cf7b5565 -->
+<!-- translated from: 152515514b65 -->
