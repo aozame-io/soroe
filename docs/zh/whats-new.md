@@ -21,6 +21,8 @@ bun info @soroe/soroe dist-tags
 已在源代码中，但尚未发布到 npm。
 
 - `soroe dev --https` 只通过你用 `--ssl-cert` 提供的证书加载预览。如果该证书已过期，预览将不再打开，并会显示错误，提示你重新生成证书
+- 在 `sandbox` 不含 `allow-same-origin` 的[沙盒 iframe](./sharing/embed.md#in-a-sandboxed-iframe) 中，浏览器不提供存储，故事现在也能显示。
+  以前，使用 MSW 插件的目录在这里的所有故事都会出错
 
 ## 0.1.0 {#010}
 
@@ -573,4 +575,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 774ac3e7ddd7 -->
+<!-- translated from: 6c39b9243b11 -->

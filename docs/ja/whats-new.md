@@ -24,6 +24,8 @@ bun info @soroe/soroe dist-tags
 
 - `soroe dev --https` は `--ssl-cert` で渡した証明書を確かめてから、プレビューを読み込みます。証明書の期限が切れているとプレビューは開かず、
   新しく作り直すように伝えるエラーが出ます
+- ブラウザーが保存領域を使わせない [sandbox 付きの iframe](./sharing/embed.md#in-a-sandboxed-iframe)（`allow-same-origin` が無いもの）でも、
+  ストーリーを表示できます。以前は、MSW アドオンを使うカタログのすべてのストーリーがエラーになりました
 
 ## 0.1.0 {#010}
 
@@ -745,4 +747,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 774ac3e7ddd7 -->
+<!-- translated from: 6c39b9243b11 -->

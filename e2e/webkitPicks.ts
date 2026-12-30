@@ -29,6 +29,8 @@ export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
     'should run the JavaScript written for a function, and go back',
   ],
   'addonCode.spec.ts': ['should draw the edited tags, say what is wrong, and go back'],
+  // 保存領域と Service Worker を閉じた枠（何が例外になるかがエンジンごとに違う）
+  'sandboxedFrame.spec.ts': 'all',
   'compare.spec.ts': ['should keep the width of the canvas side by side, and scroll both'],
   // スタイルシートを JS から読み書きする所（ルールの種類と、プロパティの名前の並びがエンジンで違う）
   'addonElements.spec.ts': 'all',

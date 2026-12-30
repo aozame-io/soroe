@@ -45,6 +45,27 @@ _0.1.0-alpha.9 之后新增。_
 
 任何嵌入该故事的页面都能收到这些数值，但得不到故事的其他内容。
 
+## 在沙盒 iframe 中嵌入 {#in-a-sandboxed-iframe}
+
+_0.1.0 之后新增。_
+
+即使 iframe 的 `sandbox` 不含 `allow-same-origin`，故事也能显示。在这种 iframe 中，浏览器不让页面使用存储、Cookie 和 Service Worker：
+
+```html
+<iframe
+  sandbox="allow-scripts allow-forms"
+  src="https://ui.example.com/iframe.html?id=components-button--primary&viewMode=story&embed=true"
+  title="Button, primary"
+></iframe>
+```
+
+- 托管目录的服务器必须返回 `Access-Control-Allow-Origin: *`，否则浏览器会拒绝加载脚本。GitHub Pages 会返回，`soroe dev` 和
+  `soroe preview` 不会
+- 故事存入 `localStorage` 和 `sessionStorage` 的内容只保留到 iframe 重新加载为止，存入时控制台会提示。`document.cookie` 始终为空
+- [模拟的请求](../writing-stories/mocking-data-and-modules/mocking-network-requests.md#without-a-service-worker)在页面内部得到响应
+- IndexedDB 和 Cache API 没有替代，使用它们的组件需要自行处理错误
+- 仅适用于单个故事和文档页。完整的目录（`index.html`）无法在这种 iframe 中运行
+
 ## 以精简界面嵌入目录 {#embedding-the-catalog-with-a-reduced-ui}
 
 要嵌入完整的目录但隐藏部分界面，请用以下查询参数（与 Storybook 相同）打开 `index.html`。它们只对这次访问生效，不会保存。
@@ -67,4 +88,4 @@ _0.1.0-alpha.9 之后新增。_
 文档页也由同一个 `iframe.html` 渲染，加上 `viewMode=docs` 即可：
 `iframe.html?id=components-button--docs&viewMode=docs`。
 
-<!-- translated from: 9a81d2c965a7 -->
+<!-- translated from: 47a291a8e876 -->

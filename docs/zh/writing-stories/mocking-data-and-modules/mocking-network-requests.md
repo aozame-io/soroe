@@ -133,6 +133,16 @@ export const ServerError: Story = {
 
 加载器会在故事自己的[加载器](../loaders.md)运行之前启动 worker，因此加载器也能获取模拟数据。处理程序在每个故事之后重置。
 
+## 无法使用 Service Worker 时 {#without-a-service-worker}
+
+_0.1.0 之后新增。_
+
+在[沙盒 iframe](../../sharing/embed.md#in-a-sandboxed-iframe) 中，浏览器不允许使用 Service Worker。此时 MSW 用同样的处理器，在页面内部响应
+`fetch` 和 `XMLHttpRequest`。以下请求仍会发往真实网络，控制台也会提示：
+
+- 图片、样式表等由浏览器自行加载的文件
+- 在显示第一个故事之前就把 `fetch` 存入变量的代码发出的请求，例如在模块加载时创建的 API 客户端
+
 ## 在 bun test 中使用 {#in-bun-test}
 
 happy-dom 没有 service worker，因此改为拦截 `fetch` 来响应请求。在测试的 preload 中替换 `msw/browser`，插件的默认设置就可以照常使用：
@@ -199,4 +209,4 @@ await mock.module('msw/browser', async () => {
 
 `soroe test` 在真实浏览器中运行，因此与目录一样使用 service worker。
 
-<!-- translated from: 995fcb902b1d -->
+<!-- translated from: f659d11392ae -->
