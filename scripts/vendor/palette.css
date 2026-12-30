@@ -55,9 +55,12 @@
   --soroe-preview-bg: var(--soroe-base-gray-0);
 }
 
-[data-soroe-theme="dark"] {
-  --soroe-accent: #8f8ff0;
-  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 14%, transparent);
+/* 印刷ではライトになる（Najimu のダークと同じ） */
+@media not print {
+  [data-soroe-theme="dark"] {
+    --soroe-accent: #8f8ff0;
+    --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 14%, transparent);
+  }
 }
 
 /* パネル・設定・一覧の背景と、Docs のページと一覧でストーリーを囲む箱の背景。オフホワイトのほかは、カードと同じ */

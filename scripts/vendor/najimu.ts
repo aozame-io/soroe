@@ -63,7 +63,8 @@ function unlayered(css: string, file: string): string {
   return `${text.slice(open.length, -1).trim()}\n`;
 }
 
-const SCHEMES = /(?:[^{}]|\{\})+\{color-scheme:(?:light|dark)\}/gu;
+const SCHEMES =
+  /@media not print\{[^{}]+\{color-scheme:dark\}\}|(?:[^{}]|\{\})+\{color-scheme:(?:light|dark)\}/gu;
 
 /** トークン。文書の配色（`color-scheme`）は、プレビューではストーリーのものなので、別のファイルに分ける */
 async function writeTokens(out: string): Promise<void> {
