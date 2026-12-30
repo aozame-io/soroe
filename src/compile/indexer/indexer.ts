@@ -19,7 +19,13 @@ import type { IndexEntry, StoryIndex } from '../../shared/types';
 import { svelteIndexer } from '../svelteCsf/indexer';
 import { analyzeCsf, csfIndexer, titleOf, type CsfFileInfo } from './csfIndexer';
 import { applyIndexers, indexWith, type CustomIndex } from './customIndexer';
-import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
+import {
+  emptyGlobNotes,
+  findStoryFiles,
+  indexMarkdownDocs,
+  markdown,
+  storyFilesByGlob,
+} from './markdownDocs';
 import { indexMdx, isMdx, mdxPages, type MetaFacts } from './mdx';
 import { shownEntries, shownMarkdown } from './shownTexts';
 import { importPathOf, type TitleSpec } from './storiesSpec';
@@ -143,15 +149,18 @@ type FileResult = {
   notes?: string[];
 };
 
-/** `:line:column` of a syntax error, as Bun's parser reports it. */
-function placeOf(error: unknown): string {
-  const position: unknown =
-    isRecord(error) || error instanceof Error ? Reflect.get(error, 'position') : undefined;
-  if (!isRecord(position)) return '';
-  const { line, column } = position;
-  return typeof line === 'number' && typeof column === 'number'
-    ? `:${String(line)}:${String(column)}`
-    : '';
+const partOf = (value: unknown, name: string): unknown =>
+  isRecord(value) || value instanceof Error ? Reflect.get(value, name) : undefined;
+
+/** What Bun's parser says of a syntax error: the first of several, which it throws together. */
+function syntaxError(error: unknown): string | undefined {
+  const all = partOf(error, 'errors');
+  const first: unknown = Array.isArray(all) ? all[0] : error;
+  const position = partOf(first, 'position');
+  const [line, column, text] = ['line', 'column', 'lineText'].map((n) => partOf(position, n));
+  if (typeof line !== 'number' || typeof column !== 'number') return undefined;
+  const shown = typeof text === 'string' && text.trim() !== '' ? `\n    ${text.trim()}` : '';
+  return `:${String(line)}:${String(column)}: ${String(partOf(first, 'message'))}${shown}`;
 }
 
 async function indexFile(
@@ -180,11 +189,13 @@ async function indexFile(
       notes: notes.map((text) => `${rel}: ${text}`),
     };
   } catch (error) {
+    const syntax = syntaxError(error);
     return {
       entries: [],
-      modules: SCRIPT.test(file) ? [file] : [],
+      // One file that cannot be parsed fails the whole bundle: the catalog goes on without it
+      modules: syntax === undefined && SCRIPT.test(file) ? [file] : [],
       metas: [],
-      error: `${rel}${placeOf(error)}: ${error instanceof Error ? error.message : String(error)}`,
+      error: `${rel}${syntax ?? `: ${error instanceof Error ? error.message : String(error)}`}`,
     };
   }
 }
@@ -227,7 +238,8 @@ export async function buildIndex(
   knownFiles?: string[],
 ): Promise<{ index: StoryIndex; files: string[]; errors: string[]; notes: string[] }> {
   // As in Storybook, `stories` may match MDX pages too: they are indexed with the `docs` ones.
-  const found = knownFiles ?? (await findStoryFiles(config));
+  const byGlob = knownFiles === undefined ? await storyFilesByGlob(config) : [knownFiles];
+  const found = [...new Set(byGlob.flat())];
   const files = found.filter((f) => !isMdx(f));
   const [indexers, projectTags, docFiles] = await Promise.all([
     applyIndexers([svelteIndexer, csfIndexer], config.indexers),
@@ -275,6 +287,10 @@ export async function buildIndex(
     index: { v: 5, entries: Object.fromEntries(shown.entries.map((e) => [e.id, e])) },
     files: [...new Set([...results.flatMap((r) => r.modules), ...mdxFiles])],
     errors,
-    notes: [...results.flatMap((r) => r.notes ?? []), ...shown.notes],
+    notes: [
+      ...(knownFiles === undefined ? emptyGlobNotes(config, byGlob) : []),
+      ...results.flatMap((r) => r.notes ?? []),
+      ...shown.notes,
+    ],
   };
 }

@@ -7,7 +7,7 @@ import type { TLSOptions } from 'bun';
 import { UsageError } from '../../compile/bundler/buildError';
 import { isLogLevel, log, LOG_LEVELS, setLogLevel } from '../../shared/log';
 import { VERSION } from '../build/version';
-import type { Shard } from '../runner/runner';
+import type { Shard, TestSummary } from '../runner/runner';
 import type { ScreenshotOptions } from '../runner/visualRunner';
 import { MISSING_MODES } from '../visual/visualSettings';
 
@@ -86,6 +86,7 @@ ${log.bold('Options')}
                      origin/main) also what the branch committed since it forked from it
   --shard <i>/<n>    test: only part i of n equal parts of the stories (1/3, 2/3, 3/3), to
                      spread a run over several machines
+  --passWithNoTests  test: succeed when there is no story to test (default: exit code 1)
   --visual           test: screenshot every story and compare with its baseline
   -u, --update       test: write the screenshots as the new baselines (implies --visual)
   --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
@@ -109,6 +110,7 @@ export const OPTIONS = {
   renderer: { type: 'string' },
   browser: { type: 'string' },
   maxWorkers: { type: 'string' },
+  passWithNoTests: { type: 'boolean', default: false },
   changed: { type: 'string' },
   shard: { type: 'string' },
   visual: { type: 'boolean', default: false },
@@ -247,17 +249,27 @@ export function parseShard(text: string): Shard {
   return { index, count };
 }
 
-/** The last line of `soroe test`, and its exit code. */
+/**
+ * The last line of `soroe test`, and its exit code. `stories`: how many the catalog has, whichever
+ * of them `--changed` or `--shard` chose.
+ */
 export function reportTests(
-  filter: string | undefined,
-  { passed, failed, skipped }: { passed: number; failed: number; skipped: number },
+  { passed, failed, skipped, stories }: Omit<TestSummary, 'results'>,
+  { filter, passWithNoTests }: { filter: string | undefined; passWithNoTests: boolean },
 ): void {
   const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
   if (skipped > 0) parts.push(`${String(skipped)} skipped`);
   log.info(parts.join(', '));
-  // A filter left behind in CI after a rename must not stay green (Jest fails here too)
-  if (filter !== undefined && passed + failed + skipped === 0) {
-    log.error(`no story matches "${filter}" (the filter is compared with story ids and titles)`);
+  // A mistyped `stories`, or a filter left behind in CI after a rename, must not stay green (Jest
+  // and Vitest fail here too)
+  const none =
+    stories === 0
+      ? 'the catalog has no stories to test: check `stories` in the config'
+      : filter !== undefined && passed + failed + skipped === 0
+        ? `no story matches "${filter}" (the filter is compared with story ids and titles)`
+        : undefined;
+  if (none !== undefined && !passWithNoTests) {
+    log.error(`${none}. To pass anyway: --passWithNoTests`);
     process.exitCode = 1;
   }
   if (failed > 0) process.exitCode = 1;

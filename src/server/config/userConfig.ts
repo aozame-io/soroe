@@ -11,6 +11,7 @@ import { EnvTable, Html, PLAIN_FIELDS, Sorter } from '../../shared/options/confi
 import type { HtmlOption, UserConfig } from '../../shared/options/define';
 import { toRefConfigs } from '../../shared/options/refs';
 import { VisualFolders, VisualModel } from '../visual/visualModel';
+import { noteUnknownOptions } from './unknownOptions';
 
 const ConfigModel = fieldsOf({
   ...PLAIN_FIELDS,
@@ -23,6 +24,7 @@ const ConfigModel = fieldsOf({
 type Checked = InferOutput<typeof ConfigModel>;
 
 export function toUserConfig(value: unknown): UserConfig {
+  noteUnknownOptions(value);
   const found = read(ConfigModel, value);
   if (found === undefined) return {};
   return {

@@ -195,7 +195,8 @@ async function main(): Promise<number> {
   for (const key of projects.keys()) {
     const dir = join(OUT, key);
     const cmd = runTests
-      ? ['bun', CLI, 'test', '--cwd', dir]
+      ? // A page may have samples and no story: its project still has to build
+        ['bun', CLI, 'test', '--passWithNoTests', '--cwd', dir]
       : ['bun', CLI, 'build', '--cwd', dir, '-o', join(dir, 'catalog-static')];
     let ok = await run(cmd, dir);
     // Samples of unit tests (portable stories, bun test) run too

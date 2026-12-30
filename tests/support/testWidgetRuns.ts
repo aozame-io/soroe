@@ -48,7 +48,7 @@ const spawn: typeof spawnTests = (options, send) => {
     },
   };
 };
-export const summary = { passed: 1, failed: 0, skipped: 0, results: [] };
+export const summary = { passed: 1, failed: 0, skipped: 0, stories: 1, results: [] };
 
 export const states: TestWidgetState[] = [];
 export const last = (): TestWidgetState | undefined => states.at(-1);
