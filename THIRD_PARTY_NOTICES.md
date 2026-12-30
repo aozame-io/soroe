@@ -94,7 +94,7 @@ License, Copyright (c) 2024 Storybook.
 `mountDestructured`) is ported from Storybook's `preview-api` (`mount-utils.ts`) so that `play`
 functions that destructure `mount` are detected the same way. `vendor/ui/vision.js` (the
 vision simulator's filters, from `@najimu/devtools`) is taken from Storybook's a11y addon (`visionSimulatorFilters.ts`), and
-`src/ui/preview/highlightBoxes.ts` follows its highlight feature (`highlight/utils.ts`).
+`src/ui/preview/highlight/highlightBoxes.ts` follows its highlight feature (`highlight/utils.ts`).
 `src/story/testing/spy.ts` follows `storybook/test`'s spy registry (`test/spy.ts`), and the SvelteKit mocks
 (`src/compile/frameworks/sveltekit/preview.ts`, `mocks/{navigation,forms,state.svelte,docsIsolation}.ts`) port
 `@storybook/sveltekit`'s (`src/preview.ts`, `src/mocks/`, `static/app-state-mock.svelte.js`).

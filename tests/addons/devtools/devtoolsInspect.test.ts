@@ -54,6 +54,10 @@ beforeAll(async () => {
     },
   } as unknown as PreviewApi);
   setDelay?.(0);
+  // What draws the box is read when Inspect is first turned on
+  show(true);
+  await import('#ui/inspect');
+  await flush();
 });
 afterEach(() => {
   cleanup?.();
