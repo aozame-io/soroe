@@ -4,8 +4,8 @@ import { deflateSync } from 'node:zlib';
 
 import { colourDelta, compareImages, isAntiAliased } from '../../src/server/visual/imageDiff';
 import { decodePng, encodePng } from '../../src/server/visual/png';
-import { solid } from '../helpers';
-import { range } from '../range';
+import { solid } from '../support/helpers';
+import { range } from '../support/range';
 
 /** Hand-made PNG: one filter type per row, so every unfilter path is exercised. */
 function filteredPng(

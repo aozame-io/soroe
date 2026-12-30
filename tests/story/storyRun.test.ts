@@ -13,7 +13,7 @@ import { composeStories, composeStory, setProjectAnnotations } from '../../src/s
 import { useEffect } from '../../src/story/run/previewHooks';
 import { fn, isMock } from '../../src/story/testing/fn';
 import rtlPreview from '../../src/ui/addons/rtl/preview';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 
 setupDom();
 afterEach(() => {

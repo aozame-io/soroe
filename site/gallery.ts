@@ -1,5 +1,5 @@
 /**
- * ギャラリー（docs/gallery.md）に並べるカタログ。画面（theme/Gallery.ts）とビルド（scripts/siteCatalogs.ts）が読む。
+ * ギャラリー（docs/gallery.md）に並べるカタログ。画面（theme/Gallery.ts）とビルド（scripts/site/siteCatalogs.ts）が読む。
  *
  * 公開されているプロジェクトのカタログを足す・外すときは OPEN_SOURCE だけを直す（1 つ消せば、ページからもサイトからも消える）。
  * 足す前に確かめること:

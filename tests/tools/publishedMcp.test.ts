@@ -13,7 +13,7 @@ import { loadConfig } from '../../src/server/config/config';
 import { cloudflareWorker } from '../../src/server/tools/edge/cloudflare';
 import { mcpResponse } from '../../src/server/tools/mcp';
 import { toolSources } from '../../src/server/tools/sources';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const fixture = join(import.meta.dir, '../fixtures/manifest');
 const outDir = join(tmpdir(), `soroe-published-${process.pid}`);

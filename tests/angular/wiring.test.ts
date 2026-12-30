@@ -17,7 +17,7 @@ import { ownPath } from '../../src/shared/ownPaths';
 import type { StoryContext } from '../../src/shared/types';
 import { decorateStory } from '../../src/story/run/compose';
 import { reloadedFor } from '../../src/ui/preview/storyUpdates';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 import { angularWorkspace } from './project';
 
 const repo = resolve(import.meta.dir, '../..');

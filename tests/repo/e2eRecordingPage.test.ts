@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { type Clip, play, recordingPage } from '../../e2e/recordingPage';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 const clip = (title: string, failed = false): Clip => ({
   group: 'manager（dev）',

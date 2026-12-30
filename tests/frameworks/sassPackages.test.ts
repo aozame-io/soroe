@@ -3,7 +3,7 @@ import { afterAll, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { compileStyle } from '../../src/compile/styles/compile';
-import { project, removeProjects } from '../styleProject';
+import { project, removeProjects } from '../support/styleProject';
 
 afterAll(removeProjects);
 

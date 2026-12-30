@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import type { PreviewApi } from '../../../src/previewApi';
 import type { StoryContext } from '../../../src/shared/types';
-import { setupDom, waitFor } from '../../dom';
+import { setupDom, waitFor } from '../../support/dom';
 
 setupDom();
 

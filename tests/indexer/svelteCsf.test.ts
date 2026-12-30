@@ -13,10 +13,10 @@ import { type PreparedStory, prepareStory } from '../../src/story/run/compose';
 import { rendererOptions } from '../../src/story/run/rendererOptions';
 import { createContext } from '../../src/story/run/storyContext';
 import { svelteCsfSnippet } from '../../src/story/svelteCsf/source';
-import { flush, setupDom } from '../dom';
-import { pick } from '../helpers';
-import { useSvelteClient } from '../svelteClient';
-import { factory, file, parse } from '../svelteCsfFiles';
+import { flush, setupDom } from '../support/dom';
+import { pick } from '../support/helpers';
+import { useSvelteClient } from '../support/svelteClient';
+import { factory, file, parse } from '../support/svelteCsfFiles';
 
 const FIXTURES = join(import.meta.dir, '../fixtures/svelteCsf');
 

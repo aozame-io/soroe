@@ -1,7 +1,7 @@
 /** A saved async (server) component shows on the dev server: its wrapper follows Fast Refresh. */
 import { afterAll, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 
 setupDom('<div id="root"></div>');
 

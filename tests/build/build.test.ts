@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { serveDir, serverUrl } from '../../src/server/build/serveStatic';
 import { buildStatic } from '../../src/server/build/static';
-import { entryIds, readJson } from '../helpers';
+import { entryIds, readJson } from '../support/helpers';
 
 const outDir = join(tmpdir(), `soroe-build-${process.pid}`);
 afterAll(() => rm(outDir, { recursive: true, force: true }));

@@ -6,7 +6,7 @@ import { AstroAnswer, AstroRequestModel } from '../../src/compile/frameworks/ast
 import { read } from '../../src/shared/model/read';
 import { INITIAL_STATE, type TestWidgetState } from '../../src/shared/status/testWidgetState';
 import { ServerMessage } from '../../src/ui/manager/serverMessages';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom(
   `<script type="application/json" id="soroe-config">${JSON.stringify({

@@ -1,7 +1,7 @@
 /**
  * TypeScript for ESLint without the `typescript` package: oxc's parser gives the tree of
  * typescript-eslint (TS-ESTree), and this adds what ESLint asks for besides it. The rules run on the
- * real `@typescript-eslint/parser` in a new project in tests/installAll.ts of the repository.
+ * real `@typescript-eslint/parser` in a new project in tests/checks/installAll.ts of the repository.
  */
 import { analyze } from '@typescript-eslint/scope-manager';
 import type { TSESTree } from '@typescript-eslint/types';

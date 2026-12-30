@@ -2,7 +2,7 @@
 import { beforeAll, expect, test } from 'bun:test';
 
 import type { ShareCard } from '../../src/ui/common/shareCard';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('');
 

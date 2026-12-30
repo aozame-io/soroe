@@ -6,7 +6,7 @@
 import { expect, test } from 'bun:test';
 
 import type { RendererModule, StoryContext } from '../../src/shared/types';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

@@ -5,7 +5,7 @@
  * - /alpha/・/beta/・/rc/: そのチャンネルの一番新しい版。正式版のほうが新しくなったら出さず、直下へ送る（site/moved.ts）
  * - /main/: まだ npm に出ていない main
  *
- * npm ではなく git のタグを見る。タグは全パッケージが npm に出そろってから打たれる（scripts/release.ts）ので、
+ * npm ではなく git のタグを見る。タグは全パッケージが npm に出そろってから打たれる（scripts/release/release.ts）ので、
  * 公開の途中の版を拾わない。
  */
 import { SITE } from './meta';

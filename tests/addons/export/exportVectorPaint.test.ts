@@ -1,11 +1,11 @@
 /**
  * The export addon's vector pictures, part two: what CSS paints on a box besides a flat color, the
- * elements whose content is not their children, list markers and pseudo-elements (tests/exportPage.ts).
+ * elements whose content is not their children, list markers and pseudo-elements (tests/support/exportPage.ts).
  */
 import { afterEach, expect, test } from 'bun:test';
 
-import { urlOf } from '../../dom';
-import { find, look, page, place, root, vector } from '../../exportPage';
+import { urlOf } from '../../support/dom';
+import { find, look, page, place, root, vector } from '../../support/exportPage';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {

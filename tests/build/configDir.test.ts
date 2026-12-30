@@ -13,7 +13,7 @@ import { skillsCommand } from '../../src/server/skills/cli';
 import { runTools } from '../../src/server/tools/cli';
 import { setLogLevel } from '../../src/shared/log';
 import { storyTestFooter } from '../../src/vitest';
-import { entryIds, fetchJson } from '../helpers';
+import { entryIds, fetchJson } from '../support/helpers';
 
 let dir: string;
 let folders = 0;

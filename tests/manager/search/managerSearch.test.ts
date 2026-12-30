@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { SearchPart } from '../../../src/shared/search/parts';
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   managerConfigScript,
   path,
   type Boot,
-} from '../../managerBoot';
+} from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({

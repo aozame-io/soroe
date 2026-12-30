@@ -17,7 +17,7 @@ import {
   Wrapper,
   anchorBlockIdFromId,
 } from '../../src/ui/preview/mdx/blocks';
-import { mdx } from '../docsPage';
+import { mdx } from '../support/docsPage';
 
 describe('style-guide blocks', () => {
   test('ColorPalette lists ColorItems with swatches and labels', async () => {

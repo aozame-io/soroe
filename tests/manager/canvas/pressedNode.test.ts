@@ -4,7 +4,7 @@ import { beforeAll, expect, test } from 'bun:test';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as View from '../../../src/ui/manager/canvas/view';
 import { jsx, render } from '../../../vendor/preact';
-import { setupDom, waitFor } from '../../dom';
+import { setupDom, waitFor } from '../../support/dom';
 
 setupDom('');
 

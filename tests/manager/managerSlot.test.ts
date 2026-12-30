@@ -5,8 +5,8 @@ import type { Slot } from '../../src/ui/manager/slot';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as Ui from '../../src/ui/manager/ui';
 import { jsx, useEffect, useState } from '../../vendor/preact';
-import { flush, setupDom, waitFor } from '../dom';
-import { managerConfigScript } from '../managerBoot';
+import { flush, setupDom, waitFor } from '../support/dom';
+import { managerConfigScript } from '../support/managerBoot';
 
 setupDom(managerConfigScript());
 

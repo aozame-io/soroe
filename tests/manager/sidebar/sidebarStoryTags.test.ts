@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 
 import type { IndexEntry } from '../../../src/shared/types';
 import { buildTree } from '../../../src/ui/manager/sidebar/sidebarTree';
-import { entry } from '../../managerBoot';
+import { entry } from '../../support/managerBoot';
 
 test('docs pages and tests do not count, unless there is nothing else', () => {
   const entries: IndexEntry[] = [

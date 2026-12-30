@@ -1,6 +1,6 @@
 /**
  * Turns a text into numbers (a vector) that are near those of texts with a like meaning. Runs in
- * builds (Bun) and in the browser. The model was made smaller by scripts/searchModel.ts.
+ * builds (Bun) and in the browser. The model was made smaller by scripts/site/searchModel.ts.
  */
 import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
 
@@ -10,7 +10,7 @@ export const DIMENSIONS = 384;
 export const WORDS_INPUT = 'embeddings.tok_embeddings.weight_quantized';
 /** Row 0 of the table starts a text and row 1 ends it: the words start here. */
 export const FIRST_WORD = 2;
-/** Where zero is in the original table (scripts/searchModel.ts prints it). */
+/** Where zero is in the original table (scripts/site/searchModel.ts prints it). */
 const ZERO = 128;
 /** Words read of one text: only the start of a long one. */
 const LONGEST = 160;

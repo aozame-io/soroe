@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import type { ReactNode } from 'react';
 
 import type { Decorator, HookContext, StoryContext } from '../../src/shared/types';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 
 setupDom();
 

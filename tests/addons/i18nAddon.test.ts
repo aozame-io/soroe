@@ -9,7 +9,7 @@ import type { StoryContext } from '../../src/shared/types';
 import { LOCALE_CHANGED } from '../../src/ui/addons/i18n/index';
 import { visibleTools, type ManagerContext, type ToolSpec } from '../../src/ui/manager/registry';
 import { loadAddons } from '../../src/ui/manager/storybookApi';
-import { openList, pick } from '../dom';
+import { openList, pick } from '../support/dom';
 
 beforeAll(() => {
   GlobalRegistrator.register({ url: 'http://localhost:6006/' });

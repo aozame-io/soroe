@@ -219,7 +219,7 @@ describe('removeDeadCode', () => {
     const out = await after(
       `import fs, { readFile, stat } from 'node:fs';
        import * as path from 'node:path';
-       import type { A, B } from '../../types';
+       import type { A, B } from '../../checks/types';
        import def, { other } from './both';
        import 'side-effect';
        const TABLE = 'users';

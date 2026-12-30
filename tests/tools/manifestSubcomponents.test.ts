@@ -10,7 +10,7 @@ import { buildManifests } from '../../src/server/manifest/files';
 import { runTools } from '../../src/server/tools/cli';
 import { loadCatalog } from '../../src/shared/published/load';
 import { COMPONENTS_MANIFEST, MANIFEST_DEBUGGER } from '../../src/shared/published/paths';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const FILES = {
   'jsx/soroe.config.ts': "export default { stories: ['*.stories.tsx'], renderer: 'react' };",

@@ -5,7 +5,7 @@ import type { ToManager } from '../../src/shared/channel/channel';
 import type { IndexEntry, RendererModule } from '../../src/shared/types';
 import type { CsfModule } from '../../src/story/run/compose';
 import type { Controller } from '../../src/ui/preview/controller';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 
 setupDom(
   '<div id="storybook-root"></div><div id="docs-root" hidden></div><div id="error-display" hidden><h1></h1><p id="error-hint"></p><pre id="error-message"></pre><pre id="error-stack"></pre></div>',

@@ -1,5 +1,5 @@
 /**
- * An addon author's type check reads the declarations of `@soroe/soroe/manager` (scripts/declarations.ts
+ * An addon author's type check reads the declarations of `@soroe/soroe/manager` (scripts/release/declarations.ts
  * writes them) and every file that these name. The catalog's own screens are Preact components: their
  * JSX would fail that check in a project without a `jsx` setting, and Preact's types are not installed
  * there. So no declaration that the public modules reach may name one of them. What only the code

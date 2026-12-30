@@ -6,7 +6,7 @@ import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { StoryContext } from '../../src/shared/types';
 import { runStoryHooks } from '../../src/story/run/hub';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('<div id="storybook-root"><button>Buy</button></div><div id="docs-root" hidden></div>');
 

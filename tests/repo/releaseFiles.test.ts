@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { missingFiles } from '../../scripts/releaseFiles';
+import { missingFiles } from '../../scripts/release/releaseFiles';
 
 const root = join(import.meta.dir, '../..');
 let dir: string;

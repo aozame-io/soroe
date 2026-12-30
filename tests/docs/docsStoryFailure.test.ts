@@ -3,7 +3,7 @@ import { expect, spyOn, test } from 'bun:test';
 
 import type { CsfModule } from '../../src/story/run/compose';
 import { renderDocs } from '../../src/ui/preview/docs';
-import { cleanups, index, page, vanilla } from '../docsPage';
+import { cleanups, index, page, vanilla } from '../support/docsPage';
 
 async function docs(mod: CsfModule): Promise<HTMLElement> {
   const container = document.createElement('div');

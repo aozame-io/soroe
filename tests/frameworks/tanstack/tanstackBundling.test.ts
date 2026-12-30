@@ -21,8 +21,8 @@ import { vitePlugin } from '../../../src/compile/vite/plugin';
 import { loadConfig } from '../../../src/server/config/config';
 import { isRecord } from '../../../src/shared/guards';
 import { isTanstack, namedFramework } from '../../../src/shared/options/frameworkOptions';
-import { project, removeProjects } from '../../styleProject';
-import { openVite } from '../../viteProjects';
+import { project, removeProjects } from '../../support/styleProject';
+import { openVite } from '../../support/viteProjects';
 
 afterAll(removeProjects);
 

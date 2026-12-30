@@ -5,7 +5,7 @@ import type { PlayStep } from '../../src/shared/channel/channel';
 import type { StoryContext } from '../../src/shared/types';
 import { instantInteraction, interaction } from '../../src/story/testing/instrument';
 import { runPlay } from '../../src/ui/preview/play/run';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 
 setupDom();
 

@@ -1,8 +1,15 @@
 /** Comparing with one of several catalogs from before (`compare` in the config as a list). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { deliver, flush, setupDom, waitFor } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, flush, setupDom, waitFor } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({

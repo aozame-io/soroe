@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { startDevServer, type DevServer } from '../../src/server/dev/server';
-import { warmChrome } from '../chrome';
+import { warmChrome } from '../support/chrome';
 
 warmChrome();
 

@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { cli } from '../../src/cli';
 import { parseShard, parseWorkers } from '../../src/server/cli/cliOptions';
 import { defaultWorkers, runTests } from '../../src/server/runner/runner';
-import { warmChrome } from '../chrome';
+import { warmChrome } from '../support/chrome';
 
 warmChrome();
 

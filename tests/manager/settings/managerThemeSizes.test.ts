@@ -1,8 +1,8 @@
 /** Sizes of a theme and a pair of themes (`addons.setConfig({ theme })`) in the catalog UI. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../dom';
-import { type Boot, bootManager, entry, managerConfigScript, $ } from '../../managerBoot';
+import { flush, setupDom } from '../../support/dom';
+import { type Boot, bootManager, entry, managerConfigScript, $ } from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

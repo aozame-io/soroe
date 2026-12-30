@@ -9,7 +9,7 @@ import { prepareDocsStory, renderDocs } from '../../src/ui/preview/docs';
 import { createDocsArgs } from '../../src/ui/preview/docsArgs';
 import { translateArgTypes, translator, type DocsText } from '../../src/ui/preview/docsTranslate';
 import { Description, Meta, Subtitle, Title } from '../../src/ui/preview/mdx/blocks';
-import { cleanups, index, mdx, page, vanilla } from '../docsPage';
+import { cleanups, index, mdx, page, vanilla } from '../support/docsPage';
 
 const meta = {
   title: 'Comp/Button',

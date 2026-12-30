@@ -9,7 +9,7 @@ import type {
   HtmlNode,
   StyleRule,
 } from '../../../../src/ui/addons/devtools/shared';
-import { flush, setupDom } from '../../../dom';
+import { flush, setupDom } from '../../../support/dom';
 import { css, installCssom, sheetOf, useSheets } from './cssom';
 
 setupDom('<div id="storybook-root"></div>');

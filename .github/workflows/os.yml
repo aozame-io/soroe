@@ -1,4 +1,4 @@
-# Windows と macOS で、Soroe の一通り（init・index・build・dev・test）が動くかを見る（tests/osSmoke.ts）。
+# Windows と macOS で、Soroe の一通り（init・index・build・dev・test）が動くかを見る（tests/checks/osSmoke.ts）。
 #
 # 毎日 1 回と、手で起こしたときは、Windows と macOS の両方で走る。
 # PR では、src/ かこのワークフローか試験そのものを変えたときに、Windows だけで走る（3 分ほど）。Windows でしか出ないバグが
@@ -16,7 +16,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/os.yml'
-      - 'tests/osSmoke.ts'
+      - 'tests/checks/osSmoke.ts'
       - 'src/**'
 
 permissions:
@@ -53,4 +53,4 @@ jobs:
           # 検査のツール（gitleaks など）は要らない。bun だけ入れる。依存関係は mise.toml の postinstall が入れる
           install_args: bun
           cache: true
-      - run: bun tests/osSmoke.ts
+      - run: bun tests/checks/osSmoke.ts

@@ -8,7 +8,7 @@ import sveltePlugin from '../../src/compile/plugins/svelte';
 import vuePlugin from '../../src/compile/plugins/vue';
 import { refreshStyles } from '../../src/compile/styles/dev';
 import { buildStatic } from '../../src/server/build/static';
-import { project, removeProjects } from '../styleProject';
+import { project, removeProjects } from '../support/styleProject';
 
 afterAll(removeProjects);
 

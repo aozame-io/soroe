@@ -13,7 +13,7 @@ import { componentDocs, destructuredDefaults } from '../../src/compile/docgen/re
 import { propsOfType, type DocgenProp } from '../../src/compile/docgen/types';
 import { vueDocgen } from '../../src/compile/docgen/vue';
 import { describeType, isArrow, splitTop, stripComments } from '../../src/shared/docgen/source';
-import { readJson } from '../helpers';
+import { readJson } from '../support/helpers';
 
 const docsOf = (src: string, path = '/x/C.tsx') =>
   Object.fromEntries(componentDocs(src, path).map((d) => [d.name, d]));

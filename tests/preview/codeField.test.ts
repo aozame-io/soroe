@@ -3,7 +3,7 @@ import { beforeAll, expect, test } from 'bun:test';
 
 import { codeField, type CodeFieldOptions } from '../../src/ui/common/codeField';
 import { tokenize } from '../../src/ui/common/highlight';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('');
 

@@ -1,7 +1,7 @@
 /** The canvas's half of scrolling together with the version it is compared with. */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import { fakeWindow, setupDom } from '../dom';
+import { fakeWindow, setupDom } from '../support/dom';
 
 setupDom('<div id="storybook-root"></div>');
 

@@ -14,7 +14,7 @@ import { AxTree, formatAxTree } from '../../src/server/tools/inspectPage';
 import { mcpResponse } from '../../src/server/tools/mcp';
 import { toolSources } from '../../src/server/tools/sources';
 import { read } from '../../src/shared/model/read';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const root = await mkdtemp(join(tmpdir(), 'soroe-inspect-'));
 afterAll(() => rm(root, { recursive: true, force: true }));

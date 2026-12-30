@@ -1,8 +1,8 @@
-/** The msw addon on MSW 3 (the scenarios: tests/mswScenarios.ts). */
+/** The msw addon on MSW 3 (the scenarios: tests/support/mswScenarios.ts). */
 import { FetchInterceptor } from '@mswjs/interceptors/fetch/web';
 import { defineNetwork, InterceptorSource } from 'msw/experimental';
 
-import { testMswAddon } from '../../mswScenarios';
+import { testMswAddon } from '../../support/mswScenarios';
 
 await testMswAddon((handlers) => {
   const network = defineNetwork({

@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { controlFor } from '../../../src/ui/controls/controlInputs';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom('');
 

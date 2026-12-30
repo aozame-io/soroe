@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import type { Answer, Ask } from '../../../packages/addon-semantic-search/src/shared';
 import { registry } from '../../../src/ui/manager/registry';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 

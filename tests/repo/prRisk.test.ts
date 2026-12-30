@@ -1,4 +1,4 @@
-/** The review weight of a pull request's changes (scripts/prRisk.ts, .claude/skills/pr-review-notes). */
+/** The review weight of a pull request's changes (scripts/ci/prRisk.ts, .claude/skills/pr-review-notes). */
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -16,7 +16,7 @@ import {
   riskMarkdown,
   scoreItem,
   withLeftovers,
-} from '../../scripts/prRisk';
+} from '../../scripts/ci/prRisk';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-pr-risk-'));
 afterAll(() => rm(work, { recursive: true, force: true }));
@@ -35,7 +35,7 @@ describe('impact comes from where the file is', () => {
     ['packages/addon-a11y/tests/x.ts', 0.1],
     ['src/server/coverage/report.test.ts', 0.1],
     ['.github/workflows/release.yml', 1],
-    ['scripts/releasePackages.ts', 1],
+    ['scripts/release/releasePackages.ts', 1],
     ['package.json', 1],
     ['packages/addon-a11y/package.json', 1],
     ['examples/react/package.json', 0.2],
@@ -58,7 +58,9 @@ describe('score', () => {
     expect(scoreItem(item()).score).toBe(0.21);
     expect(scoreItem(item({ likelihood: 'wide', checked: 'none' })).score).toBe(0.63);
     expect(
-      scoreItem(item({ files: ['scripts/release.ts'], likelihood: 'wide', checked: 'none' })).score,
+      scoreItem(
+        item({ files: ['scripts/release/release.ts'], likelihood: 'wide', checked: 'none' }),
+      ).score,
     ).toBe(0.9);
   });
 
@@ -112,7 +114,12 @@ test('changed files that no item names become an item of their own', () => {
 test('the table: highest first, the whole pull request takes the highest', () => {
   const text = riskMarkdown([
     item({ title: 'Small | one' }),
-    item({ title: 'Release', files: ['scripts/release.ts'], checked: 'read', look: 'what ships' }),
+    item({
+      title: 'Release',
+      files: ['scripts/release/release.ts'],
+      checked: 'read',
+      look: 'what ships',
+    }),
   ]);
   expect(text).toStartWith('### 🎯 見る重さ: 🔴 高 0.60\n');
   expect(text.indexOf('Release')).toBeLessThan(text.indexOf('Small'));
@@ -151,14 +158,16 @@ describe('rules that hold the chosen levels up', () => {
 
   test('a change where the reach is 1.0 never falls below the middle band', () => {
     const scored = scoreItem(
-      item({ files: ['scripts/release.ts'], likelihood: 'trivial', checked: 'both' }),
+      item({ files: ['scripts/release/release.ts'], likelihood: 'trivial', checked: 'both' }),
     );
     // 1.0 × (0.2 + 0.1) / 2 = 0.15 without the rule
     expect(scored.score).toBe(0.25);
     expect(scored.band).toBe('🟡 中');
     expect(scored.raised).toEqual(['影響が 1.0 の所なので、「中」より下げない']);
     // the rules only ever raise
-    expect(scoreItem(item({ files: ['scripts/release.ts'], checked: 'none' })).score).toBe(0.75);
+    expect(scoreItem(item({ files: ['scripts/release/release.ts'], checked: 'none' })).score).toBe(
+      0.75,
+    );
   });
 
   test('the table says why a score was raised, how deep to look, and when to split', () => {

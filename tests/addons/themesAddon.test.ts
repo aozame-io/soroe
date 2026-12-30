@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import type { PreviewApi } from '../../src/previewApi';
 import type { Decorator, StoryContext } from '../../src/shared/types';
 import { withThemeByClassName, withThemeByDataAttribute } from '../../src/ui/addons/themes/index';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

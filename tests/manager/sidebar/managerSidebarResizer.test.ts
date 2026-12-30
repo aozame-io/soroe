@@ -1,8 +1,15 @@
 /** Resizing the sidebar with the pointer and the keyboard, as in Storybook. */
 import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import { setupDom } from '../../dom';
-import { $, bootManager, entry, key, managerConfigScript, type Boot } from '../../managerBoot';
+import { setupDom } from '../../support/dom';
+import {
+  $,
+  bootManager,
+  entry,
+  key,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

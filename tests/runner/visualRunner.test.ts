@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { runTests, type TestOptions } from '../../src/server/runner/runner';
 import type { VisualResult } from '../../src/server/visual/visual';
 import { withTimeout } from '../../src/shared/timeout';
-import { warmChrome } from '../chrome';
+import { warmChrome } from '../support/chrome';
 
 warmChrome();
 

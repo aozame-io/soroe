@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { refreshVite, viteBundling, withVite } from '../../../src/compile/vite';
 import { loadConfig } from '../../../src/server/config/config';
 import { ownPath } from '../../../src/shared/ownPaths';
-import { outside, project, removeProjects } from '../../styleProject';
-import { openVite, readProject, SOROE_CONFIG } from '../../viteProjects';
+import { outside, project, removeProjects } from '../../support/styleProject';
+import { openVite, readProject, SOROE_CONFIG } from '../../support/viteProjects';
 
 afterAll(removeProjects);
 

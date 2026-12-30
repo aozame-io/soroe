@@ -1,4 +1,4 @@
-// `bun scripts/nuxtProject.ts` が本物の Nuxt を入れて読む設定。soroe に効いてほしいものを 1 つずつ使う
+// `bun scripts/projects/nuxtProject.ts` が本物の Nuxt を入れて読む設定。soroe に効いてほしいものを 1 つずつ使う
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
   future: { compatibilityVersion: 4 },

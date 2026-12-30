@@ -3,7 +3,7 @@ import { afterEach, beforeAll, expect, spyOn, test } from 'bun:test';
 
 import { setLocale, uiLang } from '../../src/ui/common/i18n';
 import { jumpTo } from '../../src/ui/common/jump';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('<h2 id="there">There</h2><button id="b">B</button>');
 

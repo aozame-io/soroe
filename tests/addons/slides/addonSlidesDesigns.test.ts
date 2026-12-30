@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { showDeck as ShowDeck } from '../../../packages/addon-slides/src/deck';
-import { setupDom, waitFor } from '../../dom';
+import { setupDom, waitFor } from '../../support/dom';
 
 setupDom();
 

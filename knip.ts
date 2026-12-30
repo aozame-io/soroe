@@ -66,8 +66,9 @@ export default {
         'examples/**/__mocks__/*.{ts,tsx}',
         // mise の test:coverage タスクから直接実行する
         'scripts/*.ts',
-        // ガイドの写真のための小さなカタログ（screenshots/featuresTools.ts がフォルダーで渡す）
-        'scripts/screenshots/globalsCatalog/{soroe.config.ts,.soroe/preview.tsx}',
+        'scripts/{ci,docs,media,projects,release,site,storybook}/*.ts',
+        // ガイドの写真のための小さなカタログ（media/screenshots/featuresTools.ts がフォルダーで渡す）
+        'scripts/media/screenshots/globalsCatalog/{soroe.config.ts,.soroe/preview.tsx}',
         // .oxlintrc.json の jsPlugins が読む、このリポジトリだけの lint の決まり
         'scripts/lint/*.ts',
         // scripts/vendor.ts が vendor/ に束ねる入口（パスで渡す）。同梱するライブラリはここからだけ読む

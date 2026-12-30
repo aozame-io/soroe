@@ -14,7 +14,7 @@ import * as pages from '../../../src/compile/frameworks/nextjs/mocks/router';
 import { loaders } from '../../../src/compile/frameworks/nextjs/preview';
 import type { HookContext } from '../../../src/shared/types';
 import { restoreAllMocks } from '../../../src/story/testing/spy';
-import { actions, enter, show } from '../../nextjs';
+import { actions, enter, show } from '../../support/nextjs';
 
 describe('next/navigation (App Router)', () => {
   test('route from parameters.nextjs.navigation; router methods are named spies', async () => {

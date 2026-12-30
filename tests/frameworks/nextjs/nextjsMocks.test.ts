@@ -15,7 +15,7 @@ import type { ImageLoader } from '../../../src/compile/frameworks/nextjs/mocks/i
 // oxlint-disable-next-line import/no-namespace -- アダプターのレンダラーはモジュールの名前空間のまま使う（生成コードと同じ形）
 import * as next from '../../../src/compile/frameworks/nextjs/renderer';
 import type { Parameters, RenderResult, StoryContext } from '../../../src/shared/types';
-import { fakeWindow, flush, setupDom } from '../../dom';
+import { fakeWindow, flush, setupDom } from '../../support/dom';
 
 // Registered before setupDom's own afterAll, so it runs first: React finishes its scheduled work
 // while the DOM globals are still there (else "window is not defined" from React's scheduler, seen

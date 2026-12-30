@@ -1,8 +1,16 @@
 /** The viewport's size changed by hand: the fields, the handles, the ratio, and what the global gets. */
 import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import { deliver, flush, openList, pick, setupDom, toolSelectOf } from '../../dom';
-import { $, $$, bootManager, entry, key, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, flush, openList, pick, pointer, setupDom, toolSelectOf } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  key,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 
@@ -20,18 +28,6 @@ const type = (name: string, text: string, commit = 'Enter'): void => {
   field(name).value = text;
   field(name).dispatchEvent(new Event('input', { bubbles: true }));
   key(commit, {}, field(name));
-};
-const pointer = (el: HTMLElement, kind: string, x: number, y: number, btn = 0): void => {
-  el.dispatchEvent(
-    new PointerEvent(kind, {
-      pointerId: 1,
-      clientX: x,
-      clientY: y,
-      button: btn,
-      bubbles: true,
-      cancelable: true,
-    }),
-  );
 };
 const at = (left: number, top: number, width: number, height: number) => () =>
   new DOMRect(left, top, width, height);

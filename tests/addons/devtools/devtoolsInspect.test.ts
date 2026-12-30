@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, test } from 'bun:test';
 import type { PreviewApi } from '../../../src/previewApi';
 import type { StoryContext } from '../../../src/shared/types';
 import { TIP, type TipDelay } from '../../../src/ui/addons/devtools/shared';
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 
 setupDom();
 

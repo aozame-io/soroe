@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import { scrollTogether } from '../../../src/ui/manager/review/compareScroll';
-import { scrollPage } from '../../scrollPage';
+import { scrollPage } from '../../support/scrollPage';
 
 function settle(pages: ReturnType<typeof scrollPage>[]): void {
   // oxlint-disable-next-line no-restricted-syntax -- 片方の動きがもう片方を動かすので、どちらも止まるまで繰り返す

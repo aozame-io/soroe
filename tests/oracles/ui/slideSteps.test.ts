@@ -12,7 +12,7 @@ import { expect } from 'bun:test';
 import { array, integer, record } from 'fast-check';
 
 import { afterStep, type Place } from '../../../packages/addon-slides/src/slides';
-import { range } from '../../range';
+import { range } from '../../support/range';
 import { oracle } from '../oracle';
 
 const decks = array(integer({ min: 0, max: 4 }), { minLength: 1, maxLength: 8 });

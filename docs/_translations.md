@@ -23,7 +23,7 @@
   Storybook から来た人が探せるように、機能のページの題名には英語も添える（「コントロール（Controls）」）
 - 画面写真と動画は、その言語の画面で撮ったもの（`docs/images/ja/`・`docs/images/zh/` の同じ名前。画像は `.webp`、動画は `.mp4`）を
   指し、説明（alt・aria-label）も訳す。英語のページが `.png` を指している画像も、訳のページでは同じ名前の `.webp` になる。
-  撮り直しは `mise run docs:screenshots -- features videos`（scripts/screenshots/features.ts・videos.ts）
+  撮り直しは `mise run docs:screenshots -- features videos`（scripts/media/screenshots/features.ts・videos.ts）
 - 「Not yet supported:」「Differs from Storybook:」は、日本語では「**未対応**」「**Storybook との違い**」、
   中国語では「**尚未支持**」「**与 Storybook 的区别**」
 

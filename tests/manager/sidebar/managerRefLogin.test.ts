@@ -4,8 +4,8 @@
  */
 import { beforeAll, expect, spyOn, test } from 'bun:test';
 
-import { setupDom, waitFor } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, path } from '../../managerBoot';
+import { setupDom, waitFor } from '../../support/dom';
+import { $, $$, bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({

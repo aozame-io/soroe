@@ -10,7 +10,7 @@ import {
   type WorkerMessage,
   type WorkerOptions,
 } from '../../src/server/testWidget/worker';
-import { warmChrome } from '../chrome';
+import { warmChrome } from '../support/chrome';
 
 const root = await mkdtemp(join(tmpdir(), 'soroe-worker-'));
 const report = join(root, 'report');

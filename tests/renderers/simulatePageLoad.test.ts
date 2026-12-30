@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { simulateDOMContentLoaded, simulatePageLoad } from '../../src/previewApi';
 import { render } from '../../src/story/renderers/vanilla';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 
 // Scripts run in happy-dom's window (its JavaScript evaluation is off by default)
 setupDom('', { enableJavaScriptEvaluation: true });

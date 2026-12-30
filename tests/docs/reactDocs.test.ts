@@ -12,8 +12,8 @@ import { useOf, useOf as resolveOf } from '../../src/ui/preview/mdx/blocks';
 import { docsPage } from '../../src/ui/preview/mdx/mdxDocs';
 import { DocsContainer } from '../../src/ui/preview/mdx/reactBlocks';
 import { DomNode } from '../../src/ui/preview/mdx/reactIslands';
-import { flush } from '../dom';
-import { attached, autodocs, csf, page, shared } from '../reactDocsPage';
+import { flush } from '../support/dom';
+import { attached, autodocs, csf, page, shared } from '../support/reactDocsPage';
 
 describe('React components on an MDX page', () => {
   test('importing the blocks turns React on for the page', async () => {

@@ -1,8 +1,8 @@
 /** Docs pages in a catalog built with `--review`: their changed lines, on the grid and in the compare mode. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { deliver, flush, setupDom, waitFor } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, path } from '../../managerBoot';
+import { deliver, flush, setupDom, waitFor } from '../../support/dom';
+import { $, $$, bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({

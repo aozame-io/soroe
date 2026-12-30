@@ -13,7 +13,7 @@ import type * as AppModule from '../../../src/compile/frameworks/nuxt/mocks/app'
 // oxlint-disable-next-line import/no-namespace -- 同上
 import type * as NuxtRenderer from '../../../src/compile/frameworks/nuxt/renderer';
 import type { Parameters, RenderResult, StoryContext } from '../../../src/shared/types';
-import { fakeWindow, flush, setupDom } from '../../dom';
+import { fakeWindow, flush, setupDom } from '../../support/dom';
 
 setupDom('', { navigation: { disableMainFrameNavigation: true } });
 

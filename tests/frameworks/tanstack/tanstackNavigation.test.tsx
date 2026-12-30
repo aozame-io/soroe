@@ -16,8 +16,8 @@ import {
   onNavigate,
 } from '../../../src/compile/frameworks/tanstack/routing/navigation';
 import { restoreAllMocks } from '../../../src/story/testing/spy';
-import { flush } from '../../dom';
-import { appTree, setupBrowser, show } from '../../tanstack';
+import { flush } from '../../support/dom';
+import { appTree, setupBrowser, show } from '../../support/tanstack';
 
 setupBrowser();
 

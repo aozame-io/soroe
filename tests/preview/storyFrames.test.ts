@@ -5,7 +5,7 @@ import type {
   lazyFrame as LazyFrame,
   walkFrame as WalkFrame,
 } from '../../src/ui/preview/embedded/storyFrames';
-import { flush, ORIGIN, setupDom } from '../dom';
+import { flush, ORIGIN, setupDom } from '../support/dom';
 
 setupDom();
 

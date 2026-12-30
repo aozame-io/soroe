@@ -5,7 +5,7 @@ import { serializable } from '../../../src/shared/channel/serialize';
 import { filterArgTypes, groupByCategory } from '../../../src/shared/csf/argTypes';
 import type { ArgType } from '../../../src/shared/types';
 import { prepareStory } from '../../../src/story/run/compose';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom('<div id="app"></div>');
 

@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as TagFilter from '../../../src/ui/manager/search/tagFilter';
-import { flush, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript } from '../../managerBoot';
+import { flush, setupDom } from '../../support/dom';
+import { $, $$, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({

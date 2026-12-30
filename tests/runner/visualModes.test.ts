@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { runTests, type TestOptions } from '../../src/server/runner/runner';
 import type { VisualResult } from '../../src/server/visual/visual';
 import { stableShot } from '../../src/server/visual/visualCapture';
-import { warmChrome } from '../chrome';
+import { warmChrome } from '../support/chrome';
 
 warmChrome();
 

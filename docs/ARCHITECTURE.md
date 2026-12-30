@@ -178,20 +178,21 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 
 ## 試験の置き場所（`tests/`）
 
-試験は、確かめる相手と同じ話題のフォルダに入れる。`tests/` の直下に `*.test.ts` を置くと `lint:arch` が落ちる（places）。
-直下にあるのは、試験どうしで使う補助（`dom.ts`・`helpers.ts`・`chrome.ts` など）と、手で起こすスクリプトだけ。
+試験は、確かめる相手と同じ話題のフォルダに入れる。`tests/` の直下にファイルを置くと `lint:arch` が落ちる（places）。
 
-| フォルダ                             | 確かめる相手                                                            |
-| ------------------------------------ | ----------------------------------------------------------------------- |
-| `manager`・`preview`・`docs`         | マネージャーの画面、プレビュー、ドキュメントのページと MDX              |
-| `addons`・`compat`                   | 同梱のアドオンと `packages/addon-*`、Storybook のアドオン互換           |
-| `ui`                                 | Najimu のトークン・書体と、同じ値を書いている所のつき合わせ、画面の言葉 |
-| `story`・`indexer`・`docgen`         | ストーリーを動かす仕組み、CSF と索引、props の読み取り                  |
-| `renderers`・`frameworks`・`angular` | フレームワークごとの描画、メタフレームワークとコンパイル、Angular       |
-| `build`・`dev`・`runner`・`tools`    | 設定と CLI とビルド、dev サーバー、`soroe test`、AI 向けの道具          |
-| `repo`                               | リポジトリの決まり（構成、公開物、リリース、サイト）                    |
-| `oracles`                            | どんな入力でも守る約束（CLAUDE.md）                                     |
-| `fixtures`                           | 試験が読むファイル                                                      |
+| フォルダ                             | 確かめる相手                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `manager`・`preview`・`docs`         | マネージャーの画面、プレビュー、ドキュメントのページと MDX                                        |
+| `addons`・`compat`                   | 同梱のアドオンと `packages/addon-*`、Storybook のアドオン互換                                     |
+| `ui`                                 | Najimu のトークン・書体と、同じ値を書いている所のつき合わせ、画面の言葉                           |
+| `story`・`indexer`・`docgen`         | ストーリーを動かす仕組み、CSF と索引、props の読み取り                                            |
+| `renderers`・`frameworks`・`angular` | フレームワークごとの描画、メタフレームワークとコンパイル、Angular                                 |
+| `build`・`dev`・`runner`・`tools`    | 設定と CLI とビルド、dev サーバー、`soroe test`、AI 向けの道具                                    |
+| `repo`                               | リポジトリの決まり（構成、公開物、リリース、サイト）                                              |
+| `oracles`                            | どんな入力でも守る約束（CLAUDE.md）                                                               |
+| `fixtures`                           | 試験が読むファイル                                                                                |
+| `support`                            | 試験どうしで使う補助（`dom.ts`・`helpers.ts`・`chrome.ts` など）                                  |
+| `checks`                             | `bun test` では回さず、mise のタスクから起こす確かめ（npm での導入、配る型、配る大きさ、OS など） |
 
 数が多いフォルダは、中をもう 1 段分けてある。1 つのフォルダは 45 ファイルまでで、超えると `lint:arch` が落ちる（budgets）。
 
@@ -201,6 +202,24 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
   使う補助（`oracle.ts`）は直下に置く。
 
 試験の中で自分の場所からパスを作るとき（`join(import.meta.dir, '../..')`）は、フォルダの深さに合わせる。
+
+## スクリプトの置き場所（`scripts/`）
+
+直下にあるのは `site.ts`（サイトを作る）と `vendor.ts`（同梱するライブラリを束ねる）だけ。この 2 つは、ほかの commit やタグの
+作業ツリーでも同じパスで起こすので、動かさない（`scripts/site/siteChannels.ts`・`scripts/ci/visualAgainstBase.ts`）。
+ほかは話題のフォルダに入れる。直下にファイルを足すと `lint:arch` が落ちる（places）。
+
+| フォルダ    | 中身                                                                            |
+| ----------- | ------------------------------------------------------------------------------- |
+| `release`   | 版上げと npm への公開、公開物に入れる package.json と型の宣言                   |
+| `ci`        | PR の見る重さ、画面写真と見た目の差分、CI のランナーの用意                      |
+| `site`      | サイトのチャンネル、例のカタログ、PR のプレビュー                               |
+| `docs`      | ドキュメントのサンプルの検査、訳の具合、日本語の検査                            |
+| `media`     | README とガイドに載せる画面写真と動画                                           |
+| `projects`  | 本物の Next.js・SvelteKit・Astro・Nuxt・Vite を入れたプロジェクトで確かめるもの |
+| `storybook` | Storybook のライブラリとのつき合わせ                                            |
+| `vendor`    | `vendor/` に束ねる入口                                                          |
+| `lint`      | このリポジトリだけの lint の決まり                                              |
 
 ## コードの形で決めたこと
 

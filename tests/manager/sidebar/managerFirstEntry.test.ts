@@ -1,8 +1,8 @@
 /** What the manager opens when the URL names no story: the first entry, a docs page included. */
 import { expect, test } from 'bun:test';
 
-import { setupDom } from '../../dom';
-import { bootManager, entry, managerConfigScript, path } from '../../managerBoot';
+import { setupDom } from '../../support/dom';
+import { bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

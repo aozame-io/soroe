@@ -10,7 +10,7 @@ import { createContext, prepareStory, withLoaders } from '../../../src/story/run
 import { composeStory, setProjectAnnotations } from '../../../src/story/run/portable';
 import { fn, isMock } from '../../../src/story/testing/fn';
 import { assert, sleep, waitFor } from '../../../src/story/testing/testing';
-import { pick } from '../../helpers';
+import { pick } from '../../support/helpers';
 
 const placeholder = {} as HTMLElement;
 

@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import type { ToManager } from '../../src/shared/channel/channel';
 import type { IndexEntry } from '../../src/shared/types';
 import type { CsfModule } from '../../src/story/run/compose';
-import { deliver, flush, jsonFetch, setupDom, waitFor } from '../dom';
+import { deliver, flush, jsonFetch, setupDom, waitFor } from '../support/dom';
 
 setupDom(`<div id="storybook-root"></div><div id="docs-root" hidden></div>
 <div id="error-display" hidden><pre id="error-message"></pre><pre id="error-stack"></pre></div>`);

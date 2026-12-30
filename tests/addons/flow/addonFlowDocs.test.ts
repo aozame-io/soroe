@@ -6,7 +6,7 @@ import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import type { IndexEntry } from '../../../src/shared/types';
 import { hub, runDocsHooks } from '../../../src/story/run/hub';
-import { flush, ORIGIN, setupDom } from '../../dom';
+import { flush, ORIGIN, setupDom } from '../../support/dom';
 
 setupDom();
 

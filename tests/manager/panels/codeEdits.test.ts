@@ -2,8 +2,15 @@
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import { isRecord } from '../../../src/shared/guards';
-import { deliver, flush, setupDom, waitFor } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, flush, setupDom, waitFor } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript({}));
 

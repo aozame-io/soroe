@@ -3,7 +3,7 @@ import { describe, expect } from 'bun:test';
 
 import { constantFrom, integer, option, record } from 'fast-check';
 
-import { allowedNext, distTag } from '../../../scripts/releaseVersion';
+import { allowedNext, distTag } from '../../../scripts/release/releaseVersion';
 import { oracle } from '../oracle';
 
 const STAGES = ['alpha', 'beta', 'rc'] as const;

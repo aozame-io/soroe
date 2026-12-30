@@ -1,8 +1,8 @@
 /** The zoom of the toolbar: a viewport starts as large as fits, and the zoom goes on from there. */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import { flush, pick, setupDom, toolSelectOf } from '../../dom';
-import { $, bootManager, entry, managerConfigScript } from '../../managerBoot';
+import { flush, pick, setupDom, toolSelectOf } from '../../support/dom';
+import { $, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

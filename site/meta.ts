@@ -24,7 +24,7 @@ export const REST_CSS = 'fonts/ja-rest.css';
 /** 例のカタログを置くフォルダ。`<SITE>demo/<名前>/` で開く */
 export const DEMO_DIR = 'demo';
 
-/** PR ごとのプレビューを置くフォルダ。`<SITE>pr/<番号>/` で開く（scripts/previews.ts） */
+/** PR ごとのプレビューを置くフォルダ。`<SITE>pr/<番号>/` で開く（scripts/site/previews.ts） */
 export const PREVIEWS_DIR = 'pr';
 
 /** Najimu（アプリで使う部品のライブラリ）のガイド */

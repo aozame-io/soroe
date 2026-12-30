@@ -8,8 +8,8 @@ import { emit } from '../../src/story/run/hub';
 import { jsx } from '../../src/ui/mdx/jsx-runtime';
 import { renderDocs, type DocsOptions } from '../../src/ui/preview/docs';
 import { ArgTypes, Canvas, Controls, Meta } from '../../src/ui/preview/mdx/blocks';
-import { cleanups, index, mdx, page, vanilla } from '../docsPage';
-import { flush } from '../dom';
+import { cleanups, index, mdx, page, vanilla } from '../support/docsPage';
+import { flush } from '../support/dom';
 
 const log: string[] = [];
 const csf = (parameters: Record<string, unknown> = {}): CsfModule => ({

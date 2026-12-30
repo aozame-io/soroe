@@ -13,7 +13,7 @@ import {
   snapshotFile,
   type SnapshotOptions,
 } from '../../src/server/visual/visual';
-import { solid } from '../helpers';
+import { solid } from '../support/helpers';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-visual-'));
 const white = await encodePng(solid(4, 4, [255, 255, 255, 255]));

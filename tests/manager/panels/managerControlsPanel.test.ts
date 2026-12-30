@@ -1,8 +1,15 @@
 /** Controls パネルの、画面の中での振る舞い: 件数、入力欄を保つこと、保存のボタンが無いこと。 */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { deliver, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

@@ -159,7 +159,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [_translations.md](../_translations.md)：如何让日文和中文页面保持最新
 
 这些页面中的所有代码示例都经过类型检查、构建和运行（`mise run docs:check`，以及在 Chrome 中运行的 `mise run test:docs`）。示例基于
-[`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
+[`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docs/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
 <!-- translated from: 8c793635ce75 -->

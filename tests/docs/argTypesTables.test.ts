@@ -5,7 +5,7 @@ import { registerDocgen } from '../../src/shared/docgen/registry';
 import type { ArgTypes } from '../../src/shared/types';
 import { prepareStory } from '../../src/story/run/compose';
 import { storyArgTypes } from '../../src/ui/preview/argTypesTables';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

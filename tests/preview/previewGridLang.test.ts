@@ -5,7 +5,7 @@ import type { CsfModule } from '../../src/story/run/compose';
 import { Fragment, jsx, jsxs } from '../../src/ui/mdx/jsx-runtime';
 import { applyDocsGlobals, applyGlobals, setFeatures } from '../../src/ui/preview/dom';
 import { ArgTypes, Canvas, Description, Meta } from '../../src/ui/preview/mdx/blocks';
-import { csf, mdx } from '../docsPage';
+import { csf, mdx } from '../support/docsPage';
 
 const gridOn = { backgrounds: { grid: true } };
 

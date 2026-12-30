@@ -6,8 +6,8 @@ import { connectBridge, dispatch } from '../../../src/story/run/hub';
 import { renderBadge } from '../../../src/ui/addons/tagBadges/badge';
 import { CustomBadge, MDXBadges } from '../../../src/ui/addons/tagBadges/blocks';
 import type { TagBadgeParameters } from '../../../src/ui/addons/tagBadges/shared';
-import { csf, index, mdx } from '../../docsPage';
-import { fake } from '../../managerFake';
+import { csf, index, mdx } from '../../support/docsPage';
+import { fake } from '../../support/managerFake';
 
 /** What went from the page to the manager. */
 const sent: [string, unknown[]][] = [];

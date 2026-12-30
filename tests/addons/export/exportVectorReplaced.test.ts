@@ -1,10 +1,10 @@
 /**
  * The export addon's vector pictures, part three: images, inline SVG, canvases and form fields, whose
- * content is not their children (tests/exportPage.ts).
+ * content is not their children (tests/support/exportPage.ts).
  */
 import { afterEach, expect, test } from 'bun:test';
 
-import { find, look, page, place, root, vector } from '../../exportPage';
+import { find, look, page, place, root, vector } from '../../support/exportPage';
 
 afterEach(() => {
   root().innerHTML = '';

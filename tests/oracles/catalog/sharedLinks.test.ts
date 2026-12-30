@@ -45,7 +45,7 @@ import type {
   IndexEntry,
   RendererModule,
 } from '../../../src/shared/types';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 import { oracle } from '../oracle';
 
 setupDom('<div id="storybook-root"></div><div id="docs-root"></div><div id="error-display"></div>');

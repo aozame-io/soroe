@@ -4,7 +4,7 @@ import { beforeAll, expect, test } from 'bun:test';
 import type { PreviewApi } from '../../../../src/previewApi';
 import type { StoryContext } from '../../../../src/shared/types';
 import type { ElementsView } from '../../../../src/ui/addons/devtools/shared';
-import { flush, setupDom, waitFor } from '../../../dom';
+import { flush, setupDom, waitFor } from '../../../support/dom';
 import { installCssom, useSheets } from './cssom';
 
 setupDom('<div id="storybook-root"><p id="p">x</p></div>');

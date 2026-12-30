@@ -1,4 +1,4 @@
-/** Which previews of pull requests go to the site, and what the pull request is told (scripts/previews.ts). */
+/** Which previews of pull requests go to the site, and what the pull request is told (scripts/site/previews.ts). */
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
@@ -13,7 +13,7 @@ import {
   previewed,
   PullRequestList,
   type Artifact,
-} from '../../scripts/previews';
+} from '../../scripts/site/previews';
 import { read } from '../../src/shared/model/read';
 import { ChangedStories } from '../../src/shared/options/reviews';
 
@@ -128,7 +128,7 @@ describe('the workflows', () => {
     expect(preview).toContain('  pull_request:\n');
   });
 
-  test('names and marks are those of scripts/previews.ts', async () => {
+  test('names and marks are those of scripts/site/previews.ts', async () => {
     expect(await workflow('preview')).toContain(
       `name: ${artifactName(7).replace('7', '$')}{{ github.event.pull_request.number }}`,
     );

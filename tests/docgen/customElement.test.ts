@@ -21,7 +21,7 @@ import {
   getCustomElementsManifest,
   setCustomElementsManifest,
 } from '../../src/shared/docgen/runtimeManifest';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 let root = '';
 const FILES: Record<string, string> = {

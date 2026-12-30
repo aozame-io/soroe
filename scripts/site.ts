@@ -3,7 +3,7 @@
  * main に入ると .github/workflows/site.yml がこれを GitHub Pages に出す。
  *
  * - `--no-demos`: 例のカタログを作らない
- * - `--link-demos`: 作る代わりに、公開中の main のカタログへ送る（PR のプレビュー。scripts/prPreview.ts）
+ * - `--link-demos`: 作る代わりに、公開中の main のカタログへ送る（PR のプレビュー。scripts/site/prPreview.ts）
  *
  * 切れたリンク、見出しの無い `#…` のリンク、目次（docs/README.md）に無いページは @najimu/docs が、例のカタログの一覧
  * （docs/examples.md）の食い違い、訳（docs/ja・docs/zh）と原文の食い違いはこのスクリプトが落とす。
@@ -12,8 +12,8 @@ import { join, resolve } from 'node:path';
 
 import { buildGuide } from '../site/guide/build';
 import { DEMO_DIR, DEMOS, SITE } from '../site/meta';
-import { headingProblems, inspectTranslations } from './docsTranslations';
-import { buildDemos } from './siteDemos';
+import { headingProblems, inspectTranslations } from './docs/docsTranslations';
+import { buildDemos } from './site/siteDemos';
 
 const root = resolve(import.meta.dir, '..');
 

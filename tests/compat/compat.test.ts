@@ -8,8 +8,8 @@ import { act, createElement, type ReactNode } from 'react';
 import { lightModeGuard, storybookCompat } from '../../src/compile/compat/plugin';
 import { convert, ensure, managerTheme, themes } from '../../src/ui/compat/theming';
 import { visiblePanels, visibleTools } from '../../src/ui/manager/registry';
-import { setupDom } from '../dom';
-import { ctx, fake } from '../managerFake';
+import { setupDom } from '../support/dom';
+import { ctx, fake } from '../support/managerFake';
 
 const root = join(import.meta.dir, '../..');
 

@@ -1,7 +1,7 @@
 /** What stands over the canvas while a story is on its way, and when it does not come (happy-dom). */
 import { afterEach, beforeEach, expect, jest, test } from 'bun:test';
 
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 const { canvasWait, FAILED_MS, QUIET_MS, SLOW_MS } =

@@ -14,8 +14,8 @@ import type * as Preview from '../../../src/compile/frameworks/sveltekit/preview
 import type * as KitRenderer from '../../../src/compile/frameworks/sveltekit/renderer';
 import type { Parameters, StoryContext } from '../../../src/shared/types';
 import { isMockFunction, restoreAllMocks } from '../../../src/story/testing/spy';
-import { fakeWindow, flush, setupDom } from '../../dom';
-import { useSvelteClient } from '../../svelteClient';
+import { fakeWindow, flush, setupDom } from '../../support/dom';
+import { useSvelteClient } from '../../support/svelteClient';
 
 setupDom('', { navigation: { disableMainFrameNavigation: true } });
 

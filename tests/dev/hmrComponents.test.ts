@@ -6,9 +6,9 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { warmChrome } from '../chrome';
-import { openDev, shown } from '../devPage';
-import { project, removeProjects } from '../styleProject';
+import { warmChrome } from '../support/chrome';
+import { openDev, shown } from '../support/devPage';
+import { project, removeProjects } from '../support/styleProject';
 
 warmChrome();
 afterAll(removeProjects);

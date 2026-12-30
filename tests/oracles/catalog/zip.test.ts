@@ -9,7 +9,7 @@ import { inflateRawSync } from 'node:zlib';
 import { array, constantFrom, record, string, tuple, uint8Array } from 'fast-check';
 
 import { zipWriter } from '../../../src/ui/addons/export/zip';
-import { range } from '../../range';
+import { range } from '../../support/range';
 import { oracle } from '../oracle';
 
 type Entry = { name: string; data: Uint8Array };

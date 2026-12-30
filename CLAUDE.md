@@ -62,7 +62,7 @@
 - 動かすのは `bun test` と fast-check（Vitest は入れない）。入力は毎回同じ。広く探すときは `ORACLE_RUNS=5000 ORACLE_SEED=7`
   を付ける。抜けは `bun bench/mutation/mutate.ts <ファイル>` で見る。
 
-## 配る大きさとビルドの上限（tests/budget.json）
+## 配る大きさとビルドの上限（tests/checks/budget.json）
 
 - `mise run test:budget`（CI の check ジョブ）が、公開する tarball のファイルの数・大きさと、examples/react のビルドが読むモジュール・書き出すファイルの量を、上限と比べる。
 - 落ちたら、まず減らせないかを見る（使う側が読まないファイルを配っていないか、ビルドで要らないモジュールを読んでいないか）。要る増加なら `mise run test:budget -- --update` で上限を上げ、何が増えたかを PR に書く。
@@ -101,4 +101,4 @@
 - 手順と仕組みは docs/RELEASE.md。版は `mise run release:version -- <patch|alpha|beta|rc|x.y.z>` で全パッケージ一緒に上げる。
 - **正式版（`x.y.z`）に上げる PR（`release` ラベル）は Claude がマージしない。** 「リリースの承認」（環境 `release-approval`）の承認もしない。どちらも人がする。
 - プレリリース（`-alpha.N`・`-beta.N`・`-rc.N`、`prerelease` ラベル）に上げる PR は、Claude がマージしてよい。
-- 環境 `npm` のデプロイの承認、npm の dist-tag の手作業、`scripts/release.ts` の `PUBLIC_RELEASE` を true にする変更（一般公開）は、人に頼まれない限りしない。
+- 環境 `npm` のデプロイの承認、npm の dist-tag の手作業、`scripts/release/release.ts` の `PUBLIC_RELEASE` を true にする変更（一般公開）は、人に頼まれない限りしない。

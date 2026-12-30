@@ -5,7 +5,7 @@
 import { expect, test } from 'bun:test';
 
 import { actionLog, serializable } from '../../src/shared/channel/serialize';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

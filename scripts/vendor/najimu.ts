@@ -14,7 +14,7 @@ import { basename, join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { bundleTypes } from '../bundleTypes';
+import { bundleTypes } from './bundleTypes';
 
 const ENTRIES = 'scripts/vendor/ui';
 const DOM = 'node_modules/@najimu/ui/dom';

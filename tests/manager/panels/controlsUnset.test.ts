@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ArgType } from '../../../src/shared/types';
 import { controlFor } from '../../../src/ui/controls/controlInputs';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 

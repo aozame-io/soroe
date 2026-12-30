@@ -1,8 +1,16 @@
 /** The sidebar in a phone-sized window: closed at first, and closed again once it did its job. */
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
-import { flush, setupDom } from '../dom';
-import { $, bootManager, entry, key, managerConfigScript, path, type Boot } from '../managerBoot';
+import { flush, setupDom } from '../support/dom';
+import {
+  $,
+  bootManager,
+  entry,
+  key,
+  managerConfigScript,
+  path,
+  type Boot,
+} from '../support/managerBoot';
 
 const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
 const COMPUTER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';

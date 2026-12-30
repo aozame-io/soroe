@@ -4,7 +4,7 @@ import { describe, expect, spyOn, test } from 'bun:test';
 import type { ComponentChildren } from 'preact';
 
 import type { StoryContext } from '../../src/shared/types';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 
 setupDom();
 
