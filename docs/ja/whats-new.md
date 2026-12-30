@@ -33,14 +33,19 @@ bun info @soroe/soroe dist-tags
   変えた設定も、ほかの変更と一緒に一覧に出ます
 - [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) の `table` に `compact: true` を渡すと、行の高さが低くなります
 
+次の動作が変わりました。
+
+- `soroe preview` が応答する相手を `localhost`、アドレス、`--host` に渡した名前、[許可したホスト](./api/main-config.md#security)に
+  限りました。`index.json` やマニフェストを読めるのも、これらのページだけです。以前は、開いているどの Web サイトからも読めました。
+  Docker Compose のサービス名やリバースプロキシなど、ほかの名前で開いている場合は、その名前を `--host` に渡すか
+  `core.allowedHosts` に足してください
+
 次の不具合を直しました。
 
 - devtools アドオンの[検査](./addons/bundled/devtools.md#inspect)が、パネルを最後に選んだ場所で開くようになりました。以前は、オンにするとパネルが
   右に移り、オフにすると下に戻っていました
 - Firefox で[すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を開くと、画面の表示が止まり、
   クリックしても何も変わらなくなることがある不具合を直しました
-- `soroe preview` が応答する相手を `localhost`、アドレス、`--host` に渡した名前、[許可したホスト](./api/main-config.md#security)に
-  限りました。`index.json` やマニフェストを読めるのも、これらのページだけです。以前は、開いているどの Web サイトからも読めました
 - [MCP サーバー](./ai/mcp.md)は、20 件を超えるメッセージをまとめたリクエストを拒否するようになりました。以前は
   1 つのリクエストだけで、サーバーに長い処理をさせられました
 
@@ -705,4 +710,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9861b0e11501 -->
+<!-- translated from: e10902e19385 -->
