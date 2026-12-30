@@ -45,10 +45,11 @@ bun info @soroe/soroe dist-tags
 
 次の動作が変わりました。
 
-- MSW 2 を使っていて Vite が無いプロジェクトで、`npm install` が速くなりました。キャッシュなしの計測では、約 12 秒が約 8 秒になりました。
-  npm が TanStack Start のパッケージの情報を取りに行かなくなったためです
-- 1.167.16 より古い [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) があっても、npm はインストールを止めなくなりました。
-  代わりに `soroe dev`、`soroe build`、`soroe test` が警告を出します
+- Vite も MSW 3 も無いプロジェクトで、`npm install` が速くなりました。キャッシュなしの計測では、React だけのプロジェクトで約 10 秒が約 6 秒に、
+  MSW 2 があるプロジェクトで約 12 秒が約 8 秒になりました。npm が TanStack Start と MSW のパッケージの情報を取りに行かなくなったためです
+- 1.167.16 より古い [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) や、2.8 より古い
+  [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) があっても、npm はインストールを止めなくなりました。代わりに、
+  カタログでそれらを使っていると `soroe dev`、`soroe build`、`soroe test` が警告を出します
 
 次の不具合を直しました。
 
@@ -801,4 +802,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: eb14e34feba4 -->
+<!-- translated from: 79b3b6abe048 -->

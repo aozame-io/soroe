@@ -43,9 +43,11 @@ bun info @soroe/soroe dist-tags
 
 变更：
 
-- 在使用 MSW 2 且没有 Vite 的项目中，`npm install` 更快了：无缓存时实测从约 12 秒减少到约 8 秒。npm 不再为此查询 TanStack Start 的各个包
-- 对于早于 1.167.16 的 [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start)，npm 不再拒绝安装，改由 `soroe dev`、
-  `soroe build` 和 `soroe test` 发出警告
+- 在既没有 Vite 也没有 MSW 3 的项目中，`npm install` 更快了。无缓存时实测，只有 React 的项目从约 10 秒减少到约 6 秒，使用 MSW 2 的项目从约 12 秒减少到约
+  8 秒。npm 不再为此查询 TanStack Start 和 MSW 的各个包
+- 对于早于 1.167.16 的 [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) 和早于 2.8 的
+  [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)，npm 不再拒绝安装。如果目录中用到了它们，改由 `soroe dev`、`soroe build` 和
+  `soroe test` 发出警告
 
 修复：
 
@@ -624,4 +626,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: eb14e34feba4 -->
+<!-- translated from: 79b3b6abe048 -->
