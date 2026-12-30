@@ -36,7 +36,7 @@ export const rowId = (at: number): string => `soroe-search-row-${String(at)}`;
 
 /** Into the box, with its words selected: to type over them, or to go on with the arrow keys. False if it is not open. */
 export function focusSearch(): boolean {
-  const box = document.querySelector<HTMLInputElement>('#soroe-search input');
+  const box = document.querySelector<HTMLInputElement>('#soroe-search[open] input');
   box?.focus();
   box?.select();
   return box !== null;
