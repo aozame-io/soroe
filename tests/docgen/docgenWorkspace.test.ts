@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { DocgenRow } from '../../src/docgen/registry';
-import { documentedComponent, writeDocgenModules } from '../../src/docgen/sidecar';
+import { documentedComponent, writeDocgenModules } from '../../src/compile/docgen/sidecar';
+import type { DocgenRow } from '../../src/shared/docgen/registry';
 
 let root: string;
 const FILES = {

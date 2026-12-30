@@ -2,7 +2,7 @@
 import { beforeAll, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
-import type * as View from '../../../src/client/manager/canvas/view';
+import type * as View from '../../../src/ui/manager/canvas/view';
 import { jsx, render } from '../../../vendor/preact';
 import { setupDom, waitFor } from '../../dom';
 
@@ -10,7 +10,7 @@ setupDom('');
 
 let view: typeof View;
 beforeAll(async () => {
-  view = await import('../../../src/client/manager/canvas/view');
+  view = await import('../../../src/ui/manager/canvas/view');
 });
 
 const button = (name: string, log: string[]): HTMLButtonElement => {

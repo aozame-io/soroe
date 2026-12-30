@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { formatTestRun, isFailedRun } from '../../src/tools/testFormat';
+import { formatTestRun, isFailedRun } from '../../src/server/tools/testFormat';
 
 describe('formatTestRun', () => {
   const opts = { a11y: true, a11yEnabled: false, argument: (cli: string) => cli };

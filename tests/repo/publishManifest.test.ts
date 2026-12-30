@@ -16,7 +16,9 @@ const all = (): boolean => true;
 describe('公開する package.json（型の宣言）', () => {
   test('ソースの場所から、宣言の場所が決まる', () => {
     expect(declarationOf('./src/index.ts')).toBe('./dts/src/index.d.ts');
-    expect(declarationOf('./src/renderers/react.tsx')).toBe('./dts/src/renderers/react.d.ts');
+    expect(declarationOf('./src/story/renderers/react.tsx')).toBe(
+      './dts/src/story/renderers/react.d.ts',
+    );
   });
 
   test('入口は exports が指すソースだけ（JS・JSON・もう宣言のものは違う）', () => {

@@ -1,11 +1,11 @@
-/** The parts that models are made of (src/model, docs/DATA.md). */
+/** The parts that models are made of (src/shared/model, docs/DATA.md). */
 import { describe, expect, test } from 'bun:test';
 
 import { object, picklist } from '#vendor/valibot.js';
 
-import { listOf, tableOf } from '../../src/model/lists';
-import { read, readBody, readJson } from '../../src/model/read';
-import { amount, shownText, text } from '../../src/model/text';
+import { listOf, tableOf } from '../../src/shared/model/lists';
+import { read, readBody, readJson } from '../../src/shared/model/read';
+import { amount, shownText, text } from '../../src/shared/model/text';
 
 const Name = text('Name', { min: 1, max: 5 });
 const Label = shownText('Label', { max: 5 });

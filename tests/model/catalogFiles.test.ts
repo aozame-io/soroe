@@ -1,9 +1,9 @@
 /** The files that catalogs give each other and the manager: `index.json` and the lists of changed stories. */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { read } from '../../src/model/read';
-import { CatalogAnswer, readOwnIndex } from '../../src/options/catalogIndex';
-import { ChangedStories, ReviewState } from '../../src/options/reviews';
+import { read } from '../../src/shared/model/read';
+import { CatalogAnswer, readOwnIndex } from '../../src/shared/options/catalogIndex';
+import { ChangedStories, ReviewState } from '../../src/shared/options/reviews';
 
 const story = { id: 'a--b', title: 'A', name: 'B' };
 const index = (more: Record<string, unknown>) =>

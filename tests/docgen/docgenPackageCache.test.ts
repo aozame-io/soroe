@@ -1,5 +1,5 @@
 /**
- * The docgen of package components kept between builds (src/docgen/packageCache.ts): when it is used,
+ * The docgen of package components kept between builds (src/compile/docgen/packageCache.ts): when it is used,
  * when it is dropped, and what a damaged file does. That a kept result is never out of date, whatever
  * changed in the package, is tests/oracles/catalog/packageDocsCache.test.ts.
  */
@@ -12,10 +12,10 @@ import {
   compileCacheDir,
   pruneCompileCache,
   resetCompileCache,
-} from '../../src/bundler/compileCache';
-import { openPackageDocs } from '../../src/docgen/packageCache';
-import { forgetPackages } from '../../src/docgen/packageMemos';
-import { writeDocgenModules } from '../../src/docgen/sidecar';
+} from '../../src/compile/bundler/compileCache';
+import { openPackageDocs } from '../../src/compile/docgen/packageCache';
+import { forgetPackages } from '../../src/compile/docgen/packageMemos';
+import { writeDocgenModules } from '../../src/compile/docgen/sidecar';
 
 const dirs: string[] = [];
 afterAll(() => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))));
@@ -225,7 +225,7 @@ test('a production build keeps the docgen of its package components, and pruning
 /** A build in a process of its own: Bun's resolver remembers a package.json for a whole process. */
 async function buildInProcess(root: string): Promise<unknown> {
   const code = `
-    import { openPackageDocs } from ${JSON.stringify(join(import.meta.dir, '../../src/docgen/packageCache.ts'))};
+    import { openPackageDocs } from ${JSON.stringify(join(import.meta.dir, '../../src/compile/docgen/packageCache.ts'))};
     const docs = await openPackageDocs(${JSON.stringify(root)});
     const doc = docs.doc('@acme/ui', 'Card', ${JSON.stringify(root)});
     await docs.save();

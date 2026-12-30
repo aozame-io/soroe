@@ -12,11 +12,11 @@ import {
   pruneCompileCache,
   resetCompileCache,
   type Compiled,
-} from '../../src/bundler/compileCache';
-import { loadConfig } from '../../src/config/config';
-import { compileMdx } from '../../src/indexer/mdx';
-import sveltePlugin from '../../src/plugins/svelte';
-import vuePlugin from '../../src/plugins/vue';
+} from '../../src/compile/bundler/compileCache';
+import { compileMdx } from '../../src/compile/indexer/mdx';
+import sveltePlugin from '../../src/compile/plugins/svelte';
+import vuePlugin from '../../src/compile/plugins/vue';
+import { loadConfig } from '../../src/server/config/config';
 
 const repo = join(import.meta.dir, '../..');
 const dirs: string[] = [];

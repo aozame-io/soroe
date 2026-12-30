@@ -23,8 +23,8 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { sortEntriesBy, type StorySort } from '../../../src/csf/storySort';
-import type { IndexEntry } from '../../../src/types';
+import { sortEntriesBy, type StorySort } from '../../../src/shared/csf/storySort';
+import type { IndexEntry } from '../../../src/shared/types';
 import { oracle } from '../oracle';
 
 const TITLES = ['Alpha', 'Beta', 'Gamma'] as const;

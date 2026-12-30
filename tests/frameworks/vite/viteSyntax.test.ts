@@ -1,13 +1,13 @@
-/** Vite's additions to JavaScript, written out as plain imports (src/vite/syntax.ts). */
+/** Vite's additions to JavaScript, written out as plain imports (src/compile/vite/syntax.ts). */
 // oxlint-disable no-template-curly-in-string -- 試すコードの中のテンプレート
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { build } from 'vite';
 
-import { isRecord } from '../../../src/guards';
-import { directAliases } from '../../../src/vite/aliasImports';
-import { plainSyntax } from '../../../src/vite/syntax';
+import { directAliases } from '../../../src/compile/vite/aliasImports';
+import { plainSyntax } from '../../../src/compile/vite/syntax';
+import { isRecord } from '../../../src/shared/guards';
 import { removeProjects } from '../../styleProject';
 import { type Opened, openVite } from '../../viteProjects';
 

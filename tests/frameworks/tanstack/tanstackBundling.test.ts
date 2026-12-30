@@ -1,5 +1,5 @@
 /**
- * The bundling half of the TanStack framework (src/frameworks/tanstack/serverCode.ts,
+ * The bundling half of the TanStack framework (src/compile/frameworks/tanstack/serverCode.ts,
  * vitePlugins.ts): modules of a TanStack Start app without their server code, and Start's
  * server modules as mocks.
  */
@@ -9,18 +9,18 @@ import { join } from 'node:path';
 // oxlint-disable-next-line import/no-namespace -- プロジェクトの Vite を、モジュールの形のまま渡す
 import * as realVite from 'vite';
 
-import { loadConfig } from '../../../src/config/config';
-import { TANSTACK_PRESET, tanstackReact } from '../../../src/frameworks/tanstack';
-import { previewAnnotations } from '../../../src/frameworks/tanstack/preset';
+import { TANSTACK_PRESET, tanstackReact } from '../../../src/compile/frameworks/tanstack';
+import { previewAnnotations } from '../../../src/compile/frameworks/tanstack/preset';
 import {
   MAY_HAVE_SERVER_CODE,
   withoutServerCode,
-} from '../../../src/frameworks/tanstack/serverCode';
-import { mockOf, tanstackPlugins } from '../../../src/frameworks/tanstack/vitePlugins';
-import { isRecord } from '../../../src/guards';
-import { isTanstack, namedFramework } from '../../../src/options/frameworkOptions';
-import { parseModule } from '../../../src/plugins/ast';
-import { vitePlugin } from '../../../src/vite/plugin';
+} from '../../../src/compile/frameworks/tanstack/serverCode';
+import { mockOf, tanstackPlugins } from '../../../src/compile/frameworks/tanstack/vitePlugins';
+import { parseModule } from '../../../src/compile/plugins/ast';
+import { vitePlugin } from '../../../src/compile/vite/plugin';
+import { loadConfig } from '../../../src/server/config/config';
+import { isRecord } from '../../../src/shared/guards';
+import { isTanstack, namedFramework } from '../../../src/shared/options/frameworkOptions';
 import { project, removeProjects } from '../../styleProject';
 import { openVite } from '../../viteProjects';
 
@@ -166,7 +166,10 @@ describe('the plugins', () => {
     );
     expect(resolveId('@tanstack/react-router')).toBe(mockOf('@tanstack/react-router') ?? '');
     expect(resolveId('react', '/app/src/a.ts')).toBeNull();
-    const own = join(import.meta.dir, '../../../src/frameworks/tanstack/mocks/reactRouter.ts');
+    const own = join(
+      import.meta.dir,
+      '../../../src/compile/frameworks/tanstack/mocks/reactRouter.ts',
+    );
     expect(resolveId('@tanstack/react-router', own)).toBeNull();
     expect(everywhere.test('@tanstack/react-start/server')).toBe(true);
     expect(everywhere.test('@tanstack/react-query')).toBe(false);
@@ -204,7 +207,7 @@ describe('the config', () => {
     const other = { framework: '@storybook/react-vite' };
     expect(namedFramework(other)).toBe(other);
 
-    const index = join(import.meta.dir, '../../../src/frameworks/tanstack/index.ts');
+    const index = join(import.meta.dir, '../../../src/compile/frameworks/tanstack/index.ts');
     const root = await project({
       'soroe.config.ts': `import { tanstackReact } from ${JSON.stringify(index)};
         export default { ...tanstackReact({ strictMode: true }), stories: ['src/*.stories.tsx'] };`,

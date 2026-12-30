@@ -7,7 +7,7 @@ import {
   gridEntries,
   gridGroups,
   gridSections,
-} from '../../../src/client/manager/grid/gridEntries';
+} from '../../../src/ui/manager/grid/gridEntries';
 import {
   type Box,
   browserZoomOf,
@@ -16,8 +16,8 @@ import {
   fitViewport,
   fitZoomed,
   isBar,
-} from '../../../src/client/manager/grid/gridFit';
-import { centered } from '../../../src/client/manager/grid/gridInk';
+} from '../../../src/ui/manager/grid/gridFit';
+import { centered } from '../../../src/ui/manager/grid/gridInk';
 import { entry } from '../../managerBoot';
 
 const entries = [

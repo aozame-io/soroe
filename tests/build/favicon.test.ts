@@ -4,10 +4,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { managerHtml } from '../../src/build/managerHtml';
-import { loadConfig } from '../../src/config/config';
-import type { UserConfig } from '../../src/options/define';
-import { LOGO_ICON } from '../../src/options/logo';
+import { managerHtml } from '../../src/server/build/managerHtml';
+import { loadConfig } from '../../src/server/config/config';
+import type { UserConfig } from '../../src/shared/options/define';
+import { LOGO_ICON } from '../../src/shared/options/logo';
 
 let dir: string;
 let plain: string;

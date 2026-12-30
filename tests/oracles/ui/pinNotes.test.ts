@@ -11,7 +11,7 @@ import { expect } from 'bun:test';
 
 import { constant, constantFrom, nat, option, record, array, type Arbitrary } from 'fast-check';
 
-import { find, selectorOf } from '../../../src/addons/pinNotes/selector';
+import { find, selectorOf } from '../../../src/ui/addons/pinNotes/selector';
 import { setupDom } from '../../dom';
 import { oracle } from '../oracle';
 

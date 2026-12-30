@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
+import type { API, SidebarItem } from '../../../src/manager';
+import type { IndexEntry, StoryIndex } from '../../../src/shared/types';
 import {
   badgesFor,
   badgeStyle,
@@ -14,17 +16,15 @@ import {
   shouldDisplay,
   styleText,
   type TagBadgeParameter,
-} from '../../../src/addons/tagBadges/shared';
+} from '../../../src/ui/addons/tagBadges/shared';
 import {
   getConfig,
   setConfig,
   visibleTools,
   type ManagerContext,
-} from '../../../src/client/manager/registry';
-import { buildTree } from '../../../src/client/manager/sidebar/sidebarTree';
-import { loadAddons } from '../../../src/client/manager/storybookApi';
-import type { API, SidebarItem } from '../../../src/manager';
-import type { IndexEntry, StoryIndex } from '../../../src/types';
+} from '../../../src/ui/manager/registry';
+import { buildTree } from '../../../src/ui/manager/sidebar/sidebarTree';
+import { loadAddons } from '../../../src/ui/manager/storybookApi';
 import { drawnSidebar } from '../../drawnSidebar';
 
 beforeAll(() => {
@@ -200,7 +200,7 @@ describe('the addon in the manager', () => {
 
   beforeAll(async () => {
     setConfig({ sidebar: { showRoots: false } });
-    await import('../../../src/addons/tagBadges/manager');
+    await import('../../../src/ui/addons/tagBadges/manager');
     loadAddons(api);
   });
 
@@ -243,7 +243,7 @@ describe('the addon in the manager', () => {
   });
 
   test('compact sidebar shows the short text with the full text as title', async () => {
-    const { renderLabel } = await import('../../../src/addons/tagBadges/managerHelpers');
+    const { renderLabel } = await import('../../../src/ui/addons/tagBadges/managerHelpers');
     setConfig({ tagBadgesOptions: { compactSidebar: true } });
     const item: SidebarItem = {
       id: 'x',

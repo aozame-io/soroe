@@ -7,12 +7,12 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
-import { buildIndex } from '../../src/indexer/indexer';
-import { runTools } from '../../src/tools/cli';
-import { mcpResponse } from '../../src/tools/mcp';
-import { toolSources } from '../../src/tools/sources';
-import { testRunner } from '../../src/tools/testRun';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { loadConfig } from '../../src/server/config/config';
+import { runTools } from '../../src/server/tools/cli';
+import { mcpResponse } from '../../src/server/tools/mcp';
+import { toolSources } from '../../src/server/tools/sources';
+import { testRunner } from '../../src/server/tools/testRun';
 
 const root = await mkdtemp(join(tmpdir(), 'soroe-test-run-'));
 afterAll(() => rm(root, { recursive: true, force: true }));

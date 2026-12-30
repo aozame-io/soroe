@@ -3,7 +3,7 @@
 import type { PageProps } from '@najimu/docs';
 import { ButtonLink } from '@najimu/ui/preact';
 
-import { LOGO_MARK } from '../../src/options/logo';
+import { LOGO_MARK } from '../../src/shared/options/logo';
 import { Overview } from './Overview';
 
 type Action = { theme: string; text: string; link: string };

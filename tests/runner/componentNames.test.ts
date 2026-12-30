@@ -8,10 +8,10 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { COMPONENT_NAMES, registeredName } from '../../src/csf/componentNames';
-import { componentRegistration } from '../../src/indexer/storySources';
-import { componentName } from '../../src/renderers/componentName';
-import { runTests } from '../../src/runner/runner';
+import { componentRegistration } from '../../src/compile/indexer/storySources';
+import { runTests } from '../../src/server/runner/runner';
+import { COMPONENT_NAMES, registeredName } from '../../src/shared/csf/componentNames';
+import { componentName } from '../../src/story/renderers/componentName';
 
 const repo = join(import.meta.dir, '../..');
 const made: string[] = [];

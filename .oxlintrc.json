@@ -42,7 +42,7 @@
       // **外から来たデータは Valibot のモデルで確かめる**（docs/DATA.md）。前からある違反は oxlint-suppressions.json にあり、減らすだけ
       "files": ["src/**", "packages/*/src/**"],
       "excludeFiles": [
-        "src/model/**",
+        "src/shared/model/**",
         "packages/*/src/model/**",
         "**/*.stories.*",
         "packages/eslint-plugin/**"
@@ -74,7 +74,7 @@
       // **Soroe の画面は Najimu の部品（`#ui/jsx`）で作る**。素の要素は、見た目・フォーカス・指で押せる
       // 大きさがそろわず、直すたびに漏れる。部品で足りないときは部品を広げる。どうしても素の要素が要る所
       // （サイドバーの何千もの行など）だけ、`oxlint-disable-next-line react/forbid-elements -- 理由` を付ける
-      "files": ["src/client/manager/**/*.tsx", "src/addons/**/*.tsx"],
+      "files": ["src/ui/manager/**/*.tsx", "src/ui/addons/**/*.tsx"],
       "rules": {
         "react/forbid-elements": [
           "error",
@@ -140,7 +140,7 @@
     },
     {
       // MDX の変換結果は `<jsxImportSource>/jsx-runtime` を読みに来るので、ファイル名は決まっている。
-      "files": ["src/client/mdx/jsx-runtime.ts"],
+      "files": ["src/ui/mdx/jsx-runtime.ts"],
       "rules": {
         "unicorn/filename-case": "off"
       }
@@ -158,10 +158,10 @@
       // 端末で動く CLI。Node の標準モジュールと標準出力・終了コードを使ってよい。
       "files": [
         "src/cli.ts",
-        "src/log.ts",
-        "src/runner/runner.ts",
-        "src/runner/runnerReport.ts",
-        "src/runner/visualRunner.ts"
+        "src/shared/log.ts",
+        "src/server/runner/runner.ts",
+        "src/server/runner/runnerReport.ts",
+        "src/server/runner/visualRunner.ts"
       ],
       "rules": {
         "no-console": "off",
@@ -192,7 +192,7 @@
     },
     {
       // soroe 自身のファイルを `import.meta.dir` / `import.meta.url` からパスで組み立てるのを禁止する。
-      // 置き場所や形（.ts / .js）を package.json の `imports` だけで決められるよう、src/ownPaths.ts に一元化する。
+      // 置き場所や形（.ts / .js）を package.json の `imports` だけで決められるよう、src/shared/ownPaths.ts に一元化する。
       "files": ["src/**"],
       "rules": {
         "no-restricted-syntax": [
@@ -204,14 +204,14 @@
           },
           {
             "selector": "MemberExpression[object.type='MetaProperty'][property.name=/^(dir|dirname|filename|path|url)$/]",
-            "message": "自前のファイルは ownPath('#internal/...')（src/ownPaths.ts）で指す。import.meta.dir などからパスを組み立てない。"
+            "message": "自前のファイルは ownPath('#internal/...')（src/shared/ownPaths.ts）で指す。import.meta.dir などからパスを組み立てない。"
           }
         ]
       }
     },
     {
       // Preact の `onChange` は DOM の change（欄を離れたとき）。打つたびに動かすなら `onInput` と書く
-      "files": ["src/client/**/*.tsx"],
+      "files": ["src/ui/{common,controls,locales,manager,mdx,preview}/**/*.tsx"],
       "rules": {
         "jsx-safety/text-field-on-input": ["error", { "components": ["TextField"] }]
       }
@@ -219,8 +219,11 @@
     {
       // Soroe の画面は、同梱した Preact（`#preact`）だけで描く。使う人の手元に React や Preact は無いことがあり、
       // 2 つ目の Preact が入るとフックが壊れる。MDX の React の島（react*.ts）だけは、使う人の React で動く
-      "files": ["src/client/**"],
-      "excludeFiles": ["src/client/preview/mdx/react*.ts"],
+      "files": [
+        "src/ui/{common,controls,locales,manager,mdx,preview}/**",
+        "src/shared/{channel,viewport}/**"
+      ],
+      "excludeFiles": ["src/ui/preview/mdx/react*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -241,7 +244,7 @@
     },
     {
       // パスの解決を一手に引き受けるファイルなので、上のパスの禁止を外す。
-      "files": ["src/ownPaths.ts"],
+      "files": ["src/shared/ownPaths.ts"],
       "rules": {
         "no-restricted-syntax": [
           "error",
@@ -256,7 +259,7 @@
     {
       // レンダラーはアプリの部品ではなく、ストーリーを描画するための仕組み。
       // 内部用のラッパー部品と render/unmount を同じファイルから出すので、Fast Refresh の規則は当てない。
-      "files": ["src/renderers/**"],
+      "files": ["src/story/renderers/**"],
       "rules": {
         "react/only-export-components": "off"
       }

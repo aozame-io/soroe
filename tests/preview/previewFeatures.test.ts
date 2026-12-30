@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { setFeatures } from '../../src/client/preview/dom';
+import { setFeatures } from '../../src/ui/preview/dom';
 
 test("the preview exposes Storybook's globalThis.FEATURES, with the config's features on top", () => {
   setFeatures({ backgrounds: false });

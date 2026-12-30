@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { ToManager } from '../../src/client/channel';
-import { createRecorder, EMPTY_STORY } from '../../src/client/preview/recorder';
-import { includeConditionalArg, mapArgs } from '../../src/csf/argTypes';
-import { combineTags, DEFAULT_TAGS } from '../../src/csf/csf';
-import { analyzeCsf } from '../../src/indexer/indexer';
-import { selectStories } from '../../src/runner/runner';
-import { createContext, prepareStory, runBeforeEach } from '../../src/story/compose';
-import type { IndexEntry } from '../../src/types';
+import { analyzeCsf } from '../../src/compile/indexer/indexer';
+import { selectStories } from '../../src/server/runner/runner';
+import type { ToManager } from '../../src/shared/channel/channel';
+import { includeConditionalArg, mapArgs } from '../../src/shared/csf/argTypes';
+import { combineTags, DEFAULT_TAGS } from '../../src/shared/csf/csf';
+import type { IndexEntry } from '../../src/shared/types';
+import { runBeforeEach } from '../../src/story/run/beforeHooks';
+import { createContext, prepareStory } from '../../src/story/run/compose';
+import { createRecorder, EMPTY_STORY } from '../../src/ui/preview/recorder';
 
 const entry = (
   title: string,

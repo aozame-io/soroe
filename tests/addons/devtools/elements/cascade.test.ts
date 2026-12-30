@@ -5,8 +5,11 @@ import {
   matching,
   placedRules,
   strongestFirst,
-} from '../../../../src/addons/devtools/elements/cascade';
-import { specificityOf, splitOutside } from '../../../../src/addons/devtools/elements/specificity';
+} from '../../../../src/ui/addons/devtools/elements/cascade';
+import {
+  specificityOf,
+  splitOutside,
+} from '../../../../src/ui/addons/devtools/elements/specificity';
 import { setupDom } from '../../../dom';
 import { css, installCssom, type Sheet, sheetOf } from './cssom';
 

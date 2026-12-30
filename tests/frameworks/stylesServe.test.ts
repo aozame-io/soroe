@@ -1,12 +1,12 @@
-/** Stylesheets on the dev server and in `soroe build` (src/styles/dev.ts, plugin.ts). */
+/** Stylesheets on the dev server and in `soroe build` (src/compile/styles/dev.ts, plugin.ts). */
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
-import { buildStatic } from '../../src/build/static';
-import { refreshStyles, serveStyle, styleModule } from '../../src/styles/dev';
-import { setupStyles } from '../../src/styles/plugin';
+import { refreshStyles, serveStyle, styleModule } from '../../src/compile/styles/dev';
+import { setupStyles } from '../../src/compile/styles/plugin';
+import { buildStatic } from '../../src/server/build/static';
 import { BRAND, project, removeProjects } from '../styleProject';
 
 afterAll(removeProjects);
@@ -102,10 +102,10 @@ describe('the dev server', () => {
     expect(cssModule?.contents).toStartWith('export {');
     const sass = await load({ path: join(plain, 'b.scss') });
     expect(sass?.contents).toStartWith('import ');
-    const own = join(import.meta.dir, '../../src/client/preview/styles.css');
+    const own = join(import.meta.dir, '../../src/ui/preview/styles.css');
     expect(await load({ path: own })).toBeUndefined();
     // soroe's own CSS Modules have the same problem as the project's
-    const button = join(import.meta.dir, '../../src/client/manager/shell.module.css');
+    const button = join(import.meta.dir, '../../src/ui/manager/shell.module.css');
     const ownModule = await load({ path: button });
     expect(ownModule?.contents).toStartWith('export {');
   });

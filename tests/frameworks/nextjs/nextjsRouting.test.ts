@@ -8,12 +8,12 @@ import { describe, expect, test } from 'bun:test';
 import React, { type ReactNode } from 'react';
 
 // oxlint-disable-next-line import/no-namespace -- next/navigation のモックをモジュールの形のまま確かめる
-import * as nav from '../../../src/frameworks/nextjs/mocks/navigation';
+import * as nav from '../../../src/compile/frameworks/nextjs/mocks/navigation';
 // oxlint-disable-next-line import/no-namespace -- next/router のモックをモジュールの形のまま確かめる
-import * as pages from '../../../src/frameworks/nextjs/mocks/router';
-import { loaders } from '../../../src/frameworks/nextjs/preview';
-import { restoreAllMocks } from '../../../src/testing/spy';
-import type { HookContext } from '../../../src/types';
+import * as pages from '../../../src/compile/frameworks/nextjs/mocks/router';
+import { loaders } from '../../../src/compile/frameworks/nextjs/preview';
+import type { HookContext } from '../../../src/shared/types';
+import { restoreAllMocks } from '../../../src/story/testing/spy';
 import { actions, enter, show } from '../../nextjs';
 
 describe('next/navigation (App Router)', () => {

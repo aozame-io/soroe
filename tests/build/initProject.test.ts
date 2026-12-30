@@ -4,10 +4,10 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { init } from '../../src/cli/init';
-import { runCommand } from '../../src/cli/initProject';
-import { loadConfig } from '../../src/config/config';
-import { buildIndex } from '../../src/indexer/indexer';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { init } from '../../src/server/cli/init';
+import { runCommand } from '../../src/server/cli/initProject';
+import { loadConfig } from '../../src/server/config/config';
 
 const made: string[] = [];
 const out: string[] = [];

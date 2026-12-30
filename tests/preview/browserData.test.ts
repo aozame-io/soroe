@@ -1,17 +1,17 @@
 /** What the catalog's pages read from messages, storage and addresses: right data stays as it is, the rest is left out. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { readStore, STORAGE_KEY } from '../../src/addons/darkMode/shared';
-import { readNotes } from '../../src/addons/pinNotes/notes';
 import {
   listenToManager,
   listenToPreview,
   type ToManager,
   type ToPreview,
-} from '../../src/client/channel';
-import { store } from '../../src/client/manager/store';
-import { readScroll } from '../../src/client/scroll';
-import { managerQuery, previewQuery } from '../../src/client/urlQuery';
+} from '../../src/shared/channel/channel';
+import { readStore, STORAGE_KEY } from '../../src/ui/addons/darkMode/shared';
+import { readNotes } from '../../src/ui/addons/pinNotes/notes';
+import { readScroll } from '../../src/ui/common/scroll';
+import { managerQuery, previewQuery } from '../../src/ui/common/urlQuery';
+import { store } from '../../src/ui/manager/store';
 import { ORIGIN, setupDom } from '../dom';
 
 setupDom();

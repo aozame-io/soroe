@@ -3,7 +3,7 @@ import { afterAll, beforeEach, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import type { Answer, Ask } from '../../../packages/addon-semantic-search/src/shared';
-import { registry } from '../../../src/client/manager/registry';
+import { registry } from '../../../src/ui/manager/registry';
 import { setupDom } from '../../dom';
 
 setupDom();

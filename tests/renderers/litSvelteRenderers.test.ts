@@ -1,7 +1,7 @@
 /** The Lit and Svelte renderers, in happy-dom. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { Args, StoryContext } from '../../src/types';
+import type { Args, StoryContext } from '../../src/shared/types';
 import { flush, setupDom } from '../dom';
 import { useSvelteClient } from '../svelteClient';
 
@@ -30,7 +30,7 @@ describe('lit renderer', () => {
   });
 
   test('renders templates, spreads args, keeps elements across renders', async () => {
-    const lit = await import('../../src/renderers/lit');
+    const lit = await import('../../src/story/renderers/lit');
     const { html } = await import('lit');
     const el = canvas();
     const clicks: Event[] = [];
@@ -67,7 +67,7 @@ describe('lit renderer', () => {
   });
 
   test("Storybook's keys set attributes, events, slots, styles, parts and states", async () => {
-    const lit = await import('../../src/renderers/lit');
+    const lit = await import('../../src/story/renderers/lit');
     const el = canvas();
     const seen: string[] = [];
     const show = async (args: Args): Promise<Element> => {
@@ -120,7 +120,7 @@ describe('lit renderer', () => {
   });
 
   test('an attribute the class observes is set as one, not as a property', async () => {
-    const lit = await import('../../src/renderers/lit');
+    const lit = await import('../../src/story/renderers/lit');
     class PlainTag extends HTMLElement {
       static observedAttributes = ['max-count'];
     }
@@ -135,7 +135,7 @@ describe('lit renderer', () => {
   });
 
   test('spreadArgs only binds to an element', async () => {
-    const { spreadArgs } = await import('../../src/renderers/lit');
+    const { spreadArgs } = await import('../../src/story/renderers/lit');
     const { html, render } = await import('lit');
     const el = canvas();
     expect(() => {
@@ -144,7 +144,7 @@ describe('lit renderer', () => {
   });
 
   test('default render checks the tag; source snippets', async () => {
-    const lit = await import('../../src/renderers/lit');
+    const lit = await import('../../src/story/renderers/lit');
     expect(() => lit.defaultRender('Nope', {})).toThrow('custom element tag name');
     expect(() => lit.defaultRender('nope', {})).toThrow('custom element tag name');
     expect(() => lit.defaultRender('a--b.c_d-!', {})).toThrow('custom element tag name');
@@ -173,7 +173,7 @@ describe('svelte renderer', () => {
   beforeAll(useSvelteClient);
 
   test('mounts a component, updates props in place, remounts a new component', async () => {
-    const svelte = await import('../../src/renderers/svelte');
+    const svelte = await import('../../src/story/renderers/svelte');
     const { default: Rating } =
       (await import('../../examples/svelte/src/Rating.svelte')) as unknown as {
         default: () => unknown;
@@ -223,7 +223,7 @@ describe('svelte renderer', () => {
   });
 
   test("a decorator's wrapper component gets the story as `children`, as in Storybook", async () => {
-    const svelte = await import('../../src/renderers/svelte');
+    const svelte = await import('../../src/story/renderers/svelte');
     const { default: Wrap } = (await import('../fixtures/svelte/Wrap.svelte')) as unknown as {
       default: () => unknown;
     };
@@ -248,7 +248,7 @@ describe('svelte renderer', () => {
   });
 
   test('default render and source snippets', async () => {
-    const svelte = await import('../../src/renderers/svelte');
+    const svelte = await import('../../src/story/renderers/svelte');
     expect(() => svelte.defaultRender('div', {})).toThrow('must be a Svelte component');
     function $$Button(): void {
       // a compiled component's name

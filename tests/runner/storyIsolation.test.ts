@@ -7,9 +7,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { runTests } from '../../src/runner/runner';
-import { openView, runStory } from '../../src/runner/runnerPage';
-import type { IndexEntry } from '../../src/types';
+import { runTests } from '../../src/server/runner/runner';
+import { openView, runStory } from '../../src/server/runner/runnerPage';
+import type { IndexEntry } from '../../src/shared/types';
 import { warmChrome } from '../chrome';
 
 warmChrome();

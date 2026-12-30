@@ -9,10 +9,10 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import type * as VueModule from 'vue';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
-import type * as AppModule from '../../../src/frameworks/nuxt/mocks/app';
+import type * as AppModule from '../../../src/compile/frameworks/nuxt/mocks/app';
 // oxlint-disable-next-line import/no-namespace -- 同上
-import type * as NuxtRenderer from '../../../src/frameworks/nuxt/renderer';
-import type { Parameters, RenderResult, StoryContext } from '../../../src/types';
+import type * as NuxtRenderer from '../../../src/compile/frameworks/nuxt/renderer';
+import type { Parameters, RenderResult, StoryContext } from '../../../src/shared/types';
 import { fakeWindow, flush, setupDom } from '../../dom';
 
 setupDom('', { navigation: { disableMainFrameNavigation: true } });
@@ -30,8 +30,8 @@ let vue: typeof VueModule;
 
 beforeAll(async () => {
   Object.defineProperty(globalThis, 'parent', { configurable: true, value: parent.win });
-  nuxt = await import('../../../src/frameworks/nuxt/renderer');
-  app = await import('../../../src/frameworks/nuxt/mocks/app');
+  nuxt = await import('../../../src/compile/frameworks/nuxt/renderer');
+  app = await import('../../../src/compile/frameworks/nuxt/mocks/app');
   vue = await import('vue');
 });
 
@@ -271,7 +271,7 @@ describe('#app route, navigation and state', () => {
 
 describe('#components', () => {
   test('NuxtLink, ClientOnly, NuxtImg, NuxtPage and the empty ones', async () => {
-    const c = await import('../../../src/frameworks/nuxt/mocks/components');
+    const c = await import('../../../src/compile/frameworks/nuxt/mocks/components');
     const el = await show(
       () =>
         vue.h('div', [

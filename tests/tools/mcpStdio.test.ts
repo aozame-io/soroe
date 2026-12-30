@@ -1,5 +1,5 @@
 /**
- * The MCP server of a built catalog (src/tools/published.ts) on this machine: at `/mcp` of
+ * The MCP server of a built catalog (src/server/tools/published.ts) on this machine: at `/mcp` of
  * `soroe preview`, and over stdio (`soroe mcp <url | folder>`).
  */
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
@@ -7,12 +7,12 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { serveDir } from '../../src/build/serveStatic';
-import { buildStatic } from '../../src/build/static';
 import { cli } from '../../src/cli';
-import { previewMcp } from '../../src/tools/previewMcp';
-import { publishedMcp } from '../../src/tools/published';
-import { runMcp } from '../../src/tools/stdio';
+import { serveDir } from '../../src/server/build/serveStatic';
+import { buildStatic } from '../../src/server/build/static';
+import { previewMcp } from '../../src/server/tools/previewMcp';
+import { publishedMcp } from '../../src/server/tools/published';
+import { runMcp } from '../../src/server/tools/stdio';
 import { pick } from '../helpers';
 
 const fixture = join(import.meta.dir, '../fixtures/manifest');

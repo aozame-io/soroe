@@ -1,7 +1,7 @@
 /** The Angular renderer in happy-dom: a story becomes an application, and new args reach it. */
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
-import type { Args, StoryContext } from '../../src/types';
+import type { Args, StoryContext } from '../../src/shared/types';
 import { flush, setupDom } from '../dom';
 import {
   ButtonComponent,
@@ -15,7 +15,7 @@ import {
 
 setupDom();
 
-const angular = await import('../../src/renderers/angular');
+const angular = await import('../../src/story/renderers/angular');
 const { ENVIRONMENT_INITIALIZER } = await import('@angular/core');
 
 const mounted: HTMLElement[] = [];

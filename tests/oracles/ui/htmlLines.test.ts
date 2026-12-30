@@ -12,8 +12,8 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, oneof, record, type Arbitrary } from 'fast-check';
 
-import { createEdits } from '../../../src/addons/devtools/elements/edits';
-import { createLineEdits } from '../../../src/addons/devtools/elements/lineEdits';
+import { createEdits } from '../../../src/ui/addons/devtools/elements/edits';
+import { createLineEdits } from '../../../src/ui/addons/devtools/elements/lineEdits';
 import { setupDom } from '../../dom';
 import { oracle } from '../oracle';
 

@@ -41,8 +41,8 @@ runs:
         common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml .github/actions scripts/e2eLibraries.ts scripts/vendor.ts scripts/vendor scripts/bundleTypes.ts)
         stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
         e2e=(src packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-semantic-search packages/addon-slides e2e examples/react examples/hono examples/vanilla tests/releases.ts tests/fixtures/released
-          ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
-          ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts')
+          ':!src/compile/frameworks/astro/renderers' ':!src/compile/frameworks/nextjs' ':!src/compile/frameworks/nuxt' ':!src/compile/frameworks/sveltekit' ':!src/compile/plugins/vue.ts' ':!src/compile/plugins/svelte.ts'
+          ':!src/story/renderers/vue.ts' ':!src/story/renderers/svelte.ts' ':!src/story/renderers/lit.ts')
         # 印があっても main で回す変更
         again=(bun.lock mise.toml .github)
 

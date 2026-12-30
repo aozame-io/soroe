@@ -1,7 +1,7 @@
 /** Code far longer than a snippet: a large arg, or a file that a page quotes. */
 import { expect, test } from 'bun:test';
 
-import { dedent, highlightInto } from '../../src/client/highlight';
+import { dedent, highlightInto } from '../../src/ui/common/highlight';
 import { setupDom } from '../dom';
 
 setupDom('');

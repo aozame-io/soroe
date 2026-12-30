@@ -2,8 +2,8 @@
 import { expect, test } from 'bun:test';
 
 import { experimental_getStatusStore } from '../../src/previewApi';
-import type { Status } from '../../src/status/statusStore';
-import { connectBridge, dispatch, hub } from '../../src/story/hub';
+import type { Status } from '../../src/shared/status/statusStore';
+import { connectBridge, dispatch, hub } from '../../src/story/run/hub';
 
 const status = (storyId: string, typeId: string, value: Status['value']): Status => ({
   storyId,

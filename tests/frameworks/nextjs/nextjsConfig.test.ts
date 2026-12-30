@@ -9,25 +9,25 @@ import { join } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
-import { buildStatic } from '../../../src/build/static';
-import { nextjs } from '../../../src/frameworks/nextjs';
-import getConfig, { setConfig } from '../../../src/frameworks/nextjs/mocks/config';
-import { addBasePath, normalizePath } from '../../../src/frameworks/nextjs/mocks/link';
-import { settings } from '../../../src/frameworks/nextjs/mocks/settings';
+import { nextjs } from '../../../src/compile/frameworks/nextjs';
+import getConfig, { setConfig } from '../../../src/compile/frameworks/nextjs/mocks/config';
+import { addBasePath, normalizePath } from '../../../src/compile/frameworks/nextjs/mocks/link';
+import { settings } from '../../../src/compile/frameworks/nextjs/mocks/settings';
 import {
   callConfig,
   configEnv,
   nextConfig,
   nextSettings,
   setNextSettings,
-} from '../../../src/frameworks/nextjs/nextConfig';
-import { imageFilter } from '../../../src/frameworks/nextjs/plugin';
-import { configLine } from '../../../src/frameworks/nextjs/readConfig';
+} from '../../../src/compile/frameworks/nextjs/nextConfig';
+import { imageFilter } from '../../../src/compile/frameworks/nextjs/plugin';
+import { configLine } from '../../../src/compile/frameworks/nextjs/readConfig';
 import {
   compileStyledJsx,
   setupStyledJsx,
   usesStyledJsx,
-} from '../../../src/frameworks/nextjs/styledJsx';
+} from '../../../src/compile/frameworks/nextjs/styledJsx';
+import { buildStatic } from '../../../src/server/build/static';
 
 const dirs: string[] = [];
 async function project(files: Record<string, string>, parent = tmpdir()): Promise<string> {
@@ -230,8 +230,9 @@ test('soroe build uses next.config', async () => {
       'next.config.mjs':
         "export default { basePath: '/docs', publicRuntimeConfig: { tone: 'from-runtime' }, sassOptions: { additionalData: '$c: #123456;' }, images: { disableStaticImages: true } };",
       'soroe.config.ts':
-        "import { nextjs } from '../../../src/frameworks/nextjs';\nexport default { ...nextjs({ root: import.meta.dir }) };",
-      'bunfig.toml': '[serve.static]\nplugins = ["../../../src/frameworks/nextjs/plugin.ts"]\n',
+        "import { nextjs } from '../../../src/compile/frameworks/nextjs';\nexport default { ...nextjs({ root: import.meta.dir }) };",
+      'bunfig.toml':
+        '[serve.static]\nplugins = ["../../../src/compile/frameworks/nextjs/plugin.ts"]\n',
       'src/a.scss': '.a { .b { color: $c } }',
       'src/A.stories.tsx':
         "import getConfig from 'next/config';\nimport Form from 'next/form';\nimport './a.scss';\nexport default { title: 'A' };\nexport const One = () => <Form action=\"/x\">{String(getConfig())}</Form>;\n",

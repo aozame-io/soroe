@@ -5,8 +5,8 @@
  */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { decorateStory } from '../../src/story/compose';
-import type { Args, Decorator, StoryContext, StoryFn } from '../../src/types';
+import type { Args, Decorator, StoryContext, StoryFn } from '../../src/shared/types';
+import { decorateStory } from '../../src/story/run/compose';
 import { flush, setupDom } from '../dom';
 import { useSvelteClient } from '../svelteClient';
 
@@ -28,7 +28,7 @@ const context = (
 describe('vue', () => {
   const setup = async () => {
     const vue = await import('vue');
-    const renderer = await import('../../src/renderers/vue');
+    const renderer = await import('../../src/story/renderers/vue');
     const { defineComponent, h, ref, resolveComponent } = vue;
     const Counter = defineComponent({
       props: { label: { type: String, default: '' } },
@@ -122,7 +122,7 @@ describe('svelte', () => {
   beforeAll(useSvelteClient);
 
   test('a decorator that wraps the story keeps the picked rating when an arg changes', async () => {
-    const svelte = await import('../../src/renderers/svelte');
+    const svelte = await import('../../src/story/renderers/svelte');
     const { default: Wrap } = (await import('../fixtures/svelte/Wrap.svelte')) as unknown as {
       default: () => unknown;
     };

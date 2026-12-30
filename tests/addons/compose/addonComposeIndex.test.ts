@@ -9,9 +9,9 @@ import {
   save,
   stories,
 } from '../../../packages/addon-compose/src/preset';
-import { loadConfig } from '../../../src/config/config';
+import { buildIndex } from '../../../src/compile/indexer/indexer';
 import type { ServerChannel } from '../../../src/coreServer';
-import { buildIndex } from '../../../src/indexer/indexer';
+import { loadConfig } from '../../../src/server/config/config';
 import { flush } from '../../dom';
 
 const roots: string[] = [];

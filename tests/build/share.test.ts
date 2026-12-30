@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../src/build/static';
-import { toShare } from '../../src/options/share';
-import { writeSharePictures } from '../../src/runner/sharePictures';
+import { buildStatic } from '../../src/server/build/static';
+import { writeSharePictures } from '../../src/server/runner/sharePictures';
+import { toShare } from '../../src/shared/options/share';
 import { warmChrome } from '../chrome';
 
 warmChrome();

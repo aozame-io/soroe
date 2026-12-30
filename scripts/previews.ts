@@ -5,9 +5,9 @@
 import { boolean, nullable, object, pipe, regex, type InferOutput } from '#vendor/valibot.js';
 
 import { PREVIEWS_DIR, SITE } from '../site/meta';
-import { itemsOf } from '../src/model/lists';
-import { amount, text } from '../src/model/text';
-import type { ChangedStories } from '../src/options/reviews';
+import { itemsOf } from '../src/shared/model/lists';
+import { amount, text } from '../src/shared/model/text';
+import type { ChangedStories } from '../src/shared/options/reviews';
 
 const Id = amount('GitHubId', { min: 1, max: Number.MAX_SAFE_INTEGER, whole: true });
 const PullNumber = amount('PullNumber', { min: 1, max: 1_000_000_000, whole: true });

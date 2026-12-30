@@ -6,8 +6,8 @@ import { join } from 'node:path';
 
 import { act, createElement, type ReactElement, type ReactNode } from 'react';
 
-import { storybookCompat } from '../../src/compat/plugin';
-import type { Theme } from '../../src/compat/theming';
+import { storybookCompat } from '../../src/compile/compat/plugin';
+import type { Theme } from '../../src/ui/compat/theming';
 import { setupDom } from '../dom';
 
 test('@storybook/icons is found through storybook when the addon does not depend on it', async () => {
@@ -66,7 +66,7 @@ describe('storybook/theming/emotion and the box components (happy-dom)', () => {
   }
 
   test("emotion's jsx: the css prop becomes a class, and the parent's styles win", async () => {
-    const t = await import('../../src/compat/theming');
+    const t = await import('../../src/ui/compat/theming');
     const { renderToStaticMarkup } = await import('react-dom/server');
 
     // no css prop: plain createElement, with children as given
@@ -90,7 +90,7 @@ describe('storybook/theming/emotion and the box components (happy-dom)', () => {
   });
 
   test("the boxes addons' doc blocks use: Placeholder, Bar, ActionBar, TabsView", async () => {
-    const c = await import('../../src/compat/components');
+    const c = await import('../../src/ui/compat/components');
     const { createRoot } = await import('react-dom/client');
     const host = document.createElement('div');
     const root = createRoot(host);

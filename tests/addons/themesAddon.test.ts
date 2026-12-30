@@ -1,9 +1,9 @@
 /** The themes and links addons on a real page: what the decorators put there, and what a click opens. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { withThemeByClassName, withThemeByDataAttribute } from '../../src/addons/themes/index';
 import type { PreviewApi } from '../../src/previewApi';
-import type { Decorator, StoryContext } from '../../src/types';
+import type { Decorator, StoryContext } from '../../src/shared/types';
+import { withThemeByClassName, withThemeByDataAttribute } from '../../src/ui/addons/themes/index';
 import { setupDom } from '../dom';
 
 setupDom();
@@ -64,7 +64,7 @@ describe('themes', () => {
 });
 
 test('links: the title and name on the element clicked, or around it', async () => {
-  const { default: addon } = await import('../../src/addons/links/preview');
+  const { default: addon } = await import('../../src/ui/addons/links/preview');
   const opened: unknown[] = [];
   let current: { title: string } | undefined = { title: 'Here' };
   addon.setup?.({

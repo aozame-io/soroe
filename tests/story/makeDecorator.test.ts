@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { makeDecorator } from '../../src/previewApi';
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
 
 const context = (parameters: Record<string, unknown>): StoryContext =>
   ({ parameters }) as unknown as StoryContext;

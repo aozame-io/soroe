@@ -6,21 +6,22 @@ import { afterAll, describe, expect, test } from 'bun:test';
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
-import { analyzeCsf } from '../../src/indexer/indexer';
+import { analyzeCsf } from '../../src/compile/indexer/indexer';
+import type { StoryContext } from '../../src/shared/types';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
-import * as vanilla from '../../src/renderers/vanilla';
-import { runAfterEach } from '../../src/story/afterEach';
-import { prepareStory, runBeforeAll } from '../../src/story/compose';
+import * as vanilla from '../../src/story/renderers/vanilla';
+import { runAfterEach } from '../../src/story/run/afterEach';
+import { runBeforeAll } from '../../src/story/run/beforeHooks';
+import { prepareStory } from '../../src/story/run/compose';
 import {
   createMounter,
   getUsedProps,
   mountDestructured,
   NoStoryMountedError,
-} from '../../src/story/mountUtils';
-import { composeStory } from '../../src/story/portable';
-import { composeProjectAnnotations } from '../../src/story/projectAnnotations';
-import { runStory } from '../../src/story/storyTest';
-import type { StoryContext } from '../../src/types';
+} from '../../src/story/run/mountUtils';
+import { composeStory } from '../../src/story/run/portable';
+import { composeProjectAnnotations } from '../../src/story/run/projectAnnotations';
+import { runStory } from '../../src/story/run/storyTest';
 
 GlobalRegistrator.register();
 afterAll(async () => {

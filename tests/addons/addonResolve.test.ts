@@ -3,10 +3,14 @@ import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BUILTIN_ADDONS, type ResolvedAddon, resolveAddons } from '../../src/config/addonResolve';
-import { loadConfig } from '../../src/config/config';
-import type { AddonEntry } from '../../src/options/define';
-import { serverLink } from '../../src/status/serverChannel';
+import {
+  BUILTIN_ADDONS,
+  type ResolvedAddon,
+  resolveAddons,
+} from '../../src/server/config/addonResolve';
+import { loadConfig } from '../../src/server/config/config';
+import { serverLink } from '../../src/server/status/serverChannel';
+import type { AddonEntry } from '../../src/shared/options/define';
 
 const tmp = join(tmpdir(), `soroe-addon-resolve-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
@@ -33,7 +37,7 @@ describe('addon resolution', () => {
       ],
       {},
     );
-    const src = join(import.meta.dir, '../../src/addons');
+    const src = join(import.meta.dir, '../../src/ui/addons');
     expect(addons.map((a) => [a.id, a.managerEntries, a.previewAnnotations])).toEqual([
       ['measure', [join(src, 'measure/manager.ts')], [join(src, 'measure/preview.ts')]],
       ['colorPicker', [join(src, 'colorPicker/manager.ts')], [join(src, 'colorPicker/preview.ts')]],
@@ -68,7 +72,7 @@ describe('addon resolution', () => {
       ],
       {},
     );
-    const src = join(import.meta.dir, '../../src/addons');
+    const src = join(import.meta.dir, '../../src/ui/addons');
     expect(addons.map((a) => [a.id, a.managerEntries])).toEqual([
       ['measure', [join(src, 'measure/manager.ts')]],
       ['colorPicker', [join(src, 'colorPicker/manager.ts')]],
@@ -123,7 +127,7 @@ describe('addon resolution', () => {
     expect(real?.id).toBe('msw-storybook-addon');
     const own = last(await resolveAddons(tmp, ['msw-storybook-addon'], {}));
     expect(own?.id).toBe('@soroe/soroe/addons/msw');
-    expect(own?.previewAnnotations).toEqual([join(repo, 'src/addons/msw/preview.ts')]);
+    expect(own?.previewAnnotations).toEqual([join(repo, 'src/ui/addons/msw/preview.ts')]);
   });
 
   test('a local folder with manager / preview files, and a preset with options', async () => {

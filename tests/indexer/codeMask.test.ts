@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { codeMask } from '../../src/csf/codeMask';
+import { codeMask } from '../../src/shared/csf/codeMask';
 
 const file = (name: string, length: number): string =>
   `// ${name}\nconst a = '${name}';\n${'x;'.repeat(length / 2)}`;

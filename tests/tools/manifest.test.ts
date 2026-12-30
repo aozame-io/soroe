@@ -3,12 +3,16 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../src/build/static';
-import { loadConfig } from '../../src/config/config';
-import { startDevServer } from '../../src/dev/server';
-import { buildIndex } from '../../src/indexer/indexer';
-import { buildManifests } from '../../src/manifest/files';
-import { COMPONENTS_MANIFEST, DOCS_MANIFEST, MANIFEST_DEBUGGER } from '../../src/published/paths';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { buildStatic } from '../../src/server/build/static';
+import { loadConfig } from '../../src/server/config/config';
+import { startDevServer } from '../../src/server/dev/server';
+import { buildManifests } from '../../src/server/manifest/files';
+import {
+  COMPONENTS_MANIFEST,
+  DOCS_MANIFEST,
+  MANIFEST_DEBUGGER,
+} from '../../src/shared/published/paths';
 import { pick } from '../helpers';
 
 const fixture = join(import.meta.dir, '../fixtures/manifest');

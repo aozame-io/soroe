@@ -6,7 +6,7 @@
 import { mock } from 'bun:test';
 import { join } from 'node:path';
 
-import { setupSvelte } from '../src/plugins/svelte';
+import { setupSvelte } from '../src/compile/plugins/svelte';
 
 const svelteDir = join(import.meta.dir, '../node_modules/svelte/src');
 const REGISTERED = Symbol.for('soroe.tests.svelte');

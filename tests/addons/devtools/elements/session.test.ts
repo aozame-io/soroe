@@ -1,7 +1,7 @@
 /** The canvas half of the Elements panel: choosing elements and reading them (happy-dom). */
 import { expect, test } from 'bun:test';
 
-import type { Declaration } from '../../../../src/addons/devtools/shared';
+import type { Declaration } from '../../../../src/ui/addons/devtools/shared';
 import { flush } from '../../../dom';
 import { css, sheetOf, useSheets } from './cssom';
 import { act, el, everyNode, HTML, nodeOf, rootOf, select, stage, view, WAIT } from './stage';

@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
+import { loadConfig } from '../../src/server/config/config';
 
 /** 書いてすぐ読む、を順に `times` 回。読めた port を返す。 */
 async function rewritten(dir: string, times: number, read: number[] = []): Promise<number[]> {

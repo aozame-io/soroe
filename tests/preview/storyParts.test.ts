@@ -1,11 +1,11 @@
 /** Stories as parts of another one: `loadStory()` and `createElement()` of the preview API. */
 import { expect, test } from 'bun:test';
 
-import { storyParts } from '../../src/client/preview/embedded/storyParts';
 import { createElement, loadStory, useRef } from '../../src/previewApi';
-import type { CsfModule } from '../../src/story/compose';
-import { hub } from '../../src/story/hub';
-import type { Args, IndexEntry, RendererModule, StoryContext } from '../../src/types';
+import type { Args, IndexEntry, RendererModule, StoryContext } from '../../src/shared/types';
+import type { CsfModule } from '../../src/story/run/compose';
+import { hub } from '../../src/story/run/hub';
+import { storyParts } from '../../src/ui/preview/embedded/storyParts';
 
 function Tag(): null {
   return null;

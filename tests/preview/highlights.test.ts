@@ -2,23 +2,23 @@
 import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import {
-  cssName,
-  isTargeted,
-  mapElements,
-  menuFor,
-  normalizeOptions,
-} from '../../src/client/preview/highlightBoxes';
-import { installHighlights } from '../../src/client/preview/highlights';
-import { applyVision } from '../../src/client/preview/vision';
-import {
   HIGHLIGHT,
   HIGHLIGHT_MENU_CLICK,
   REMOVE_HIGHLIGHT,
   RESET_HIGHLIGHT,
   SCROLL_INTO_VIEW,
 } from '../../src/highlightApi';
-import { cleanupRendered, connectBridge, dispatch, storyRendered } from '../../src/story/hub';
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
+import { cleanupRendered, connectBridge, dispatch, storyRendered } from '../../src/story/run/hub';
+import {
+  cssName,
+  isTargeted,
+  mapElements,
+  menuFor,
+  normalizeOptions,
+} from '../../src/ui/preview/highlightBoxes';
+import { installHighlights } from '../../src/ui/preview/highlights';
+import { applyVision } from '../../src/ui/preview/vision';
 import { setupDom } from '../dom';
 
 setupDom(

@@ -1,8 +1,8 @@
 /** The base themes of `@soroe/soroe/theming` are public, so they hold the colors of the screens once more. */
 import { expect, test } from 'bun:test';
 
-import { inShade } from '../../../src/client/lightShade';
 import { create, themes, themeToCssVars } from '../../../src/theming';
+import { inShade } from '../../../src/ui/common/lightShade';
 import { resolveToken, tokensOf } from '../readTokens';
 
 /** `color-mix(in srgb,<hex>N%,<hex>)` as the color it gives. */

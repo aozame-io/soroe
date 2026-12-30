@@ -1,9 +1,9 @@
 /** The preview half of the devtools addon, driven through its hooks (happy-dom). */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { TIP, type TipDelay } from '../../../src/addons/devtools/shared';
 import type { PreviewApi } from '../../../src/previewApi';
-import type { StoryContext } from '../../../src/types';
+import type { StoryContext } from '../../../src/shared/types';
+import { TIP, type TipDelay } from '../../../src/ui/addons/devtools/shared';
 import { flush, setupDom } from '../../dom';
 
 setupDom('<div id="storybook-root"></div>');
@@ -14,7 +14,7 @@ describe('preview half', () => {
   test('follows the globals: media rules, matchMedia, color-scheme, animations, inspect', async () => {
     const originals = { ...console };
     spyOn(console, 'warn').mockImplementation(() => undefined);
-    const { default: addon } = await import('../../../src/addons/devtools/preview');
+    const { default: addon } = await import('../../../src/ui/addons/devtools/preview');
     const decorator = addon.decorators?.[0];
     if (decorator === undefined) throw new Error('no decorator');
     const contextOf = (globals: Record<string, unknown>, viewMode = 'story') =>

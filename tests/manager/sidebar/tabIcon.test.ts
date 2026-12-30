@@ -1,8 +1,8 @@
 /** The logo of the sidebar (`brandImage`) in the browser's tab, while the project has no icon of its own. */
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
-import { showDotInTab, showLogoInTab } from '../../../src/client/manager/sidebar/tabIcon';
-import { LOGO_ICON } from '../../../src/options/logo';
+import { LOGO_ICON } from '../../../src/shared/options/logo';
+import { showDotInTab, showLogoInTab } from '../../../src/ui/manager/sidebar/tabIcon';
 import { setupDom } from '../../dom';
 
 setupDom('');

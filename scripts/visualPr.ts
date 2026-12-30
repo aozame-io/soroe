@@ -11,9 +11,9 @@ import { appendFile, mkdtemp, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { isRecord } from '../src/guards';
-import type { VisualResult } from '../src/visual/visual';
-import { countByStatus, writeReport } from '../src/visual/visualReport';
+import type { VisualResult } from '../src/server/visual/visual';
+import { countByStatus, writeReport } from '../src/server/visual/visualReport';
+import { isRecord } from '../src/shared/guards';
 
 /** PR のコメントを探す印。同じ PR には 1 つだけ付け、push のたびに書き換える */
 export const MARKER = '<!-- soroe-visual-report -->';

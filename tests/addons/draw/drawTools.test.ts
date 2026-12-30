@@ -1,7 +1,7 @@
 /** The tools of the draw addon and its layer over the page (happy-dom). e2e/addonDraw.spec.ts has the rest. */
 import { expect, test } from 'bun:test';
 
-import { ACT, CAN, PEN } from '../../../src/addons/draw/shared';
+import { ACT, CAN, PEN } from '../../../src/ui/addons/draw/shared';
 import { flush, waitFor } from '../../dom';
 import {
   all,

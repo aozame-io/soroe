@@ -7,14 +7,18 @@
 import { describe, expect, test } from 'bun:test';
 import { join, resolve } from 'node:path';
 
-import { cemApiDescription } from '../../src/docgen/cemApi';
-import { cemArgTypes } from '../../src/docgen/cemArgTypes';
-import { elementFinder, storyTags } from '../../src/docgen/elements';
-import { svelteDocgen } from '../../src/docgen/svelte';
-import { svelteApiDescription, svelteArgTypes, svelteInfo } from '../../src/docgen/svelteInfo';
-import { litSnippet } from '../../src/manifest/litSnippet';
-import { svelteSnippet } from '../../src/manifest/svelteSnippet';
-import type { ArgTypes } from '../../src/types';
+import { cemApiDescription } from '../../src/compile/docgen/cemApi';
+import { elementFinder, storyTags } from '../../src/compile/docgen/elements';
+import { svelteDocgen } from '../../src/compile/docgen/svelte';
+import {
+  svelteApiDescription,
+  svelteArgTypes,
+  svelteInfo,
+} from '../../src/compile/docgen/svelteInfo';
+import { litSnippet } from '../../src/server/manifest/litSnippet';
+import { svelteSnippet } from '../../src/server/manifest/svelteSnippet';
+import { cemArgTypes } from '../../src/shared/docgen/cemArgTypes';
+import type { ArgTypes } from '../../src/shared/types';
 import { readJson } from '../helpers';
 
 const FIXTURES = resolve(import.meta.dir, '../fixtures/storybook-docgen');

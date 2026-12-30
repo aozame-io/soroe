@@ -29,49 +29,49 @@ the `@soroe/soroe` package.
 
 ## storybook-addon-tag-badges
 
-`src/addons/tagBadges/shared.ts` follows `storybook-addon-tag-badges` (the default badge config, tag
+`src/ui/addons/tagBadges/shared.ts` follows `storybook-addon-tag-badges` (the default badge config, tag
 patterns, display rules and the colours of its style presets), so that its manager config works
 unchanged. Source: <https://github.com/Sidnioulz/storybook-addon-tag-badges>, MIT License, Copyright
 (c) 2024 Storybook contributors.
 
 ## storybook-dark-mode
 
-`src/addons/darkMode/` follows `storybook-dark-mode` (its parameters, storage key, events and the order
+`src/ui/addons/darkMode/` follows `storybook-dark-mode` (its parameters, storage key, events and the order
 in which the saved choice, `current` and the OS setting apply), so that its configuration works
 unchanged. Source: <https://github.com/hipstersmoothie/storybook-dark-mode>, MIT License, Copyright
 (c) 2019 Andrew Lisowski.
 
 ## storybook-react-i18next and storybook-i18n
 
-`src/addons/reactI18next/preview.ts` follows the decorator of `storybook-react-i18next`, and
-`src/addons/i18n/` reads `storybook-i18n`'s globals, `parameters.locale` and `LOCALE_CHANGED`, so that
+`src/ui/addons/reactI18next/preview.ts` follows the decorator of `storybook-react-i18next`, and
+`src/ui/addons/i18n/` reads `storybook-i18n`'s globals, `parameters.locale` and `LOCALE_CHANGED`, so that
 their configuration works unchanged. Sources: <https://github.com/stevensacks/storybook-react-i18next>
 and <https://github.com/stevensacks/storybook-i18n>, MIT License, Copyright (c) 2021 and 2023 Storybook contributors.
 
 ## storybook-addon-rtl
 
-`src/addons/rtl/` follows `storybook-addon-rtl` (its global, the id of its tool and what it sets), so that
+`src/ui/addons/rtl/` follows `storybook-addon-rtl` (its global, the id of its tool and what it sets), so that
 its configuration works unchanged. Source: <https://github.com/literalpie/storybook-addon-rtl>, MIT
 License, Copyright (c) 2024 Benjamin Kindle.
 
 ## msw-storybook-addon
 
-`src/addons/msw/` is ported from `msw-storybook-addon` 3.0.4 and changed for Soroe (Soroe's types and
+`src/ui/addons/msw/` is ported from `msw-storybook-addon` 3.0.4 and changed for Soroe (Soroe's types and
 preview API instead of Storybook's), so that its setup works without installing Storybook. Source:
 <https://github.com/mswjs/msw-storybook-addon>, MIT License, Copyright (c) 2026–present Artem
 Zakharchenko.
 
 ## storybook-addon-remix-react-router
 
-`src/addons/reactRouter/` (except `manager.ts`, `preview.ts` and `utils/emitEvent.ts`) is ported from
+`src/ui/addons/reactRouter/` (except `manager.ts`, `preview.ts` and `utils/emitEvent.ts`) is ported from
 `storybook-addon-remix-react-router` 8.0.0 and changed for Soroe (stricter types, Soroe's
 preview API instead of Storybook's); each ported file says so. Source:
 <https://github.com/JesusTheHun/storybook-addon-remix-react-router>, Apache License 2.0, Copyright (c)
-2023-Present Jonathan MASSUCHETTI. The license text is in `src/addons/reactRouter/LICENSE`.
+2023-Present Jonathan MASSUCHETTI. The license text is in `src/ui/addons/reactRouter/LICENSE`.
 
 ## @storybook/tanstack-react
 
-`src/frameworks/tanstack/` is ported from Storybook's `@storybook/tanstack-react` 11.1.0 and changed for
+`src/compile/frameworks/tanstack/` is ported from Storybook's `@storybook/tanstack-react` 11.1.0 and changed for
 Soroe (Soroe's preview API and spies instead of Storybook's, the bundling part as plugins of Soroe's
 own), so that `parameters.tanstack.router` and the mocks of TanStack Start work as they do there.
 Source: <https://github.com/storybookjs/storybook/tree/next/code/frameworks/tanstack-react>, MIT
@@ -79,7 +79,7 @@ License, Copyright (c) 2024 Storybook.
 
 ## @storybook/angular
 
-`src/angular/` (the story wrapper component, the bootstrap queue, the template built from a
+`src/story/angular/`, `src/compile/angular/` (the story wrapper component, the bootstrap queue, the template built from a
 component's selector and args, `moduleMetadata` / `applicationConfig` / `componentWrapperDecorator`,
 `argsToTemplate`, the arg types read from Compodoc's output) is ported from Storybook's
 `@storybook/angular` and `@storybook/angular-compodoc` 11.1.0 and changed for Soroe (Soroe's renderer
@@ -89,18 +89,18 @@ License, Copyright (c) 2024 Storybook.
 
 ## Storybook
 
-`src/csf/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's
-`storybook/internal/csf` so that story ids match Storybook. `src/story/mountUtils.ts` (`getUsedProps`,
+`src/shared/csf/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's
+`storybook/internal/csf` so that story ids match Storybook. `src/story/run/mountUtils.ts` (`getUsedProps`,
 `mountDestructured`) is ported from Storybook's `preview-api` (`mount-utils.ts`) so that `play`
 functions that destructure `mount` are detected the same way. `vendor/ui/vision.js` (the
 vision simulator's filters, from `@najimu/devtools`) is taken from Storybook's a11y addon (`visionSimulatorFilters.ts`), and
-`src/client/preview/highlightBoxes.ts` follows its highlight feature (`highlight/utils.ts`).
-`src/testing/spy.ts` follows `storybook/test`'s spy registry (`test/spy.ts`), and the SvelteKit mocks
-(`src/frameworks/sveltekit/preview.ts`, `mocks/{navigation,forms,state.svelte,docsIsolation}.ts`) port
+`src/ui/preview/highlightBoxes.ts` follows its highlight feature (`highlight/utils.ts`).
+`src/story/testing/spy.ts` follows `storybook/test`'s spy registry (`test/spy.ts`), and the SvelteKit mocks
+(`src/compile/frameworks/sveltekit/preview.ts`, `mocks/{navigation,forms,state.svelte,docsIsolation}.ts`) port
 `@storybook/sveltekit`'s (`src/preview.ts`, `src/mocks/`, `static/app-state-mock.svelte.js`).
 `src/viewport.ts` has the devices of Storybook's viewport addon (`viewport/defaults.ts`).
-`src/svelteCsf/` follows the Svelte CSF of `@storybook/svelte` (`src/svelte-csf/`).
-`src/story/simulatePageLoad.ts` is ported from Storybook's `preview-api` (`preview-web/simulate-pageload.ts`).
+`src/story/svelteCsf/`, `src/compile/svelteCsf/` follows the Svelte CSF of `@storybook/svelte` (`src/svelte-csf/`).
+`src/story/run/simulatePageLoad.ts` is ported from Storybook's `preview-api` (`preview-web/simulate-pageload.ts`).
 Source: <https://github.com/storybookjs/storybook>, MIT License, Copyright (c)
 2024 Storybook.
 

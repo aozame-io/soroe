@@ -6,12 +6,16 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import { Link, useLocation, useNavigate } from '../../../src/frameworks/tanstack/mocks/reactRouter';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+} from '../../../src/compile/frameworks/tanstack/mocks/reactRouter';
 import {
   keepNavigationOnStoryRoute,
   onNavigate,
-} from '../../../src/frameworks/tanstack/routing/navigation';
-import { restoreAllMocks } from '../../../src/testing/spy';
+} from '../../../src/compile/frameworks/tanstack/routing/navigation';
+import { restoreAllMocks } from '../../../src/story/testing/spy';
 import { flush } from '../../dom';
 import { appTree, setupBrowser, show } from '../../tanstack';
 

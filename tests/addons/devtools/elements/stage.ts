@@ -1,14 +1,14 @@
 /** A story with the canvas half of the Elements panel at work on it (happy-dom), for its tests. */
 import { afterEach, beforeAll, beforeEach } from 'bun:test';
 
-import { createSession, type Session } from '../../../../src/addons/devtools/elements/session';
+import type { StoryContext } from '../../../../src/shared/types';
+import { createSession, type Session } from '../../../../src/ui/addons/devtools/elements/session';
 import type {
   ElementsAction,
   ElementsView,
   HtmlNode,
   StyleRule,
-} from '../../../../src/addons/devtools/shared';
-import type { StoryContext } from '../../../../src/types';
+} from '../../../../src/ui/addons/devtools/shared';
 import { flush, setupDom } from '../../../dom';
 import { css, installCssom, sheetOf, useSheets } from './cssom';
 

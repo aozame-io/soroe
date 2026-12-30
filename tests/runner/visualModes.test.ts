@@ -8,9 +8,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { runTests, type TestOptions } from '../../src/runner/runner';
-import type { VisualResult } from '../../src/visual/visual';
-import { stableShot } from '../../src/visual/visualCapture';
+import { runTests, type TestOptions } from '../../src/server/runner/runner';
+import type { VisualResult } from '../../src/server/visual/visual';
+import { stableShot } from '../../src/server/visual/visualCapture';
 import { warmChrome } from '../chrome';
 
 warmChrome();
@@ -136,7 +136,7 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
   });
 
   test('isVisualTest() reads the flag the runner sets', async () => {
-    const { isVisualTest, VISUAL_TEST_FLAG } = await import('../../src/testing/isVisualTest');
+    const { isVisualTest, VISUAL_TEST_FLAG } = await import('../../src/story/testing/isVisualTest');
     expect(isVisualTest()).toBe(false);
     Reflect.set(globalThis, VISUAL_TEST_FLAG, true);
     expect(isVisualTest()).toBe(true);

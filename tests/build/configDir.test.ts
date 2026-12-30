@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { soroeTest } from '../../bin/vitest';
-import { buildStatic } from '../../src/build/static';
 import { cli } from '../../src/cli';
-import { loadConfig } from '../../src/config/config';
-import { startDevServer } from '../../src/dev/server';
-import { setLogLevel } from '../../src/log';
-import { skillsCommand } from '../../src/skills/cli';
-import { runTools } from '../../src/tools/cli';
+import { buildStatic } from '../../src/server/build/static';
+import { loadConfig } from '../../src/server/config/config';
+import { startDevServer } from '../../src/server/dev/server';
+import { skillsCommand } from '../../src/server/skills/cli';
+import { runTools } from '../../src/server/tools/cli';
+import { setLogLevel } from '../../src/shared/log';
 import { storyTestFooter } from '../../src/vitest';
 import { entryIds, fetchJson } from '../helpers';
 
@@ -116,7 +116,7 @@ describe('framework', () => {
     const config = await load(
       `{ stories: ['none/*.ts'], docs: [], framework: { name: 'react', options: { strictMode: true } } }`,
     );
-    const { writePreviewEntry } = await import('../../src/build/builder');
+    const { writePreviewEntry } = await import('../../src/server/build/builder');
     const entry = await Bun.file(await writePreviewEntry(config, [])).text();
     expect(entry).toContain('settings: { strictMode: true }');
     const line = '__wcRenderer.configure?.({ strictMode: true });';

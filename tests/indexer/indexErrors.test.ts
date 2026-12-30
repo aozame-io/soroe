@@ -4,8 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
-import { buildIndex } from '../../src/indexer/indexer';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { loadConfig } from '../../src/server/config/config';
 
 const roots: string[] = [];
 afterAll(async () => {

@@ -3,11 +3,11 @@
 /** A story drawn from the code that the reader writes in the Code tab (React, in happy-dom). */
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
-import type { StorySource, ToManager } from '../../src/client/channel';
-import type { Controller } from '../../src/client/preview/controller';
-import { isEditable } from '../../src/client/preview/edited/story';
-import { STORY_SCOPES, STORY_SOURCES } from '../../src/story/hookNames';
-import type { IndexEntry, RendererModule } from '../../src/types';
+import type { StorySource, ToManager } from '../../src/shared/channel/channel';
+import type { IndexEntry, RendererModule } from '../../src/shared/types';
+import { STORY_SCOPES, STORY_SOURCES } from '../../src/story/run/hookNames';
+import type { Controller } from '../../src/ui/preview/controller';
+import { isEditable } from '../../src/ui/preview/edited/story';
 import { setupDom } from '../dom';
 
 setupDom(
@@ -60,8 +60,8 @@ const checked = (): string | undefined => last('codeChecked')?.error;
 const source = (): StorySource | undefined => last('storyPrepared')?.source;
 
 beforeAll(async () => {
-  renderer = await import('../../src/renderers/react');
-  const { createController } = await import('../../src/client/preview/controller');
+  renderer = await import('../../src/story/renderers/react');
+  const { createController } = await import('../../src/ui/preview/controller');
   Reflect.set(globalThis, Symbol.for(STORY_SOURCES), new Map([[importPath, { Two: TWO_CODE }]]));
   const gone = (): never => {
     throw new ReferenceError('renamed is not defined');

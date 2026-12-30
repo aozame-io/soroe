@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
+import type { PlayStatus, PlayStep, ToManager } from '../../src/shared/channel/channel';
+import type { PlayFunction, StoryContext } from '../../src/shared/types';
+import { DEVICE_VIEWPORTS } from '../../src/shared/viewport/devices';
 import {
   backgroundColor,
   backgroundGlobal,
@@ -9,15 +12,12 @@ import {
   MINIMAL_VIEWPORTS,
   viewportOptions,
   viewportSize,
-} from '../../src/client/addons';
-import type { PlayStatus, PlayStep, ToManager } from '../../src/client/channel';
-import { matchShortcut, shortcutLabel } from '../../src/client/manager/settings/shortcuts';
-import { runPlay } from '../../src/client/preview/play/run';
-import { createPlaySession } from '../../src/client/preview/play/session';
-import { DEVICE_VIEWPORTS } from '../../src/client/viewportDevices';
+} from '../../src/shared/viewport/options';
+import { sleep, waitFor } from '../../src/story/testing/testing';
 import { expect as sbExpect } from '../../src/test';
-import { sleep, waitFor } from '../../src/testing/testing';
-import type { PlayFunction, StoryContext } from '../../src/types';
+import { matchShortcut, shortcutLabel } from '../../src/ui/manager/settings/shortcuts';
+import { runPlay } from '../../src/ui/preview/play/run';
+import { createPlaySession } from '../../src/ui/preview/play/session';
 
 describe('backgrounds (Storybook 9 shape)', () => {
   const parameters = {

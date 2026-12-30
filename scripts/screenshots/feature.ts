@@ -16,7 +16,7 @@ export type Feature = {
   locales?: readonly Locale[];
   colorScheme?: 'light' | 'dark';
   viewport?: { width: number; height: number };
-  /** スマートフォンとして開く。窓を狭めただけでは、スマートフォンの並びにならない（src/client/manager/narrow.ts） */
+  /** スマートフォンとして開く。窓を狭めただけでは、スマートフォンの並びにならない（src/ui/manager/narrow.ts） */
   phone?: true;
   /** 切り出す範囲。省くと画面全体 */
   region?: Region;

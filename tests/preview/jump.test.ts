@@ -1,8 +1,8 @@
 /** Links inside a page move the focus along (WCAG 2.4.3), without motion for those who ask (2.3.3). */
 import { afterEach, beforeAll, expect, spyOn, test } from 'bun:test';
 
-import { setLocale, uiLang } from '../../src/client/i18n';
-import { jumpTo } from '../../src/client/jump';
+import { setLocale, uiLang } from '../../src/ui/common/i18n';
+import { jumpTo } from '../../src/ui/common/jump';
 import { setupDom } from '../dom';
 
 setupDom('<h2 id="there">There</h2><button id="b">B</button>');

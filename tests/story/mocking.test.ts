@@ -3,7 +3,6 @@ import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { isRecord } from '../../src/guards';
 import {
   decodeMocks,
   encodeMocks,
@@ -12,10 +11,11 @@ import {
   resolveMocks,
   runtimeMockPlugin,
   scanSbMocks,
-} from '../../src/mocking/modules';
-import { automock, resetModuleMocks } from '../../src/mocking/runtime';
-import { sb } from '../../src/story/sb';
-import { fn, isMock, mocked } from '../../src/testing/fn';
+} from '../../src/compile/mocking/modules';
+import { isRecord } from '../../src/shared/guards';
+import { automock, resetModuleMocks } from '../../src/story/mocking/runtime';
+import { sb } from '../../src/story/run/sb';
+import { fn, isMock, mocked } from '../../src/story/testing/fn';
 
 const dirs: string[] = [];
 afterAll(async () => {
@@ -126,7 +126,7 @@ describe('module mocks', () => {
 
   test('the dev server plugin reads the mock list from the environment', async () => {
     process.env[MOCKS_ENV] = encodeMocks([], '/c');
-    const { default: plugin } = await import('../../src/mocking/servePlugin');
+    const { default: plugin } = await import('../../src/compile/mocking/servePlugin');
     Reflect.deleteProperty(process.env, MOCKS_ENV);
     expect(plugin.name).toBe('soroe-mocks');
   });

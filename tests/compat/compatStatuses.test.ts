@@ -12,7 +12,7 @@ setupDom('<div id="app"></div>');
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 test('a React addon sees statuses as they change', async () => {
-  const api = await import('../../src/compat/managerApi');
+  const api = await import('../../src/ui/compat/managerApi');
   const { createRoot } = await import('react-dom/client');
   const { act } = await import('react');
   const host = document.createElement('div');

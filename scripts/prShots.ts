@@ -10,8 +10,8 @@
 import { appendFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-import { escapeHtml } from '../src/request/escapeHtml';
-import { REPORT_BASE_CSS } from '../src/request/reportStyle';
+import { REPORT_BASE_CSS } from '../src/server/request/reportStyle';
+import { escapeHtml } from '../src/shared/request/escapeHtml';
 import type { Shot } from './prShotsRecipe';
 
 /** コメントの先頭に置く印。CI はこれで自分のコメントを見つけて書き換える */

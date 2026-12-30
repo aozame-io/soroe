@@ -1,8 +1,8 @@
-/** Sass files that name files of packages, as Angular projects do (src/styles). */
+/** Sass files that name files of packages, as Angular projects do (src/compile/styles). */
 import { afterAll, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { compileStyle } from '../../src/styles/compile';
+import { compileStyle } from '../../src/compile/styles/compile';
 import { project, removeProjects } from '../styleProject';
 
 afterAll(removeProjects);

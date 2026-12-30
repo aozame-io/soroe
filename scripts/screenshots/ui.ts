@@ -1,13 +1,13 @@
 /**
  * 機能の画面（scripts/screenshots/features.ts）と動画（videos.ts）を撮るときの、カタログの画面の操作。
  *
- * 画面の言葉は言語で変わるので、ボタンは英語の文言（`src/client/locales` のキー）で指し、ここで訳してから探す。
+ * 画面の言葉は言語で変わるので、ボタンは英語の文言（`src/ui/locales` のキー）で指し、ここで訳してから探す。
  */
 import type { FrameLocator, Locator, Page, Request } from '@playwright/test';
 
 import { part } from '../../e2e/part';
-import { ja } from '../../src/client/locales/ja';
-import { zhCn } from '../../src/client/locales/zhCn';
+import { ja } from '../../src/ui/locales/ja';
+import { zhCn } from '../../src/ui/locales/zhCn';
 import { checkFonts } from './webFonts';
 
 /** 英語の文言。カタログの UI の辞書のキー */

@@ -1,15 +1,15 @@
 /** A docs page (MDX or generated) rendered in happy-dom with the vanilla renderer, for docs tests. */
 import { afterEach } from 'bun:test';
 
-import { renderMdxDocs } from '../src/client/preview/mdx/mdxDocs';
+import type { Globals, IndexEntry, RendererModule } from '../src/shared/types';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
   sourceSnippet as vanillaSnippet,
   unmount as vanillaUnmount,
-} from '../src/renderers/vanilla';
-import type { CsfModule } from '../src/story/compose';
-import type { Globals, IndexEntry, RendererModule } from '../src/types';
+} from '../src/story/renderers/vanilla';
+import type { CsfModule } from '../src/story/run/compose';
+import { renderMdxDocs } from '../src/ui/preview/mdx/mdxDocs';
 import { setupDom } from './dom';
 
 // A story in an iframe (`docs.story.inline: false`) is not loaded, and that is fine here

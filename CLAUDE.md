@@ -9,8 +9,9 @@
 ## 構成の決まり（docs/ARCHITECTURE.md）
 
 - どこに何を置き、何が何を import してよいかは docs/ARCHITECTURE.md。`mise run lint:arch` が import を辿って確かめる（check と pre-push に入っている）。
-- `src/` の直下にはファイルを足さない。話題のフォルダ（`src/visual/` など。表は docs/ARCHITECTURE.md）に置く。フォルダには層の並びがあり、下の層は上の層を import しない。
-- ブラウザーで動くコード（`src/client`・`src/renderers`・`src/addons`）から辿れるファイルで、`node:*`・`Bun.*` を使わない。
+- `src/` は動く場所で 5 つの段に分かれる: `shared`（どちらでも）→ `story`（ストーリーを動かす）→ `ui`（ブラウザーの画面）→ `compile`（バンドラーの変換）→ `server`（Bun の機能）。上の段（後ろ）が下の段（前）を読む。`ui` と、Bun の側（`compile`・`server`）は互いに読まない。
+- `src/` の直下（公開の入口だけ）と段の直下にはファイルを足さない。段の中の話題のフォルダ（`src/server/visual/` など）に置く。迷ったら docs/ARCHITECTURE.md の「どこに置くか」。
+- ブラウザーで動くコード（`src/ui`・`src/story/renderers`）から辿れるファイルで、`node:*`・`Bun.*` を使わない。
 - lint:arch で落ちたら、`dev-tools.config.ts` の `known` や `over` に足さずに、置き場所か読み方を直す。`known` は、前からある違反を減らしていくための一覧。
 - ファイルやフォルダを動かすときは `mise run move -- <今の場所> <新しい場所>`。import・`#internal/...`・package.json の exports・設定・ドキュメントのパスまで直す。
 
@@ -30,8 +31,8 @@
 ## 外から来るデータは Valibot のモデルで確かめる（docs/DATA.md）
 
 - 設定・リクエスト・メッセージ・ファイル・URL・環境変数など、外から来るデータは Valibot のモデルで確かめ、そのあとは確かめた値と型（`InferOutput`）だけを引き回す。
-  読むのは `src/model/read.ts` の `readJson`・`readBody`・`read`。`JSON.parse` や `.json()` を直に呼ぶと lint が止める。
-- 文字列と数には、必ずブランドと最小・最大を付ける（`src/model/text.ts` の `text`・`shownText`・`amount`）。コードに書いた決まった値は `literal`・`picklist` でよい。
+  読むのは `src/shared/model/read.ts` の `readJson`・`readBody`・`read`。`JSON.parse` や `.json()` を直に呼ぶと lint が止める。
+- 文字列と数には、必ずブランドと最小・最大を付ける（`src/shared/model/text.ts` の `text`・`shownText`・`amount`）。コードに書いた決まった値は `literal`・`picklist` でよい。
 - 形がいくつかあるものは、目印（`type` など）で分けるユニオン（`variant`）にする。
 - 前からある違反の数は `oxlint-suppressions.json` にある。減らすだけで、増やさない。
 

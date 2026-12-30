@@ -2,8 +2,8 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { previewAnnotations, staticDirs } from '../../src/angular/preset';
-import { angularProject, emitsMetadata } from '../../src/angular/project';
+import { previewAnnotations, staticDirs } from '../../src/compile/angular/preset';
+import { angularProject, emitsMetadata } from '../../src/compile/angular/project';
 import { angularWorkspace } from './project';
 
 let root = '';

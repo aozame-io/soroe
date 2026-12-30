@@ -4,8 +4,8 @@
  */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import { runStoryHooks } from '../../src/story/hub';
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
+import { runStoryHooks } from '../../src/story/run/hub';
 import { setupDom } from '../dom';
 
 setupDom('<div id="storybook-root"><button>Buy</button></div><div id="docs-root" hidden></div>');
@@ -47,7 +47,7 @@ beforeAll(async () => {
   root = document.querySelector('#storybook-root') as HTMLElement;
   button = root.firstElementChild as HTMLElement;
   Range.prototype.getClientRects = () => [button.getBoundingClientRect()] as unknown as DOMRectList;
-  const { servePage } = await import('../../src/client/preview/embedded/frameSize');
+  const { servePage } = await import('../../src/ui/preview/embedded/frameSize');
   history.replaceState(null, '', '/iframe.html?id=a--one');
   servePage(page);
   await draw();

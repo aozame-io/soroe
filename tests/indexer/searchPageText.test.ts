@@ -1,7 +1,7 @@
 /** The text of Markdown and MDX pages, as the sidebar's search reads it. */
 import { describe, expect, test } from 'bun:test';
 
-import { descriptionText, htmlText, pageSections } from '../../src/search/pageText';
+import { descriptionText, htmlText, pageSections } from '../../src/shared/search/pageText';
 
 const text = (source: string, mdx = true): string =>
   pageSections(source, mdx)

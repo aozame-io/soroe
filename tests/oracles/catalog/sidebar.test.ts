@@ -12,14 +12,14 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
+import { analyzeCsf } from '../../../src/compile/indexer/csfIndexer';
+import { sortEntries, type StorySortOrder } from '../../../src/shared/csf/storySort';
+import type { IndexEntry, StoryIndex } from '../../../src/shared/types';
 import {
   filterComponents,
   filterEntries,
   leafOrder,
-} from '../../../src/client/manager/sidebar/sidebarTree';
-import { sortEntries, type StorySortOrder } from '../../../src/csf/storySort';
-import { analyzeCsf } from '../../../src/indexer/csfIndexer';
-import type { IndexEntry, StoryIndex } from '../../../src/types';
+} from '../../../src/ui/manager/sidebar/sidebarTree';
 import { oracle } from '../oracle';
 
 const entry = (title: string, name: string, tags: string[] = []): IndexEntry => ({

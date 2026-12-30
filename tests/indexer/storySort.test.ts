@@ -4,10 +4,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
-import { sortEntries } from '../../src/csf/storySort';
-import { buildIndex } from '../../src/indexer/indexer';
-import type { IndexEntry } from '../../src/types';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { loadConfig } from '../../src/server/config/config';
+import { sortEntries } from '../../src/shared/csf/storySort';
+import type { IndexEntry } from '../../src/shared/types';
 
 const entry = (
   title: string,

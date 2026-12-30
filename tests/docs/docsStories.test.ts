@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { docsStories, setHiddenFromAutodocs } from '../../src/options/docsStories';
-import type { IndexEntry, StoryIndex } from '../../src/types';
+import { docsStories, setHiddenFromAutodocs } from '../../src/shared/options/docsStories';
+import type { IndexEntry, StoryIndex } from '../../src/shared/types';
 
 const e = (id: string, tags: string[], more: Partial<IndexEntry> = {}): IndexEntry => ({
   id,

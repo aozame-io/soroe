@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import { jsxSnippet, snippetImports, vueSnippet } from '../../src/manifest/snippets';
-import { storyArgs } from '../../src/manifest/storySource';
-import { docsSummary, vueApiDescription } from '../../src/manifest/text';
+import { jsxSnippet, snippetImports, vueSnippet } from '../../src/server/manifest/snippets';
+import { storyArgs } from '../../src/server/manifest/storySource';
+import { docsSummary, vueApiDescription } from '../../src/server/manifest/text';
 
 describe('JSX snippets', () => {
   const code = `

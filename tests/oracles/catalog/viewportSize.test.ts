@@ -11,13 +11,8 @@ import { expect } from 'bun:test';
 
 import { boolean, constantFrom, integer, record } from 'fast-check';
 
-import { MAX_SIDE, MIN_SIDE, viewportSize } from '../../../src/client/addons';
-import {
-  fitSize,
-  ratioOf,
-  RATIOS,
-  type Side,
-} from '../../../src/client/manager/canvas/viewportSize';
+import { MAX_SIDE, MIN_SIDE, viewportSize } from '../../../src/shared/viewport/options';
+import { fitSize, ratioOf, RATIOS, type Side } from '../../../src/ui/manager/canvas/viewportSize';
 import { oracle } from '../oracle';
 
 type Kept = { w: number; h: number; side: Side; ratio: string };

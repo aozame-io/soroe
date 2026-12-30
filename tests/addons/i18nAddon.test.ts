@@ -3,16 +3,12 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
-import { LOCALE_CHANGED } from '../../src/addons/i18n/index';
-import {
-  visibleTools,
-  type ManagerContext,
-  type ToolSpec,
-} from '../../src/client/manager/registry';
-import { loadAddons } from '../../src/client/manager/storybookApi';
 import { UPDATE_GLOBALS } from '../../src/coreEvents';
 import type { API } from '../../src/manager';
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
+import { LOCALE_CHANGED } from '../../src/ui/addons/i18n/index';
+import { visibleTools, type ManagerContext, type ToolSpec } from '../../src/ui/manager/registry';
+import { loadAddons } from '../../src/ui/manager/storybookApi';
 import { openList, pick } from '../dom';
 
 beforeAll(() => {
@@ -47,7 +43,7 @@ describe('manager: Locale tool', () => {
   const emitted: unknown[][] = [];
 
   beforeAll(async () => {
-    await import('../../src/addons/i18n/manager');
+    await import('../../src/ui/addons/i18n/manager');
     loadAddons(api);
   });
 
@@ -86,7 +82,7 @@ describe('manager: Locale tool', () => {
   });
 
   test('a docs page has no story to ask: the locales of the project', async () => {
-    const { state } = await import('../../src/client/manager/state');
+    const { state } = await import('../../src/ui/manager/state');
     const own = i18n;
     i18n = undefined;
     state.locales = { en: 'English', ja: '日本語' };
@@ -105,11 +101,11 @@ describe('manager: Locale tool', () => {
 });
 
 test('preview: the decorator mirrors globals.locale onto <html lang dir>', async () => {
-  const { default: addon } = await import('../../src/addons/i18n/preview');
+  const { default: addon } = await import('../../src/ui/addons/i18n/preview');
   const decorator = addon.decorators?.[0];
   if (decorator === undefined) throw new Error('no decorator');
-  const { runEffects, withHooks } = await import('../../src/story/previewHooks');
-  const { on } = await import('../../src/story/hub');
+  const { runEffects, withHooks } = await import('../../src/story/run/previewHooks');
+  const { on } = await import('../../src/story/run/hub');
   const updates: unknown[] = [];
   on(UPDATE_GLOBALS, (payload: never) => {
     updates.push(payload);

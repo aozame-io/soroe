@@ -1,13 +1,13 @@
 /** `<Controls>` on docs pages: an edit renders the story again, wherever it is on the page. */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { jsx } from '../../src/client/mdx/jsx-runtime';
-import { renderDocs, type DocsOptions } from '../../src/client/preview/docs';
-import { ArgTypes, Canvas, Controls, Meta } from '../../src/client/preview/mdx/blocks';
 import { RESET_STORY_ARGS, UPDATE_STORY_ARGS } from '../../src/coreEvents';
-import type { CsfModule } from '../../src/story/compose';
-import { emit } from '../../src/story/hub';
-import type { Args } from '../../src/types';
+import type { Args } from '../../src/shared/types';
+import type { CsfModule } from '../../src/story/run/compose';
+import { emit } from '../../src/story/run/hub';
+import { jsx } from '../../src/ui/mdx/jsx-runtime';
+import { renderDocs, type DocsOptions } from '../../src/ui/preview/docs';
+import { ArgTypes, Canvas, Controls, Meta } from '../../src/ui/preview/mdx/blocks';
 import { cleanups, index, mdx, page, vanilla } from '../docsPage';
 import { flush } from '../dom';
 

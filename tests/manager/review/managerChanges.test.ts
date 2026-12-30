@@ -86,8 +86,7 @@ describe('change detection', () => {
   });
 
   test('a test status shows next to the change mark', async () => {
-    const { internal_fullStatusStore: store } =
-      await import('../../../src/client/manager/statusApi');
+    const { internal_fullStatusStore: store } = await import('../../../src/ui/manager/statusApi');
     store.set([
       {
         storyId: 'badge--basic',

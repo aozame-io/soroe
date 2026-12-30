@@ -1,13 +1,13 @@
 /** Accessibility tab ↔ highlights, and the vision simulator tool (manager side). */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { A11yViolation } from '../../../src/client/channel';
 import {
   HIGHLIGHT,
   HIGHLIGHT_MENU_CLICK,
   REMOVE_HIGHLIGHT,
   SCROLL_INTO_VIEW,
 } from '../../../src/highlightApi';
+import type { A11yViolation } from '../../../src/shared/channel/channel';
 import { deliver, pick, setupDom, toolSelectOf } from '../../dom';
 import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
 

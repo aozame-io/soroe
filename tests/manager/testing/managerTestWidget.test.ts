@@ -1,9 +1,9 @@
 /** The sidebar's test widget, the test section of the ⋯ menu, and the dot on the tab's icon. */
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
-import { LOGO_ICON } from '../../../src/options/logo';
-import type { StatusValue } from '../../../src/status/statusStore';
-import { INITIAL_STATE, type TestWidgetState } from '../../../src/status/testWidgetState';
+import { LOGO_ICON } from '../../../src/shared/options/logo';
+import type { StatusValue } from '../../../src/shared/status/statusStore';
+import { INITIAL_STATE, type TestWidgetState } from '../../../src/shared/status/testWidgetState';
 import { flush, setupDom } from '../../dom';
 import {
   $,
@@ -75,7 +75,7 @@ beforeEach(() => {
 });
 
 test('times are told as in Storybook', async () => {
-  const { relativeTime } = await import('../../../src/client/manager/relativeTime');
+  const { relativeTime } = await import('../../../src/ui/manager/relativeTime');
   const [minute, hour, day] = [60_000, 3_600_000, 86_400_000];
   expect(
     [0, minute, 5 * minute, hour, 3 * hour, day, 4 * day].map((ms) => relativeTime(ms)),

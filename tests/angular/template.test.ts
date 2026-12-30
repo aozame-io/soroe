@@ -7,7 +7,7 @@ import {
   computesTemplateSourceFromComponent,
   formatPropInTemplate,
   otherProps,
-} from '../../src/angular/template';
+} from '../../src/story/angular/template';
 import { ButtonComponent, NoSelectorComponent, SignalComponent, component } from './classes';
 
 const withSelector = (selector: string): unknown =>

@@ -1,7 +1,7 @@
 /** Typing a new shortcut on the settings page, and going back to the defaults. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import type { API } from '../../../src/client/manager/storybookApi';
+import type { API } from '../../../src/ui/manager/apiTypes';
 import { flush, setupDom } from '../../dom';
 import { $, $$, bootManager, entry, key, managerConfigScript } from '../../managerBoot';
 

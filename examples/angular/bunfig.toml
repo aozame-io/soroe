@@ -2,4 +2,4 @@
 # dev サーバー（Bun）も `soroe build` もここを読む。
 # 利用者のプロジェクトでは "@soroe/soroe/plugins/angular" と書く。
 [serve.static]
-plugins = ["../../src/plugins/angular.ts"]
+plugins = ["../../src/compile/plugins/angular.ts"]

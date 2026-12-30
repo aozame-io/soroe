@@ -7,9 +7,9 @@ import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { errorSource } from '../../src/runner/errorSource';
-import { runTests, type TestSummary } from '../../src/runner/runner';
-import { runTools } from '../../src/tools/cli';
+import { errorSource } from '../../src/server/runner/errorSource';
+import { runTests, type TestSummary } from '../../src/server/runner/runner';
+import { runTools } from '../../src/server/tools/cli';
 
 const work = await realpath(await mkdtemp(join(tmpdir(), 'soroe-error-source-')));
 const root = join(work, 'app');

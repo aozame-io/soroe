@@ -1,9 +1,9 @@
 /** The pin notes addon in the preview: pointing at an element, and the pins (happy-dom). */
 import { beforeEach, expect, test } from 'bun:test';
 
-import { find, nameOf, selectorOf, textOf } from '../../../src/addons/pinNotes/selector';
-import { PICK, PICKED, READY, SHOW, type Target } from '../../../src/addons/pinNotes/shared';
 import type { PreviewApi } from '../../../src/previewApi';
+import { find, nameOf, selectorOf, textOf } from '../../../src/ui/addons/pinNotes/selector';
+import { PICK, PICKED, READY, SHOW, type Target } from '../../../src/ui/addons/pinNotes/shared';
 import { setupDom, waitFor } from '../../dom';
 
 setupDom(
@@ -16,7 +16,7 @@ let sent: unknown[][] = [];
 let rendered: Listener | undefined;
 let cleanup: Listener | undefined;
 
-const { default: addon } = await import('../../../src/addons/pinNotes/preview');
+const { default: addon } = await import('../../../src/ui/addons/pinNotes/preview');
 addon.setup?.({
   on: (event: string, fn: Listener) => {
     listeners[event] = fn;

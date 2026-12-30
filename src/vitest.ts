@@ -19,18 +19,19 @@
  */
 import { basename, join, relative } from 'node:path';
 
-import { addonPreviews } from './config/addonEntries';
-import { A11Y_ADDON } from './config/addonResolve';
-import { loadConfig, type ResolvedConfig } from './config/config';
-import { DATA_STORY_FILES, titleFor } from './indexer/storiesSpec';
-import { storyFilter } from './indexer/storyHot';
-import { log } from './log';
-import { noting } from './model/notes';
-import { read, readJson } from './model/read';
-import { ownPath } from './ownPaths';
-import { VitestOptions, VitestOrder } from './runner/vitestOptions';
-import type { TagFilter } from './story/storyTest';
-import type { Globals } from './types';
+import { DATA_STORY_FILES, titleFor } from './compile/indexer/storiesSpec';
+import { storyFilter } from './compile/indexer/storyHot';
+import { addonPreviews } from './server/config/addonEntries';
+import { A11Y_ADDON } from './server/config/addonResolve';
+import { loadConfig } from './server/config/config';
+import type { ResolvedConfig } from './server/config/resolvedConfig';
+import { VitestOptions, VitestOrder } from './server/runner/vitestOptions';
+import { log } from './shared/log';
+import { noting } from './shared/model/notes';
+import { read, readJson } from './shared/model/read';
+import { ownPath } from './shared/ownPaths';
+import type { Globals } from './shared/types';
+import type { TagFilter } from './story/run/storyTest';
 
 export type SoroeTestOptions = {
   /** Folder with `soroe.config.*`. Default: Vite's `root`, else the current directory. */
@@ -65,7 +66,7 @@ export type SoroeVitePlugin = {
   transform: (code: string, id: string) => Promise<{ code: string; map: null } | undefined>;
 };
 
-const RUNTIME = ownPath('#internal/story/storyTest');
+const RUNTIME = ownPath('#internal/story/run/storyTest');
 
 const json = (v: string | object): string => JSON.stringify(v);
 /**
@@ -74,17 +75,17 @@ const json = (v: string | object): string => JSON.stringify(v);
  * others as a second copy beside the components' own.
  */
 const RENDERER_DEPS: Record<string, string[]> = {
-  [ownPath('#internal/renderers/react')]: [
+  [ownPath('#internal/story/renderers/react')]: [
     'react',
     'react/jsx-runtime',
     'react/jsx-dev-runtime',
     'react-dom',
     'react-dom/client',
   ],
-  [ownPath('#internal/renderers/hono')]: ['hono/jsx/dom', 'hono/jsx/dom/client'],
-  [ownPath('#internal/renderers/preact')]: ['preact', 'preact/hooks'],
-  [ownPath('#internal/renderers/vue')]: ['vue'],
-  [ownPath('#internal/renderers/lit')]: ['lit', 'lit/directive.js', 'lit/static-html.js'],
+  [ownPath('#internal/story/renderers/hono')]: ['hono/jsx/dom', 'hono/jsx/dom/client'],
+  [ownPath('#internal/story/renderers/preact')]: ['preact', 'preact/hooks'],
+  [ownPath('#internal/story/renderers/vue')]: ['vue'],
+  [ownPath('#internal/story/renderers/lit')]: ['lit', 'lit/directive.js', 'lit/static-html.js'],
 };
 
 async function browserDeps(config: ResolvedConfig): Promise<string[]> {

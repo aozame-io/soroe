@@ -1,8 +1,8 @@
-/** The project's PostCSS config (src/styles/postcssConfig.ts): where it is searched and how it is read. */
+/** The project's PostCSS config (src/compile/styles/postcssConfig.ts): where it is searched and how it is read. */
 import { afterAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { findPostcssConfig, loadPostcssConfig } from '../../src/styles/postcssConfig';
+import { findPostcssConfig, loadPostcssConfig } from '../../src/compile/styles/postcssConfig';
 import { BRAND, outside, project, removeProjects } from '../styleProject';
 
 afterAll(removeProjects);

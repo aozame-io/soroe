@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import type { Compiler } from './compilers';
 
-const plugin = join(import.meta.dir, '../../src/plugins/vue.ts');
+const plugin = join(import.meta.dir, '../../src/compile/plugins/vue.ts');
 
 /** props の型を `from` から読む部品を、この `typescript` のあるプロジェクトで変換する */
 async function compiled(

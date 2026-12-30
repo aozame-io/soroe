@@ -1,9 +1,9 @@
 /** The kept docgen of packages gives back every part of a component's docs, or nothing of them. */
 import { expect, test } from 'bun:test';
 
-import type { ComponentDoc } from '../../src/docgen/react';
-import { Entry } from '../../src/docgen/storedDocs';
-import { readJson } from '../../src/model/read';
+import type { ComponentDoc } from '../../src/compile/docgen/react';
+import { Entry } from '../../src/compile/docgen/storedDocs';
+import { readJson } from '../../src/shared/model/read';
 
 const doc: ComponentDoc = {
   name: 'Card',

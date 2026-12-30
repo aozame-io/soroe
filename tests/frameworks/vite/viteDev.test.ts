@@ -1,12 +1,12 @@
-/** Projects with a Vite config on the dev server (src/vite/servePlugin.ts, query.ts, devBunfig.ts). */
+/** Projects with a Vite config on the dev server (src/compile/vite/servePlugin.ts, query.ts, devBunfig.ts). */
 import { afterAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import type { OnLoadCallback, PluginBuilder } from 'bun';
 
-import { serveBunfig, VITE_ENV } from '../../../src/bundler/devBunfig';
-import { refreshVite } from '../../../src/vite';
-import servePlugin from '../../../src/vite/servePlugin';
+import { serveBunfig, VITE_ENV } from '../../../src/compile/bundler/devBunfig';
+import { refreshVite } from '../../../src/compile/vite';
+import servePlugin from '../../../src/compile/vite/servePlugin';
 import { warmChrome } from '../../chrome';
 import { openDev, shown } from '../../devPage';
 import { removeProjects } from '../../styleProject';

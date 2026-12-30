@@ -9,16 +9,24 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { astro } from '../../../src/frameworks/astro';
-import { compileAstro, css, mtimes, serverHooks } from '../../../src/frameworks/astro/compile';
-import { compileSvelteIsland, compileVueIsland } from '../../../src/frameworks/astro/islands';
-import { pageImports, standIn } from '../../../src/frameworks/astro/plugin';
+import { astro } from '../../../src/compile/frameworks/astro';
+import {
+  compileAstro,
+  css,
+  mtimes,
+  serverHooks,
+} from '../../../src/compile/frameworks/astro/compile';
+import {
+  compileSvelteIsland,
+  compileVueIsland,
+} from '../../../src/compile/frameworks/astro/islands';
+import { pageImports, standIn } from '../../../src/compile/frameworks/astro/plugin';
 import {
   definedNames,
   hasSiteVite,
   siteVite,
   withSiteVite,
-} from '../../../src/frameworks/astro/siteConfig';
+} from '../../../src/compile/frameworks/astro/siteConfig';
 
 const parts = join(import.meta.dir, '../../fixtures/astro-parts');
 const dirs: string[] = [];
@@ -108,7 +116,7 @@ describe('what the server does with the files it imports', () => {
 
   test('astro:* modules that work without a site are given as Astro writes them', async () => {
     expect(resolved('astro:assets')).toEqual({
-      path: join(import.meta.dir, '../../../src/frameworks/astro/mocks/assets.ts'),
+      path: join(import.meta.dir, '../../../src/compile/frameworks/astro/mocks/assets.ts'),
     });
     expect(resolved('astro:transitions')).toEqual({
       path: 'astro:transitions',

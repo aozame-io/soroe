@@ -1,7 +1,7 @@
 /** Which top-level titles are section headers, and how `sidebar` options change that at run time. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { setConfig } from '../../../src/client/manager/registry';
+import { setConfig } from '../../../src/ui/manager/registry';
 import { flush, setupDom } from '../../dom';
 import { $$, bootManager, entry, managerConfigScript } from '../../managerBoot';
 

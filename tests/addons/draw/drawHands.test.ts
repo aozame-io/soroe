@@ -1,7 +1,7 @@
 /** How the draw addon takes the mouse, pen, fingers and keyboard from the page (happy-dom). */
 import { expect, test } from 'bun:test';
 
-import { CLOSE } from '../../../src/addons/draw/shared';
+import { CLOSE } from '../../../src/ui/addons/draw/shared';
 import { all, drag, host, only, paths, point, press, sent, shapes, take } from '../../drawPreview';
 
 test('the events do not reach the story, but those of a play function do', () => {

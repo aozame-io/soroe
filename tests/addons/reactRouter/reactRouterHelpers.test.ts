@@ -3,22 +3,23 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import { getHumanReadableBody } from '../../../src/addons/reactRouter/utils/getHumanReadableBody';
-import type { StoryContext } from '../../../src/types';
+import type { StoryContext } from '../../../src/shared/types';
+import { getHumanReadableBody } from '../../../src/ui/addons/reactRouter/utils/getHumanReadableBody';
 import { flush, setupDom } from '../../dom';
 
 setupDom();
 
 const { act, createElement: el, StrictMode } = await import('react');
 const { createRoot } = await import('react-dom/client');
-const addon = await import('../../../src/addons/reactRouter/index');
-const { castParametersV2 } = await import('../../../src/addons/reactRouter/utils/castParametersV2');
-const { injectStory } = await import('../../../src/addons/reactRouter/utils/injectStory');
+const addon = await import('../../../src/ui/addons/reactRouter/index');
+const { castParametersV2 } =
+  await import('../../../src/ui/addons/reactRouter/utils/castParametersV2');
+const { injectStory } = await import('../../../src/ui/addons/reactRouter/utils/injectStory');
 const { searchParamsToRecord } =
-  await import('../../../src/addons/reactRouter/utils/searchParamsToRecord');
-const { useStory } = await import('../../../src/addons/reactRouter/hooks/useStory');
+  await import('../../../src/ui/addons/reactRouter/utils/searchParamsToRecord');
+const { useStory } = await import('../../../src/ui/addons/reactRouter/hooks/useStory');
 const { interceptContext, useRouteContextMatches } =
-  await import('../../../src/addons/reactRouter/hooks/useRouteContextMatches');
+  await import('../../../src/ui/addons/reactRouter/hooks/useRouteContextMatches');
 
 const story = el('i', null, 'story');
 const NO_ELEMENT =

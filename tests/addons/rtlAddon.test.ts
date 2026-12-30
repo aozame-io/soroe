@@ -1,13 +1,13 @@
 /** The RTL addon: the toolbar button and the story's `dir` (same global as storybook-addon-rtl). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import addonRtl from '../../src/addons/rtl/index';
-import preview from '../../src/addons/rtl/preview';
-import { visibleTools, type ManagerContext } from '../../src/client/manager/registry';
-import { loadAddons } from '../../src/client/manager/storybookApi';
 import type { API } from '../../src/manager';
-import { definePreview } from '../../src/story/csfFactories';
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
+import { definePreview } from '../../src/story/run/csfFactories';
+import addonRtl from '../../src/ui/addons/rtl/index';
+import preview from '../../src/ui/addons/rtl/preview';
+import { visibleTools, type ManagerContext } from '../../src/ui/manager/registry';
+import { loadAddons } from '../../src/ui/manager/storybookApi';
 import { INITIAL_VIEWPORTS, MINIMAL_VIEWPORTS } from '../../src/viewport';
 import { setupDom } from '../dom';
 
@@ -25,7 +25,7 @@ const api = {
 } as unknown as API;
 
 beforeAll(async () => {
-  await import('../../src/addons/rtl/manager');
+  await import('../../src/ui/addons/rtl/manager');
   loadAddons(api);
 });
 

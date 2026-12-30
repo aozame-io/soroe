@@ -167,13 +167,13 @@ async function main(): Promise<number> {
               ['link', 'navigation', 'image', 'headers'].map((m) => [
                 `next/${m}`,
                 [
-                  `../../src/frameworks/nextjs/mocks/${m}${m === 'link' || m === 'image' ? '.tsx' : '.ts'}`,
+                  `../../src/compile/frameworks/nextjs/mocks/${m}${m === 'link' || m === 'image' ? '.tsx' : '.ts'}`,
                 ],
               ]),
             ),
             // SvelteKit の .svelte-kit/tsconfig.json が持つもの（@sveltejs/kit は入れていない）
-            '$app/state': ['../../src/frameworks/sveltekit/mocks/state.svelte.ts'],
-            '$app/navigation': ['../../src/frameworks/sveltekit/mocks/navigation.ts'],
+            '$app/state': ['../../src/compile/frameworks/sveltekit/mocks/state.svelte.ts'],
+            '$app/navigation': ['../../src/compile/frameworks/sveltekit/mocks/navigation.ts'],
           },
         },
         include: ['**/*', '*/.soroe/*'],

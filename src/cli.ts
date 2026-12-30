@@ -4,9 +4,17 @@ import { parseArgs } from 'node:util';
 
 import type { TLSOptions } from 'bun';
 
-import { VERSION } from './build/version';
-import { BuildError, UsageError } from './bundler/buildError';
-import { CONFIG_ENV, encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './bundler/devBunfig';
+import { BuildError, UsageError } from './compile/bundler/buildError';
+import {
+  CONFIG_ENV,
+  encodeStories,
+  serveBunfig,
+  STORIES_ENV,
+  VITE_ENV,
+} from './compile/bundler/devBunfig';
+import { encodeMocks, MOCKS_ENV } from './compile/mocking/modules';
+import { viteServe, withVite } from './compile/vite';
+import { VERSION } from './server/build/version';
 import {
   applyLogLevel,
   HELP,
@@ -16,16 +24,14 @@ import {
   testOptions,
   tlsOptions,
   isUsageError,
-} from './cli/cliOptions';
-import { checkValues, parsePort } from './cli/cliValues';
-import { refusedOption, unknownCommand, unknownOption } from './cli/usageHints';
-import { type ConfigOverrides, loadConfig } from './config/config';
-import { tellNotes } from './config/configFile';
-import { openBrowser, pageUrl } from './dev/cliUrls';
-import { log } from './log';
-import { encodeMocks, MOCKS_ENV } from './mocking/modules';
-import { parseCompareFlag } from './options/refs';
-import { viteServe, withVite } from './vite';
+} from './server/cli/cliOptions';
+import { checkValues, parsePort } from './server/cli/cliValues';
+import { refusedOption, unknownCommand, unknownOption } from './server/cli/usageHints';
+import { type ConfigOverrides, loadConfig } from './server/config/config';
+import { tellNotes } from './server/config/configFile';
+import { openBrowser, pageUrl } from './server/dev/cliUrls';
+import { log } from './shared/log';
+import { parseCompareFlag } from './shared/options/refs';
 
 type Options = {
   cwd: string;
@@ -87,7 +93,7 @@ async function restartWithPlugins(o: Options): Promise<number | undefined> {
 async function dev(o: Options): Promise<void> {
   const exitCode = await restartWithPlugins(o);
   if (exitCode !== undefined) return process.exit(exitCode);
-  const { startDevServer } = await import('./dev/server');
+  const { startDevServer } = await import('./server/dev/server');
   const srv = await startDevServer({
     cwd: o.cwd,
     host: o.host,
@@ -110,7 +116,7 @@ async function dev(o: Options): Promise<void> {
 }
 
 async function servePreview(o: Options): Promise<void> {
-  const { serveDir, serverUrl } = await import('./build/serveStatic');
+  const { serveDir, serverUrl } = await import('./server/build/serveStatic');
   const config = await loadConfig(o.cwd, o.overrides);
   const root = config.outDir;
   const has = (page: string) => Bun.file(resolve(root, page)).exists();
@@ -125,7 +131,7 @@ async function servePreview(o: Options): Promise<void> {
     tls: o.tls,
     hosts: { host: o.host, allowed: config.allowedHosts },
     mcp: async (req) => {
-      const { previewMcp } = await import('./tools/previewMcp');
+      const { previewMcp } = await import('./server/tools/previewMcp');
       return previewMcp(req, root, o.host);
     },
   });
@@ -135,7 +141,7 @@ async function servePreview(o: Options): Promise<void> {
 }
 
 async function printIndex(o: Options): Promise<void> {
-  const { buildIndex } = await import('./indexer/indexer');
+  const { buildIndex } = await import('./compile/indexer/indexer');
   const config = await loadConfig(o.cwd, o.overrides);
   tellNotes(config);
   const { index, errors, notes } = await buildIndex(config);
@@ -150,25 +156,25 @@ async function printIndex(o: Options): Promise<void> {
 const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   dev,
   build: async (o) => {
-    const { buildStatic } = await import('./build/static');
+    const { buildStatic } = await import('./server/build/static');
     const { cwd, statsJson, check, review, mcp } = o;
     const built = await buildStatic({ cwd, statsJson, check, review, mcp, ...o.overrides });
     if (check || built.share?.pictures !== true) return;
-    const { writeSharePictures } = await import('./runner/sharePictures');
+    const { writeSharePictures } = await import('./server/runner/sharePictures');
     await writeSharePictures({ ...built, share: built.share });
   },
   preview: servePreview,
   index: printIndex,
   init: async (o) => {
     if (o.positionals[1] === 'addon') {
-      const { initAddon } = await import('./cli/initAddon');
+      const { initAddon } = await import('./server/cli/initAddon');
       return initAddon(o.cwd, o.positionals[2]);
     }
-    const { init } = await import('./cli/init');
+    const { init } = await import('./server/cli/init');
     return init(o.cwd);
   },
   test: async (o) => {
-    const { runTests } = await import('./runner/runner');
+    const { runTests } = await import('./server/runner/runner');
     const { passed, failed, skipped, coverage } = await runTests({
       cwd: o.cwd,
       filter: o.positionals[1],
@@ -190,17 +196,17 @@ const OWN_ARGS = ['tools', 'mcp', 'skills'];
 
 async function main(args: string[]): Promise<void> {
   if (args[0] === 'tools') {
-    const { runTools } = await import('./tools/cli');
+    const { runTools } = await import('./server/tools/cli');
     process.exitCode = await runTools(args.slice(1));
     return;
   }
   if (args[0] === 'mcp') {
-    const { runMcp } = await import('./tools/stdio');
+    const { runMcp } = await import('./server/tools/stdio');
     process.exitCode = await runMcp(args.slice(1));
     return;
   }
   if (args[0] === 'skills') {
-    const { runSkills } = await import('./skills/cli');
+    const { runSkills } = await import('./server/skills/cli');
     process.exitCode = await runSkills(args.slice(1));
     return;
   }

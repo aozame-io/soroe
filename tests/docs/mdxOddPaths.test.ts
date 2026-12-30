@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { createMdxCompiler } from '../../packages/addon-mdx/src/compiler';
-import type { ResolvedAddon } from '../../src/config/addonResolve';
-import { compileMdx, ownJsx } from '../../src/indexer/mdx';
+import { compileMdx, ownJsx } from '../../src/compile/indexer/mdx';
+import type { ResolvedAddon } from '../../src/server/config/addonResolve';
 
 const imports = (code: string): string[] =>
   new Bun.Transpiler({ loader: 'js' }).scanImports(code).map((i) => i.path);
@@ -37,7 +37,7 @@ test('the compiler is given a plain name for the JSX runtime, and the result nam
     });
     expect(given).toMatch(/^[\w-]+$/u);
     const [runtime = ''] = imports(await Bun.file(out).text());
-    expect(runtime).toEndWith('/src/client/mdx/jsx-runtime');
+    expect(runtime).toEndWith('/src/ui/mdx/jsx-runtime');
     expect(Bun.resolveSync(runtime, root)).toEndWith('jsx-runtime.ts');
   } finally {
     await rm(root, { recursive: true, force: true });

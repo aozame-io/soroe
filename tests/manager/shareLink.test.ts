@@ -2,9 +2,9 @@
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
-import type * as ShareLinkModule from '../../src/client/manager/shareLink';
+import type * as ShareLinkModule from '../../src/ui/manager/shareLink';
 // oxlint-disable-next-line import/no-namespace -- 同上
-import type * as StateModule from '../../src/client/manager/state';
+import type * as StateModule from '../../src/ui/manager/state';
 import { setupDom } from '../dom';
 
 const BASE = 'https://ui.example.com/';
@@ -28,8 +28,8 @@ const at = (href: string): void => {
 };
 
 beforeAll(async () => {
-  link = await import('../../src/client/manager/shareLink');
-  ({ state } = await import('../../src/client/manager/state'));
+  link = await import('../../src/ui/manager/shareLink');
+  ({ state } = await import('../../src/ui/manager/state'));
   state.index = {
     v: 5,
     entries: {

@@ -1,7 +1,7 @@
-/** What docgen reads from the script of a Svelte component (src/docgen/svelteSource.ts). */
+/** What docgen reads from the script of a Svelte component (src/compile/docgen/svelteSource.ts). */
 import { describe, expect, test } from 'bun:test';
 
-import { defaultText, inferred, resolved, typedef } from '../../src/docgen/svelteSource';
+import { defaultText, inferred, resolved, typedef } from '../../src/compile/docgen/svelteSource';
 
 describe('defaults', () => {
   test('literals are printed, functions are only named', () => {

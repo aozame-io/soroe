@@ -1,10 +1,10 @@
 /** The code that someone writes for a function arg: when it runs, what is told, and what stays a spy. */
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import { codeOf, withCode } from '../../src/client/preview/written';
-import { firstCode, problemOf } from '../../src/client/writtenCode';
-import { fn, isMock } from '../../src/testing/fn';
-import type { Args } from '../../src/types';
+import type { Args } from '../../src/shared/types';
+import { fn, isMock } from '../../src/story/testing/fn';
+import { firstCode, problemOf } from '../../src/ui/common/writtenCode';
+import { codeOf, withCode } from '../../src/ui/preview/written';
 
 let told = 0;
 const logged = console.error;

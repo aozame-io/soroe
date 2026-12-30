@@ -1,11 +1,11 @@
 /** Parts of the manager's screens drawn alone, in the states that the screens rarely get into. */
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import type { PlayStep } from '../../src/client/channel';
-import type { App } from '../../src/client/manager/app';
-import type { PanelSpec } from '../../src/client/manager/registry';
-import type { ReviewView } from '../../src/client/manager/review/reviewPage';
-import type { state as State } from '../../src/client/manager/state';
+import type { PlayStep } from '../../src/shared/channel/channel';
+import type { App } from '../../src/ui/manager/app';
+import type { PanelSpec } from '../../src/ui/manager/registry';
+import type { ReviewView } from '../../src/ui/manager/review/reviewPage';
+import type { state as State } from '../../src/ui/manager/state';
 import { setupDom } from '../dom';
 import { entry, managerConfigScript } from '../managerBoot';
 import { all, clear, draw, named, one } from '../stage';
@@ -26,7 +26,7 @@ const app = {
 let state: typeof State;
 
 beforeAll(async () => {
-  ({ state } = await import('../../src/client/manager/state'));
+  ({ state } = await import('../../src/ui/manager/state'));
 });
 beforeEach(() => {
   calls.length = 0;
@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 test('the review bar tells the place in the review, and stops at its ends', async () => {
-  const { ReviewBar } = await import('../../src/client/manager/review/reviewBar');
+  const { ReviewBar } = await import('../../src/ui/manager/review/reviewBar');
   const at = (index: number, known = true): void => {
     draw(ReviewBar, {
       storyId: 'a--one',
@@ -68,7 +68,7 @@ test('the review bar tells the place in the review, and stops at its ends', asyn
 });
 
 test('a review of one story, which the index no longer has, and of an unknown time', async () => {
-  const { ReviewPage } = await import('../../src/client/manager/review/reviewPage');
+  const { ReviewPage } = await import('../../src/ui/manager/review/reviewPage');
   const collections = [{ title: 'A', rationale: 'r', storyIds: ['gone--one'] }];
   const view = {
     review: { title: 'T', description: 'd', collections },
@@ -84,7 +84,7 @@ test('a review of one story, which the index no longer has, and of an unknown ti
 });
 
 test('the bar over a compared story leads to all changes, and out of the comparison', async () => {
-  const { ReviewBar } = await import('../../src/client/manager/review/reviewBar');
+  const { ReviewBar } = await import('../../src/ui/manager/review/reviewBar');
   draw(ReviewBar, {
     storyId: 'a--one',
     entry: entry('Forms/A', 'One'),
@@ -110,7 +110,7 @@ describe('the Interactions panel', () => {
     { label: 'later', status: 'pending', depth: 1 },
   ];
   const show = async (status: 'running' | 'paused' | 'passed' | 'failed'): Promise<string> => {
-    const { InteractionsPanel } = await import('../../src/client/manager/panels/panelViews');
+    const { InteractionsPanel } = await import('../../src/ui/manager/panels/panelViews');
     state.play = { status, steps, error: status === 'failed' ? 'boom' : undefined };
     draw(InteractionsPanel, { app });
     return BUTTONS.map((name) => (isDisabled(name) ? '-' : 'x')).join('');
@@ -138,7 +138,7 @@ describe('the Interactions panel', () => {
   });
 
   test('a story that waits has a button to run it; the choice is kept', async () => {
-    const { store } = await import('../../src/client/manager/store');
+    const { store } = await import('../../src/ui/manager/store');
     const toggle = (): HTMLInputElement => one('input[role="switch"]') as HTMLInputElement;
     const words = (): string[] => all('button').map((b) => b.textContent);
     await show('paused');
@@ -167,7 +167,7 @@ describe('the Interactions panel', () => {
 
 describe('the tools', () => {
   test('a story that sets the globals locks its tools and says so', async () => {
-    const tools = await import('../../src/client/manager/toolbar/essentialTools');
+    const tools = await import('../../src/ui/manager/toolbar/essentialTools');
     state.storyGlobals = {
       backgrounds: { value: 'dark', grid: true },
       viewport: { value: 'mobile1' },
@@ -187,7 +187,7 @@ describe('the tools', () => {
 
   test('`disable` in the parameters takes them away', async () => {
     const { BackgroundTools, ViewportTools } =
-      await import('../../src/client/manager/toolbar/essentialTools');
+      await import('../../src/ui/manager/toolbar/essentialTools');
     [BackgroundTools, ViewportTools].forEach((Tools) => {
       state.parameters = {};
       draw(Tools, { app });
@@ -200,7 +200,7 @@ describe('the tools', () => {
 
   test('the grid keeps the color, another size keeps the rotation, and a reset ends it', async () => {
     const { BackgroundTools, ViewportTools } =
-      await import('../../src/client/manager/toolbar/essentialTools');
+      await import('../../src/ui/manager/toolbar/essentialTools');
     state.globals = {
       backgrounds: { value: 'dark', grid: false },
       viewport: { value: 'mobile1', isRotated: true },
@@ -221,8 +221,8 @@ describe('the tools', () => {
 });
 
 test('a panel tab: a title that is a function, its count and its status', async () => {
-  const { PanelTabs } = await import('../../src/client/manager/panels/panelTabs');
-  const { store } = await import('../../src/client/manager/state');
+  const { PanelTabs } = await import('../../src/ui/manager/panels/panelTabs');
+  const { store } = await import('../../src/ui/manager/state');
   const none = (): undefined => undefined;
   const panels: PanelSpec[] = [
     { id: 'one', title: () => 'First', badge: () => 2, render: none },
@@ -239,7 +239,7 @@ test('a panel tab: a title that is a function, its count and its status', async 
 });
 
 test('the controls change the args at once, and reset one or all of them', async () => {
-  const { ControlsPanel } = await import('../../src/client/manager/panels/controlsPanel');
+  const { ControlsPanel } = await import('../../src/ui/manager/panels/controlsPanel');
   state.args = { label: 'new', size: 2 };
   state.initialArgs = { label: 'old', size: 1 };
   state.argTypes = Object.fromEntries(

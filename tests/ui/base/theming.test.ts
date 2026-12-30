@@ -3,9 +3,8 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../../src/build/static';
-import { inShade } from '../../../src/client/lightShade';
-import { loadConfig } from '../../../src/config/config';
+import { buildStatic } from '../../../src/server/build/static';
+import { loadConfig } from '../../../src/server/config/config';
 import {
   create,
   inMode,
@@ -16,6 +15,7 @@ import {
   toTheme,
   toThemePair,
 } from '../../../src/theming';
+import { inShade } from '../../../src/ui/common/lightShade';
 import { tokensOf, touchTokens } from '../readTokens';
 
 const tmp = join(tmpdir(), `soroe-theming-${process.pid}`);

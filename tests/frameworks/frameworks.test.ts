@@ -3,12 +3,12 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { writePreviewEntry } from '../../src/build/builder';
-import { buildStatic } from '../../src/build/static';
-import { bunfigPlugins } from '../../src/config/bunfigPlugins';
-import { loadConfig } from '../../src/config/config';
-import { sourceSnippet as preactSnippet } from '../../src/renderers/preact';
-import { sourceSnippet as vueSnippet } from '../../src/renderers/vue';
+import { writePreviewEntry } from '../../src/server/build/builder';
+import { buildStatic } from '../../src/server/build/static';
+import { bunfigPlugins } from '../../src/server/config/bunfigPlugins';
+import { loadConfig } from '../../src/server/config/config';
+import { sourceSnippet as preactSnippet } from '../../src/story/renderers/preact';
+import { sourceSnippet as vueSnippet } from '../../src/story/renderers/vue';
 import { entryIds, readJson } from '../helpers';
 
 const examples = join(import.meta.dir, '../../examples');
@@ -27,7 +27,7 @@ describe('vue without typescript installed', () => {
       join(dir, 'Badge.vue'),
       '<script setup lang="ts">\nimport type { Props } from \'./props\';\ndefineProps<Props>();\n</script>\n<template><b>{{ label }}</b></template>\n',
     );
-    const { compileSfc } = await import('../../src/plugins/vue');
+    const { compileSfc } = await import('../../src/compile/plugins/vue');
     const { code } = await compileSfc(join(dir, 'Badge.vue'));
     await rm(dir, { recursive: true, force: true });
     expect(code).toMatch(/\blabel: \{ type:/u);
@@ -38,7 +38,7 @@ describe('vue without typescript installed', () => {
 describe('bunfig.toml plugins', () => {
   test('reads [serve.static] plugins relative to the project', async () => {
     expect(await bunfigPlugins(join(examples, 'vue'))).toEqual([
-      resolve(import.meta.dir, '../../src/plugins/vue.ts'),
+      resolve(import.meta.dir, '../../src/compile/plugins/vue.ts'),
     ]);
   });
 

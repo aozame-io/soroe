@@ -7,7 +7,7 @@ import {
   isOwnOrigin,
   readableBy,
   type HostRules,
-} from '../../src/request/hosts';
+} from '../../src/shared/request/hosts';
 
 const LOCAL: HostRules = { allowed: [] };
 const req = (headers: Record<string, string>, method = 'GET'): Request =>

@@ -1,2 +1,2 @@
 [serve.static]
-plugins = ["../../../src/plugins/svelte.ts"]
+plugins = ["../../../src/compile/plugins/svelte.ts"]

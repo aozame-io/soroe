@@ -4,10 +4,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { tlsOptions } from '../../src/cli/cliOptions';
-import type { ResolvedConfig } from '../../src/config/config';
-import { previewPage } from '../../src/dev/devPages';
-import { startDevServer } from '../../src/dev/server';
+import { tlsOptions } from '../../src/server/cli/cliOptions';
+import type { ResolvedConfig } from '../../src/server/config/resolvedConfig';
+import { previewPage } from '../../src/server/dev/devPages';
+import { startDevServer } from '../../src/server/dev/server';
 
 const noOpenssl = Bun.which('openssl') === null;
 const KEY = ['-newkey', 'rsa:2048', '-nodes'];

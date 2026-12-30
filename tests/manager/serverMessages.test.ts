@@ -1,11 +1,11 @@
 /** What the dev server and the build tell the page: right data stays as it is, wrong parts are left out. */
 import { expect, test } from 'bun:test';
 
-import { ServerMessage } from '../../src/client/manager/serverMessages';
-import { packageDocgenHandler } from '../../src/docgen/packageEndpoint';
-import { AstroAnswer, AstroRequestModel } from '../../src/frameworks/astro/messages';
-import { read } from '../../src/model/read';
-import { INITIAL_STATE, type TestWidgetState } from '../../src/status/testWidgetState';
+import { packageDocgenHandler } from '../../src/compile/docgen/packageEndpoint';
+import { AstroAnswer, AstroRequestModel } from '../../src/compile/frameworks/astro/messages';
+import { read } from '../../src/shared/model/read';
+import { INITIAL_STATE, type TestWidgetState } from '../../src/shared/status/testWidgetState';
+import { ServerMessage } from '../../src/ui/manager/serverMessages';
 import { setupDom } from '../dom';
 
 setupDom(
@@ -60,7 +60,7 @@ test('a wrong part of a message is left out, an unknown message as a whole', () 
 });
 
 test('the page opens with what is right in its config', async () => {
-  const { pageConfig } = await import('../../src/client/manager/pageConfig');
+  const { pageConfig } = await import('../../src/ui/manager/pageConfig');
   expect(pageConfig).toMatchObject({ features: { controls: false }, wsToken: 'secret' });
   expect(pageConfig.dev).toBeUndefined();
   expect(pageConfig.title).toHaveLength(500);

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import type { PreviewApi } from '../../../src/previewApi';
-import type { StoryContext } from '../../../src/types';
+import type { StoryContext } from '../../../src/shared/types';
 import { setupDom, waitFor } from '../../dom';
 
 setupDom();
@@ -142,7 +142,7 @@ describe('the boxes of an element', () => {
 });
 
 test('Measure left on while the rulers load has them once they are there', async () => {
-  const { default: addon } = await import('../../../src/addons/measure/preview');
+  const { default: addon } = await import('../../../src/ui/addons/measure/preview');
   let rendered: ((ctx: StoryContext) => unknown) | undefined;
   addon.setup?.({
     onStoryRendered: (fn: typeof rendered) => {
@@ -160,7 +160,7 @@ test('Measure left on while the rulers load has them once they are there', async
 });
 
 test('Measure follows its global: boxes and rulers on stories, nothing on docs pages', async () => {
-  const { default: addon } = await import('../../../src/addons/measure/preview');
+  const { default: addon } = await import('../../../src/ui/addons/measure/preview');
   expect(addon.initialGlobals).toEqual({ measureEnabled: false });
   let rendered: ((ctx: StoryContext) => unknown) | undefined;
   let cleanup: (() => unknown) | undefined;

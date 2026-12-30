@@ -4,7 +4,7 @@ import { createElement, useState } from 'hono/jsx/dom';
 import { screenCases } from '../../composeScreen';
 
 screenCases('hono/jsx', {
-  renderer: () => import('../../../src/renderers/hono'),
+  renderer: () => import('../../../src/story/renderers/hono'),
   h: createElement as never,
   useState,
 });

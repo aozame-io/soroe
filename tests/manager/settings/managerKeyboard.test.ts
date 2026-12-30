@@ -1,8 +1,8 @@
 /** The manager without a mouse: the tree's arrow keys, the panel's handle, menus, and what is said. */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import { controlFor } from '../../../src/client/controls/controlInputs';
-import type { ArgType } from '../../../src/types';
+import type { ArgType } from '../../../src/shared/types';
+import { controlFor } from '../../../src/ui/controls/controlInputs';
 import { flush, setupDom } from '../../dom';
 import { $, $$, bootManager, entry, key, managerConfigScript } from '../../managerBoot';
 

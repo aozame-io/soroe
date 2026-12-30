@@ -8,12 +8,12 @@ import { inWordsOf, sampleTexts } from '../../examples/showcase/.soroe/sampleTex
 import { translations } from '../../examples/showcase/addons/try-this/translations';
 import { team } from '../../examples/showcase/src/lib/tasks';
 import { PAGE_TITLES } from '../../examples/showcase/src/pages/links';
-import { loadConfig } from '../../src/config/config';
-import { csfMeta, unwrapFactory } from '../../src/csf/factoryTags';
-import { resolveStoryId } from '../../src/csf/storyLinks';
-import { componentDocs } from '../../src/docgen/react';
-import { isRecord } from '../../src/guards';
-import { buildIndex } from '../../src/indexer/indexer';
+import { componentDocs } from '../../src/compile/docgen/react';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { loadConfig } from '../../src/server/config/config';
+import { csfMeta, unwrapFactory } from '../../src/shared/csf/factoryTags';
+import { resolveStoryId } from '../../src/shared/csf/storyLinks';
+import { isRecord } from '../../src/shared/guards';
 
 const root = resolve(import.meta.dir, '../../examples/showcase');
 

@@ -8,7 +8,7 @@ import {
   reportDisclosure,
   reportPartsCss,
   reportTable,
-} from '../../src/request/reportStyle';
+} from '../../src/server/request/reportStyle';
 import { resolveToken, tokensOf } from '../ui/readTokens';
 
 describe('the look of the pages written to disk', () => {

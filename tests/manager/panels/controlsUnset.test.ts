@@ -1,8 +1,8 @@
 /** Controls of args without a value: Storybook's "Set boolean" buttons, and the range (happy-dom). */
 import { describe, expect, test } from 'bun:test';
 
-import { controlFor } from '../../../src/client/controls/controlInputs';
-import type { ArgType } from '../../../src/types';
+import type { ArgType } from '../../../src/shared/types';
+import { controlFor } from '../../../src/ui/controls/controlInputs';
 import { setupDom } from '../../dom';
 
 setupDom();

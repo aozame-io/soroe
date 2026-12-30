@@ -2,11 +2,11 @@ import { afterEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../../src/build/static';
-import { loadConfig } from '../../../src/config/config';
-import { kitConfig } from '../../../src/frameworks/sveltekit/kitConfig';
-import { explicitEnvModule } from '../../../src/frameworks/sveltekit/publicEnv';
-import { publicEnvModule } from '../../../src/frameworks/sveltekit/readEnv';
+import { kitConfig } from '../../../src/compile/frameworks/sveltekit/kitConfig';
+import { explicitEnvModule } from '../../../src/compile/frameworks/sveltekit/publicEnv';
+import { publicEnvModule } from '../../../src/compile/frameworks/sveltekit/readEnv';
+import { buildStatic } from '../../../src/server/build/static';
+import { loadConfig } from '../../../src/server/config/config';
 
 const examples = join(import.meta.dir, '../../../examples');
 
@@ -39,7 +39,7 @@ test("kit.alias in SvelteKit's `'dir/*'` form, and packages that export only the
     );
     await Bun.write(
       join(dir, 'bunfig.toml'),
-      '[serve.static]\nplugins = ["../../../src/frameworks/sveltekit/plugin.ts"]\n',
+      '[serve.static]\nplugins = ["../../../src/compile/frameworks/sveltekit/plugin.ts"]\n',
     );
     await Bun.write(join(dir, 'soroe.config.ts'), "export default { renderer: 'svelte' };\n");
     const outDir = join(dir, 'out');
@@ -59,9 +59,10 @@ async function project(files: Record<string, string>): Promise<string> {
   const dir = await mkdtemp(join(examples, 'sveltekit/.tmp-'));
   dirs.push(dir);
   const all = {
-    'bunfig.toml': '[serve.static]\nplugins = ["../../../src/frameworks/sveltekit/plugin.ts"]\n',
+    'bunfig.toml':
+      '[serve.static]\nplugins = ["../../../src/compile/frameworks/sveltekit/plugin.ts"]\n',
     'soroe.config.ts':
-      "import { sveltekit } from '../../../src/frameworks/sveltekit';\nexport default sveltekit();\n",
+      "import { sveltekit } from '../../../src/compile/frameworks/sveltekit';\nexport default sveltekit();\n",
     ...files,
   };
   await Promise.all(Object.entries(all).map(([name, text]) => Bun.write(join(dir, name), text)));

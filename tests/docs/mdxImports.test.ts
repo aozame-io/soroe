@@ -10,10 +10,10 @@ import { join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { CONFIG_ENV, encodeStories, STORIES_ENV } from '../../src/bundler/devBunfig';
-import { loadConfig } from '../../src/config/config';
-import { MDX_ADDON } from '../../src/indexer/mdxAddon';
-import { importedMdx, mdxImportPlugin } from '../../src/indexer/mdxImportPlugin';
+import { CONFIG_ENV, encodeStories, STORIES_ENV } from '../../src/compile/bundler/devBunfig';
+import { MDX_ADDON } from '../../src/compile/indexer/mdxAddon';
+import { importedMdx, mdxImportPlugin } from '../../src/compile/indexer/mdxImportPlugin';
+import { loadConfig } from '../../src/server/config/config';
 
 const root = join(import.meta.dir, '../../examples/react');
 const page = join(root, 'docs/guide.mdx');
@@ -70,7 +70,7 @@ test('the dev server loads the config of the project it was started for', async 
   process.env[STORIES_ENV] = encodeStories(root, []);
   process.env[CONFIG_ENV] = '';
   try {
-    const { default: plugin } = await import('../../src/build/mdxImportServePlugin');
+    const { default: plugin } = await import('../../src/server/build/mdxImportServePlugin');
     expect(plugin.name).toBe('soroe:mdx-imports');
     expect(await bundled(plugin)).toContain('ステータスの見せ方');
   } finally {

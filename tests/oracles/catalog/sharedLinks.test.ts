@@ -29,7 +29,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import type { ToManager } from '../../../src/client/channel';
+import type { ToManager } from '../../../src/shared/channel/channel';
 import {
   argsDelta,
   argsLostInUrl,
@@ -37,8 +37,14 @@ import {
   mergeArgs,
   parseArgsParam,
   urlGlobalsOver,
-} from '../../../src/csf/urlArgs';
-import type { ArgTypes, Args, Globals, IndexEntry, RendererModule } from '../../../src/types';
+} from '../../../src/shared/csf/urlArgs';
+import type {
+  ArgTypes,
+  Args,
+  Globals,
+  IndexEntry,
+  RendererModule,
+} from '../../../src/shared/types';
 import { setupDom } from '../../dom';
 import { oracle } from '../oracle';
 
@@ -112,7 +118,7 @@ const ARG_TYPES: ArgTypes = {
 /** The preview's controller, with a story that records what it receives. */
 async function preview(own: Args, globals: Globals, argTypes: ArgTypes = {}) {
   // Reads the page when it is imported, so after setupDom()
-  const { createController } = await import('../../../src/client/preview/controller');
+  const { createController } = await import('../../../src/ui/preview/controller');
   const seen: { args: unknown; theme: unknown }[] = [];
   const errors: ToManager[] = [];
   const entry: IndexEntry = {

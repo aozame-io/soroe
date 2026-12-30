@@ -3,12 +3,12 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../../src/build/static';
-import { startDevServer } from '../../../src/dev/server';
-import { log } from '../../../src/log';
-import { LOCAL_ONLY } from '../../../src/request/hosts';
-import { devProxy, targetUrl, type ProxyRule } from '../../../src/vite/devProxy';
-import { buildOptions, proxyRules, serverHeaders } from '../../../src/vite/serverOptions';
+import { devProxy, targetUrl, type ProxyRule } from '../../../src/compile/vite/devProxy';
+import { buildOptions, proxyRules, serverHeaders } from '../../../src/compile/vite/serverOptions';
+import { buildStatic } from '../../../src/server/build/static';
+import { startDevServer } from '../../../src/server/dev/server';
+import { log } from '../../../src/shared/log';
+import { LOCAL_ONLY } from '../../../src/shared/request/hosts';
 import { removeProjects } from '../../styleProject';
 import { readProject, SOROE_CONFIG } from '../../viteProjects';
 

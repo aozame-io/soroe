@@ -104,7 +104,9 @@ test('a pull request runs the tests that its changes concern', async () => {
   expect(await run('pull_request', 'e2e', docs)).toBe('false');
   expect(await run('pull_request', 'test', docs)).toBe('true');
   expect(await run('pull_request', 'e2e', { 'src/a.ts': '2' })).toBe('true');
-  expect(await run('pull_request', 'e2e', { 'src/frameworks/nuxt/a.ts': '2' })).toBe('false');
+  expect(await run('pull_request', 'e2e', { 'src/compile/frameworks/nuxt/a.ts': '2' })).toBe(
+    'false',
+  );
   expect(await run('pull_request', 'stories', { 'notes.txt': '2' })).toBe('false');
   // What every job is built on
   expect(await run('pull_request', 'e2e', { 'bun.lock': '2' })).toBe('true');

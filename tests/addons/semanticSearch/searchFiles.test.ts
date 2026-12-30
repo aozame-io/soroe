@@ -16,10 +16,10 @@ import {
 import { readModel } from '../../../packages/addon-semantic-search/src/modelFiles';
 import { nearest } from '../../../packages/addon-semantic-search/src/nearest';
 import { cachedVectors } from '../../../packages/addon-semantic-search/src/vectorCache';
-import { buildStatic } from '../../../src/build/static';
-import { resolveAddons } from '../../../src/config/addonResolve';
-import { startDevServer } from '../../../src/dev/server';
-import { addonSearchFiles } from '../../../src/manifest/searchHook';
+import { buildStatic } from '../../../src/server/build/static';
+import { resolveAddons } from '../../../src/server/config/addonResolve';
+import { startDevServer } from '../../../src/server/dev/server';
+import { addonSearchFiles } from '../../../src/server/manifest/searchHook';
 
 const root = join(tmpdir(), `soroe-semantic-${process.pid}`);
 const ADDON = join(import.meta.dir, '../../../packages/addon-semantic-search/src');

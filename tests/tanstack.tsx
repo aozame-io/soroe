@@ -5,10 +5,10 @@
 import { createRootRoute, createRoute, Link, Outlet } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { beforeEach, decorators } from '../src/frameworks/tanstack/preview';
-import { render, unmount } from '../src/frameworks/tanstack/renderer';
-import { restoreAllMocks } from '../src/testing/spy';
-import type { HookContext, StoryContext } from '../src/types';
+import { beforeEach, decorators } from '../src/compile/frameworks/tanstack/preview';
+import { render, unmount } from '../src/compile/frameworks/tanstack/renderer';
+import type { HookContext, StoryContext } from '../src/shared/types';
+import { restoreAllMocks } from '../src/story/testing/spy';
 import { flush, setupDom } from './dom';
 
 /** happy-dom for a test file (each file calls it: the hooks are the file's). */

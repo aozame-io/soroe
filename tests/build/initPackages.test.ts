@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { init } from '../../src/cli/init';
-import { installCommand } from '../../src/cli/initProject';
+import { init } from '../../src/server/cli/init';
+import { installCommand } from '../../src/server/cli/initProject';
 
 const made: string[] = [];
 const out: string[] = [];

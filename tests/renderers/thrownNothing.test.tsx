@@ -5,7 +5,7 @@
  */
 import { expect, test } from 'bun:test';
 
-import type { RendererModule, StoryContext } from '../../src/types';
+import type { RendererModule, StoryContext } from '../../src/shared/types';
 import { setupDom } from '../dom';
 
 setupDom();
@@ -37,7 +37,7 @@ async function thrown({ render, unmount }: Renderer, value: unknown): Promise<un
 test.each([null, undefined, 0, ''])(
   'react: a story that throws %p fails at once',
   async (value) => {
-    const react = await import('../../src/renderers/react');
+    const react = await import('../../src/story/renderers/react');
     expect(await thrown(react, value)).toEqual({ error: value });
   },
 );
@@ -45,7 +45,7 @@ test.each([null, undefined, 0, ''])(
 test.each([null, undefined, 0, ''])(
   'preact: a story that throws %p fails at once',
   async (value) => {
-    const preact = await import('../../src/renderers/preact');
+    const preact = await import('../../src/story/renderers/preact');
     expect(await thrown(preact, value)).toEqual({ error: value });
   },
 );

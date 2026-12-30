@@ -2,11 +2,11 @@
 import { beforeAll, expect, test } from 'bun:test';
 
 import type { FeatureResult, Report, Status } from '../../../packages/addon-baseline/src/shared';
+import type { API } from '../../../src/manager';
 import type {
   ManagerContext,
   visiblePanels as VisiblePanels,
-} from '../../../src/client/manager/registry';
-import type { API } from '../../../src/manager';
+} from '../../../src/ui/manager/registry';
 import { setupDom } from '../../dom';
 
 setupDom();
@@ -31,9 +31,9 @@ const ctx = { storyId: 'tip--a', viewMode: 'story', parameters: {} } as unknown 
 let visiblePanels: typeof VisiblePanels;
 
 beforeAll(async () => {
-  ({ visiblePanels } = await import('../../../src/client/manager/registry'));
-  const { loadAddons } = await import('../../../src/client/manager/storybookApi');
-  const { setStateReader } = await import('../../../src/client/manager/hooks');
+  ({ visiblePanels } = await import('../../../src/ui/manager/registry'));
+  const { loadAddons } = await import('../../../src/ui/manager/storybookApi');
+  const { setStateReader } = await import('../../../src/ui/manager/hooks');
   setStateReader(() => ({
     storyId,
     viewMode: 'story',

@@ -15,12 +15,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
-import { buildStatic } from '../src/build/static';
-import { startDevServer } from '../src/dev/server';
-import { isRecord } from '../src/guards';
-import { loadCatalog } from '../src/published/load';
-import { docsToolset } from '../src/tools/docs';
-import type { ToolContext } from '../src/tools/toolset';
+import { buildStatic } from '../src/server/build/static';
+import { startDevServer } from '../src/server/dev/server';
+import { docsToolset } from '../src/server/tools/docs';
+import type { ToolContext } from '../src/server/tools/toolset';
+import { isRecord } from '../src/shared/guards';
+import { loadCatalog } from '../src/shared/published/load';
 
 /** The Storybook release whose manifests Soroe writes (docs/STORYBOOK-PARITY.md). */
 const STORYBOOK_MCP = '@storybook/mcp@11.1.0';

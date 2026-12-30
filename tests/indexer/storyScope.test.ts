@@ -1,12 +1,12 @@
-/** What the code of a story file can name, told to the browser (src/indexer/storyScope.ts). */
+/** What the code of a story file can name, told to the browser (src/compile/indexer/storyScope.ts). */
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { scopeValues } from '../../src/client/preview/edited/scope';
-import { scopeOf, scopeRegistration } from '../../src/indexer/storyScope';
-import { STORY_SCOPES } from '../../src/story/hookNames';
+import { scopeOf, scopeRegistration } from '../../src/compile/indexer/storyScope';
+import { STORY_SCOPES } from '../../src/story/run/hookNames';
+import { scopeValues } from '../../src/ui/preview/edited/scope';
 
 const dir = await mkdtemp(join(tmpdir(), 'soroe-story-scope-'));
 afterAll(() => rm(dir, { recursive: true, force: true }));

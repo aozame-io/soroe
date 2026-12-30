@@ -1,14 +1,10 @@
 /** The pin notes addon in the manager: the panel, what is kept, and the Markdown (happy-dom). */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import { type Note, toMarkdown } from '../../../src/addons/pinNotes/notes';
-import { PICK, PICKED, READY, SHOW, type Target } from '../../../src/addons/pinNotes/shared';
-import type {
-  ManagerContext,
-  visiblePanels,
-  visibleTools,
-} from '../../../src/client/manager/registry';
 import type { API } from '../../../src/manager';
+import { type Note, toMarkdown } from '../../../src/ui/addons/pinNotes/notes';
+import { PICK, PICKED, READY, SHOW, type Target } from '../../../src/ui/addons/pinNotes/shared';
+import type { ManagerContext, visiblePanels, visibleTools } from '../../../src/ui/manager/registry';
 import { setupDom } from '../../dom';
 
 setupDom('<div id="app"></div>');
@@ -64,9 +60,9 @@ const ctx = {
 let registry: { visiblePanels: typeof visiblePanels; visibleTools: typeof visibleTools };
 
 beforeAll(async () => {
-  registry = await import('../../../src/client/manager/registry');
-  const { loadAddons } = await import('../../../src/client/manager/storybookApi');
-  await import('../../../src/addons/pinNotes/manager');
+  registry = await import('../../../src/ui/manager/registry');
+  const { loadAddons } = await import('../../../src/ui/manager/storybookApi');
+  await import('../../../src/ui/addons/pinNotes/manager');
   loadAddons(api);
 });
 

@@ -4,8 +4,8 @@
  */
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
-import { hub, runDocsHooks } from '../../../src/story/hub';
-import type { IndexEntry } from '../../../src/types';
+import type { IndexEntry } from '../../../src/shared/types';
+import { hub, runDocsHooks } from '../../../src/story/run/hub';
 import { flush, ORIGIN, setupDom } from '../../dom';
 
 setupDom();

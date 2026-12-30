@@ -2,14 +2,14 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は svelte の差し替えの後に import する）
-import type * as Forms from '../../../src/frameworks/sveltekit/mocks/forms';
+import type * as Forms from '../../../src/compile/frameworks/sveltekit/mocks/forms';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as Nav from '../../../src/frameworks/sveltekit/mocks/navigation';
+import type * as Nav from '../../../src/compile/frameworks/sveltekit/mocks/navigation';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as State from '../../../src/frameworks/sveltekit/mocks/state.svelte';
+import type * as State from '../../../src/compile/frameworks/sveltekit/mocks/state.svelte';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as Preview from '../../../src/frameworks/sveltekit/preview';
-import { restoreAllMocks } from '../../../src/testing/spy';
+import type * as Preview from '../../../src/compile/frameworks/sveltekit/preview';
+import { restoreAllMocks } from '../../../src/story/testing/spy';
 import { fakeWindow, flush, setupDom } from '../../dom';
 import { useSvelteClient } from '../../svelteClient';
 
@@ -29,10 +29,10 @@ let forms: typeof Forms;
 beforeAll(async () => {
   await useSvelteClient();
   Object.defineProperty(globalThis, 'parent', { configurable: true, value: parent.win });
-  preview = await import('../../../src/frameworks/sveltekit/preview');
-  state = await import('../../../src/frameworks/sveltekit/mocks/state.svelte');
-  nav = await import('../../../src/frameworks/sveltekit/mocks/navigation');
-  forms = await import('../../../src/frameworks/sveltekit/mocks/forms');
+  preview = await import('../../../src/compile/frameworks/sveltekit/preview');
+  state = await import('../../../src/compile/frameworks/sveltekit/mocks/state.svelte');
+  nav = await import('../../../src/compile/frameworks/sveltekit/mocks/navigation');
+  forms = await import('../../../src/compile/frameworks/sveltekit/mocks/forms');
 });
 
 /** The preview's reset and the framework's `beforeEach`, as before every story. */

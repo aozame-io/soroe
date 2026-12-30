@@ -1,8 +1,8 @@
 /** Docgen: unions that include `null`, TypeScript enums and `@ignore` (as Storybook 11.1 shows them). */
 import { describe, expect, test } from 'bun:test';
 
-import { componentDocs } from '../../src/docgen/react';
-import { describeType } from '../../src/docgen/source';
+import { componentDocs } from '../../src/compile/docgen/react';
+import { describeType } from '../../src/shared/docgen/source';
 
 describe('choices read from types', () => {
   test('null stays a choice of a union of literals and of a boolean (Storybook 11.1)', () => {

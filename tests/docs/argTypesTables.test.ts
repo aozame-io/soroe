@@ -1,10 +1,10 @@
+/** Docs args tables: `parameters.docs.argTypes` and `subcomponents` tabs (Storybook's `<ArgTypes>`). */
 import { describe, expect, test } from 'bun:test';
 
-import { storyArgTypes } from '../../src/client/preview/argTypesTables';
-/** Docs args tables: `parameters.docs.argTypes` and `subcomponents` tabs (Storybook's `<ArgTypes>`). */
-import { registerDocgen } from '../../src/docgen/registry';
-import { prepareStory } from '../../src/story/compose';
-import type { ArgTypes } from '../../src/types';
+import { registerDocgen } from '../../src/shared/docgen/registry';
+import type { ArgTypes } from '../../src/shared/types';
+import { prepareStory } from '../../src/story/run/compose';
+import { storyArgTypes } from '../../src/ui/preview/argTypesTables';
 import { setupDom } from '../dom';
 
 setupDom();

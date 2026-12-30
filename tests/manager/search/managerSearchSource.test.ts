@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import type { SearchFinding, SearchSource } from '../../../src/manager';
-import type { SearchPart } from '../../../src/search/parts';
+import type { SearchPart } from '../../../src/shared/search/parts';
 import { flush, setupDom } from '../../dom';
 import {
   $,

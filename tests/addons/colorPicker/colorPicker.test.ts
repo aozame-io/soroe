@@ -3,10 +3,10 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { contrastWith, formatColor, type Rgba } from '#ui/color';
 
-import { LOOKUP, PICKED, POINT, VARIABLES } from '../../../src/addons/colorPicker/shared';
-import type { ManagerContext } from '../../../src/client/manager/registry';
 import type { API } from '../../../src/manager';
 import type { PreviewApi } from '../../../src/previewApi';
+import { LOOKUP, PICKED, POINT, VARIABLES } from '../../../src/ui/addons/colorPicker/shared';
+import type { ManagerContext } from '../../../src/ui/manager/registry';
 import { flush, setupDom, waitFor } from '../../dom';
 
 setupDom('<div id="app"></div><div id="storybook-root"><p id="p">Text</p></div>');
@@ -99,7 +99,7 @@ describe('in the canvas', () => {
     p().style.color = '#ff0000';
     p().style.backgroundColor = '#00ff00';
     document.elementFromPoint = () => p();
-    const { default: addon } = await import('../../../src/addons/colorPicker/preview');
+    const { default: addon } = await import('../../../src/ui/addons/colorPicker/preview');
     addon.setup?.(channel.api as unknown as PreviewApi);
   });
 
@@ -172,9 +172,9 @@ describe('in the toolbar', () => {
 
   beforeAll(async () => {
     fakeCanvas();
-    const registry = await import('../../../src/client/manager/registry');
-    const { loadAddons } = await import('../../../src/client/manager/storybookApi');
-    await import('../../../src/addons/colorPicker/manager');
+    const registry = await import('../../../src/ui/manager/registry');
+    const { loadAddons } = await import('../../../src/ui/manager/storybookApi');
+    await import('../../../src/ui/addons/colorPicker/manager');
     loadAddons({
       ...channel.api,
       setAddonShortcut: async (_id: string, s: { action: () => void }) => {

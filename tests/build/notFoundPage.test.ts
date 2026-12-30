@@ -6,8 +6,13 @@ import { join } from 'node:path';
 
 import { errorArtSvg } from '#ui/errorArt';
 
-import { notFound, notFoundHtml, pageLanguage, wantsPage } from '../../src/build/notFoundPage';
-import { serveDir, serverUrl } from '../../src/build/serveStatic';
+import {
+  notFound,
+  notFoundHtml,
+  pageLanguage,
+  wantsPage,
+} from '../../src/server/build/notFoundPage';
+import { serveDir, serverUrl } from '../../src/server/build/serveStatic';
 
 const asPage = { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' };
 

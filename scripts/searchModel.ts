@@ -12,8 +12,8 @@ import { join, resolve } from 'node:path';
 import { array, custom, object, pipe, transform, tuple } from '#vendor/valibot.js';
 
 import { DIMENSIONS, FIRST_WORD, WORDS_INPUT } from '../packages/addon-semantic-search/src/encoder';
-import { readJson } from '../src/model/read';
-import { amount, text } from '../src/model/text';
+import { readJson } from '../src/shared/model/read';
+import { amount, text } from '../src/shared/model/text';
 
 const FROM =
   'https://huggingface.co/hotchpotch/bekko-embedding-v1-a8m/resolve/c721113d59a1d91b447450324f51c4b3332c924a/';

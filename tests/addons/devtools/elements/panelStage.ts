@@ -1,13 +1,13 @@
 /** The Elements panel in a manager that writes down what is done to it (happy-dom), for its tests. */
 import { beforeAll, beforeEach } from 'bun:test';
 
-import type { ElementsView, HtmlEdit, StyleEdit } from '../../../../src/addons/devtools/shared';
+import type { API } from '../../../../src/manager';
+import type { ElementsView, HtmlEdit, StyleEdit } from '../../../../src/ui/addons/devtools/shared';
 import type {
   ManagerContext,
   visiblePanels,
   visibleTools,
-} from '../../../../src/client/manager/registry';
-import type { API } from '../../../../src/manager';
+} from '../../../../src/ui/manager/registry';
 import { flush, setupDom } from '../../../dom';
 import { installCssom } from './cssom';
 
@@ -87,11 +87,11 @@ beforeAll(async () => {
     clientWidth: { configurable: true, get: () => manager.size.width },
     clientHeight: { configurable: true, get: () => manager.size.height },
   });
-  const shared = await import('../../../../src/client/manager/state');
+  const shared = await import('../../../../src/ui/manager/state');
   manager.state = shared.state;
-  registry = await import('../../../../src/client/manager/registry');
-  const { loadAddons } = await import('../../../../src/client/manager/storybookApi');
-  await import('../../../../src/addons/devtools/manager');
+  registry = await import('../../../../src/ui/manager/registry');
+  const { loadAddons } = await import('../../../../src/ui/manager/storybookApi');
+  await import('../../../../src/ui/addons/devtools/manager');
   loadAddons(api);
 });
 

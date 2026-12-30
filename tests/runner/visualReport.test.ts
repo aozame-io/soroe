@@ -4,8 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { isVisualFailure, type VisualResult } from '../../src/visual/visual';
-import { countByStatus, summaryMarkdown, writeReport } from '../../src/visual/visualReport';
+import { isVisualFailure, type VisualResult } from '../../src/server/visual/visual';
+import { countByStatus, summaryMarkdown, writeReport } from '../../src/server/visual/visualReport';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-visual-report-'));
 afterAll(() => rm(work, { recursive: true, force: true }));

@@ -3,25 +3,25 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
+import { STORY_RENDERED } from '../../src/coreEvents';
+import type { API } from '../../src/manager';
+import type { StoryContext } from '../../src/shared/types';
 import {
   DARK_MODE_EVENT_NAME,
   FOLLOWS_EVENT,
   readStore,
   STORAGE_KEY,
   writeStore,
-} from '../../src/addons/darkMode/shared';
+} from '../../src/ui/addons/darkMode/shared';
 import {
   dispatchEvent,
   getConfig,
   listen,
   visibleTools,
   type ManagerContext,
-} from '../../src/client/manager/registry';
-import { docsColors } from '../../src/client/manager/settings/uiMode';
-import { loadAddons } from '../../src/client/manager/storybookApi';
-import { STORY_RENDERED } from '../../src/coreEvents';
-import type { API } from '../../src/manager';
-import type { StoryContext } from '../../src/types';
+} from '../../src/ui/manager/registry';
+import { docsColors } from '../../src/ui/manager/settings/uiMode';
+import { loadAddons } from '../../src/ui/manager/storybookApi';
 
 let osDark = false;
 const osListeners: ((e: { matches: boolean }) => void)[] = [];
@@ -73,7 +73,7 @@ describe('manager', () => {
 
   beforeAll(async () => {
     localStorage.removeItem(STORAGE_KEY);
-    await import('../../src/addons/darkMode/manager');
+    await import('../../src/ui/addons/darkMode/manager');
     loadAddons(api);
   });
 
@@ -173,8 +173,8 @@ describe('manager', () => {
 describe('preview', () => {
   test('stylePreview puts the classes on the class target, and follows DARK_MODE', async () => {
     writeStore({ current: 'dark' });
-    const { decorators } = await import('../../src/addons/darkMode/preview');
-    const { emit } = await import('../../src/story/hub');
+    const { decorators } = await import('../../src/ui/addons/darkMode/preview');
+    const { emit } = await import('../../src/story/run/hub');
     const html = document.documentElement;
     const context = {
       parameters: { darkMode: { stylePreview: true, classTarget: 'html' } },
@@ -192,8 +192,8 @@ describe('preview', () => {
 
   test('a docs page is drawn again when the mode changes, and only then', async () => {
     writeStore({ current: 'light' });
-    const { decorators } = await import('../../src/addons/darkMode/preview');
-    const { emit, off, on } = await import('../../src/story/hub');
+    const { decorators } = await import('../../src/ui/addons/darkMode/preview');
+    const { emit, off, on } = await import('../../src/story/run/hub');
     let drawn = 0;
     const count = (): void => {
       drawn += 1;
@@ -210,20 +210,20 @@ describe('preview', () => {
   });
 
   test('the hooks announce themselves once loaded', async () => {
-    const { hub } = await import('../../src/story/hub');
+    const { hub } = await import('../../src/story/run/hub');
     const announced = (): number =>
       hub().queued.filter(([event]) => event === FOLLOWS_EVENT).length;
     const before = announced();
-    await import('../../src/addons/darkMode/index');
-    await import('../../src/addons/darkMode/react');
+    await import('../../src/ui/addons/darkMode/index');
+    await import('../../src/ui/addons/darkMode/react');
     expect(announced() - before).toBe(2);
   });
 
   test('useDarkMode: the saved mode, then DARK_MODE events', async () => {
     writeStore({ current: 'dark' });
-    const { useDarkMode } = await import('../../src/addons/darkMode/index');
-    const { runEffects, withHooks } = await import('../../src/story/previewHooks');
-    const { emit } = await import('../../src/story/hub');
+    const { useDarkMode } = await import('../../src/ui/addons/darkMode/index');
+    const { runEffects, withHooks } = await import('../../src/story/run/previewHooks');
+    const { emit } = await import('../../src/story/run/hub');
     const context = { id: 'x--y', parameters: {} } as unknown as StoryContext;
     expect(withHooks('d', context, useDarkMode)).toBe(true);
     runEffects();
@@ -233,8 +233,8 @@ describe('preview', () => {
 
   test('what is behind a story that follows the mode is dark with it', async () => {
     writeStore({ current: 'dark' });
-    const { useDarkMode } = await import('../../src/addons/darkMode/index');
-    const { withHooks } = await import('../../src/story/previewHooks');
+    const { useDarkMode } = await import('../../src/ui/addons/darkMode/index');
+    const { withHooks } = await import('../../src/story/run/previewHooks');
     const box = document.createElement('div');
     box.className = 'sbdocs-preview';
     box.dataset['soroeTheme'] = 'light';
@@ -255,8 +255,8 @@ describe('preview', () => {
 
   test('useDarkMode follows the OS until a mode is saved', async () => {
     localStorage.clear();
-    const { useDarkMode } = await import('../../src/addons/darkMode/index');
-    const { withHooks } = await import('../../src/story/previewHooks');
+    const { useDarkMode } = await import('../../src/ui/addons/darkMode/index');
+    const { withHooks } = await import('../../src/story/run/previewHooks');
     osDark = true;
     const context = { id: 'x--os', parameters: {} } as unknown as StoryContext;
     expect(withHooks('d', context, useDarkMode)).toBe(true);
@@ -267,8 +267,8 @@ describe('preview', () => {
     writeStore({ current: 'light' });
     const { act, createElement } = await import('react');
     const { createRoot } = await import('react-dom/client');
-    const { useDarkMode } = await import('../../src/addons/darkMode/react');
-    const { emit } = await import('../../src/story/hub');
+    const { useDarkMode } = await import('../../src/ui/addons/darkMode/react');
+    const { emit } = await import('../../src/story/run/hub');
     function Probe(): string {
       return useDarkMode() ? 'dark' : 'light';
     }

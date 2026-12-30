@@ -3,9 +3,9 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import { EVENTS } from '../../../src/addons/reactRouter/constants';
-import type { RouterRoute } from '../../../src/addons/reactRouter/types';
-import type { StoryContext } from '../../../src/types';
+import type { StoryContext } from '../../../src/shared/types';
+import { EVENTS } from '../../../src/ui/addons/reactRouter/constants';
+import type { RouterRoute } from '../../../src/ui/addons/reactRouter/types';
 import { flush, setupDom } from '../../dom';
 
 setupDom();
@@ -17,7 +17,7 @@ const react = await import('react');
 const { act, createElement: el } = react;
 const { createRoot } = await import('react-dom/client');
 const rr = await import('react-router');
-const addon = await import('../../../src/addons/reactRouter/index');
+const addon = await import('../../../src/ui/addons/reactRouter/index');
 const { addons } = await import('../../../src/previewApi');
 
 beforeAll(() => {
@@ -120,7 +120,7 @@ describe('routes', () => {
 
   test('a lazy route with only a component is left with neither loader nor action', async () => {
     const { useRouteObjectsDecorator } =
-      await import('../../../src/addons/reactRouter/hooks/useRouteObjectsDecorator');
+      await import('../../../src/ui/addons/reactRouter/hooks/useRouteObjectsDecorator');
     const routes: RouterRoute[] = [];
     function Probe(): ReactNode {
       const decorate = useRouteObjectsDecorator();

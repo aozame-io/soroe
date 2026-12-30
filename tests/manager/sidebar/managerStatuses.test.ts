@@ -5,10 +5,10 @@
  */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { API } from '../../../src/client/manager/storybookApi';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as Manager from '../../../src/manager';
-import type { Status } from '../../../src/status/statusStore';
+import type { Status } from '../../../src/shared/status/statusStore';
+import type { API } from '../../../src/ui/manager/apiTypes';
 import { deliver, flush, setupDom } from '../../dom';
 import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
 
@@ -109,7 +109,7 @@ describe('statuses in the sidebar', () => {
 describe('status filters', () => {
   test('the URL is read at start and written back', async () => {
     expect(initial).toBe('new;!related');
-    const { parseStatusesParam } = await import('../../../src/client/manager/sidebar/statuses');
+    const { parseStatusesParam } = await import('../../../src/ui/manager/sidebar/statuses');
     expect(parseStatusesParam('new;!related;bogus;')).toEqual({
       included: ['status-value:new'],
       excluded: ['status-value:affected'],

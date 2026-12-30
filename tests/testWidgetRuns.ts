@@ -4,15 +4,16 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { StoryResult } from '../src/client/preview/recorder';
-import { loadConfig, type ResolvedConfig } from '../src/config/config';
-import { buildIndex } from '../src/indexer/indexer';
-import { serverStatuses } from '../src/status/serverChannel';
-import type { TestWidgetState } from '../src/status/testWidgetState';
-import { testWidget } from '../src/testWidget/controller';
-import type { spawnTests } from '../src/testWidget/spawn';
-import type { WorkerMessage, WorkerOptions } from '../src/testWidget/worker';
-import type { StoryIndex } from '../src/types';
+import { buildIndex } from '../src/compile/indexer/indexer';
+import { loadConfig } from '../src/server/config/config';
+import type { ResolvedConfig } from '../src/server/config/resolvedConfig';
+import { serverStatuses } from '../src/server/status/serverChannel';
+import { testWidget } from '../src/server/testWidget/controller';
+import type { spawnTests } from '../src/server/testWidget/spawn';
+import type { WorkerMessage, WorkerOptions } from '../src/server/testWidget/worker';
+import type { TestWidgetState } from '../src/shared/status/testWidgetState';
+import type { StoryIndex } from '../src/shared/types';
+import type { StoryResult } from '../src/ui/preview/recorder';
 
 export const root = await mkdtemp(join(tmpdir(), 'soroe-widget-'));
 export const project = await setUp();

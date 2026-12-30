@@ -6,19 +6,19 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../../src/build/static';
-import { nuxt } from '../../../src/frameworks/nuxt';
-import { staticDirs } from '../../../src/frameworks/nuxt/preset';
-import { currentProject, hasNuxt, nuxtProject } from '../../../src/frameworks/nuxt/project';
+import { nuxt } from '../../../src/compile/frameworks/nuxt';
+import { staticDirs } from '../../../src/compile/frameworks/nuxt/preset';
+import { currentProject, hasNuxt, nuxtProject } from '../../../src/compile/frameworks/nuxt/project';
 import {
   isAppFile,
   isRuntimeFile,
   replaceFunction,
-} from '../../../src/frameworks/nuxt/projectPlugin';
-import { readNuxt, withoutServer } from '../../../src/frameworks/nuxt/readNuxt';
-import { postcssPlugins } from '../../../src/frameworks/nuxt/viteParts';
-import { findPostcssConfig, POSTCSS_CONFIG_ENV } from '../../../src/styles/postcssConfig';
-import { findCss } from '../../../src/styles/resolve';
+} from '../../../src/compile/frameworks/nuxt/projectPlugin';
+import { readNuxt, withoutServer } from '../../../src/compile/frameworks/nuxt/readNuxt';
+import { postcssPlugins } from '../../../src/compile/frameworks/nuxt/viteParts';
+import { findPostcssConfig, POSTCSS_CONFIG_ENV } from '../../../src/compile/styles/postcssConfig';
+import { findCss } from '../../../src/compile/styles/resolve';
+import { buildStatic } from '../../../src/server/build/static';
 import { standInProject } from '../../nuxtStandIn';
 
 const CONFIG = `
@@ -57,7 +57,7 @@ beforeAll(async () => {
   root = await standInProject({
     'nuxt.config.mjs': CONFIG,
     'public/logo.txt': 'logo',
-    'bunfig.toml': `[serve.static]\nplugins = [${JSON.stringify(join(import.meta.dir, '../../../src/frameworks/nuxt/plugin.ts'))}]\n`,
+    'bunfig.toml': `[serve.static]\nplugins = [${JSON.stringify(join(import.meta.dir, '../../../src/compile/frameworks/nuxt/plugin.ts'))}]\n`,
     'app/assets/main.css': '.from-config { color: red; }',
     'app/plugins/first.ts': 'export default () => undefined;',
     'app/composables/usePrice.ts': 'export const usePrice = () => ref(5);',
@@ -80,7 +80,7 @@ const where = import.meta.client ? 'in the client' : 'on the server';
   });
   await Bun.write(
     join(root, 'soroe.config.ts'),
-    `import { nuxt } from ${JSON.stringify(join(import.meta.dir, '../../../src/frameworks/nuxt/index.ts'))};\nexport default nuxt({ root: ${JSON.stringify(root)}, disabledModules: ['left-out'] });\n`,
+    `import { nuxt } from ${JSON.stringify(join(import.meta.dir, '../../../src/compile/frameworks/nuxt/index.ts'))};\nexport default nuxt({ root: ${JSON.stringify(root)}, disabledModules: ['left-out'] });\n`,
   );
 });
 afterAll(async () => {

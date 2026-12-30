@@ -5,10 +5,12 @@
     "paths": {
       "soroe": ["../../src/index.ts"],
       "@soroe/soroe/test": ["../../src/test.ts"],
-      "@soroe/soroe/sveltekit/forms.mock": ["../../src/frameworks/sveltekit/mocks/forms.ts"],
+      "@soroe/soroe/sveltekit/forms.mock": [
+        "../../src/compile/frameworks/sveltekit/mocks/forms.ts"
+      ],
       "$lib/*": ["./src/lib/*"],
-      "$app/state": ["../../src/frameworks/sveltekit/mocks/state.svelte.ts"],
-      "$app/navigation": ["../../src/frameworks/sveltekit/mocks/navigation.ts"]
+      "$app/state": ["../../src/compile/frameworks/sveltekit/mocks/state.svelte.ts"],
+      "$app/navigation": ["../../src/compile/frameworks/sveltekit/mocks/navigation.ts"]
     }
   },
   "include": ["src", "*.ts", "../../types"],

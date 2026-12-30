@@ -1,0 +1,102 @@
+/*
+ * The only ordinary CSS of the catalog UI: what every element starts from. The rest is in *.module.css.
+ * The tokens are imported before it (src/server/config/addonEntries.ts).
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* Storybook pins the page too: scrolled past its end, it would show the browser's background */
+html {
+  overscroll-behavior-y: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font: var(--soroe-text-m)/1.5 var(--soroe-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text);
+  background: var(--soroe-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+pre {
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+}
+
+/* Safari on phones and tablets zooms the page into a field with smaller text, and stays there */
+@media (pointer: coarse) {
+  :root:root :is(input, select, textarea) {
+    /* stylelint-disable-next-line soroe/token-values -- 16px is the limit of Safari, whatever size a theme sets */
+    font-size: max(16px, var(--soroe-text-m));
+  }
+}
+
+/*
+ * Before the UI's script has run the page is empty (src/server/build/managerHtml.ts): after a moment a line
+ * runs along its top. A script that does not come puts its words here instead.
+ */
+#app:empty::before {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--soroe-layer-raised);
+  width: 40%;
+  height: 3px;
+  content: "";
+  background: var(--soroe-accent-mark);
+  opacity: 0;
+  animation: soroe-start var(--soroe-motion-loop) ease-in-out var(--soroe-motion-slow) infinite;
+}
+
+/* The canvas where it was on the last visit, in the color of what it will show (canvas/firstCanvas.ts). On a
+   first visit it is where shell.module.css has it until the config is read */
+#app:empty::after {
+  position: fixed;
+  inset: var(--first-inset, 40px 0 280px 300px);
+  content: "";
+  background: var(--first-ground, var(--soroe-story-bg));
+}
+
+/* The same window as `SLIM` in narrow.ts */
+@media (width <= 760px) {
+  #app:empty::after {
+    inset: var(--first-inset, 40px 0 0);
+  }
+}
+
+@keyframes soroe-start {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(250%);
+  }
+}
+
+#app > p:only-child {
+  padding: var(--soroe-space-2xl);
+  text-align: center;
+}

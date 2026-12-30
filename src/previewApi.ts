@@ -1,11 +1,3 @@
-import { resetFrameArgs, updateFrameArgs } from './client/preview/embedded/frameArgs';
-import {
-  lazyFrame,
-  type PlayEnd,
-  type PlayStop,
-  walkFrame,
-} from './client/preview/embedded/storyFrames';
-import type { LoadedStory } from './client/preview/embedded/storyParts';
 /**
  * `@soroe/soroe/preview-api`: what addons (and stories) can use inside the canvas iframe.
  *
@@ -14,7 +6,6 @@ import type { LoadedStory } from './client/preview/embedded/storyParts';
  * Events are plain names; prefix them with your addon id (`"msw/status"`) to avoid clashes.
  * Payloads cross `postMessage`, so they must be structured-cloneable (no functions or DOM nodes).
  */
-import { emit, hub, off, on, onDocsRendered, onStory, type NavigateTarget } from './story/hub';
 import type {
   Annotations,
   Args,
@@ -23,15 +14,24 @@ import type {
   IndexEntry,
   RenderResult,
   StoryContext,
-} from './types';
+} from './shared/types';
+import { emit, hub, off, on, onDocsRendered, onStory, type NavigateTarget } from './story/run/hub';
+import { resetFrameArgs, updateFrameArgs } from './ui/preview/embedded/frameArgs';
+import {
+  lazyFrame,
+  type PlayEnd,
+  type PlayStop,
+  walkFrame,
+} from './ui/preview/embedded/storyFrames';
+import type { LoadedStory } from './ui/preview/embedded/storyParts';
 
-export type { LoadedStory } from './client/preview/embedded/storyParts';
-export { emit, off, on, onDocsRendered, type NavigateTarget } from './story/hub';
-export type { PlayEnd, PlayStop } from './client/preview/embedded/storyFrames';
-export { resetFrameArgs, updateFrameArgs } from './client/preview/embedded/frameArgs';
-export { experimental_getStatusStore } from './client/preview/statuses';
-export { makeDecorator, type MakeDecoratorOptions } from './story/makeDecorator';
-export { simulateDOMContentLoaded, simulatePageLoad } from './story/simulatePageLoad';
+export type { LoadedStory } from './ui/preview/embedded/storyParts';
+export { emit, off, on, onDocsRendered, type NavigateTarget } from './story/run/hub';
+export type { PlayEnd, PlayStop } from './ui/preview/embedded/storyFrames';
+export { resetFrameArgs, updateFrameArgs } from './ui/preview/embedded/frameArgs';
+export { experimental_getStatusStore } from './ui/preview/statuses';
+export { makeDecorator, type MakeDecoratorOptions } from './story/run/makeDecorator';
+export { simulateDOMContentLoaded, simulatePageLoad } from './story/run/simulatePageLoad';
 export {
   useArgs,
   useCallback,
@@ -44,7 +44,7 @@ export {
   useRef,
   useState,
   useStoryContext,
-} from './story/previewHooks';
+} from './story/run/previewHooks';
 
 type Listener = (...args: never[]) => void;
 

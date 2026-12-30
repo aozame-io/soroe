@@ -1,10 +1,10 @@
-/** Modules that only a server may load, as stubs in the catalog (src/frameworks/serverOnlyStub.ts). */
+/** Modules that only a server may load, as stubs in the catalog (src/compile/frameworks/serverOnlyStub.ts). */
 import { describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- プロジェクトの Vite を、モジュールの形のまま渡す
 import * as realVite from 'vite';
 
-import { SERVER_ONLY, serverOnlyStub } from '../../src/frameworks/serverOnlyStub';
+import { SERVER_ONLY, serverOnlyStub } from '../../src/compile/frameworks/serverOnlyStub';
 
 const vite: Record<string, unknown> = { ...realVite };
 

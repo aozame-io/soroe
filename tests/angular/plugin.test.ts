@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import type { OnLoadCallback, OnResolveCallback, PluginBuilder } from 'bun';
 
-import angularPlugin, { compileAngular } from '../../src/plugins/angular';
-import { refreshResources, resourceText } from '../../src/styles/angularResources';
+import angularPlugin, { compileAngular } from '../../src/compile/plugins/angular';
+import { refreshResources, resourceText } from '../../src/compile/styles/angularResources';
 import { angularWorkspace, CARD } from './project';
 
 let root = '';
@@ -177,7 +177,7 @@ describe('the dev server', () => {
     await source?.run({ path: join(root, 'src/card.ts') } as Parameters<OnLoadCallback>[0]);
     await Bun.write(join(root, 'src/card.scss'), 'h3 { color: ');
     const errors: string[] = [];
-    const { log } = await import('../../src/log');
+    const { log } = await import('../../src/shared/log');
     const original = log.error;
     log.error = (message: string) => {
       errors.push(message);

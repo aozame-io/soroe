@@ -1,16 +1,16 @@
 /** The menu of a highlight, how the boxes are placed on a scrolled page, and what is left afterwards (happy-dom). */
 import { afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
 
+import { HIGHLIGHT, RESET_HIGHLIGHT, SCROLL_INTO_VIEW } from '../../src/highlightApi';
+import { connectBridge, dispatch } from '../../src/story/run/hub';
 import {
   type Box,
   isTargeted,
   mapBoxes,
   normalizeOptions,
-} from '../../src/client/preview/highlightBoxes';
-import { MENU_ID, renderMenu } from '../../src/client/preview/highlightMenu';
-import { installHighlights } from '../../src/client/preview/highlights';
-import { HIGHLIGHT, RESET_HIGHLIGHT, SCROLL_INTO_VIEW } from '../../src/highlightApi';
-import { connectBridge, dispatch } from '../../src/story/hub';
+} from '../../src/ui/preview/highlightBoxes';
+import { MENU_ID, renderMenu } from '../../src/ui/preview/highlightMenu';
+import { installHighlights } from '../../src/ui/preview/highlights';
 import { setupDom } from '../dom';
 
 setupDom('<div id="storybook-root"><button id="a">A</button><button id="b">B</button></div>');

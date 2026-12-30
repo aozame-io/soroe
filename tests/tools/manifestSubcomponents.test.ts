@@ -4,12 +4,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
-import { buildIndex } from '../../src/indexer/indexer';
-import { buildManifests } from '../../src/manifest/files';
-import { loadCatalog } from '../../src/published/load';
-import { COMPONENTS_MANIFEST, MANIFEST_DEBUGGER } from '../../src/published/paths';
-import { runTools } from '../../src/tools/cli';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { loadConfig } from '../../src/server/config/config';
+import { buildManifests } from '../../src/server/manifest/files';
+import { runTools } from '../../src/server/tools/cli';
+import { loadCatalog } from '../../src/shared/published/load';
+import { COMPONENTS_MANIFEST, MANIFEST_DEBUGGER } from '../../src/shared/published/paths';
 import { pick } from '../helpers';
 
 const FILES = {

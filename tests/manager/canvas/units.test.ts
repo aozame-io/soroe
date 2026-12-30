@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 
-import { isPlainObject, stringArray, stringOr, stringRecord } from '../../../src/guards';
+import { isPlainObject, stringArray, stringOr, stringRecord } from '../../../src/shared/guards';
 import {
   defaultRender as reactRender,
   sourceSnippet as reactSnippet,
-} from '../../../src/renderers/react';
-import { sourceSnippet as vanillaSnippet } from '../../../src/renderers/vanilla';
-import { createContext, prepareStory, withLoaders } from '../../../src/story/compose';
-import { composeStory, setProjectAnnotations } from '../../../src/story/portable';
-import { fn, isMock } from '../../../src/testing/fn';
-import { assert, sleep, waitFor } from '../../../src/testing/testing';
+} from '../../../src/story/renderers/react';
+import { sourceSnippet as vanillaSnippet } from '../../../src/story/renderers/vanilla';
+import { createContext, prepareStory, withLoaders } from '../../../src/story/run/compose';
+import { composeStory, setProjectAnnotations } from '../../../src/story/run/portable';
+import { fn, isMock } from '../../../src/story/testing/fn';
+import { assert, sleep, waitFor } from '../../../src/story/testing/testing';
 import { pick } from '../../helpers';
 
 const placeholder = {} as HTMLElement;

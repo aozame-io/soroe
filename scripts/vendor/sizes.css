@@ -2,7 +2,7 @@
  * Soroe の画面の大きさ。Najimu のトークンのうち、文字・アイコン・ボタンと入力欄の高さと、角の丸みだけを替える。
  * scripts/vendor/najimu.ts が vendor/ui/tokens.css の終わりに足す。
  *
- * 本文 16px・補足 14px。アイコンは文字と一緒に 2px、高さは 4px 大きい。src/client/themeSizes.ts（テーマの `fontSize` など）に
+ * 本文 16px・補足 14px。アイコンは文字と一緒に 2px、高さは 4px 大きい。src/ui/common/themeSizes.ts（テーマの `fontSize` など）に
  * 同じ値があり、ずれると tests/ui/base/theming.test.ts が落ちる。
  */
 :root {

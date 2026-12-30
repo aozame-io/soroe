@@ -1,18 +1,14 @@
 /** `parameters.docs.translate` and the translations of an MDX page. */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { jsx } from '../../src/client/mdx/jsx-runtime';
-import { storyMessage } from '../../src/client/preview/controllerParts';
-import { prepareDocsStory, renderDocs } from '../../src/client/preview/docs';
-import { createDocsArgs } from '../../src/client/preview/docsArgs';
-import {
-  translateArgTypes,
-  translator,
-  type DocsText,
-} from '../../src/client/preview/docsTranslate';
-import { Description, Meta, Subtitle, Title } from '../../src/client/preview/mdx/blocks';
-import type { CsfModule } from '../../src/story/compose';
-import type { Globals } from '../../src/types';
+import type { Globals } from '../../src/shared/types';
+import type { CsfModule } from '../../src/story/run/compose';
+import { jsx } from '../../src/ui/mdx/jsx-runtime';
+import { storyMessage } from '../../src/ui/preview/controllerParts';
+import { prepareDocsStory, renderDocs } from '../../src/ui/preview/docs';
+import { createDocsArgs } from '../../src/ui/preview/docsArgs';
+import { translateArgTypes, translator, type DocsText } from '../../src/ui/preview/docsTranslate';
+import { Description, Meta, Subtitle, Title } from '../../src/ui/preview/mdx/blocks';
 import { cleanups, index, mdx, page, vanilla } from '../docsPage';
 
 const meta = {

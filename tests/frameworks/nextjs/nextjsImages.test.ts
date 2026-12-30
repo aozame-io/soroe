@@ -7,8 +7,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { imageSize } from '../../../src/frameworks/nextjs/imageSize';
-import nextPlugin from '../../../src/frameworks/nextjs/plugin';
+import { imageSize } from '../../../src/compile/frameworks/nextjs/imageSize';
+import nextPlugin from '../../../src/compile/frameworks/nextjs/plugin';
 
 /** `length` zero bytes with `parts` written at their offsets. */
 function bytes(length: number, parts: [number, number[] | string][]): Uint8Array {

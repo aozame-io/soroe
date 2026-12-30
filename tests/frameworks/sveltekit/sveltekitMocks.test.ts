@@ -5,15 +5,15 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は svelte の差し替えの後に import する）
-import type * as Nav from '../../../src/frameworks/sveltekit/mocks/navigation';
+import type * as Nav from '../../../src/compile/frameworks/sveltekit/mocks/navigation';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as State from '../../../src/frameworks/sveltekit/mocks/state.svelte';
+import type * as State from '../../../src/compile/frameworks/sveltekit/mocks/state.svelte';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as Preview from '../../../src/frameworks/sveltekit/preview';
+import type * as Preview from '../../../src/compile/frameworks/sveltekit/preview';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as KitRenderer from '../../../src/frameworks/sveltekit/renderer';
-import { isMockFunction, restoreAllMocks } from '../../../src/testing/spy';
-import type { Parameters, StoryContext } from '../../../src/types';
+import type * as KitRenderer from '../../../src/compile/frameworks/sveltekit/renderer';
+import type { Parameters, StoryContext } from '../../../src/shared/types';
+import { isMockFunction, restoreAllMocks } from '../../../src/story/testing/spy';
 import { fakeWindow, flush, setupDom } from '../../dom';
 import { useSvelteClient } from '../../svelteClient';
 
@@ -33,10 +33,10 @@ let nav: typeof Nav;
 beforeAll(async () => {
   await useSvelteClient();
   Object.defineProperty(globalThis, 'parent', { configurable: true, value: parent.win });
-  kit = await import('../../../src/frameworks/sveltekit/renderer');
-  preview = await import('../../../src/frameworks/sveltekit/preview');
-  state = await import('../../../src/frameworks/sveltekit/mocks/state.svelte');
-  nav = await import('../../../src/frameworks/sveltekit/mocks/navigation');
+  kit = await import('../../../src/compile/frameworks/sveltekit/renderer');
+  preview = await import('../../../src/compile/frameworks/sveltekit/preview');
+  state = await import('../../../src/compile/frameworks/sveltekit/mocks/state.svelte');
+  nav = await import('../../../src/compile/frameworks/sveltekit/mocks/navigation');
 });
 
 /** Runs the framework's `beforeEach` for a story, as the preview does before the project's own. */
@@ -212,7 +212,7 @@ describe('$app/navigation', () => {
 
 describe('$app/stores', () => {
   test('follows $app/state', async () => {
-    const stores = await import('../../../src/frameworks/sveltekit/mocks/stores.svelte');
+    const stores = await import('../../../src/compile/frameworks/sveltekit/mocks/stores.svelte');
     const { cleanup } = enter();
     const seen: unknown[] = [];
     const { page, navigating, updated } = stores.getStores();
@@ -242,8 +242,8 @@ describe('$app/stores', () => {
 
 describe('$app/paths, $app/environment', () => {
   test('paths resolve route params; version is empty as in Storybook', async () => {
-    const paths = await import('../../../src/frameworks/sveltekit/mocks/paths');
-    const env = await import('../../../src/frameworks/sveltekit/mocks/environment');
+    const paths = await import('../../../src/compile/frameworks/sveltekit/mocks/paths');
+    const env = await import('../../../src/compile/frameworks/sveltekit/mocks/environment');
     expect(paths.resolve('/blog/[slug]/[...rest]/[id=integer]', { slug: 'hi', rest: 'a/b' })).toBe(
       '/blog/hi/a/b/',
     );
@@ -253,7 +253,7 @@ describe('$app/paths, $app/environment', () => {
     expect(await paths.match('/u/7')).toBeNull();
     expect(paths.asset('/favicon.png')).toBe('/favicon.png');
     expect([paths.base, paths.assets]).toEqual(['', '']);
-    const manifest = await import('../../../src/frameworks/sveltekit/mocks/manifest');
+    const manifest = await import('../../../src/compile/frameworks/sveltekit/mocks/manifest');
     expect(manifest).toMatchObject({ assets: [], immutable: [], prerendered: [], routes: [] });
     expect(env).toMatchObject({ browser: true, dev: true, building: false, version: '' });
   });

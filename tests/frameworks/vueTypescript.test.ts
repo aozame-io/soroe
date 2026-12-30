@@ -3,9 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { compileSfc } from '../../src/plugins/vue';
+import { compileSfc } from '../../src/compile/plugins/vue';
 
-const plugin = join(import.meta.dir, '../../src/plugins/vue.ts');
+const plugin = join(import.meta.dir, '../../src/compile/plugins/vue.ts');
 
 // In a process of its own: the compiler keeps the first typescript that it is given.
 test("the project's typescript is loaded for types of packages, not for the project's own", async () => {

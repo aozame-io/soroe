@@ -16,7 +16,7 @@ function listOf(name: string, text = action): string[] {
   return (body ?? '').split(/\s+/u).filter((word) => word !== '');
 }
 
-/** What the list takes out of the job: `':!src/skills'` → `src/skills`. */
+/** What the list takes out of the job: `':!src/server/skills'` → `src/server/skills`. */
 const takenOut = (list: readonly string[]): string[] =>
   list.flatMap((word) => /^':!(?<path>.+)'$/u.exec(word)?.groups?.['path'] ?? []);
 
@@ -100,9 +100,9 @@ test('the renderers of the catalogs that the E2E opens are not skipped', async (
   const renderers = [...new Set(used)].toSorted();
   expect(renderers).toEqual(['hono', 'react', 'vanilla']);
   const files = renderers.map((name) =>
-    existsSync(join(ROOT, `src/renderers/${name}.tsx`))
-      ? `src/renderers/${name}.tsx`
-      : `src/renderers/${name}.ts`,
+    existsSync(join(ROOT, `src/story/renderers/${name}.tsx`))
+      ? `src/story/renderers/${name}.tsx`
+      : `src/story/renderers/${name}.ts`,
   );
   expect(files.filter((file) => within(file, out))).toEqual([]);
   expect(files.filter((file) => !existsSync(join(ROOT, file)))).toEqual([]);
@@ -115,11 +115,14 @@ test('every package that the screens are built from starts the E2E', () => {
 });
 
 test('the check sees what it is for', async () => {
-  const old = `e2e=(src ':!src/tools' ':!src/renderers/preact.tsx')`;
-  expect(takenOut(listOf('e2e', old))).toEqual(['src/tools', 'src/renderers/preact.tsx']);
-  // The lines this replaced: the comparison of changes reads src/tools
-  expect(await importsInto(['src/tools'])).toContain(
-    'src/dev/changeDetection.ts -> src/tools/sources.ts',
+  const old = `e2e=(src ':!src/server/tools' ':!src/story/renderers/preact.tsx')`;
+  expect(takenOut(listOf('e2e', old))).toEqual([
+    'src/server/tools',
+    'src/story/renderers/preact.tsx',
+  ]);
+  // The lines this replaced: the comparison of changes reads src/server/tools
+  expect(await importsInto(['src/server/tools'])).toContain(
+    'src/server/dev/changeDetection.ts -> src/server/tools/sources.ts',
   );
-  expect(within('src/toolsX.ts', ['src/tools'])).toBe(false);
+  expect(within('src/toolsX.ts', ['src/server/tools'])).toBe(false);
 });

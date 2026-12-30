@@ -1,5 +1,5 @@
 /**
- * TanStack Start's server modules in the catalog (src/frameworks/tanstack/mocks): named spies over
+ * TanStack Start's server modules in the catalog (src/compile/frameworks/tanstack/mocks): named spies over
  * one request's headers, cookies and session, kept in memory and reset before each story.
  */
 import { beforeEach, describe, expect, test } from 'bun:test';
@@ -8,19 +8,19 @@ import type { ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 
 // oxlint-disable-next-line import/no-namespace -- モックをモジュールの形のまま確かめる
-import * as start from '../../../src/frameworks/tanstack/mocks/start';
+import * as start from '../../../src/compile/frameworks/tanstack/mocks/start';
 import {
   getState,
   resetState,
   serializeCookie,
   toResponse,
   withRequestState,
-} from '../../../src/frameworks/tanstack/mocks/startState';
+} from '../../../src/compile/frameworks/tanstack/mocks/startState';
 import {
   getStartContext,
   runWithStartContext,
-} from '../../../src/frameworks/tanstack/mocks/startStorageContext';
-import { restoreAllMocks } from '../../../src/testing/spy';
+} from '../../../src/compile/frameworks/tanstack/mocks/startStorageContext';
+import { restoreAllMocks } from '../../../src/story/testing/spy';
 
 beforeEach(() => {
   restoreAllMocks();

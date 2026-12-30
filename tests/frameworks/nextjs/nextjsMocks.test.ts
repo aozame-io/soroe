@@ -9,12 +9,12 @@ import React, { type ReactNode } from 'react';
 import {
   clearAsyncComponents,
   isAsyncComponent,
-} from '../../../src/frameworks/nextjs/asyncComponents';
-import { jsx, jsxDEV, jsxs } from '../../../src/frameworks/nextjs/jsxRuntime';
-import type { ImageLoader } from '../../../src/frameworks/nextjs/mocks/image';
+} from '../../../src/compile/frameworks/nextjs/asyncComponents';
+import { jsx, jsxDEV, jsxs } from '../../../src/compile/frameworks/nextjs/jsxRuntime';
+import type { ImageLoader } from '../../../src/compile/frameworks/nextjs/mocks/image';
 // oxlint-disable-next-line import/no-namespace -- アダプターのレンダラーはモジュールの名前空間のまま使う（生成コードと同じ形）
-import * as next from '../../../src/frameworks/nextjs/renderer';
-import type { Parameters, RenderResult, StoryContext } from '../../../src/types';
+import * as next from '../../../src/compile/frameworks/nextjs/renderer';
+import type { Parameters, RenderResult, StoryContext } from '../../../src/shared/types';
 import { fakeWindow, flush, setupDom } from '../../dom';
 
 // Registered before setupDom's own afterAll, so it runs first: React finishes its scheduled work
@@ -130,7 +130,7 @@ describe('next.js renderer', () => {
 describe('next/image', () => {
   test('a plain img with Next.js props', async () => {
     const { default: Image, getImageProps } =
-      await import('../../../src/frameworks/nextjs/mocks/image');
+      await import('../../../src/compile/frameworks/nextjs/mocks/image');
     const el = await show(() =>
       React.createElement(Image, { src: { src: PIXEL, width: 10, height: 20 }, alt: 'a' }),
     );
@@ -190,9 +190,10 @@ describe('next/image', () => {
 
 describe('next/script, next/head, next/dynamic', () => {
   test('scripts load once per src; head passes children; dynamic shows the loading fallback', async () => {
-    const { default: Script } = await import('../../../src/frameworks/nextjs/mocks/script');
-    const { default: Head } = await import('../../../src/frameworks/nextjs/mocks/head');
-    const { default: dynamic } = await import('../../../src/frameworks/nextjs/mocks/dynamic');
+    const { default: Script } = await import('../../../src/compile/frameworks/nextjs/mocks/script');
+    const { default: Head } = await import('../../../src/compile/frameworks/nextjs/mocks/head');
+    const { default: dynamic } =
+      await import('../../../src/compile/frameworks/nextjs/mocks/dynamic');
     const events: string[] = [];
     const scriptProps = {
       src: 'https://example.test/a.js',
@@ -230,7 +231,7 @@ describe('next/script, next/head, next/dynamic', () => {
 
 describe('next/font', () => {
   test('google and local fonts: class names, CSS, the css2 URL', async () => {
-    const font = await import('../../../src/frameworks/nextjs/mocks/font');
+    const font = await import('../../../src/compile/frameworks/nextjs/mocks/font');
     const options = { weight: '400', style: 'italic', variable: '--font-sans' };
     const css = '@font-face { font-family: Inter; font-display: optional; }';
     const inter = font.googleFont('Inter', options, { [font.sheetKey(options)]: css });

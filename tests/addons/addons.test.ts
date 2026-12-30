@@ -3,14 +3,18 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { designsOf, figmaImagesRequest, figmaTarget } from '../../src/addons/design/spec';
-import { rewriteSelector, splitSelectors, statesIn } from '../../src/addons/pseudoStates/rewrite';
-import { pickTheme, withTheme } from '../../src/addons/themes/index';
-import { resolveStoryId } from '../../src/csf/storyLinks';
-import { createContext, prepareStory } from '../../src/story/compose';
-import { composeStory, setProjectAnnotations } from '../../src/story/portable';
-import { composeProjectAnnotations } from '../../src/story/projectAnnotations';
-import type { Decorator, IndexEntry, StoryContext } from '../../src/types';
+import { resolveStoryId } from '../../src/shared/csf/storyLinks';
+import type { Decorator, IndexEntry, StoryContext } from '../../src/shared/types';
+import { createContext, prepareStory } from '../../src/story/run/compose';
+import { composeStory, setProjectAnnotations } from '../../src/story/run/portable';
+import { composeProjectAnnotations } from '../../src/story/run/projectAnnotations';
+import { designsOf, figmaImagesRequest, figmaTarget } from '../../src/ui/addons/design/spec';
+import {
+  rewriteSelector,
+  splitSelectors,
+  statesIn,
+} from '../../src/ui/addons/pseudoStates/rewrite';
+import { pickTheme, withTheme } from '../../src/ui/addons/themes/index';
 
 const tmp = join(tmpdir(), `soroe-addons-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));

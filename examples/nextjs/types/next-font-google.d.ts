@@ -1,5 +1,5 @@
 // 例で使う Google Fonts だけの型（本物のプロジェクトでは next の型が全フォントを持つ）
-import type { NextFont } from '../../../src/frameworks/nextjs/mocks/font';
+import type { NextFont } from '../../../src/compile/frameworks/nextjs/mocks/font';
 
 type Options = {
   fallback?: string[];

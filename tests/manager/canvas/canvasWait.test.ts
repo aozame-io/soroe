@@ -5,7 +5,7 @@ import { setupDom } from '../../dom';
 
 setupDom();
 const { canvasWait, FAILED_MS, QUIET_MS, SLOW_MS } =
-  await import('../../../src/client/manager/canvas/canvasWait');
+  await import('../../../src/ui/manager/canvas/canvasWait');
 
 let host: HTMLElement;
 let retried = 0;

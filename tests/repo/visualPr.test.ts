@@ -12,8 +12,8 @@ import {
   readReports,
   writeSingleFile,
 } from '../../scripts/visualPr';
-import type { VisualResult } from '../../src/visual/visual';
-import { writeReport } from '../../src/visual/visualReport';
+import type { VisualResult } from '../../src/server/visual/visual';
+import { writeReport } from '../../src/server/visual/visualReport';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-visual-pr-test-'));
 afterAll(() => rm(work, { recursive: true, force: true }));

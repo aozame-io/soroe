@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import { hrefTo, linkTo, withLinks } from '../../src/addons/links/index';
-import { withThemeByClassName, withThemeByDataAttribute } from '../../src/addons/themes/index';
 import { previewApi } from '../../src/previewApi';
-import { definePreviewAddon } from '../../src/story/addon';
-import { dispatch, hub, runDocsHooks, runStoryHooks } from '../../src/story/hub';
-import type { IndexEntry, StoryContext } from '../../src/types';
+import type { IndexEntry, StoryContext } from '../../src/shared/types';
+import { definePreviewAddon } from '../../src/story/run/addon';
+import { dispatch, hub, runDocsHooks, runStoryHooks } from '../../src/story/run/hub';
+import { hrefTo, linkTo, withLinks } from '../../src/ui/addons/links/index';
+import { withThemeByClassName, withThemeByDataAttribute } from '../../src/ui/addons/themes/index';
 
 const ctx = (globals: Record<string, unknown>) =>
   ({ globals, parameters: {}, args: {} }) as unknown as StoryContext;
@@ -136,7 +136,7 @@ describe('preview API and links', () => {
   });
 
   test('withThemeFromJSXProvider wraps the story in the provider with the theme', async () => {
-    const { withThemeFromJSXProvider } = await import('../../src/addons/themes/react');
+    const { withThemeFromJSXProvider } = await import('../../src/ui/addons/themes/react');
     const { isValidElement } = await import('react');
     const Story = () => 'story';
     function Provider({ children }: { children?: ReactNode }): ReactNode {

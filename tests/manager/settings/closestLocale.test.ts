@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { closestLocale } from '../../../src/client/manager/settings/closestLocale';
+import { closestLocale } from '../../../src/ui/manager/settings/closestLocale';
 
 test.each([
   // the browser's order decides, not the project's

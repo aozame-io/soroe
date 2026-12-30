@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { storybookCompat } from '../../src/compat/plugin';
+import { storybookCompat } from '../../src/compile/compat/plugin';
 
 const root = resolve(import.meta.dir, '../..');
 

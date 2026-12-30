@@ -1,7 +1,7 @@
 /** The settings pages for the previewed components: their language and theme, apart from the UI's. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
-import type { Globals, GlobalType } from '../../../src/types';
+import type { Globals, GlobalType } from '../../../src/shared/types';
 import { deliver, flush, setupDom } from '../../dom';
 import { $, $$, type Boot, bootManager, entry, managerConfigScript } from '../../managerBoot';
 
@@ -27,7 +27,7 @@ async function ready({
 
 /** Forgets the globals in use, like opening the catalog again. */
 async function newVisit(): Promise<void> {
-  const { state } = await import('../../../src/client/manager/state');
+  const { state } = await import('../../../src/ui/manager/state');
   state.globals = {};
 }
 
@@ -110,7 +110,7 @@ describe('language of the components', () => {
     await ready({ initialGlobals: { locale: 'en' }, locales: LOCALES });
     expect(checked(LANGUAGE)).toBe('日本語');
 
-    const { state } = await import('../../../src/client/manager/state');
+    const { state } = await import('../../../src/ui/manager/state');
     state.globals = { locale: 'fr' };
     await ready({ initialGlobals: { locale: 'en' }, locales: { ...LOCALES, fr: 'Français' } });
     expect(checked(LANGUAGE)).toBe('Français');
@@ -149,7 +149,7 @@ describe("the browser's language on a first visit", () => {
   });
   afterAll(async () => {
     browser('en-US');
-    const { addons } = await import('../../../src/client/manager/storybookApi');
+    const { addons } = await import('../../../src/ui/manager/storybookApi');
     addons.setConfig({ componentLocale: undefined });
     await newVisit();
     localStorage.removeItem('soroe:componentGlobals');
@@ -163,7 +163,7 @@ describe("the browser's language on a first visit", () => {
   });
 
   test('picks the closest declared language, and the link says which', async () => {
-    const { addons } = await import('../../../src/client/manager/storybookApi');
+    const { addons } = await import('../../../src/ui/manager/storybookApi');
     addons.setConfig({ componentLocale: 'browser' });
     await newVisit();
     await ready(START);
@@ -187,7 +187,7 @@ describe("the browser's language on a first visit", () => {
   });
 
   test('a pick in the toolbar is a choice too', async () => {
-    const { updateChoice } = await import('../../../src/client/manager/componentChoices');
+    const { updateChoice } = await import('../../../src/ui/manager/componentChoices');
     updateChoice('locale', 'en');
     await newVisit();
     await ready(START);
@@ -196,7 +196,7 @@ describe("the browser's language on a first visit", () => {
   });
 
   test("a link's language wins, also the project's own, and when the canvas reloads", async () => {
-    const { state } = await import('../../../src/client/manager/state');
+    const { state } = await import('../../../src/ui/manager/state');
     state.globals = { locale: 'en' };
     await ready(START);
     await ready(START);
@@ -246,7 +246,7 @@ describe('theme', () => {
   });
 
   test("dark for a project with a light theme keeps the project's brand, not its colors", async () => {
-    const { addons } = await import('../../../src/client/manager/storybookApi');
+    const { addons } = await import('../../../src/ui/manager/storybookApi');
     const { create } = await import('../../../src/theming');
     addons.setConfig({
       theme: create({ base: 'light', brandTitle: 'Acme UI', appBg: '#fedcba' }),
@@ -275,7 +275,7 @@ describe('theme', () => {
   });
 
   test('the toolbar menu shows the same value, and updates the kept one', async () => {
-    const { updateChoice } = await import('../../../src/client/manager/componentChoices');
+    const { updateChoice } = await import('../../../src/ui/manager/componentChoices');
     updateChoice('theme', 'light');
     expect(kept()).toEqual({});
     // nothing kept: a pick in the toolbar lasts as long as the URL, as in Storybook

@@ -32,7 +32,7 @@ describe('theme of the catalog UI', () => {
     booted.preview.posted.findLast((m) => (m as { type?: string }).type === 'setColorMode');
 
   test('sizes of the theme reach the UI, and stay in the mode the theme was not made for', async () => {
-    const { addons } = await import('../../../src/client/manager/storybookApi');
+    const { addons } = await import('../../../src/ui/manager/storybookApi');
     const { create } = await import('../../../src/theming');
     addons.setConfig({
       theme: create({
@@ -63,7 +63,7 @@ describe('theme of the catalog UI', () => {
   });
 
   test('of a pair of themes, the mode picks one, and docs pages are told which', async () => {
-    const { addons } = await import('../../../src/client/manager/storybookApi');
+    const { addons } = await import('../../../src/ui/manager/storybookApi');
     const { create } = await import('../../../src/theming');
     const light = create({ base: 'light', appBg: '#fedcba' });
     const dark = create({ base: 'dark', appBg: '#012345' });

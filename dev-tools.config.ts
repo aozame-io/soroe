@@ -17,65 +17,75 @@ const FILES = ['src/**/*.{ts,tsx}', 'packages/*/src/**/*.{ts,tsx,js}'];
  * サーバー側の処理が 1 つ混ざると、カタログの束（バンドル）に Node の代役が入るか、開いたときに落ちる。
  */
 const BROWSER = {
-  roots: [
-    'src/client/**',
-    'src/renderers/**',
-    'src/addons/**',
-    'packages/addon-*/src/{manager,preview}.ts',
-  ],
+  roots: ['src/ui/**', 'src/story/renderers/**', 'packages/addon-*/src/{manager,preview}.ts'],
   known: [],
 };
 
 const FORBIDDEN: Architecture['forbidden'] = [
   {
-    name: 'preview-manager',
-    why: 'プレビュー（iframe の中）は、マネージャー（外枠の画面）のファイルを読まない。両方で使うものは src/client の直下か、話題のフォルダに置く',
-    from: ['src/client/preview/**', 'src/client/mdx/**'],
-    to: ['src/client/manager/**'],
+    name: 'ui-bun',
+    why: 'src/ui（画面）は、Bun の側（src/compile・src/server）を読まない。両方で使うものは src/shared か src/story に置く',
+    from: ['src/ui/**'],
+    to: ['src/compile/**', 'src/server/**'],
     known: [],
   },
   {
-    name: 'manager-preview',
-    why: 'マネージャー（外枠の画面）は、プレビュー（iframe の中）のファイルを読まない。両方で使うものは src/client の直下か、話題のフォルダに置く',
-    from: ['src/client/manager/**'],
-    to: ['src/client/preview/**', 'src/client/mdx/**'],
-    known: ['src/client/manager/main.ts -> src/client/preview/loader.ts'],
+    name: 'bun-ui',
+    why: 'Bun の側（src/compile・src/server）は、画面のファイル（src/ui）を読まない。両方が使う名前や型は src/shared に出す。アドオンの shared.ts は、本体とアドオンの約束なので読んでよい',
+    from: ['src/compile/**', 'src/server/**'],
+    to: ['src/ui/**'],
+    exceptTo: ['src/ui/addons/*/shared.ts'],
+    known: [],
   },
   {
-    name: 'server-client',
-    why: 'サーバー側（Node・Bun の API を使うファイル）は、画面のファイル（src/client）を読まない。両方が使う名前や型は、画面の外の小さいファイルに出す',
-    from: ['src/**'],
-    to: ['src/client/**'],
+    name: 'server-ui',
+    why: '公開の入口（src の直下）と src/shared・src/story のうち、Node・Bun の API を使うファイルは、画面のファイル（src/ui）を読まない。両方が使う名前や型は src/shared に出す',
+    from: ['src/*.ts', 'src/shared/**', 'src/story/**'],
+    to: ['src/ui/**'],
+    exceptTo: ['src/ui/addons/*/shared.ts'],
     fromServer: true,
     known: [],
   },
   {
+    name: 'preview-manager',
+    why: 'プレビュー（iframe の中）は、マネージャー（外枠の画面）のファイルを読まない。両方で使うものは src/ui/common に置く',
+    from: ['src/ui/preview/**', 'src/ui/mdx/**'],
+    to: ['src/ui/manager/**'],
+    known: [],
+  },
+  {
+    name: 'manager-preview',
+    why: 'マネージャー（外枠の画面）は、プレビュー（iframe の中）のファイルを読まない。両方で使うものは src/ui/common に置く',
+    from: ['src/ui/manager/**'],
+    to: ['src/ui/preview/**', 'src/ui/mdx/**'],
+    known: ['src/ui/manager/main.ts -> src/ui/preview/loader.ts'],
+  },
+  {
     name: 'core-addons',
-    why: '本体が同梱のアドオン（src/addons/<名前>）から読んでよいのは、そのアドオンの shared.ts（本体と分け合う名前と型）だけ。画面や動きは、アドオンが本体に登録する',
+    why: '本体が同梱のアドオン（src/ui/addons/<名前>）から読んでよいのは、そのアドオンの shared.ts（本体と分け合う名前と型）だけ。画面や動きは、アドオンが本体に登録する',
     from: ['src/**'],
-    exceptFrom: ['src/addons/**'],
-    to: ['src/addons/**'],
-    exceptTo: ['src/addons/*/shared.ts'],
+    exceptFrom: ['src/ui/addons/**'],
+    to: ['src/ui/addons/**'],
+    exceptTo: ['src/ui/addons/*/shared.ts'],
     known: [],
   },
   {
     name: 'addons-internals',
     why: '同梱のアドオンは、公開の入口（src/manager.ts・src/previewApi.ts など src の直下）から読む。画面の中のファイルで読んでよいのは exceptTo の部品だけ。ほかが要るなら、入口に足す',
-    from: ['src/addons/**'],
-    to: ['src/client/manager/**', 'src/client/preview/**', 'src/client/mdx/**'],
+    from: ['src/ui/addons/**'],
+    to: ['src/ui/manager/**', 'src/ui/preview/**', 'src/ui/mdx/**'],
     // 同梱のアドオンがいま使っている、画面の中の部品。増やさず、入口（src の直下）に寄せていく
     exceptTo: [
-      'src/client/manager/{ui,state,registry,storyOnly,componentChoices,modeLabel}.ts',
-      'src/story/hub.ts',
-      'src/client/mdx/{jsx-runtime,scope}.ts',
+      'src/ui/manager/{ui,state,registry,storyOnly,componentChoices,modeLabel}.ts',
+      'src/ui/mdx/{jsx-runtime,scope}.ts',
     ],
     known: [],
   },
   {
     name: 'renderers',
     why: 'レンダラーは、ストーリーを 1 つ描くだけの薄い層。画面・メタフレームワーク・アドオンを読まない',
-    from: ['src/renderers/**'],
-    to: ['src/client/**', 'src/frameworks/**', 'src/addons/**'],
+    from: ['src/story/renderers/**'],
+    to: ['src/ui/**', 'src/compile/**', 'src/server/**'],
     known: [],
   },
   {
@@ -95,52 +105,65 @@ const FORBIDDEN: Architecture['forbidden'] = [
   },
 ];
 
+/** アドオンの決まり（shared.ts）は、本体とアドオンの約束。どの層からも読める */
+const SHARED = ['src/ui/addons/*/shared.ts'];
+/** 別のプロセスで起こす入口（dev サーバーのプラグイン、ビルドのワーカー）。設定を自分で読む */
+const ENTRIES = ['src/compile/vite/servePlugin.ts', 'src/compile/vite/workerBuild.ts'];
+
+/** 段の中の並び。**フォルダは、同じ段の中では自分より前に書いたフォルダだけを import する** */
+const within = (tier: string, order: string[]): LayerRules => ({
+  base: `src/${tier}`,
+  order,
+  known: [],
+  shared: SHARED,
+  entries: ENTRIES,
+});
+
 /**
- * src/ の層。**フォルダは、自分より前に書いたフォルダだけを import する**（`import type` は数えない）。
- * src/ に直に置いたファイル（公開の入口と types・guards・log など）は層に入らず、どこからでも読める。
+ * src/ の層。**上の層が下の層を読む。逆は読まない**（`import type` は数えない）。1 つめが 5 つの段で、残りが段の中。
+ * src/ に直に置いたファイル（公開の入口）は層に入らず、どの段も読める。
  *
- * 大きく 4 段ある: 土台（どちら側でも動く、小さい部品）→ ストーリーを動かす仕組み → 画面 →
- * サーバー側（索引・設定・ビルド・試験・dev・CLI）。新しいフォルダは、読む相手より後ろに足す。
- * `known` は、いま上の層を読んでいる所。読まれる部品を下へ移して減らす。
+ * 新しいフォルダは、動く場所で段を選び、読む相手より後ろに足す。`known` は、いま上の層を読んでいる所で、増やさない。
  */
-const LAYERS: LayerRules = {
-  base: 'src',
-  nested: ['client'],
-  order: [
-    // 土台: Node も DOM も使わない
+const LAYERS: LayerRules[] = [
+  {
+    base: 'src',
+    order: ['shared', 'story', 'ui', 'compile', 'server'],
+    known: [],
+    shared: SHARED,
+    entries: ENTRIES,
+  },
+  within('shared', [
     'model',
     'csf',
+    'docgen',
     'status',
+    'channel',
     'request',
-    'testing',
-    'mocking',
-    'bundler',
+    'viewport',
     'options',
     'published',
-    'client/locales',
-    'client',
-    'client/controls',
-    // ストーリーを組み立てて動かす
+    'search',
+  ]),
+  within('story', ['testing', 'mocking', 'run', 'svelteCsf', 'angular', 'renderers']),
+  within('ui', ['locales', 'common', 'controls', 'mdx', 'preview', 'manager', 'addons', 'compat']),
+  within('compile', [
+    'mocking',
+    'bundler',
     'docgen',
-    'story',
     'svelteCsf',
     'angular',
-    'renderers',
-    'search',
-    'project',
     'indexer',
-    // 画面
-    'client/mdx',
-    'client/preview',
-    'client/manager',
-    'addons',
-    'compat',
-    // コンパイルとフレームワーク
     'styles',
+    'compat',
     'plugins',
     'frameworks',
     'vite',
-    // サーバー側の機能
+  ]),
+  within('server', [
+    'request',
+    'status',
+    'project',
     'coverage',
     'manifest',
     'visual',
@@ -153,13 +176,8 @@ const LAYERS: LayerRules = {
     'dev',
     'skills',
     'cli',
-  ],
-  known: [],
-  // アドオンの決まり（shared.ts）は、本体とアドオンの約束。どの層からも読める
-  shared: ['src/addons/*/shared.ts'],
-  // 別のプロセスで起こす入口（dev サーバーのプラグイン、ビルドのワーカー）。設定を自分で読む
-  entries: ['src/vite/servePlugin.ts', 'src/vite/workerBuild.ts'],
-};
+  ]),
+];
 
 /**
  * 1 つのフォルダに直に置くファイルの数。増えたら、話題ごとのフォルダに分ける。
@@ -169,12 +187,16 @@ const BUDGETS = {
   base: ['src', 'src/**'],
   max: 40,
   over: {
-    'src/client/preview': 54,
+    'src/ui/preview': 54,
   },
 };
 
 /** 置いてはいけない場所。試験は、`src/` と同じ話題のフォルダに入れる（直下は、試験どうしで使う補助だけ） */
 const PLACES = [
+  {
+    files: ['src/{story,ui,compile,server}/*.{ts,tsx,css}'],
+    why: '段の直下にはファイルを置かない（shared の types・guards・log・timeout・ownPaths だけは直下）。話題のフォルダ（表は docs/ARCHITECTURE.md）に入れる',
+  },
   {
     files: ['tests/*.test.{ts,tsx}'],
     why: '試験は tests/ の直下に置かない。話題のフォルダ（tests/manager・tests/dev など。表は docs/ARCHITECTURE.md）に入れる',
@@ -191,7 +213,7 @@ export default {
     browser: BROWSER,
     cycles: true,
     forbidden: FORBIDDEN,
-    layers: [LAYERS],
+    layers: LAYERS,
     folders: [
       { files: ['src/**/*'], ...BUDGETS },
       { files: ['tests/**/*'], except: ['tests/fixtures/**'], ...TEST_BUDGETS },

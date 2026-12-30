@@ -6,8 +6,8 @@ import { describe, expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { SidebarProps } from '../../src/client/manager/sidebar/sidebar';
-import { buildTree } from '../../src/client/manager/sidebar/sidebarTree';
+import { csfIndexer } from '../../src/compile/indexer/csfIndexer';
+import { analyzeCsf } from '../../src/compile/indexer/indexer';
 import {
   csfMeta,
   isTagged,
@@ -15,17 +15,17 @@ import {
   storyExportFor,
   storyTests,
   unwrapFactory,
-} from '../../src/csf/factoryTags';
-import { csfIndexer } from '../../src/indexer/csfIndexer';
-import { analyzeCsf } from '../../src/indexer/indexer';
+} from '../../src/shared/csf/factoryTags';
+import type { IndexEntry, StoryIndex } from '../../src/shared/types';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
-import * as vanilla from '../../src/renderers/vanilla';
-import { prepareStory, storiesOf } from '../../src/story/compose';
-import { definePreview, extendInput } from '../../src/story/csfFactories';
-import { composeStories, setProjectAnnotations } from '../../src/story/portable';
-import { composeProjectAnnotations } from '../../src/story/projectAnnotations';
-import { registerStoryTests, toPreview, type TestApi } from '../../src/story/storyTest';
-import type { IndexEntry, StoryIndex } from '../../src/types';
+import * as vanilla from '../../src/story/renderers/vanilla';
+import { prepareStory, storiesOf } from '../../src/story/run/compose';
+import { definePreview, extendInput } from '../../src/story/run/csfFactories';
+import { composeStories, setProjectAnnotations } from '../../src/story/run/portable';
+import { composeProjectAnnotations } from '../../src/story/run/projectAnnotations';
+import { registerStoryTests, toPreview, type TestApi } from '../../src/story/run/storyTest';
+import type { SidebarProps } from '../../src/ui/manager/sidebar/sidebar';
+import { buildTree } from '../../src/ui/manager/sidebar/sidebarTree';
 import { setupDom } from '../dom';
 import { drawnSidebar } from '../drawnSidebar';
 

@@ -1,12 +1,12 @@
-/** Projects with a Vite config, bundled (src/vite/plugin.ts, query.ts, workerBuild.ts, styles.ts). */
+/** Projects with a Vite config, bundled (src/compile/vite/plugin.ts, query.ts, workerBuild.ts, styles.ts). */
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../../src/build/static';
-import { isRecord } from '../../../src/guards';
-import stylesPlugin from '../../../src/styles/plugin';
-import { vitePlugin } from '../../../src/vite/plugin';
-import { answer, buildWorker } from '../../../src/vite/workerBuild';
+import stylesPlugin from '../../../src/compile/styles/plugin';
+import { vitePlugin } from '../../../src/compile/vite/plugin';
+import { answer, buildWorker } from '../../../src/compile/vite/workerBuild';
+import { buildStatic } from '../../../src/server/build/static';
+import { isRecord } from '../../../src/shared/guards';
 import { project, removeProjects } from '../../styleProject';
 import { openVite, SOROE_CONFIG } from '../../viteProjects';
 

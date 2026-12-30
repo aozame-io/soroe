@@ -1,6 +1,6 @@
 /* oxlint-disable no-underscore-dangle -- Nuxt の API の名前（`_appConfig` など） */
 /**
- * Stories in a Nuxt app of the project (src/frameworks/nuxt/app/): what goes into the app from
+ * Stories in a Nuxt app of the project (src/compile/frameworks/nuxt/app/): what goes into the app from
  * `nuxt.config` and `parameters.nuxt`, and what is taken away again. Nuxt's own modules are
  * stand-ins that record the calls; the real ones are checked by scripts/nuxtProject.ts.
  */
@@ -10,10 +10,10 @@ import { beforeAll, expect, mock, test } from 'bun:test';
 import type * as VueModule from 'vue';
 
 // oxlint-disable-next-line import/no-namespace -- 同上
-import type * as NuxtAppModule from '../../../src/frameworks/nuxt/app/nuxtApp';
+import type * as NuxtAppModule from '../../../src/compile/frameworks/nuxt/app/nuxtApp';
 // oxlint-disable-next-line import/no-namespace -- 同上
-import type * as AppRenderer from '../../../src/frameworks/nuxt/app/renderer';
-import type { Parameters, RenderResult, StoryContext } from '../../../src/types';
+import type * as AppRenderer from '../../../src/compile/frameworks/nuxt/app/renderer';
+import type { Parameters, RenderResult, StoryContext } from '../../../src/shared/types';
 import { fakeWindow, setupDom, waitFor } from '../../dom';
 
 setupDom('', { navigation: { disableMainFrameNavigation: true } });
@@ -108,8 +108,8 @@ beforeAll(async () => {
     },
   }));
   vue = await import('vue');
-  renderer = await import('../../../src/frameworks/nuxt/app/renderer');
-  nuxtApp = await import('../../../src/frameworks/nuxt/app/nuxtApp');
+  renderer = await import('../../../src/compile/frameworks/nuxt/app/renderer');
+  nuxtApp = await import('../../../src/compile/frameworks/nuxt/app/nuxtApp');
 });
 
 function story(id: string, own?: unknown): { el: HTMLElement; context: StoryContext } {
@@ -263,6 +263,6 @@ test("the router's history is kept in memory", async () => {
   await mock.module('vue-router', () => ({
     createMemoryHistory: (base: string) => ({ memory: base }),
   }));
-  const options = await import('../../../src/frameworks/nuxt/app/routerOptions');
+  const options = await import('../../../src/compile/frameworks/nuxt/app/routerOptions');
   expect(options.default.history('/base/')).toEqual({ memory: '/base/' });
 });

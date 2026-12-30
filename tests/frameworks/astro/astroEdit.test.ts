@@ -3,10 +3,10 @@ import { expect, test } from 'bun:test';
 import { mkdtemp, rm, utimes } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-import { loadConfig } from '../../../src/config/config';
-import { toRequest } from '../../../src/frameworks/astro/key';
-import { astroId } from '../../../src/frameworks/astro/plugin';
-import { astroHandler } from '../../../src/frameworks/astro/server';
+import { toRequest } from '../../../src/compile/frameworks/astro/key';
+import { astroId } from '../../../src/compile/frameworks/astro/plugin';
+import { astroHandler } from '../../../src/compile/frameworks/astro/server';
+import { loadConfig } from '../../../src/server/config/config';
 
 const root = resolve(import.meta.dir, '../../../examples/astro');
 

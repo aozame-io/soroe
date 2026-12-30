@@ -1,9 +1,9 @@
 /** The Elements panel's half in the canvas starts when the panel first asks for it (happy-dom). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import type { ElementsView } from '../../../../src/addons/devtools/shared';
 import type { PreviewApi } from '../../../../src/previewApi';
-import type { StoryContext } from '../../../../src/types';
+import type { StoryContext } from '../../../../src/shared/types';
+import type { ElementsView } from '../../../../src/ui/addons/devtools/shared';
 import { flush, setupDom, waitFor } from '../../../dom';
 import { installCssom, useSheets } from './cssom';
 
@@ -32,7 +32,7 @@ beforeAll(async () => {
     getAnimations: () => [],
     elementFromPoint: () => document.querySelector('#p'),
   });
-  const { default: addon } = await import('../../../../src/addons/devtools/preview');
+  const { default: addon } = await import('../../../../src/ui/addons/devtools/preview');
   addon.setup?.({
     emit: (event: string, ...payload: unknown[]) => {
       if (event === 'soroe/devtools/view') views.push(payload[0] as ElementsView);

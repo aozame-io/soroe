@@ -3,8 +3,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import { EVENTS } from '../../../src/addons/reactRouter/constants';
-import type { StoryContext } from '../../../src/types';
+import type { StoryContext } from '../../../src/shared/types';
+import { EVENTS } from '../../../src/ui/addons/reactRouter/constants';
 import { flush, setupDom } from '../../dom';
 
 setupDom();
@@ -16,7 +16,7 @@ const react = await import('react');
 const { act, createElement: el } = react;
 const { createRoot } = await import('react-dom/client');
 const rr = await import('react-router');
-const addon = await import('../../../src/addons/reactRouter/index');
+const addon = await import('../../../src/ui/addons/reactRouter/index');
 const { addons } = await import('../../../src/previewApi');
 
 beforeAll(() => {

@@ -2,10 +2,10 @@
  * `@soroe/soroe/actions`: Storybook's `storybook/actions`. `action(name)` is a handler whose calls
  * show up in the Actions panel (a `fn()` spy, so `play` can assert it too).
  */
-import { action as named } from './frameworks/shared';
+import { action as named } from './compile/frameworks/shared';
 
-export { configureActions, type ActionOptions } from './client/serialize';
-export { action } from './frameworks/shared';
+export { configureActions, type ActionOptions } from './shared/channel/serialize';
+export { action } from './compile/frameworks/shared';
 
 type Handler = ReturnType<typeof named>;
 

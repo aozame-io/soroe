@@ -4,13 +4,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { devDefines, finishIframeHtml, iframeHtml } from '../../src/build/iframe';
-import { buildStatic } from '../../src/build/static';
 import { cli } from '../../src/cli';
-import { loadConfig } from '../../src/config/config';
-import { resolveHtml, toUserConfig } from '../../src/config/userConfig';
-import { buildIndex } from '../../src/indexer/indexer';
-import { setLogLevel } from '../../src/log';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { devDefines, finishIframeHtml, iframeHtml } from '../../src/server/build/iframe';
+import { buildStatic } from '../../src/server/build/static';
+import { loadConfig } from '../../src/server/config/config';
+import { resolveHtml, toUserConfig } from '../../src/server/config/userConfig';
+import { setLogLevel } from '../../src/shared/log';
 
 let dir: string;
 

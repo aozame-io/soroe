@@ -1,10 +1,10 @@
 /** `parameters.controls`: include / exclude / matchers (preview) and expanded / sort / presetColors (panel). */
 import { describe, expect, test } from 'bun:test';
 
-import { serializable } from '../../../src/client/serialize';
-import { filterArgTypes, groupByCategory } from '../../../src/csf/argTypes';
-import { prepareStory } from '../../../src/story/compose';
-import type { ArgType } from '../../../src/types';
+import { serializable } from '../../../src/shared/channel/serialize';
+import { filterArgTypes, groupByCategory } from '../../../src/shared/csf/argTypes';
+import type { ArgType } from '../../../src/shared/types';
+import { prepareStory } from '../../../src/story/run/compose';
 import { setupDom } from '../../dom';
 
 setupDom('<div id="app"></div>');
@@ -81,7 +81,7 @@ describe('Controls panel', () => {
     types = argTypes,
     onChange: (args: Record<string, unknown>) => void = () => undefined,
   ): Promise<HTMLElement> => {
-    const { renderControls } = await import('../../../src/client/controls/controls');
+    const { renderControls } = await import('../../../src/ui/controls/controls');
     return renderControls({
       options,
       args: {},

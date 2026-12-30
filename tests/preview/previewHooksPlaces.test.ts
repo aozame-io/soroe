@@ -4,12 +4,12 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import type { DocsPage } from '../../src/client/preview/docs';
-import { mountStories } from '../../src/client/preview/docsMount';
 import { useEffect, useState } from '../../src/previewApi';
-import { prepareStory } from '../../src/story/compose';
-import { cleanupHooks, runEffects, withHooks } from '../../src/story/previewHooks';
-import type { RendererModule, StoryContext } from '../../src/types';
+import type { RendererModule, StoryContext } from '../../src/shared/types';
+import { prepareStory } from '../../src/story/run/compose';
+import { cleanupHooks, runEffects, withHooks } from '../../src/story/run/previewHooks';
+import type { DocsPage } from '../../src/ui/preview/docs';
+import { mountStories } from '../../src/ui/preview/docsMount';
 import { setupDom, waitFor } from '../dom';
 
 setupDom('<div id="a"></div><div id="b"></div>');

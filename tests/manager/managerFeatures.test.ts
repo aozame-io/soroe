@@ -63,7 +63,7 @@ test('without tags there is nothing to filter, and without defaults nothing to r
 });
 
 test('the sidebar menu shows the shortcuts beside the items, unless they are off', async () => {
-  const { setConfig } = await import('../../src/client/manager/registry');
+  const { setConfig } = await import('../../src/ui/manager/registry');
   const button = $('.soroe-sidebar-head [aria-label="Settings"]');
   const parts = async (): Promise<string[]> => {
     button.click();

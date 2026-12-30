@@ -1,8 +1,8 @@
 /** Arg types from Compodoc's `documentation.json`, read as `@storybook/angular` reads it. */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import { argTypesFor, setCompodocJson } from '../../src/angular/compodoc';
-import type { ArgType, ArgTypes } from '../../src/types';
+import type { ArgType, ArgTypes } from '../../src/shared/types';
+import { argTypesFor, setCompodocJson } from '../../src/story/angular/compodoc';
 import { setupDom } from '../dom';
 
 setupDom();

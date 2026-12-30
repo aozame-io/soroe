@@ -2,8 +2,8 @@
 import { afterAll, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { packageDependencies, packageEntries } from '../../src/bundler/packageJson';
-import { packageEntry } from '../../src/bundler/singleCopy';
+import { packageDependencies, packageEntries } from '../../src/compile/bundler/packageJson';
+import { packageEntry } from '../../src/compile/bundler/singleCopy';
 import { project, removeProjects } from '../styleProject';
 
 afterAll(removeProjects);

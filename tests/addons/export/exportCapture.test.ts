@@ -4,8 +4,8 @@
  */
 import { afterEach, beforeAll, beforeEach, expect, mock, test } from 'bun:test';
 
-import { SAVE, SAVED } from '../../../src/addons/export/shared';
 import type { PreviewApi } from '../../../src/previewApi';
+import { SAVE, SAVED } from '../../../src/ui/addons/export/shared';
 import { flush, waitFor } from '../../dom';
 import { find, look, page, place, root } from '../../exportPage';
 
@@ -44,7 +44,7 @@ const saved: [string, string, string][] = [];
 let printed = 0;
 
 beforeAll(async () => {
-  const { default: addon } = await import('../../../src/addons/export/preview');
+  const { default: addon } = await import('../../../src/ui/addons/export/preview');
   addon.setup?.({
     on: (event: string, fn: Listener) => {
       listeners[event] = fn;

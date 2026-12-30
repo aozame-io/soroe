@@ -5,13 +5,13 @@
  */
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
-import type { ToManager } from '../../src/client/channel';
-import type { StoryResult } from '../../src/client/preview/recorder';
-import type { Preview } from '../../src/client/preview/runtime';
 import { storyFrame } from '../../src/previewApi';
-import type { CsfModule } from '../../src/story/compose';
+import type { ToManager } from '../../src/shared/channel/channel';
+import type { IndexEntry, StoryContext } from '../../src/shared/types';
+import type { CsfModule } from '../../src/story/run/compose';
 import { themes } from '../../src/theming';
-import type { IndexEntry, StoryContext } from '../../src/types';
+import type { StoryResult } from '../../src/ui/preview/recorder';
+import type { Preview } from '../../src/ui/preview/runtime';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from '../dom';
 
 // The Accessibility checks come from @soroe/addon-a11y, as when `addons` lists it
@@ -288,8 +288,8 @@ beforeAll(async () => {
   const frame = document.createElement('iframe');
   updateFrameArgs(frame, { label: 'from the frame', size: 'large' });
   Object.defineProperty(globalThis, 'frameElement', { configurable: true, value: frame });
-  const vanilla = await import('../../src/renderers/vanilla');
-  const { start } = await import('../../src/client/preview/runtime');
+  const vanilla = await import('../../src/story/renderers/vanilla');
+  const { start } = await import('../../src/ui/preview/runtime');
   hot = await start({
     // A renderer whose unmount can be made to fail, to see message handler failures logged.
     renderer: {
@@ -321,8 +321,8 @@ beforeAll(async () => {
       './Guide.md': async () => ({}),
       './Page.mdx': async () => {
         await flush(SLOW_LOAD);
-        const { jsx } = await import('../../src/client/mdx/jsx-runtime');
-        const { Canvas } = await import('../../src/client/preview/mdx/blocks');
+        const { jsx } = await import('../../src/ui/mdx/jsx-runtime');
+        const { Canvas } = await import('../../src/ui/preview/mdx/blocks');
         return { default: () => jsx(Canvas, { of: buttonStories['Primary'] }) };
       },
     },

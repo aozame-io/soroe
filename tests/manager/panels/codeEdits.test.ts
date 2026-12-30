@@ -1,7 +1,7 @@
 /** Editing in the Code tab: what the manager sends to the preview, keeps, and shows. */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import { isRecord } from '../../../src/guards';
+import { isRecord } from '../../../src/shared/guards';
 import { deliver, flush, setupDom, waitFor } from '../../dom';
 import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
 
