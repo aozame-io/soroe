@@ -11,7 +11,7 @@ import { mdxImportPlugin } from '../../compile/indexer/mdxImportPlugin';
 import { importPathOf } from '../../compile/indexer/storiesSpec';
 import { storyHotPlugin } from '../../compile/indexer/storyHot';
 import { mockPlugin } from '../../compile/mocking/modules';
-import { loadPlugins } from '../../compile/plugins/load';
+import { projectPlugins } from '../../compile/plugins/projectPlugins';
 import uncompiledPlugin from '../../compile/plugins/uncompiled';
 import stylesPlugin from '../../compile/styles/plugin';
 import { viteBundling } from '../../compile/vite';
@@ -173,7 +173,7 @@ export async function bundlePreview(
   const result = await Bun.build({
     entrypoints: [source],
     plugins: [
-      ...(await loadPlugins(config.plugins)),
+      ...(await projectPlugins(config.plugins)),
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
       ...vite.plugins,
       uncompiledPlugin, // after the project's plugins: a .vue or .svelte file none of them took
