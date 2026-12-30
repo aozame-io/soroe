@@ -16,6 +16,9 @@ automatic detection. Stories tagged `!test` are skipped.
 Stories run in several browser pages at once: one fewer than the CPUs by default, like Storybook's
 test-runner (two on a machine with two CPUs). Set the number with `--maxWorkers <n>` (`--maxWorkers 1` runs them one after another).
 
+When there is no story to test, `soroe test` exits with code 1: a typo in `stories` must not leave CI green. For a package that has no
+stories yet, add `--passWithNoTests`. A part of `--shard` and a `--changed` run without stories succeed without it.
+
 ## GitHub Actions
 
 ```yaml

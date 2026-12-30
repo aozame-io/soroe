@@ -64,6 +64,9 @@ export default defineConfig({
 `soroe.config.ts: port was ignored: 70000 is more than 65535`。标题最多 500 个字符，超出时会被截断，并同样发出警告，例如
 `soroe.config.ts: title has 612 characters and was cut to 500`。
 
+Soroe 没有的选项也会发出警告，并提示最接近的名称，例如 ``soroe.config.ts: titel is not an option: did you mean `title`?``。
+下表中 Storybook 独有的选项不会触发警告。
+
 ## 安全 {#security}
 
 与 Storybook 一样，只有开发服务器自己的页面和 `localhost` 上的页面才能在 frame 中显示它，这样你访问的网站就无法在隐藏的 frame 中打开你的本地目录。如果需要让其他
@@ -161,4 +164,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 08fb93902e60 -->
+<!-- translated from: 7fa4c3a7acf4 -->

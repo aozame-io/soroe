@@ -2,14 +2,16 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { buildStatic } from '../../src/server/build/static';
 import { checkValues, parsePort } from '../../src/server/cli/cliValues';
 import { loadConfig } from '../../src/server/config/config';
 import { toUserConfig } from '../../src/server/config/userConfig';
+import { isRecord } from '../../src/shared/guards';
 import { noting } from '../../src/shared/model/notes';
 
+const ROOT = resolve(import.meta.dir, '../..');
 const LONG = 'あ'.repeat(612);
 let dir: string;
 
@@ -114,6 +116,42 @@ describe('the notes of a config', () => {
       'compare was ignored: expected a list or a string or an object, received a number',
     ]);
     expect(told({ env: 'hunter2', title: { hunter2: 1 } }).join('\n')).not.toContain('hunter2');
+  });
+
+  test('name the options Soroe does not have, and the one that was most likely meant', () => {
+    expect(
+      told({
+        titel: 'Demo',
+        zzz: 1,
+        core: { alowedHosts: [] },
+        features: { backgronds: false },
+        visual: { treshold: 0.1 },
+        storySort: { ordr: [] },
+      }),
+    ).toEqual([
+      'titel is not an option: did you mean `title`?',
+      'zzz is not an option',
+      'core.alowedHosts is not an option: did you mean `allowedHosts`?',
+      'features.backgronds is not an option: did you mean `backgrounds`?',
+      'storySort.ordr is not an option: did you mean `order`?',
+      'visual.treshold is not an option: did you mean `threshold`?',
+    ]);
+  });
+
+  test('are none for the configs of the examples', async () => {
+    const files = await Array.fromAsync(
+      new Bun.Glob('examples/**/soroe.config.ts').scan({ cwd: ROOT, absolute: true }),
+    );
+    const own = files.filter((file) => !file.includes('/node_modules/'));
+    expect(own.length).toBeGreaterThan(20);
+    const configs = await Promise.all(
+      own.map(async (file) => {
+        const module: unknown = await import(file);
+        return isRecord(module) ? module['default'] : undefined;
+      }),
+    );
+    expect(configs.every(isRecord)).toBe(true);
+    expect(configs.flatMap(told)).toEqual([]);
   });
 
   test('are none for a config without mistakes, as Storybook has them', () => {

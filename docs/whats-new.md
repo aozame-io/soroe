@@ -34,6 +34,17 @@ In the source, but not on npm yet.
   | `assert`        | `expect`                                                         |
   | `sleep`         | `waitFor`, which waits only as long as needed                    |
 
+- **`soroe test` now fails when the catalog has no stories**, with exit code 1. It used to succeed, also when a typo in
+  [`stories`](./writing-stories/index.md) was the reason. If your CI fails after the update, check `stories` in the config. If the
+  package really has no stories yet, run `soroe test --passWithNoTests`
+
+Added:
+
+- A [config](./api/main-config.md) with an option Soroe does not have is told: ``titel is not an option: did you mean `title`?``
+- A glob of `stories` that matches no file is told by `soroe dev`, `build` and `test`
+
+Changed:
+
 - A published catalog loads less before a story shows. A story file that imports only `fn` and other spies from `@soroe/soroe/test` no
   longer loads Testing Library and `expect` with them, about 120 KB of gzip. Story files that use more of it load about 10 KB less
 - `npm install` takes less time in a project that has neither Vite nor MSW 3: about 6 seconds instead of 10 with React alone, and 8
@@ -41,6 +52,11 @@ In the source, but not on npm yet.
 - npm no longer refuses a [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) older than 1.167.16 or an
   [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) older than 2.8. `soroe dev`, `soroe build` and
   `soroe test` warn about it instead when the project uses them in its catalog
+
+Fixed:
+
+- One story file with a syntax error stopped `soroe dev` from starting, without naming the file. The other stories now show, and the
+  sidebar and the terminal name the file, the line and the column
 
 ## 0.1.1
 

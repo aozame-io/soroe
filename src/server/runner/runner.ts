@@ -70,6 +70,8 @@ export type TestSummary = {
   passed: number;
   failed: number;
   skipped: number;
+  /** How many stories the catalog has, chosen or not. */
+  stories: number;
   results: StoryResult[];
   /** Only with `screenshots`. */
   visual?: { results: VisualResult[]; report: string } | undefined;
@@ -159,7 +161,8 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     const source = errorSource(outDir, built.root);
     const config = (): ReturnType<typeof loadConfig> => loadConfig(opts.cwd, buildOptions);
     const only = await onlyChanged(changed, chosen, index, config);
-    const { run, skipped } = selectStories(Object.values(index.entries), filter, only, shard);
+    const entries = Object.values(index.entries);
+    const { run, skipped } = selectStories(entries, filter, only, shard);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
     const url = `${serverUrl(server.current)}iframe.html`;
     const open = () => openView(url, browser, timeout, coverage);
@@ -224,6 +227,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       passed: results.length - failed,
       failed,
       skipped,
+      stories: entries.filter((e) => e.type === 'story').length,
       results,
       coverage:
         coverageDir === undefined

@@ -94,10 +94,12 @@ export function toStoriesHook(
 }
 
 /** Story globs used when the config names none. */
-const DEFAULT_STORIES: readonly StoriesEntry[] = [
+const DEFAULT_STORIES: readonly string[] = [
   'src/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}',
   'stories/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}',
 ];
+
+export const isDefaultGlob = (glob: string): boolean => DEFAULT_STORIES.includes(glob);
 
 /** The project's `stories` with what the addons' presets add to them, one preset after another. */
 export async function storySpecsOf(

@@ -209,9 +209,32 @@ test('a filter that matches no story fails instead of passing with nothing teste
   await cli(['test', 'no-such-story', '--cwd', dir, '--renderer', 'vanilla']);
   expect(process.exitCode).toBe(1);
   expect(out.join('\n')).toContain('no story matches "no-such-story"');
+  process.exitCode = 0;
+  await cli(['test', 'no-such-story', '--passWithNoTests', '--cwd', dir, '--renderer', 'vanilla']);
+  expect(process.exitCode).toBe(0);
   // Stories that are only skipped did match
   out.length = 0;
   process.exitCode = 0;
   await cli(['test', 'runner--skipped', '--cwd', dir, '--renderer', 'vanilla']);
+  expect(process.exitCode).toBe(0);
+}, 60_000);
+
+test('a catalog without stories fails, but not a part of --shard without any', async () => {
+  const empty = join(dir, 'empty');
+  await mkdir(empty);
+  const args = ['test', '--cwd', empty, '--renderer', 'vanilla'];
+  out.length = 0;
+  process.exitCode = 0;
+  await cli(args);
+  expect(process.exitCode).toBe(1);
+  expect(out.join('\n')).toContain('the catalog has no stories to test');
+  process.exitCode = 0;
+  await cli([...args, '--passWithNoTests']);
+  expect(process.exitCode).toBe(0);
+  await Bun.write(
+    join(empty, 'src/One.stories.ts'),
+    "export default { title: 'One' }; export const Only = { render: () => 'one' };",
+  );
+  await cli([...args, '--shard', '2/2']);
   expect(process.exitCode).toBe(0);
 }, 60_000);
