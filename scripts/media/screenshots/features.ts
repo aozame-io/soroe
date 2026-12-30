@@ -36,8 +36,8 @@ export const FEATURES: Feature[] = [
   {
     name: 'settings-menu',
     query: story('pages-dashboard--default'),
-    async act({ button }) {
-      await button('Settings').click();
+    async act({ page }) {
+      await page.locator('aside summary[aria-haspopup="menu"]').click();
     },
   },
   { name: 'grid', query: 'path=/grid/', preview: false },

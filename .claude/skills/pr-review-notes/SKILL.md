@@ -103,7 +103,7 @@ PR 全体の点は、項目の中で一番高い点（平均にすると、危�
   { "name": "ボタン", "catalog": "examples/react", "path": "/?path=/story/components-button--primary" },
   { "name": "ボタン（狭い画面・ダーク）", "catalog": "examples/react", "path": "/?path=/story/components-button--primary", "width": 390, "height": 844, "dark": true },
   { "name": "設定のメニュー", "catalog": "examples/react", "path": "/", "video": true,
-    "steps": [{ "click": "role=button[name=/settings/i]" }, { "wait": 300 }] }
+    "steps": [{ "click": "summary[aria-label='Settings']" }, { "wait": 300 }] }
 ]
 -->
 ```
