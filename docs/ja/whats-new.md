@@ -1,15 +1,11 @@
 # 新着情報
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
-「0.0.2 より後に追加」「0.0.3 より後に追加」「0.0.4 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
-「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
-「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 以降が、
-「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 以降が必要です。
-0.1.0-rc.1 には、そのすべてと、「0.1.0-beta.1 より後に追加」「0.1.0-beta.2 より後に追加」「0.1.0-beta.3 より後に追加」の節の機能が入っています。`@rc` で入れるプレリリースです。普通に入れると 0.0.5 になります。
+「0.0.5 より後に追加」のように、0.1.0 より前のバージョンの名前で書いてある機能は、すべて 0.1.0 に入っています。
+普通に入れると 0.1.0 になります。
 
 ```sh
-bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@rc     # 0.1.0-rc.1
+bun add -d @soroe/soroe
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -19,8 +15,39 @@ bunx soroe --version
 bun info @soroe/soroe dist-tags
 ```
 
-リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
+リリース済みのバージョンのドキュメントはそのタグで読めます（[0.1.0 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.1.0/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.1.0 {#010}
+
+0.1.0-alpha.8 から [0.1.0-rc.1](#010-rc1) までのプレリリースで増えたもの（下の一覧）が、すべて既定のバージョンに入りました。
+0.0.5 から増えた主な機能は次のとおりです。
+
+- [比較モード](./sharing/compare.md)で、ストーリーとドキュメントページの変更前と変更後を見比べられます。一覧には変わったものだけが並びます
+- [要素パネル](./addons/bundled/devtools.md#change-styles-and-html)で、ストーリーの HTML と CSS を見て、その場で書き換えられます
+- [コードタブ](./writing-docs/code-panel.md#editing-the-code)のストーリーのコードと、コントロールの
+  [`onClick` などの関数](./essentials/controls.md#writing-javascript-for-a-function)を、ブラウザーで書き換えられます
+- [検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)が専用のウィンドウで開き、選んだ結果のプレビューが横に出ます
+- [すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を、名前で絞り込んだり、リストで表示したりできます
+- [書き出し](./addons/bundled/export.md)のアドオンで、ストーリーやドキュメントページを PNG・WebP・SVG・PDF で、カタログを 1 つの ZIP で保存できます
+- [ストーリーへのリンク](./sharing/links.md)を Slack・Discord・X に貼ると、題と画像が出ます
+- [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) で、自分の Playwright のテストからストーリーを開けます
+- [テーマ](./configure/theming.md#sizes)で、大きさ、アイコン、ライトとダークの組を決められます
+- 大きなプロジェクトの [Angular](./get-started/frameworks/angular.md) のカタログをビルドできるようになりました。
+  [Astro](./get-started/frameworks/astro.md#what-is-read-from-the-site) では、サイトの設定をより多く読みます
+
+0.0.5 から更新すると、次の動作が変わります。
+
+- [ダークモードアドオン](./addons/bundled/dark-mode.md)のボタンは、コンポーネントとドキュメントページだけを切り替えます。カタログの画面のライトとダークは、
+  設定の[テーマのページ](./configure/features-and-behavior.md#theme)で選びます。`stylePreview` も `useDarkMode()` も使っていないカタログでは、これまでどおりカタログの画面を切り替えます
+- `soroe test` は、OS の設定にかかわらず `prefers-color-scheme: light` で撮影し、アニメーションが終わるまで待ちます。更新して見た目のテストに
+  差分が出たら、[`prefersColorScheme`](./writing-tests/visual-testing.md) を設定するか、新しい画像を承認してください
+- `soroe test --coverage` が `lcov.info` に書くパスは、プロジェクトからの相対パスになりました
+- `soroe preview` は、`localhost`、アドレス、`--host` の名前、[許可したホスト](./api/main-config.md#security)だけに応答します。Docker Compose の
+  サービス名など、ほかの名前で開いている場合は、その名前を `core.allowedHosts` に足してください
+- コントロールの下の「ストーリーを更新」「新しいストーリーを作成」と、デザインパネルでデザインをストーリーに重ねる機能は、なくなりました
+- カタログの文字、アイコン、ボタンが大きくなり、ライトの背景は青みのある薄い灰色になりました。大きさは[テーマ](./configure/theming.md#sizes)で、
+  背景は設定で変えられます
 
 ## 0.1.0-rc.1 {#010-rc1}
 
@@ -711,4 +738,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: fa67705b97ad -->
+<!-- translated from: 06ea8b4cd711 -->
