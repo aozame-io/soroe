@@ -211,7 +211,7 @@ async function play(screen: Screen, { url }: Catalog, chapter: Chapter): Promise
     await ui.settle();
     await page.mouse.move(CENTER.x, CENTER.y);
     film = program === undefined ? undefined : await startRecording(page, { ffmpeg: program });
-    const title = language === 'ja' ? read?.(opening?.words ?? heading[language]) : undefined;
+    const title = language === 'ja' ? await read?.(opening?.words ?? heading[language]) : undefined;
     if (title !== undefined) await hear(title.sound);
     const { samples, rate } = title?.sound ?? { samples: [], rate: 1 };
     await page.waitForTimeout(Math.max(TITLE_TIME / speed, (samples.length / rate) * 1000));
