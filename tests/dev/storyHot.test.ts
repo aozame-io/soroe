@@ -144,13 +144,13 @@ describe('the bunfig of the dev server', () => {
       /plugins = \[".*servePlugin\.ts", ".*styles\/plugin\.ts", ".*axeFilePlugin\.ts", ".*storyHotPlugin\.ts"\]/u,
     );
     const own = serveBunfig(
-      '[install]\nexact = true\n\n[serve.static]\nplugins = [\n  "./p.ts",\n  \'/abs/q.ts\',\n  "not-installed-plugin",\n]\nenv = false\n\n[test]\nroot = "."\n',
+      '[install]\nexact = true\n\n[serve.static]\nplugins = [\n  "./p.ts",\n  "../up.ts",\n  \'/abs/q.ts\',\n  "not-installed-plugin",\n]\nenv = false\n\n[test]\nroot = "."\n',
       root,
       false,
     );
     expect(own).toContain('exact = true');
     expect(own).toContain(
-      `plugins = [${JSON.stringify(join(root, 'p.ts'))}, "/abs/q.ts", "not-installed-plugin", `,
+      `plugins = [${JSON.stringify(join(root, 'p.ts'))}, ${JSON.stringify(join(root, '../up.ts'))}, "/abs/q.ts", "not-installed-plugin", `,
     );
     expect(own).toContain('env = false\n\n[test]\nroot = "."\n');
     // Installed plugins resolve from the project.

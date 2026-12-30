@@ -69,6 +69,18 @@ describe('change detection', () => {
     expect(choices()).toEqual(['[All]', 'Changed only']);
   });
 
+  test('each story says how it differs, the strongest first', async () => {
+    const { changeOf } = await import('../../../src/ui/manager/review/changes');
+    const ids = ['badge--basic', 'button--primary', 'card--basic', 'nope--x', 'other--y'];
+    expect(ids.map((id) => changeOf(id))).toEqual([
+      'new',
+      'modified',
+      'affected',
+      undefined,
+      undefined,
+    ]);
+  });
+
   test('the switch shows only the new and modified stories, and all again', async () => {
     await choose('Changed only');
     expect(statusesParam()).toBe('modified;new');

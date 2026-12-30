@@ -213,13 +213,14 @@ function importedBase(from: string, spec: string): string | undefined {
   return undefined;
 }
 
+/** A source file in a string: `'../../src/ui/manager/main.ts'`, `'packages/addon-flow/src/preset'` */
+const PATH = /['"`](?:\.\.\/)*((?:packages\/[\w-]+\/)?src\/[\w/.-]+?)(?:\.tsx?)?['"`]/gu;
+
 /** Test files that import `target`, directly or through other files. */
 function testsFor(target: string): string[] {
   const files = filesIn('**/*.{ts,tsx}');
   const users = new Map<string, Set<string>>();
-  const link = (from: string, spec: string): void => {
-    const base = importedBase(from, spec);
-    if (base === undefined) return;
+  const add = (from: string, base: string): void => {
     const hit = [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts')].find(
       (c) => /\.tsx?$/u.test(c) && existsSync(c),
     );
@@ -228,13 +229,16 @@ function testsFor(target: string): string[] {
     if (!users.has(rel)) users.set(rel, new Set());
     users.get(rel)?.add(from);
   };
+  const link = (from: string, spec: string): void => {
+    const base = importedBase(from, spec);
+    if (base !== undefined) add(from, base);
+  };
   for (const f of files) {
     const code = readFileSync(join(ROOT, f), 'utf8');
     for (const m of code.matchAll(/(?:from|import|require\()\s*\(?\s*['"]([^'"]+)['"]/gu))
       link(f, m[1] ?? '');
-    // tests that bundle a src file by its path
-    for (const m of code.matchAll(/['"`](?:\.\.\/)*(src\/[\w/.-]+?)(?:\.tsx?)?['"`]/gu))
-      link('x', `./${m[1] ?? ''}`);
+    // files that are bundled, or imported at run time, by their path from the root
+    for (const m of code.matchAll(PATH)) add(f, join(ROOT, m[1] ?? ''));
   }
   const seen = new Set([target]);
   const queue = [target];
