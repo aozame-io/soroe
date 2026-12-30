@@ -16,8 +16,8 @@ import {
   mapElements,
   menuFor,
   normalizeOptions,
-} from '../../src/ui/preview/highlightBoxes';
-import { installHighlights } from '../../src/ui/preview/highlights';
+} from '../../src/ui/preview/highlight/highlightBoxes';
+import { installHighlights } from '../../src/ui/preview/highlight/highlights';
 import { applyVision } from '../../src/ui/preview/vision';
 import { setupDom } from '../support/dom';
 

@@ -34,6 +34,18 @@ export type ControllerOptions = {
   device?: Device | undefined;
 };
 
+/**
+ * What draws docs pages: a page that only shows a story does not read it. The page's own file is asked
+ * for at the same time, not after it (`loadDocs` asks for it again, and a failure is told there).
+ */
+export async function docsDrawing({ importPath }: IndexEntry, load: ControllerOptions['load']) {
+  const [drawing] = await Promise.all([
+    import('./docsPage'),
+    load(importPath).catch(() => undefined),
+  ]);
+  return drawing;
+}
+
 /** Holds one pending async cleanup (e.g. what the story's beforeEach hooks returned). */
 export function cleanupSlot(): {
   set: (cleanup: (() => Promise<void>) | undefined) => void;

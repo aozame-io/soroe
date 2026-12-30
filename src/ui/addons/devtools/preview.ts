@@ -2,14 +2,14 @@
  * DevTools addon (preview): the parts of the browser's DevTools that help when looking at a
  * component, inside the canvas. They follow globals, so a link or a story can carry them.
  */
-import { createInspector, emulatePage, type PageEmulator } from '#ui/inspect';
+import { emulatePage, type PageEmulator } from '#ui/emulate';
 
 import type { PreviewApi } from '../../../previewApi';
 import type { StoryContext } from '../../../shared/types';
 import { definePreviewAddon } from '../../../story/run/addon';
-import { pageWords } from '../../common/pageWords';
 import { watchConsole } from './console';
 import type { Session } from './elements/session';
+import { inspectorOf } from './inspector';
 import {
   ACT,
   CONSOLE_EVENT,
@@ -19,7 +19,6 @@ import {
   RENDERING_GLOBAL,
   renderingOf,
   TIP,
-  TIP_DELAY,
   type TipDelay,
   VIEW,
   WATCH,
@@ -85,17 +84,14 @@ export default definePreviewAddon({
   ],
   setup(api: PreviewApi) {
     const matchMedia = globalThis.matchMedia.bind(globalThis);
-    const inspector = createInspector({
-      matchMedia,
-      words: pageWords,
-      labelDelay: TIP_DELAY,
+    const inspector = inspectorOf(matchMedia);
+    api.on(TIP, (delay: TipDelay) => {
+      inspector.setLabelDelay(delay);
     });
-    api.on(TIP, (delay: TipDelay) => inspector.setLabelDelay(delay));
     let inspecting = false;
     // A chosen element is in the panel: the box at the pointer would only be in the way of using the story
     const showBox = (): void => {
-      if (inspecting && elements()?.isPinned() !== true) inspector.enable();
-      else inspector.disable();
+      inspector.show(inspecting && elements()?.isPinned() !== true);
     };
     const elements = elementsOf(api, matchMedia, showBox);
     emulator = emulatePage();
@@ -111,7 +107,7 @@ export default definePreviewAddon({
     });
     api.onStoryCleanup(() => {
       inspecting = false;
-      inspector.disable();
+      inspector.show(false);
       elements()?.leave();
       messages.clear();
     });

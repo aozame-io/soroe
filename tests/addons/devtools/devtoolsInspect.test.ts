@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, jest, test } from 'bun:test';
 import type { PreviewApi } from '../../../src/previewApi';
 import type { StoryContext } from '../../../src/shared/types';
 import { TIP, type TipDelay } from '../../../src/ui/addons/devtools/shared';
-import { setupDom } from '../../support/dom';
+import { flush, setupDom } from '../../support/dom';
 
 setupDom();
 
@@ -54,6 +54,10 @@ beforeAll(async () => {
     },
   } as unknown as PreviewApi);
   setDelay?.(0);
+  // What draws the box is read when Inspect is first turned on
+  show(true);
+  await import('#ui/inspect');
+  await flush();
 });
 afterEach(() => {
   jest.useRealTimers();

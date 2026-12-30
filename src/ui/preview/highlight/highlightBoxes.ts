@@ -1,5 +1,23 @@
 /** Pure parts of the highlight overlay: options, which highlight wins an element, box geometry. */
-import type { ClickEventDetails, HighlightMenuItem, HighlightOptions } from '../../highlightApi';
+import type {
+  ClickEventDetails,
+  HighlightMenuItem,
+  HighlightOptions,
+  HIGHLIGHT,
+  REMOVE_HIGHLIGHT,
+  RESET_HIGHLIGHT,
+  SCROLL_INTO_VIEW,
+} from '../../../highlightApi';
+
+/** What came on the channel, for the highlights to take when they are read. */
+export type HighlightEvent = {
+  event:
+    | typeof HIGHLIGHT
+    | typeof REMOVE_HIGHLIGHT
+    | typeof RESET_HIGHLIGHT
+    | typeof SCROLL_INTO_VIEW;
+  args: unknown[];
+};
 
 export type Highlight = {
   id: string;

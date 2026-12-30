@@ -151,6 +151,9 @@ describe('preview half', () => {
       });
       setDelay?.(0);
       await hooks.rendered?.(contextOf({ inspect: true }));
+      // What draws the box is read when Inspect is first turned on
+      await import('#ui/inspect');
+      await flush();
       document.dispatchEvent(new PointerEvent('pointermove', { clientX: 1, clientY: 1 }));
       const label = (): string => document.querySelector('[data-soroe-inspect]')?.textContent ?? '';
       expect(label()).toContain('p.a.b.c…');

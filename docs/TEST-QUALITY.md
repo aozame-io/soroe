@@ -190,9 +190,9 @@
 | `src/ui/addons/design/manager.ts`                             | 16/25 | 25/25 | 種類ごとの見せ方、同じデザインを読み直さないこと              |
 | `src/ui/addons/themes/index.ts`                               | 17/25 | 22/25 | クラスと属性の付け外し                                        |
 | `packages/addon-a11y/src/run.ts`                              | 17/25 | 24/25 | 調べる範囲（`context`）、`runOnly` と `config` の重なり       |
-| `src/ui/preview/highlightMenu.ts`                             | 12/25 | 23/25 | メニューの位置・重なり・アイコン                              |
-| `src/ui/preview/highlights.ts`                                | 16/25 | 23/25 | スクロールの追いかけ、後片付け                                |
-| `src/ui/preview/highlightBoxes.ts`                            | 17/25 | 24/25 | 固定の要素とページの座標                                      |
+| `src/ui/preview/highlight/highlightMenu.ts`                   | 12/25 | 23/25 | メニューの位置・重なり・アイコン                              |
+| `src/ui/preview/highlight/highlights.ts`                      | 16/25 | 23/25 | スクロールの追いかけ、後片付け                                |
+| `src/ui/preview/highlight/highlightBoxes.ts`                  | 17/25 | 24/25 | 固定の要素とページの座標                                      |
 | `src/ui/addons/reactRouter/components/StoryRouter.tsx`        | 8/18  | 13/18 | 最初の読み込み中の表示。残りは `future` の受け渡しなど        |
 | `src/ui/addons/reactRouter/hooks/useRouteObjectsDecorator.ts` | 18/25 | 23/25 | 入れ子のルートと、後から読むルート                            |
 

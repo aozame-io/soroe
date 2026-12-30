@@ -14,6 +14,8 @@
  *   ディスク（1 ファイルごとに 4 KB 単位）が、大きさよりも数で決まるから
  * - examples/react のビルドが読み込む Soroe のモジュールの数と大きさ（Soroe はソースのまま動くので、読む分だけ起動が遅くなる）
  * - そのビルドが書き出すファイルの数と大きさ
+ * - そのうち、開いてすぐ読むスクリプトとスタイルの大きさ（gzip）。index.html と iframe.html が名前で読むもの。開いたときに
+ *   読むはずのものが、だれも気づかないうちに最初の読み込みへ戻るのを防ぐ
  *
  * **超えたら。** まず減らせないかを見る。要る増加なら `--update` で上限を上げ、理由を PR に書く（上限の差分がレビューに出る）。
  */
@@ -40,6 +42,24 @@ async function folder(dir: string): Promise<{ files: number; bytes: number }> {
   return { files: sizes.length, bytes: sizes.reduce((sum, bytes) => sum + bytes, 0) };
 }
 
+/** 2 つのページが、開いてすぐ読むスクリプトとスタイルの大きさ（gzip） */
+async function firstLoad(outDir: string): Promise<number> {
+  const pages = await Promise.all(
+    ['index.html', 'iframe.html'].map((name) => Bun.file(join(outDir, name)).text()),
+  );
+  const paths = pages.flatMap((html) =>
+    [...html.matchAll(/assets\/[\w.-]+\.(?:js|css)/gu)].map(([path]) => path),
+  );
+  if (paths.length < 4) throw new Error('budget: ページが読むスクリプトとスタイルが見つからない');
+  const sizes = await Promise.all(
+    [...new Set(paths)].map(async (path) => {
+      const bytes = await Bun.file(join(outDir, path)).bytes();
+      return Bun.gzipSync(bytes).length;
+    }),
+  );
+  return sizes.reduce((sum, bytes) => sum + bytes, 0);
+}
+
 /**
  * ビルドを 1 回、このプロセスの中で動かす。読み込んだモジュールは `require.cache` に残るので、
  * Soroe のもの（src・vendor・packages）だけを数える。ほかの import より先に動かす（数に混ぜないため）
@@ -64,6 +84,7 @@ async function build(): Promise<Numbers> {
     sourceKB: kb(loaded.reduce((sum, path) => sum + size(path), 0)),
     outputFiles: output.files,
     outputKB: kb(output.bytes),
+    firstLoadKB: kb(await firstLoad(outDir)),
   };
 }
 
