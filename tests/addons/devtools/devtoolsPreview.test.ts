@@ -1,6 +1,7 @@
 /** The preview half of the devtools addon, driven through its hooks (happy-dom). */
 import { describe, expect, spyOn, test } from 'bun:test';
 
+import { TIP, type TipDelay } from '../../../src/addons/devtools/shared';
 import type { PreviewApi } from '../../../src/previewApi';
 import type { StoryContext } from '../../../src/types';
 import { flush, setupDom } from '../../dom';
@@ -38,6 +39,7 @@ describe('preview half', () => {
     const emitted: unknown[] = [];
     const hooks: Partial<Record<'rendered' | 'cleanup', Hook>> = {};
     let docs: (() => void) | undefined;
+    let setDelay: ((delay: TipDelay) => void) | undefined;
     const real = globalThis.matchMedia;
     // happy-dom has no CSSImportRule, and gives a sheet's media as text
     class FakeImport {
@@ -53,7 +55,9 @@ describe('preview half', () => {
         emit: (event: string, messages: unknown) => {
           emitted.push([event, messages]);
         },
-        on: () => undefined,
+        on: (event: string, fn: typeof setDelay) => {
+          if (event === TIP) setDelay = fn;
+        },
         onStoryRendered: (fn: Hook) => {
           hooks.rendered = fn;
         },
@@ -145,6 +149,7 @@ describe('preview half', () => {
           getImageData: () => ({ data: [0, 0, 0, 255] }),
         }),
       });
+      setDelay?.(0);
       await hooks.rendered?.(contextOf({ inspect: true }));
       document.dispatchEvent(new PointerEvent('pointermove', { clientX: 1, clientY: 1 }));
       const label = (): string => document.querySelector('[data-soroe-inspect]')?.textContent ?? '';

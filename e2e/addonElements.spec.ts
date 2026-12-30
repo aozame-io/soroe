@@ -110,7 +110,8 @@ test.describe('addon-devtools elements', () => {
   });
 
   test('should show the description after a while, or never', async ({ catalog }) => {
-    const description = catalog.preview().locator('[data-soroe-inspect] > :last-child');
+    const overlay = catalog.preview().locator('[data-soroe-inspect]');
+    const description = overlay.getByText('font', { exact: true });
     const choose = async (name: string): Promise<void> => {
       await catalog
         .panelContent()
@@ -121,6 +122,8 @@ test.describe('addon-devtools elements', () => {
     // Long enough to look before it comes, also in a slow browser
     await choose('After 2 s');
     await button(catalog).hover();
+    // The boxes come at once
+    await expect(overlay.locator('> *').first()).toBeVisible();
     await expect(description).toBeHidden();
     await expect(description).toBeVisible();
     await choose('Hidden');
@@ -129,6 +132,7 @@ test.describe('addon-devtools elements', () => {
     await expect(catalog.panelContent().locator('code').first()).toContainText('button');
     // Longer than it took before
     await catalog.page.waitForTimeout(2200);
+    await expect(overlay.locator('> *').first()).toBeVisible();
     await expect(description).toBeHidden();
   });
 

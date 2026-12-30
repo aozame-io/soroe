@@ -31,6 +31,7 @@ bun info @soroe/soroe dist-tags
 - devtools アドオンの[要素パネル](./addons/bundled/devtools.md#inspect)で、HTML、効いている CSS の表、すべての CSS のルールを自由に
   組み合わせて、横にも縦にも並べられます。 HTML は行の中で直接書き換えられます。ポインターの横に出る説明は、出すタイミングを選べ、出さないこともできます。コントロールで
   変えた設定も、ほかの変更と一緒に一覧に出ます
+- [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) の `table` に `compact: true` を渡すと、行の高さが低くなります
 
 次の不具合を直しました。
 
@@ -700,4 +701,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 90d7b1541c1f -->
+<!-- translated from: 1f1243b82c48 -->

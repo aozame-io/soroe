@@ -29,6 +29,7 @@ Added:
 - The [Elements panel](./addons/bundled/devtools.md#inspect) of the devtools addon shows the HTML, a table of the CSS
   that applies, and the rules, in any combination, side by side or above each other. The HTML is written right in its lines.
   The description at the pointer can wait, or stay away. What you change in Controls is listed with the other changes
+- `table` of [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) takes `compact: true`, which makes its rows lower
 
 Fixed:
 

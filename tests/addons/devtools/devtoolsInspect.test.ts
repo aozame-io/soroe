@@ -1,14 +1,16 @@
 /** What Inspect says about an element, row by row (happy-dom). */
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
+import { TIP, type TipDelay } from '../../../src/addons/devtools/shared';
 import type { PreviewApi } from '../../../src/previewApi';
 import type { StoryContext } from '../../../src/types';
-import { setupDom } from '../../dom';
+import { flush, setupDom } from '../../dom';
 
 setupDom();
 
 let rendered: ((ctx: StoryContext) => unknown) | undefined;
 let cleanup: (() => unknown) | undefined;
+let setDelay: ((delay: TipDelay) => void) | undefined;
 const show = (inspect: unknown, viewMode = 'story'): void => {
   rendered?.({ globals: { inspect }, viewMode, parameters: {} } as unknown as StoryContext);
 };
@@ -40,7 +42,9 @@ beforeAll(async () => {
   expect(addon.initialGlobals).toEqual({ inspect: false });
   addon.setup?.({
     emit: () => undefined,
-    on: () => undefined,
+    on: (event: string, fn: typeof setDelay) => {
+      if (event === TIP) setDelay = fn;
+    },
     onDocsRendered: () => undefined,
     onStoryRendered: (fn: typeof rendered) => {
       rendered = fn;
@@ -49,6 +53,7 @@ beforeAll(async () => {
       cleanup = fn;
     },
   } as unknown as PreviewApi);
+  setDelay?.(0);
 });
 afterEach(() => {
   cleanup?.();
@@ -144,4 +149,42 @@ test('it is there for stories with the global on, and leaves nothing behind', ()
   expect(overlay()).toBeNull();
   show(undefined);
   expect(overlay()).toBeNull();
+});
+
+/** Points at the element of `selector`; the boxes are drawn at once, whatever the delay. */
+const pointAt = (selector: string): void => {
+  const el = document.querySelector(selector);
+  document.elementFromPoint = () => el;
+  document.dispatchEvent(new PointerEvent('pointermove', { clientX: 1, clientY: 1 }));
+  expect(overlay()?.childElementCount).toBeGreaterThan(0);
+};
+const said = (): string => overlay()?.textContent ?? '';
+
+test('the description waits until the pointer rests on an element', async () => {
+  document.body.innerHTML = '<p>a</p><i>b</i>';
+  setDelay?.(60);
+  show(true);
+  pointAt('p');
+  expect(said()).toBe('');
+  await flush(35);
+  // On the same element the waiting goes on; on another one it starts again
+  pointAt('p');
+  pointAt('i');
+  await flush(35);
+  expect(said()).toBe('');
+  await flush(60);
+  expect(said()).toStartWith('i ');
+});
+
+test('the description is there at once, or never', async () => {
+  document.body.innerHTML = '<p>a</p><i>b</i>';
+  setDelay?.(0);
+  show(true);
+  pointAt('p');
+  expect(said()).toStartWith('p ');
+  setDelay?.('off');
+  expect(said()).toBe('');
+  pointAt('i');
+  await flush(30);
+  expect(said()).toBe('');
 });
