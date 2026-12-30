@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { storybookCompat } from '../../src/compile/compat/plugin';
+import { definePreview } from '../../src/story/run/csfFactories';
+import addonFactory from '../../src/ui/compat/addonFactory';
 
 const root = resolve(import.meta.dir, '../..');
 
@@ -78,4 +80,11 @@ test('the default Storybook 11 setup: definePreview of the framework, addonA11y(
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('addonA11y() and addonDocs() of a preview change nothing in it', () => {
+  const parameters = { layout: 'centered' };
+  const without = definePreview({ parameters });
+  const preview = definePreview({ addons: [addonFactory(), addonFactory()], parameters });
+  expect(preview.composed).toEqual(without.composed);
 });
