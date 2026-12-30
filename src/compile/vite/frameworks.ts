@@ -3,6 +3,7 @@
  * build): what a component needs from them is done here, by plugins that run among the project's.
  */
 import type { ResolvedConfig } from '../../server/config/resolvedConfig';
+import { warnOldPackage } from '../bundler/oldPackage';
 import type { Plugin } from './filter';
 
 export const isReactRouter = (name: string): boolean => /^react-router(?::|$)/u.test(name);
@@ -21,8 +22,7 @@ export async function frameworkPlugins(
   }
   if (config.tanstack === true) {
     const { tanstackPlugins } = await import('../frameworks/tanstack/vitePlugins');
-    const { warnOldStart } = await import('../frameworks/tanstack/startVersion');
-    warnOldStart(root);
+    warnOldPackage('@tanstack/react-start', root);
     plugins.push(...tanstackPlugins(vite));
   }
   return plugins;

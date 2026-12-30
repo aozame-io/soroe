@@ -13,6 +13,7 @@
 import { basename, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { warnOldPackage } from '../../compile/bundler/oldPackage';
 import { toIndexerHook, type IndexerHook } from '../../compile/indexer/customIndexer';
 import { MDX_ADDON } from '../../compile/indexer/mdxAddon';
 import { type StoriesHook, toStoriesHook } from '../../compile/indexer/storiesSpec';
@@ -71,6 +72,8 @@ export const A11Y_ADDON = '@soroe/addon-a11y';
 
 /** Runs as it is, but its package requires all of Storybook, so a project may leave it out. */
 const MSW_ADDON = 'msw-storybook-addon';
+/** The bundled addon in its place. */
+const OWN_MSW_ADDON = '@soroe/soroe/addons/msw';
 
 /**
  * Storybook addon packages that soroe answers itself, so the `addons` list of a main.ts can be
@@ -87,7 +90,7 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   'storybook-addon-rtl': '@soroe/soroe/addons/rtl',
   'storybook-i18n': '@soroe/soroe/addons/i18n',
   'storybook-react-i18next': '@soroe/soroe/addons/react-i18next',
-  [MSW_ADDON]: '@soroe/soroe/addons/msw',
+  [MSW_ADDON]: OWN_MSW_ADDON,
   'storybook-addon-tag-badges': '@soroe/soroe/addons/tag-badges',
   'storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
   '@vueless/storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
@@ -234,6 +237,7 @@ async function load(
   const alias = await storybookAddon(given, root, react);
   if (alias !== undefined && alias.use === undefined) return undefined;
   const name = alias?.use ?? given;
+  if (name === OWN_MSW_ADDON) warnOldPackage('msw', root);
   // Bundled addons come from the running soroe itself, wherever the project installed it.
   const from = name.startsWith('@soroe/soroe/') ? PACKAGE_ROOT : root;
   const spec = specifier(name, root);

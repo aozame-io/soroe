@@ -162,7 +162,6 @@
     "@tanstack/react-router": ">=1.168.10",
     "i18next": ">=27.0.1",
     "react-i18next": ">=18",
-    "msw": ">=2.8",
     "hono": ">=4.7",
     "preact": ">=10",
     "vue": ">=3.4",
