@@ -81,12 +81,11 @@ async function packagesNow(): Promise<Record<string, Numbers>> {
   const { packTarball } = await import('../scripts/packTarball');
   await declarations();
   const dirs = await packages();
-  const rows = await Promise.all(
-    dirs.map(async (dir): Promise<[string, Numbers]> => {
-      const { name } = await manifest(dir);
-      return [name, await tarball(await packTarball(dir, work))];
-    }),
-  );
+  // npx が同じ npm を同時に取りに行かないように、1 つずつ包む
+  const rows = await Array.fromAsync(dirs, async (dir): Promise<[string, Numbers]> => {
+    const { name } = await manifest(dir);
+    return [name, await tarball(await packTarball(dir, work))];
+  });
   return Object.fromEntries(rows.toSorted(([a], [b]) => a.localeCompare(b)));
 }
 

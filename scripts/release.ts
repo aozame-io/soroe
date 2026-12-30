@@ -41,7 +41,7 @@ import {
   versioned,
   waitForRegistry,
 } from './releasePackages';
-import { checkedTarballs, TARBALLS } from './releaseTarballs';
+import { checkedPackages, TARBALLS } from './releaseTarballs';
 import {
   allowedBeforePublic,
   allowedNext,
@@ -201,13 +201,13 @@ async function publishAll(): Promise<boolean> {
   // 公開の直前にもう一度、npm に出ている版の次に出してよい版かを見る（だめなら何も出さない）
   if (!(await check()) || !(await stepPublished())) return false;
   // 先に全部の tarball を確かめる（1 つでも合わなければ、どれも出さない）
-  const checked = await checkedTarballs(await packages(), TARBALLS);
+  const checked = await checkedPackages(await packages(), TARBALLS);
   // --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
   // npm は非公開リポジトリからの provenance を受け付けず、付けると公開ごと落ちるので、公開リポジトリのときだけ付ける
   // （REPO_PRIVATE は release.yml が渡す。Trusted Publishing なら公開リポジトリでは付けなくても自動で付く）
   const provenance = process.env['REPO_PRIVATE'] === 'false' ? ['--provenance'] : [];
   // oxlint-disable-next-line no-restricted-syntax -- 本体が先（ほかのパッケージが peer で本体を指すため）。前のものが公開できてから次を出す
-  for (const { dir, tarball } of checked) {
+  for (const { dir, unpacked } of checked) {
     const pkg = await manifest(dir);
     if ((await registryStatus(dir)) === 200) {
       console.log(`${pkg.name}@${pkg.version} は公開済み`);
@@ -215,7 +215,7 @@ async function publishAll(): Promise<boolean> {
     }
     // --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
     // --tag: プレリリースは alpha・beta・rc、それ以外は latest（npm はプレリリースに --tag を求める）
-    await Bun.$`npx --yes ${NPM} publish ${tarball} --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`;
+    await Bun.$`npx --yes ${NPM} publish ${unpacked} --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`;
   }
   return true;
 }

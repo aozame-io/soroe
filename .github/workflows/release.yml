@@ -14,7 +14,7 @@
 #      マージは止められないので、版がおかしければここで落として npm には何も出さない（publish の直前にも同じ確認をする）
 #   2. pack: 依存を入れて、公開する tarball を全パッケージ分作る。依存とビルドのコードが動くので、公開の権限は渡さない
 #   3. publish: 環境 npm で、受け取った tarball を npm に公開する（Trusted Publishing。トークンを置かない）。
-#      依存を入れず、tarball の package.json がソースと合うかを確かめてから出す。
+#      依存を入れず、tarball の中身がソースと合うかを確かめてから出す。
 #      環境の URL は公開した版の本体の npm のページ（例: https://www.npmjs.com/package/@soroe/soroe/v/0.0.2）。
 #      正式版なら、古い版を指す alpha・beta・rc の dist-tag もその版に寄せる
 #   4. release: タグ v<版> と GitHub のリリースを作る
@@ -135,6 +135,8 @@ jobs:
           name: release-tarballs
           path: release-tarballs/*.tgz
           if-no-files-found: error
+          # 全部のジョブを起動し直したとき、前の回のものと名前がぶつからないようにする
+          overwrite: true
           # 落ちた publish を、あとから起動し直せるあいだだけ残す
           retention-days: 7
 

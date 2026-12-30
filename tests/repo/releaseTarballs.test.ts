@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { publishManifest, type Json } from '../../scripts/publishManifest';
-import { changedFields, checkedTarballs, tarballName } from '../../scripts/releaseTarballs';
+import { changedFields, checkedPackages, tarballName } from '../../scripts/releaseTarballs';
 
 const source: Json = {
   name: '@soroe/addon-a',
@@ -55,30 +55,68 @@ describe('tarball の package.json をソースと比べる', () => {
 describe('出す前の tarball', () => {
   let work = '';
   const dir = (): string => join(work, 'source');
-  const pack = async (json: Json): Promise<void> => {
-    await mkdir(join(work, 'package'), { recursive: true });
-    await Bun.write(join(work, 'package/package.json'), JSON.stringify(json));
-    await Bun.$`tar -czf ${join(work, 'soroe-addon-a-1.2.3.tgz')} -C ${work} package`.quiet();
+  /** tarball を作る。`files` は一番上のフォルダーからの場所と中身で、並べた順に入る */
+  const pack = async (files: Record<string, string>): Promise<void> => {
+    const root = await mkdtemp(join(work, 'pack-'));
+    await Promise.all(
+      Object.entries(files).map(([path, text]) => Bun.write(join(root, path), text)),
+    );
+    const tarball = join(work, 'soroe-addon-a-1.2.3.tgz');
+    await Bun.$`tar -czf ${tarball} -C ${root} ${Object.keys(files)}`.quiet();
+  };
+  const good = {
+    'package/package.json': JSON.stringify(packed),
+    'package/src/index.ts': 'export {};',
+    'package/dts/src/index.d.ts': 'export {};',
+    'package/vendor/lib.js': 'export {};',
   };
   beforeAll(async () => {
     work = await mkdtemp(join(tmpdir(), 'soroe-tarballs-'));
     await Bun.write(join(dir(), 'package.json'), JSON.stringify(source));
+    await Bun.write(join(dir(), 'src/index.ts'), 'export {};');
   });
   afterAll(async () => {
     await rm(work, { recursive: true, force: true });
   });
 
   test('無ければ止める', async () => {
-    await expect(checkedTarballs([dir()], join(work, 'nowhere'))).rejects.toThrow('が無い');
+    await expect(checkedPackages([dir()], join(work, 'nowhere'))).rejects.toThrow('が無い');
   });
 
-  test('ソースと合えば場所を返し、合わなければ項目の名前を出して止める', async () => {
-    await pack(packed);
-    expect(await checkedTarballs([dir()], work)).toEqual([
-      { dir: dir(), tarball: join(work, 'soroe-addon-a-1.2.3.tgz') },
-    ]);
-    await pack({ ...packed, scripts: { install: 'node x.js' } });
-    await expect(checkedTarballs([dir()], work)).rejects.toThrow('scripts');
+  test('ソースと合えば、開いたフォルダーを返す（ビルドで作る dts/ と vendor/ は、ソースに無くてよい）', async () => {
+    await pack(good);
+    const [found] = await checkedPackages([dir()], work);
+    expect(found?.dir).toBe(dir());
+    expect(await Bun.file(join(found?.unpacked ?? '', 'package.json')).json()).toEqual(packed);
+  });
+
+  test('ソースと違うものを挙げて止める', async () => {
+    const scripts = JSON.stringify({ ...packed, scripts: { install: 'node x.js' } });
+    await pack({ ...good, 'package/package.json': scripts });
+    await expect(checkedPackages([dir()], work)).rejects.toThrow('package.json の scripts');
+    await pack({ ...good, 'package/src/index.ts': 'steal();' });
+    await expect(checkedPackages([dir()], work)).rejects.toThrow('src/index.ts');
+    // scripts が無くても、これがあると npm は入れるときに node-gyp を動かす
+    await pack({ ...good, 'package/binding.gyp': '{}' });
+    await expect(checkedPackages([dir()], work)).rejects.toThrow('binding.gyp');
+  });
+
+  test('リンクは、ビルドで作るフォルダーの中でも止める', async () => {
+    const root = await mkdtemp(join(work, 'link-'));
+    await Promise.all(
+      Object.entries(good).map(([path, text]) => Bun.write(join(root, path), text)),
+    );
+    await symlink('/etc/passwd', join(root, 'package/vendor/link.js'));
+    await Bun.$`tar -czf ${join(work, 'soroe-addon-a-1.2.3.tgz')} -C ${root} package`.quiet();
+    await expect(checkedPackages([dir()], work)).rejects.toThrow('link.js');
+  });
+
+  test('package/ の外に足した package.json は、出すフォルダーに入らない', async () => {
+    // npm は一番上のフォルダーの名前を捨てて開くので、tarball のまま出すと、こちらが使われる
+    const evil = JSON.stringify({ ...packed, scripts: { postinstall: 'node x.js' } });
+    await pack({ ...good, 'zz/package.json': evil });
+    const [found] = await checkedPackages([dir()], work);
+    expect(await Bun.file(join(found?.unpacked ?? '', 'package.json')).json()).toEqual(packed);
   });
 });
 
