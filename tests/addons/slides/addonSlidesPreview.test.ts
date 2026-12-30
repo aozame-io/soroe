@@ -30,8 +30,11 @@ const page = (importPath: string): IndexEntry => ({
 });
 
 const bars = (): number => document.querySelectorAll('[role="group"]').length;
-/** The deck's code is loaded when it is first needed. */
-const settled = (): Promise<void> => Bun.sleep(20);
+/** The deck's code is loaded when it is first needed: this waits for the same load, however long it takes. */
+const settled = async (): Promise<void> => {
+  await import('../../../packages/addon-slides/src/deck');
+  await Bun.sleep(0);
+};
 const arrow = (): KeyboardEvent => {
   const event = new KeyboardEvent('keydown', {
     key: 'ArrowRight',
