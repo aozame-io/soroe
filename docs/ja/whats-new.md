@@ -36,6 +36,8 @@ bun info @soroe/soroe dist-tags
 
 - devtools アドオンの[検査](./addons/bundled/devtools.md#inspect)が、パネルを最後に選んだ場所で開くようになりました。以前は、オンにするとパネルが
   右に移り、オフにすると下に戻っていました
+- Firefox で[すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を開くと、画面の表示が止まり、
+  クリックしても何も変わらなくなることがある不具合を直しました
 
 ## 0.1.0-beta.4 {#010-beta4}
 
@@ -698,4 +700,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 836eb4e29af0 -->
+<!-- translated from: 90d7b1541c1f -->

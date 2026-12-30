@@ -28,6 +28,7 @@ bun info @soroe/soroe dist-tags
 修复：
 
 - devtools 插件的[检查](./addons/bundled/devtools.md#inspect)现在会在你上次选择的位置打开面板。以前开启时面板会移到右侧，关闭时又会移回故事下方
+- 在 Firefox 中打开[并排显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)时，画面可能停止更新，点击后看起来没有任何反应。此问题已修复
 
 ## 0.1.0-beta.4 {#010-beta4}
 
@@ -536,4 +537,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 836eb4e29af0 -->
+<!-- translated from: 90d7b1541c1f -->

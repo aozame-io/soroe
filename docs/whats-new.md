@@ -34,6 +34,8 @@ Fixed:
 
 - [Inspect](./addons/bundled/devtools.md#inspect) of the devtools addon opens its panel where you last had it. It used to move the panel to the
   right, and back below the story when it was turned off
+- The page with every component [side by side](./get-started/browse-stories.md#see-components-side-by-side) could freeze in Firefox:
+  nothing on it was painted again, so clicks seemed to do nothing
 
 ## 0.1.0-beta.4
 
