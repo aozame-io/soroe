@@ -54,6 +54,8 @@ describe('csf', () => {
     ['Components/Button', 'components-button'],
     ['  Padded  ', 'padded'],
     ['A  -- B', 'a-b'],
+    ['--(a)--', 'a'],
+    ['---', ''],
     ['a—b–c', 'a-b-c'],
     ['foo.bar(baz)', 'foo-bar-baz'],
     ['日本語/ボタン', '日本語-ボタン'],

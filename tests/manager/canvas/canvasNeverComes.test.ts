@@ -36,21 +36,21 @@ test('what the page itself reports is a message that the manager takes', async (
   // oxlint-disable-next-line typescript/no-implied-eval, eslint/no-new-func -- ページに書き出す文そのものを動かす
   const page = new Function('parent', 'window', 'location', 'addEventListener', TELL_FAILURES);
   const run = (...args: unknown[]): unknown => Reflect.apply(page, undefined, args);
-  run(around, {}, { origin: 'http://x' }, (type: string, fn: (e: unknown) => void) => {
+  run(around, {}, { origin: 'https://x' }, (type: string, fn: (e: unknown) => void) => {
     listeners[type] = fn;
   });
   const script = document.createElement('script');
-  script.src = 'http://x/ads.js';
+  script.src = 'https://x/ads.js';
   listeners['error']?.({ target: script }); // one of the project's own, often blocked
   expect(sent).toEqual([]);
   script.type = 'module';
-  script.src = 'http://x/iframe.js';
+  script.src = 'https://x/iframe.js';
   listeners['error']?.({ target: script });
   listeners['error']?.({ target: null, message: 'theme is not defined' });
   listeners['unhandledrejection']?.({ reason: new Error('no index') });
   listeners['unhandledrejection']?.({ reason: 'plain' });
   expect(sent.map((msg) => msg['message'])).toEqual([
-    'Could not load http://x/iframe.js',
+    'Could not load https://x/iframe.js',
     'theme is not defined',
     'no index',
     'plain',
@@ -63,8 +63,8 @@ test('what the page itself reports is a message that the manager takes', async (
   deliver(sent[0] ?? {}, booted.preview.win);
   await Bun.sleep(1050);
   expect(sign()).toContain('The page that shows the stories could not start.');
-  expect(sign()).toContain('Could not load http://x/iframe.js');
-  expect(panel()).toContain('Could not load http://x/iframe.js');
+  expect(sign()).toContain('Could not load https://x/iframe.js');
+  expect(panel()).toContain('Could not load https://x/iframe.js');
 });
 
 test('trying again loads the page anew, and what fails then does not count once the page runs', async () => {

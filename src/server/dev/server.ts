@@ -96,7 +96,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   };
   const iframePath = await writeDevIframeHtml(config, state.files);
   const iframe = htmlBundle(await import(iframePath));
-  const preview = previewPage(() => state.config);
+  const preview = await previewPage(() => state.config, tls);
 
   const { sockets, broadcast } = openSockets();
   const current = async () => {

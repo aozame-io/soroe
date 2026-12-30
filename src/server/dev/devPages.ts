@@ -2,7 +2,7 @@
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 
-import type { Server } from 'bun';
+import type { Server, TLSOptions } from 'bun';
 
 import { serverHeaders } from '../../compile/vite/serverOptions';
 import { buildManager, type ManagerBundle } from '../build/builder';
@@ -86,11 +86,33 @@ export async function devManager(first: ResolvedConfig, wsToken: string): Promis
 /** Where the server reaches itself: a wildcard address is not one to connect to. */
 const LOOPBACK: Readonly<Record<string, string>> = { '0.0.0.0': '127.0.0.1', '::': '::1' };
 
+/** The certificates the server was given, as text: what it must show when it calls itself. */
+const pem = async (cert: TLSOptions['cert']): Promise<string> => {
+  const texts = await Promise.all(
+    [cert ?? []]
+      .flat()
+      .map((c) =>
+        new Response(
+          typeof c === 'string' || c instanceof Blob ? c : new TextDecoder().decode(c),
+        ).text(),
+      ),
+  );
+  return texts.join('\n');
+};
+
+/** Node's words for an old certificate do not say whose it is. */
+const ownError = (error: Error): Error =>
+  Reflect.get(error, 'code') === 'CERT_HAS_EXPIRED'
+    ? new Error('The certificate of --ssl-cert has expired. Make a new one and restart.', {
+        cause: error,
+      })
+    : error;
+
 /**
  * `node:http` rather than `fetch`: `fetch` would send this through the user's `HTTP_PROXY`, which
  * can't reach this machine.
  */
-function getOwn(server: Server<SocketData>, path: string): Promise<Response> {
+function getOwn(server: Server<SocketData>, path: string, ca: string): Promise<Response> {
   const hostname = server.hostname ?? 'localhost';
   const { promise, resolve, reject } = Promise.withResolvers<Response>();
   const request = server.protocol === 'https' ? httpsRequest : httpRequest;
@@ -99,8 +121,11 @@ function getOwn(server: Server<SocketData>, path: string): Promise<Response> {
       hostname: LOOPBACK[hostname] ?? hostname,
       port: server.port,
       path,
-      // This very process: its certificate may be self-signed or name another host
-      rejectUnauthorized: false,
+      // This very process: only its own certificate will do. That one may be self-signed, come from
+      // an authority this machine does not know, or name another host
+      ca,
+      allowPartialTrustChain: true,
+      checkServerIdentity: () => undefined,
     },
     (res) => {
       const chunks: Uint8Array[] = [];
@@ -118,7 +143,9 @@ function getOwn(server: Server<SocketData>, path: string): Promise<Response> {
       });
     },
   )
-    .on('error', reject)
+    .on('error', (error) => {
+      reject(ownError(error));
+    })
     .end();
   return promise;
 }
@@ -128,13 +155,18 @@ function getOwn(server: Server<SocketData>, path: string): Promise<Response> {
  * this one passes it on with ours. HMR works the same: Bun finds the page by its script. The
  * inner path is random, because a page that knew it could frame the preview without the header.
  */
-export function previewPage(getConfig: () => ResolvedConfig): {
+export async function previewPage(
+  getConfig: () => ResolvedConfig,
+  tls?: TLSOptions,
+): Promise<{
   bundlePath: string;
   respond: (req: Request, server: Server<SocketData>) => Promise<Response>;
-} {
+}> {
+  const ca = await pem(tls?.cert);
   const bundlePath = `/__soroe/${crypto.randomUUID()}/iframe.html`;
   return {
     bundlePath,
-    respond: async (_req, server) => restrictFraming(await getOwn(server, bundlePath), getConfig()),
+    respond: async (_req, server) =>
+      restrictFraming(await getOwn(server, bundlePath, ca), getConfig()),
   };
 }

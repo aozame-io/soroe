@@ -155,9 +155,16 @@ describe('rendering', () => {
     return el;
   };
 
+  const withoutComments = (node: Node): Node => {
+    [...node.childNodes].forEach((child) => {
+      if (child.nodeType === Node.COMMENT_NODE) child.remove();
+      else withoutComments(child);
+    });
+    return node;
+  };
+
   const html = (el: HTMLElement): string =>
-    el.innerHTML
-      .replaceAll(/<!--.*?-->/gu, '')
+    (withoutComments(el.cloneNode(true)) as HTMLElement).innerHTML
       .replaceAll(/\s+/gu, ' ')
       .replaceAll('> <', '><')
       .trim();

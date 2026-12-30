@@ -68,9 +68,27 @@ describe('analyzeCsf', () => {
     expect(names('includeStories: /^[A-Z]/u')).toEqual(['Primary', 'Secondary']);
     expect(names('includeStories: /^p/i, excludeStories: ["mockData"]')).toEqual(['Primary']);
     expect(names('includeStories: ["Secondary"]')).toEqual(['Secondary']);
+    expect(names(String.raw`excludeStories: /^[/\]\\m]ock|\/|\[/`)).toEqual([
+      'Primary',
+      'Secondary',
+    ]);
     // anything else (a variable, an invalid pattern) filters nothing
     expect(names('excludeStories: pattern')).toEqual(['mockData', 'Primary', 'Secondary']);
     expect(names('excludeStories: /(/')).toEqual(['mockData', 'Primary', 'Secondary']);
+  });
+
+  test('a long RegExp literal with more behind it is passed over at once', () => {
+    const started = performance.now();
+    // Read with an ambiguous pattern, each of these takes about half a second
+    const read = Array.from({ length: 10 }, (_, i) =>
+      analyzeCsf(
+        `export default { includeStories: /[${String.raw`\\`.repeat(17)}]${String(i)}/.source };\nexport const A = {};`,
+        'x.stories.ts',
+        'src/x.stories.ts',
+      ).stories.map((s) => s.exportName),
+    );
+    expect(read.flat()).toEqual(Array.from({ length: 10 }, () => 'A'));
+    expect(performance.now() - started).toBeLessThan(2000);
   });
 
   test('falls back to path-based title', () => {
