@@ -138,9 +138,9 @@ beforeEach(() => {
 const section = (): Element | null => document.querySelector('article > section');
 const shows = async (page = docs, parameters = {}): Promise<void> => {
   runDocsHooks(page, parameters);
-  // Its code is loaded first
+  // Its code is loaded first, which takes long when every test file runs at once
   // oxlint-disable-next-line no-restricted-syntax -- polls
-  for (let i = 0; i < 50 && section() === null; i += 1)
+  for (let i = 0; i < 800 && section() === null; i += 1)
     // oxlint-disable-next-line no-await-in-loop -- as above
     await flush(5);
 };
