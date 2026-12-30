@@ -116,6 +116,17 @@ test.describe('manager', () => {
       await expect(recent.getByRole('option')).toHaveCount(1);
     });
 
+    test('opens again with a key pressed right after it closed', async ({ catalog }) => {
+      await catalog.openSearch();
+      // 閉じた窓は、close イベントが届くまでページに残る。その間に押す
+      await catalog.page.evaluate(() => {
+        document.querySelector<HTMLDialogElement>('#soroe-search')?.close();
+        const key = { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true };
+        document.body.dispatchEvent(new KeyboardEvent('keydown', key));
+      });
+      await expect(catalog.search()).toBeFocused();
+    });
+
     test('finds names and text of docs pages in one window, by the keyboard alone', async ({
       catalog,
     }) => {
