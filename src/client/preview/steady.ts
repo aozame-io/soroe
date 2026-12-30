@@ -5,6 +5,9 @@
  *
  * A view transition stops the painting of the page while its callback runs, which is all that is used of
  * it: it is skipped, so nothing moves. Browsers without it show the steps in between.
+ *
+ * Only in a frame that is on the screen (`isSeen`): Firefox never paints the whole tab again after a
+ * transition starts in a frame that it does not paint.
  */
 import type { ToManager, ViewMode } from '../channel';
 
@@ -25,6 +28,20 @@ export type Steady = {
 const settle = ({ ready, finished }: ViewTransition): unknown =>
   Promise.allSettled([ready, finished]);
 
+export type Page = Pick<Window, 'frameElement' | 'innerWidth' | 'innerHeight'> & { parent: Page };
+
+/** Whether the browser paints the page: no frame around it is hidden, empty or out of view. */
+export function isSeen(page: Page): boolean {
+  // None around the catalog itself, nor around a page of another origin, which cannot know
+  const frame = page.frameElement;
+  if (frame === null) return true;
+  if (!frame.checkVisibility({ visibilityProperty: true })) return false;
+  const { top, right, bottom, left, width, height } = frame.getBoundingClientRect();
+  const { innerWidth, innerHeight } = page.parent;
+  const isInView = bottom > 0 && right > 0 && top < innerHeight && left < innerWidth;
+  return width > 0 && height > 0 && isInView && isSeen(page.parent);
+}
+
 /** `embedded`: in the canvas of the catalog. A story on a page of its own is watched by tests, not held. */
 export function steadyScreen(embedded: boolean): Steady {
   let release: (() => void) | undefined;
@@ -33,8 +50,8 @@ export function steadyScreen(embedded: boolean): Steady {
     hold: (next) => {
       // Another story was chosen before the last one was shown: the page is held already
       clearTimeout(releasing);
-      if (release !== undefined || !embedded || !('startViewTransition' in document))
-        return Promise.resolve();
+      const canHold = embedded && 'startViewTransition' in document;
+      if (release !== undefined || !canHold || !isSeen(globalThis.window)) return Promise.resolve();
       const { promise: drawn, resolve: finish } = Promise.withResolvers<undefined>();
       const { promise: held, resolve: begin } = Promise.withResolvers<undefined>();
       const transition = document.startViewTransition(() => {
