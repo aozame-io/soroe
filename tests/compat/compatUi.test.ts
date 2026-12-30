@@ -2,9 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 
 import { createElement } from 'react';
 
-import { pick, setupDom } from '../support/dom';
-
-const flush = () => Bun.sleep(20);
+import { pick, setupDom, waitFor } from '../support/dom';
 
 describe('storybook/internal/components and storybook/theming stand-ins (happy-dom)', () => {
   // Registered before setupDom's own afterAll, so it runs first: React finishes its scheduled
@@ -84,22 +82,20 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
         }),
       ),
     );
-    await flush();
+    // React draws when it has time for it
+    await waitFor(() => host.querySelector('details') !== null);
     const details = host.querySelector('details');
     if (details !== null) {
       details.open = true;
       details.dispatchEvent(new Event('toggle'));
     }
-    await flush();
-    expect(host.querySelector('.hide')).not.toBeNull();
+    await waitFor(() => host.querySelector('.hide') !== null);
     host.querySelector<HTMLButtonElement>('.hide')?.click();
-    await flush();
-    expect(host.querySelector('.hide')).toBeNull();
+    await waitFor(() => host.querySelector('.hide') === null);
     const select = host.querySelector<HTMLElement>('.soroe-toolSelect-select');
     if (select === null) throw new Error('no select');
     pick(select, 'b');
-    await flush();
-    expect(select.textContent).toBe('B');
+    await waitFor(() => select.textContent === 'B');
     expect(select.getAttribute('aria-label')).toBe('Pick: B');
     expect(picked).toEqual(['b', 'change b']);
     reactRoot.unmount();
@@ -161,7 +157,7 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
         ),
       ),
     );
-    await flush();
+    await waitFor(() => host.querySelector('#box') !== null);
     const box = host.querySelector('#box');
     expect(box?.tagName).toBe('SECTION');
     expect(box?.getAttribute('custom')).toBeNull();

@@ -62,7 +62,8 @@ Click a value in the Elements panel and type another. The story shows it at once
   CSS can be pasted at once
 - Click a text, an attribute or its value in the HTML and type. <kbd>Tab</kbd> goes on to the next part, and
   <kbd>Esc</kbd> brings back what was there. **+** in the chosen line adds an attribute, such as `title="Hello"`. One whose name you
-  empty goes away. <kbd>F2</kbd> starts writing in the line that has the focus
+  empty goes away. <kbd>F2</kbd> starts writing in the line that has the focus, and so does <kbd>Enter</kbd> in the
+  chosen line
 - The pencil, or a double click on a tag, turns the lines of the element into one text. What you type is on the page as soon as
   every tag is closed. <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with <kbd>Enter</kbd> ends it, also with a tag left open
 

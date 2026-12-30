@@ -91,7 +91,7 @@ export function HtmlTree({
     [view.nodes, whole],
   );
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the tree inside has the role; this only hears what happens in it
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- the tree inside has the role; this only hears what happens in it, the keys with onKeyDownCapture
     <div
       ref={box}
       class={s['tree']}
@@ -113,11 +113,13 @@ export function HtmlTree({
         if (node !== undefined && !isWriting(e.target) && partAt(e.target) === undefined)
           readWhole(node);
       }}
-      onKeyDown={(e) => {
+      // Before the tree, too: it keeps Enter for choosing, which the chosen line has no use for
+      onKeyDownCapture={(e) => {
         const node = nodeAt(e.target);
         if (node === undefined || isWriting(e.target)) return;
         if (e.key !== 'F2' && (e.key !== 'Enter' || node !== selected)) return;
         e.preventDefault();
+        e.stopPropagation();
         writeIn(node);
       }}
     >

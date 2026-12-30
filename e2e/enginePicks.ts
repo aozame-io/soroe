@@ -1,14 +1,17 @@
 /**
- * Safari のエンジン（WebKit）でも、ふだんの PR でも回す試験の一覧（`mise run test:e2e:webkit:picked`）。
+ * Chromium でないエンジンでも、ふだんの PR で回す試験の一覧。上が Safari のエンジン（WebKit。`mise run test:e2e:webkit:picked`）、
+ * 下が Firefox（`mise run test:e2e:firefox:picked`）。
  *
  * 画面の試験は Chromium で全部回す。ここに書くのは、**エンジンで結果が変わりやすいもの**だけ。
  * 書いていない試験は、版を上げる PR でだけ、CI が WebKit で全部回す（.github/workflows/ci.yml の e2e-webkit）。
  * そこで WebKit でだけ落ちた試験があれば、直すときにここへ足す。
  *
  * 値は、試験の題か、題の変わらない部分。`'all'` はそのファイルの全部。題を変えたのに直し忘れると、
- * 何も言わずに外れるので、tests/repo/webkitPicks.test.ts が見張る。
+ * 何も言わずに外れるので、tests/repo/enginePicks.test.ts が見張る。
  */
-export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
+type Picks = Record<string, 'all' | readonly string[]>;
+
+export const WEBKIT_PICKS: Picks = {
   // フォーカスとキー。フォーカスした要素を見える所まで送る時機が違う（WebKit でだけ落ちたことがある）
   'keyboard.spec.ts': 'all',
   // スマホの画面。入力欄での拡大は Safari にしか無い（WebKit でだけ落ちたことがある）
@@ -104,13 +107,31 @@ export const WEBKIT_PICKS: Record<string, 'all' | readonly string[]> = {
   ],
 };
 
+/**
+ * Firefox でも、ふだんの PR で回す試験（`mise run test:e2e:firefox:picked`）。Firefox の全部は毎日の実行
+ * （.github/workflows/extended.yml）が回すので、ここは **Firefox でだけ落ちたことのある試験**だけにする。
+ */
+export const FIREFOX_PICKS: Picks = {
+  // 見えていない iframe でビュー遷移を始めると、タブ全体が描き直されなくなった
+  'grid.spec.ts': [
+    'should show each component live, and change them all with the toolbar',
+    'should open a story from its cell, and come back to the same place',
+    'should close groups, find components by name, and lead back with its button',
+    'should list a preview with each name',
+  ],
+};
+
 const literal = (text: string): string => text.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
 
 /** Playwright の `grep`。相手の文字列は「プロジェクト ファイル describe の題 試験の題」を空白でつないだもの。 */
-export const webkitPicked: RegExp[] = Object.entries(WEBKIT_PICKS).map(([file, titles]) => {
-  const place = `(?:^|[ /])${literal(file)} `;
-  return new RegExp(
-    titles === 'all' ? place : `${place}.*(?:${titles.map(literal).join('|')})`,
-    'u',
-  );
-});
+const patterns = (picks: Picks): RegExp[] =>
+  Object.entries(picks).map(([file, titles]) => {
+    const place = `(?:^|[ /])${literal(file)} `;
+    return new RegExp(
+      titles === 'all' ? place : `${place}.*(?:${titles.map(literal).join('|')})`,
+      'u',
+    );
+  });
+
+export const webkitPicked: RegExp[] = patterns(WEBKIT_PICKS);
+export const firefoxPicked: RegExp[] = patterns(FIREFOX_PICKS);

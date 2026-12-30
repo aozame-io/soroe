@@ -1,6 +1,8 @@
 /** What the Elements panel shows of its three views, and how they lie (happy-dom). */
 import { beforeAll, expect, test } from 'bun:test';
 
+import { flush } from '../../../support/dom';
+import { all, clear, draw } from '../../../support/stage';
 import { manager, named, panel, press } from './panelStage';
 
 // After the page of panelStage.ts is there
@@ -62,6 +64,23 @@ test('the buttons choose the views, and the browser keeps the choice', async () 
   await press('All CSS');
 });
 
+test.each([
+  // The edge between two that are beside each other stands upright
+  ['columns', 3, ['vertical', 'vertical']],
+  ['columns-rows', 3, ['vertical', 'horizontal']],
+  ['rows', 3, ['horizontal', 'horizontal']],
+  ['rows', 2, ['horizontal']],
+  ['one', 1, []],
+] as const)('as %s, %d views have the edges between them', async (arrangement, count, edges) => {
+  const { Panes } = await import('../../../../src/ui/addons/devtools/elements/panes');
+  const parts = views.PANES.slice(0, count).map((pane) => ({ pane, title: pane, content: pane }));
+  draw(Panes, { parts, arrangement });
+  const found = all('[role="separator"]').map((el) => el.getAttribute('aria-orientation'));
+  expect(found).toEqual([...edges]);
+  expect(all('section').map((el) => el.textContent)).toEqual(parts.map(({ pane }) => pane));
+  clear();
+});
+
 test('when the description comes up is told to the canvas, also to one that is loaded anew', async () => {
   const { tell } = await import('./panelStage');
   const select = panel().querySelector<HTMLElement>('[aria-haspopup]');
@@ -71,6 +90,8 @@ test('when the description comes up is told to the canvas, also to one that is l
     ...document.querySelectorAll<HTMLElement>('[role="option"], [role="menuitemradio"]'),
   ].find((el) => el.textContent.includes('Hidden'));
   hidden?.click();
+  await flush();
+  expect(select?.textContent).toContain('Hidden');
   expect(manager.sent).toContainEqual(['tip', 'off']);
   manager.sent = [];
   await tell('storyRendered');
