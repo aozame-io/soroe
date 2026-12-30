@@ -85,7 +85,8 @@ async function fromTags(
   if (tag !== undefined) names.set(tag, original.component);
   const { code: tags, keys } = withArgs(code.trimEnd().replace(/;$/u, ''), edited);
   const params = ['args', 'children', ...keys.map((_, i) => `$${String(i)}`)].join(', ');
-  const { render } = await evaluate(tags, names, {
+  // An emptied field is on the way to something else, and until then it draws nothing
+  const { render } = await evaluate(tags.trim() === '' ? 'null' : tags, names, {
     before: `export function render(${params}) { return (`,
     after: '\n); }',
     tsx: true,

@@ -59,3 +59,36 @@ test('should swap at once a node that is not being pressed', () => {
   root.remove();
   other.remove();
 });
+
+const menu = (name: string, open: boolean): HTMLDetailsElement => {
+  const el = document.createElement('details');
+  el.innerHTML = `<summary>${name}</summary>`;
+  el.open = open;
+  return el;
+};
+
+test.each([
+  ['opens', false],
+  ['closes', true],
+])('a menu that the press %s is so in the new node, too', async (_, wasOpen) => {
+  const root = document.createElement('div');
+  document.body.append(root);
+  // An addon makes it anew as it was when it drew, before the click
+  const draw = (name: string): void => render(jsx(view.Dom, { node: menu(name, wasOpen) }), root);
+  draw('first');
+  const first = root.querySelector('details');
+  const summary = root.querySelector('summary');
+  if (first === null || summary === null) throw new Error('no menu');
+  pointer('pointerdown', summary);
+  summary.focus();
+  draw('second');
+  pointer('pointerup', summary);
+  first.open = !wasOpen;
+
+  await waitFor(() => root.textContent === 'second');
+  expect(root.querySelector('details')?.open).toBe(!wasOpen);
+  // The keys go on from there
+  expect(document.activeElement).toBe(root.querySelector('summary'));
+  render(null, root);
+  root.remove();
+});

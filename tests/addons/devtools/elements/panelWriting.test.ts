@@ -2,7 +2,7 @@
 import { beforeAll, expect, test } from 'bun:test';
 
 import { flush } from '../../../support/dom';
-import { actions, field, key, named, panel, press, type } from './panelStage';
+import { actions, field, key, named, panel, press, show, type } from './panelStage';
 
 beforeAll(async () => {
   panel();
@@ -25,7 +25,9 @@ test('a value is sent while it is typed, once it is one', async () => {
   await key(field('padding'), 'Escape');
   expect(actions()).toEqual([set('8px 16px')]);
   expect(field('padding').value).toBe('8px 16px');
+  field('padding').focus();
   await key(field('padding'), 'Enter');
+  expect(document.activeElement).not.toBe(field('padding'));
   // Emptied: as it was
   await type('color', '');
   field('color').blur();
@@ -34,6 +36,39 @@ test('a value is sent while it is typed, once it is one', async () => {
     { type: 'undo', edit: 'edit-1' },
     { type: 'undo', edit: 'edit-1' },
   ]);
+});
+
+test('Esc goes back to before the typing, and leaving half a value to the last whole one', async () => {
+  const padding = async (value: string): Promise<void> => {
+    const line = { prop: 'padding', value, over: false };
+    const rule = { id: 'r2', selector: '.a', context: [], source: 'a.css', declarations: [line] };
+    await show({ selected: { node: 'n1', name: 'b', size: '', variables: [], rules: [rule] } });
+  };
+  await padding('1px');
+  await type('padding', '2px');
+  // The canvas says what the rule has by now
+  await padding('2px');
+  await type('padding', '3px');
+  await padding('3px');
+  actions();
+  await key(field('padding'), 'Escape');
+  expect(actions()).toEqual([{ type: 'setStyle', rule: 'r2', prop: 'padding', value: '1px' }]);
+  await padding('1px');
+  await type('padding', '24p');
+  field('padding').blur();
+  await flush();
+  expect(field('padding').value).toBe('1px');
+  expect(actions()).toEqual([]);
+});
+
+test('the rules say what they are of, those from around the element apart', () => {
+  const names = [...panel().querySelectorAll('section[aria-label="All CSS"] section[aria-label]')];
+  expect(names.map((el) => el.getAttribute('aria-label'))).toEqual([
+    'div.a element.style',
+    'div.a .a',
+    'body body',
+  ]);
+  expect(panel().querySelectorAll('h3')).toHaveLength(1);
 });
 
 test('properties are added one after the other, or pasted', async () => {
@@ -66,8 +101,16 @@ test('properties are added one after the other, or pasted', async () => {
   await flush();
   expect(actions()).toEqual([set('color', 'red'), set('background', 'url(a;b)')]);
   expect(() => named('Property')).toThrow();
+  // Esc drops what was typed, also when it is complete
   await press('Add a property to .a');
-  await key(field('Value'), 'Escape');
+  await type('Property', 'gap');
+  await type('Value', '4px');
+  const given = field('Value');
+  const escaped = key(given, 'Escape');
+  // Browsers say it of a field that is taken away while it has the focus
+  given.dispatchEvent(new FocusEvent('blur'));
+  await escaped;
+  expect(actions()).toEqual([]);
   expect(() => named('Property')).toThrow();
 });
 
@@ -80,8 +123,20 @@ test('the table has only what counts, and adds to the element alone', async () =
   );
   // `color` is written over by another rule
   expect(rows).toEqual(['padding 8px 16px', '', 'Inherited from body', 'cursor default']);
+  // Where each is from, and more of it on hover
+  const where = [...panel().querySelectorAll<HTMLElement>('td[title]')];
+  expect(where.map((el) => [el.textContent, el.title])).toEqual([
+    ['.a', '@media print a.css'],
+    ['body', 'a.css'],
+  ]);
   await type('padding', '1px');
   expect(actions()).toEqual([{ type: 'setStyle', rule: 'r2', prop: 'padding', value: '1px' }]);
+  await show({
+    selected: { node: 'n1', name: 'svg', size: '1 × 1', variables: [], rules: [] },
+  });
+  // Nothing to add to without a style of its own
+  expect(() => named('Add a property to svg')).toThrow();
+  await show();
   await press('Add a property to div.a');
   await type('Property', 'gap');
   await type('Value', '4px');

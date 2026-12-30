@@ -1,5 +1,5 @@
 /** What Inspect says about an element, row by row (happy-dom). */
-import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { afterEach, beforeAll, expect, jest, test } from 'bun:test';
 
 import type { PreviewApi } from '../../../src/previewApi';
 import type { StoryContext } from '../../../src/shared/types';
@@ -60,6 +60,7 @@ beforeAll(async () => {
   await flush();
 });
 afterEach(() => {
+  jest.useRealTimers();
   cleanup?.();
   document.body.replaceChildren();
 });
@@ -164,23 +165,26 @@ const pointAt = (selector: string): void => {
 };
 const said = (): string => overlay()?.textContent ?? '';
 
-test('the description waits until the pointer rests on an element', async () => {
+test('the description waits until the pointer rests on an element', () => {
+  jest.useFakeTimers();
   document.body.innerHTML = '<p>a</p><i>b</i>';
   setDelay?.(60);
   show(true);
   pointAt('p');
   expect(said()).toBe('');
-  await flush(35);
+  jest.advanceTimersByTime(59);
+  expect(said()).toBe('');
   // On the same element the waiting goes on; on another one it starts again
   pointAt('p');
   pointAt('i');
-  await flush(35);
+  jest.advanceTimersByTime(59);
   expect(said()).toBe('');
-  await flush(60);
+  jest.advanceTimersByTime(1);
   expect(said()).toStartWith('i ');
 });
 
-test('the description is there at once, or never', async () => {
+test('the description is there at once, or never', () => {
+  jest.useFakeTimers();
   document.body.innerHTML = '<p>a</p><i>b</i>';
   setDelay?.(0);
   show(true);
@@ -189,6 +193,6 @@ test('the description is there at once, or never', async () => {
   setDelay?.('off');
   expect(said()).toBe('');
   pointAt('i');
-  await flush(30);
+  jest.advanceTimersByTime(10_000);
   expect(said()).toBe('');
 });

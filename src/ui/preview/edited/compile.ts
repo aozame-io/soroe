@@ -57,14 +57,19 @@ function furtherIn(text: string, error: unknown, compile: (text: string) => unkn
   }
 }
 
+/** A place in what was put after the code is no place for the reader: what is missing is missing at the end. */
+function withinCode({ line, column }: Place, code: string, shift: number): Place {
+  const lines = code.split('\n');
+  if (line > lines.length) return { line: lines.length, column: (lines.at(-1) ?? '').length + 1 };
+  return { line, column: Math.max(1, column - (line === 1 ? shift : 0)) };
+}
+
 /** `Unexpected token (2:7)` of the compiler, said as a place. `shift`: what was put before the first line. */
-function readable(error: unknown, shift: number): WrittenCodeError {
+function readable(error: unknown, code: string, shift: number): WrittenCodeError {
   const message = error instanceof Error ? error.message : String(error);
   const at = placeOf(error);
   if (at === undefined) return new WrittenCodeError(message);
-  const { line } = at;
-  const column = Math.max(1, at.column - (line === 1 ? shift : 0));
-  const place = t('Line {line}, column {column}', { line, column });
+  const place = t('Line {line}, column {column}', withinCode(at, code, shift));
   return new WrittenCodeError(`${place}: ${message.replace(AT, '')}`);
 }
 
@@ -106,7 +111,7 @@ export async function evaluate(
   try {
     js = compile(text);
   } catch (error) {
-    throw readable(furtherIn(text, error, compile), before.length);
+    throw readable(furtherIn(text, error, compile), code, before.length);
   }
   const exported: Record<string, unknown> = {};
   try {

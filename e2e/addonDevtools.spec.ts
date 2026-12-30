@@ -35,6 +35,23 @@ test.describe('addon-devtools', () => {
     expect(await isDark()).toBe(true);
   });
 
+  test('should open the menu, also when the toolbar is drawn anew during the press', async ({
+    catalog,
+  }) => {
+    const menu = catalog.toolbar().locator('details', { hasText: 'Reduced motion' });
+    await menu.locator('summary').hover();
+    await catalog.page.mouse.down();
+    // Another tool is switched on meanwhile, as a story that was saved or a late size would draw it
+    await catalog.tool('Inspect on hover').dispatchEvent('click');
+    await expect(catalog.tool('Inspect on hover')).toHaveAttribute('aria-pressed', 'true');
+    await catalog.page.mouse.up();
+    // The new node comes right after the click: what counts is the menu that stays
+    await catalog.page.waitForTimeout(100);
+    await expect(menu.getByLabel('Text size')).toBeVisible();
+    await menu.getByLabel('More contrast').check();
+    await expect(catalog.page).toHaveURL(/rendering\.contrast:more/u);
+  });
+
   test('should show larger text as the browser itself does', async ({ catalog, browserName }) => {
     test.skip(browserName !== 'chromium', 'only Chromium lets a test set its font size (CDP)');
     // 書き方ごとに 1 つずつ。本物の設定（CDP）と、アドオンの再現とで、同じ大きさになるかを比べる

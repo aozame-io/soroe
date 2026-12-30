@@ -49,7 +49,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 - <kbd>↑</kbd> 和 <kbd>↓</kbd> 使光标处的数字增减 1，按住 <kbd>Shift</kbd> 时为 10，按住 <kbd>Alt</kbd> 时为 0.1
 - 表格或规则末尾的 **+** 用于添加属性。在表格中添加的属性只作用于该元素。输入时会提示属性名、属性值以及项目中的 CSS 变量。按 <kbd>Enter</kbd> 可以接着写下一个属性，也可以一次粘贴多行 CSS
-- 点击 HTML 中的文字、属性名或属性值即可直接输入。按 <kbd>Tab</kbd> 移到下一处，按 <kbd>Esc</kbd> 恢复原来的内容。所选行中的 **+** 用于添加属性，例如 `title="Hello"`。清空属性名会删除该属性。使用键盘时，移到某一行后按 <kbd>F2</kbd> 开始输入
+- 点击 HTML 中的文字、属性名或属性值即可直接输入。按 <kbd>Tab</kbd> 移到下一处，按 <kbd>Esc</kbd> 恢复原来的内容。所选行中的 **+** 用于添加属性，例如 `title="Hello"`。清空属性名会删除该属性。使用键盘时，移到某一行后按 <kbd>F2</kbd> 开始输入；在所选行上也可以按 <kbd>Enter</kbd>
 - 点击铅笔按钮，或双击标签，可以把该元素的全部 HTML 作为一段文本编辑。只要所有标签都已闭合，输入的内容会立即生效。按住 <kbd>Ctrl</kbd> 或 <kbd>⌘</kbd> 再按 <kbd>Enter</kbd> 结束编辑，即使还有未闭合的标签也会应用
 
 在[控件](../../essentials/controls.md)中更改的设置也会反映到 HTML 中，并与其他更改一样计数。
@@ -172,4 +172,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: 9010ee3be79f -->
+<!-- translated from: 8116667a79e0 -->
