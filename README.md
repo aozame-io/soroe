@@ -56,8 +56,8 @@ bunx soroe test --visual   # also compare screenshots with the approved ones
 [Migrate from Storybook](docs/migration.md) the steps for an existing Storybook project.
 
 > [!NOTE]
-> Soroe is young: until 1.0, a new minor version such as 0.2.0 can change how something works. This
-> documentation describes 0.1.1, the version the commands above install. [What's new](docs/whats-new.md)
+> Soroe is young: until 1.0, a new minor version such as 0.3.0 can change how something works. This
+> documentation describes 0.2.0, the version the commands above install. [What's new](docs/whats-new.md)
 > lists what each version adds and changes.
 
 ## Write a story

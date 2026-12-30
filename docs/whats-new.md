@@ -1,7 +1,7 @@
 # What's new
 
-These pages describe the current source, which can be ahead of the versions on npm. What is not on
-npm yet is listed first, under "After 0.1.1". A plain install gives you 0.1.1:
+These pages describe the current source, which can be ahead of the versions on npm. 0.2.0 has everything that these pages
+mark with "Added after" an earlier version. A plain install gives you 0.2.0:
 
 ```sh
 bun add -d @soroe/soroe
@@ -14,12 +14,12 @@ bunx soroe --version
 bun info @soroe/soroe dist-tags
 ```
 
-To read the documentation of a released version, open its tag: [docs for 0.1.1](https://github.com/aozame-io/soroe/tree/v0.1.1/docs).
+To read the documentation of a released version, open its tag: [docs for 0.2.0](https://github.com/aozame-io/soroe/tree/v0.2.0/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.1
+## 0.2.0
 
-In the source, but not on npm yet.
+When you update from 0.1.1, check these three first. They can need a change in your project:
 
 - **You need to change your stories if they import test helpers from `@soroe/soroe` itself.** Those older helpers are gone. Import
   these from [`@soroe/soroe/test`](./writing-tests/interaction-testing.md) instead:
@@ -47,6 +47,7 @@ Added:
 
 - A [config](./api/main-config.md) with an option Soroe does not have is told: ``titel is not an option: did you mean `title`?``
 - A glob of `stories` that matches no file is told by `soroe dev`, `build` and `test`
+- `@soroe/soroe/vue` has [`definePreview`](./writing-stories/csf-factories.md), as the entries for Svelte and Angular do
 
 Changed:
 
@@ -64,6 +65,10 @@ Fixed:
   sidebar and the terminal name the file, the line and the column
 - Correct stories were type errors: with args besides the component's props (`Meta<ButtonProps & { note: string }>`), for class
   components, and with `Meta<typeof Component>` in Svelte
+- A project as Storybook 11 sets it up could not [run both side by side](./migration.md#6-run-both-side-by-side): the build stopped at
+  `definePreview` of the framework package, `addonA11y()` and `addonDocs()` in the preview
+- [Vitest and `bun test`](./writing-tests/integrations/vitest.md) failed when `stories` also names MDX pages. They now leave the pages out
+- The config that `soroe init` writes for Next.js and Astro failed the type check, which stopped `next build`
 
 ## 0.1.1
 
