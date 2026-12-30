@@ -1,4 +1,4 @@
-/** The warning about a TanStack Start older than the mocks (src/compile/frameworks/tanstack/startVersion.ts). */
+/** The warning about a TanStack Start older than the mocks (src/compile/bundler/oldPackage.ts). */
 import { afterAll, afterEach, expect, spyOn, test } from 'bun:test';
 
 import { frameworkPlugins } from '../../../src/compile/vite/frameworks';
