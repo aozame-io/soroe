@@ -125,7 +125,7 @@ describe('main.ts options', () => {
         Bun.file(join(outDir, f)).text(),
       ),
     );
-    expect(js.some((t) => t.includes('https://api.example') && t.includes('file'))).toBe(true);
+    expect(js.filter((t) => t.includes('file')).join('\n')).toContain('https://api.example');
   });
 
   test('CLI: --docs and --test', async () => {

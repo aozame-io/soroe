@@ -59,6 +59,9 @@ export const size = {
     expect(
       text('Write {name}. <!-- todo -->\n\n<style>.a { color: red }</style>\n\n1 < 2', false),
     ).toBe('[] Write {name}. 1 < 2');
+    // taking one out leaves another
+    expect(text('a <!-<!-- x -->- b --> c', false)).toBe('[] a c');
+    expect(text('a <scr<script>x</script>ipt>b</script> c', false)).toBe('[] a c');
   });
 
   test('letters are written one way: composed, and with full-width kana', () => {

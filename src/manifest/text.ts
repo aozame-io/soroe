@@ -1,5 +1,6 @@
 /** Text the manifests show: docs page summaries, and a Vue component's API as TypeScript. */
 import type { DocgenInfo, DocgenType } from '../docgen/types';
+import { removeAll } from '../search/pageText';
 
 /** Storybook's summary of a docs page: its text without imports, JSX and expressions, cut at 90 characters. */
 export function docsSummary(content: string): string | undefined {
@@ -12,14 +13,13 @@ export function docsSummary(content: string): string | undefined {
     prev = s;
     s = s.replaceAll(/\{[^{}]*\}/gu, '');
   }
-  s = s.replaceAll(/<[^>]+\/>/gu, '');
+  s = removeAll(s, /<[^>]+\/>/gu);
   // oxlint-disable-next-line no-restricted-syntax -- as above
   for (let prev = ''; prev !== s;) {
     prev = s;
     s = s.replaceAll(/<(?<tag>\w+)[^>]*>(?<body>[\s\S]*?)<\/\k<tag>>/gu, '$<body>');
   }
-  s = s
-    .replaceAll(/<[^>]+>/gu, '')
+  s = removeAll(s, /<[^>]+>/gu)
     .replaceAll(/\s+/gu, ' ')
     .trim();
   if (s === '') return undefined;

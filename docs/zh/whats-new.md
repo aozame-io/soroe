@@ -16,6 +16,12 @@ bun info @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.1.0 的文档](https://github.com/aozame-io/soroe/tree/v0.1.0/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0 之后 {#after-010}
+
+已在源代码中，但尚未发布到 npm。
+
+- `soroe dev --https` 只通过你用 `--ssl-cert` 提供的证书加载预览。如果该证书已过期，预览将不再打开，并会显示错误，提示你重新生成证书
+
 ## 0.1.0 {#010}
 
 从 0.1.0-alpha.8 到 [0.1.0-rc.1](#010-rc1) 的预发布版本中的全部新增内容（见下文列表），现已包含在默认版本中。自 0.0.5 以来的主要新增内容：
@@ -567,4 +573,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 06ea8b4cd711 -->
+<!-- translated from: 774ac3e7ddd7 -->

@@ -18,6 +18,13 @@ bun info @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.1.0 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.1.0/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0 より後 {#after-010}
+
+ソースには入っていますが、npm にはまだありません。
+
+- `soroe dev --https` は `--ssl-cert` で渡した証明書を確かめてから、プレビューを読み込みます。証明書の期限が切れているとプレビューは開かず、
+  新しく作り直すように伝えるエラーが出ます
+
 ## 0.1.0 {#010}
 
 0.1.0-alpha.8 から [0.1.0-rc.1](#010-rc1) までのプレリリースで増えたもの（下の一覧）が、すべて既定のバージョンに入りました。
@@ -738,4 +745,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 06ea8b4cd711 -->
+<!-- translated from: 774ac3e7ddd7 -->
