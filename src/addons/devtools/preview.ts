@@ -19,11 +19,11 @@ import {
   RENDERING_GLOBAL,
   renderingOf,
   TIP,
+  TIP_DELAY,
   type TipDelay,
   VIEW,
   WATCH,
 } from './shared';
-import { createTip } from './tip';
 
 /** Set up once the canvas starts; stays undefined when stories run without one (unit tests). */
 let emulator: PageEmulator | undefined;
@@ -85,19 +85,17 @@ export default definePreviewAddon({
   ],
   setup(api: PreviewApi) {
     const matchMedia = globalThis.matchMedia.bind(globalThis);
-    const inspector = createInspector({ matchMedia, words: pageWords });
-    const tip = createTip();
-    api.on(TIP, (delay: TipDelay) => tip.setDelay(delay));
+    const inspector = createInspector({
+      matchMedia,
+      words: pageWords,
+      labelDelay: TIP_DELAY,
+    });
+    api.on(TIP, (delay: TipDelay) => inspector.setLabelDelay(delay));
     let inspecting = false;
     // A chosen element is in the panel: the box at the pointer would only be in the way of using the story
     const showBox = (): void => {
-      if (inspecting && elements()?.isPinned() !== true) {
-        inspector.enable();
-        tip.start();
-      } else {
-        tip.stop();
-        inspector.disable();
-      }
+      if (inspecting && elements()?.isPinned() !== true) inspector.enable();
+      else inspector.disable();
     };
     const elements = elementsOf(api, matchMedia, showBox);
     emulator = emulatePage();
@@ -113,7 +111,6 @@ export default definePreviewAddon({
     });
     api.onStoryCleanup(() => {
       inspecting = false;
-      tip.stop();
       inspector.disable();
       elements()?.leave();
       messages.clear();

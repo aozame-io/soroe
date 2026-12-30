@@ -56,7 +56,7 @@ export function Applied({ rules, name, variables, act }: StylesProps) {
   const style = own.find(({ selector }) => selector === undefined)?.id;
   return (
     <div class={s['applied']}>
-      <Table label={t('Styles of {name}', { name })}>
+      <Table label={t('Styles of {name}', { name })} compact>
         <thead>
           <tr>
             <th scope="col">{t('Property')}</th>
