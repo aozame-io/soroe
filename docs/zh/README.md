@@ -9,7 +9,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 
 - [介绍](./get-started/index.md)
 - [安装](./get-started/install.md)
-- [更新内容](./whats-new.md)：0.1.0 相对于 0.0.5 新增的功能，以及更新时的变化
+- [更新内容](./whats-new.md)：各版本新增的功能，以及更新时的变化
 - [什么是故事？](./get-started/whats-a-story.md)
 - [浏览故事](./get-started/browse-stories.md)
 - [视频导览](./get-started/video-tour.md)
@@ -162,4 +162,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docs/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: 8c793635ce75 -->
+<!-- translated from: 949751fb83f4 -->

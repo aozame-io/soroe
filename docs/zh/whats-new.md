@@ -1,6 +1,6 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.5 之后新增”等、以 0.1.0 之前的版本标注的功能，都已包含在 0.1.0 中。普通安装得到的是 0.1.0：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.1.0 之后新增”等、以 0.1.1 之前的版本标注的功能，都已包含在 0.1.1 中。普通安装得到的是 0.1.1：
 
 ```sh
 bun add -d @soroe/soroe
@@ -13,17 +13,29 @@ bunx soroe --version
 bun info @soroe/soroe dist-tags
 ```
 
-要阅读某个已发布版本的文档，请打开对应的标签：[0.1.0 的文档](https://github.com/aozame-io/soroe/tree/v0.1.0/docs)。各版本的发布说明见
+要阅读某个已发布版本的文档，请打开对应的标签：[0.1.1 的文档](https://github.com/aozame-io/soroe/tree/v0.1.1/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0 之后 {#after-010}
+## 0.1.1 {#011}
 
-已在源代码中，但尚未发布到 npm。
+自 0.1.0 以来新增：
 
-- `soroe dev --https` 只通过你用 `--ssl-cert` 提供的证书加载预览。如果该证书已过期，预览将不再打开，并会显示错误，提示你重新生成证书
 - 在 `sandbox` 不含 `allow-same-origin` 的[沙盒 iframe](./sharing/embed.md#in-a-sandboxed-iframe) 中，浏览器不提供存储，故事现在也能显示。
   以前，使用 MSW 插件的目录在这里的所有故事都会出错
-- 修复：在[代码标签页](./writing-docs/code-panel.md#editing-the-code)中，未写完的代码报错时会指出你所写代码中的位置；清空代码后不再报错，而是什么也不显示。在[元素面板](./addons/bundled/devtools.md#change-styles-and-html)中，添加属性时按 <kbd>Esc</kbd> 不再添加该属性；在 HTML 的所选行上按 <kbd>Enter</kbd> 即可开始输入。按下工具栏菜单的按钮时，即使工具栏恰好更新，菜单也会保持打开
+
+变更：
+
+- 大型目录的侧边栏响应更快：约有 3,000 个故事时，筛选所需时间从约 300 毫秒减少到约 60 毫秒。展开的行超过 2,000 时，页面中只保留可见部分附近的行，因此浏览器自带的页内查找（`Ctrl F`）找不到其他行。侧边栏的筛选和搜索（`⌘ K` / `Ctrl K`）仍能找到所有行
+- 首次加载的脚本减少了。文档页面、检查、测量和高亮所用的部分会在首次使用时加载
+- `soroe dev --https` 只通过你用 `--ssl-cert` 提供的证书加载预览。如果该证书已过期，预览将不再打开，并会显示错误，提示你重新生成证书
+- 打印深色的目录时，会使用浅色的颜色
+- [审查](./ai/tools.md#reviewing-a-change)的卡片分两行显示组件和故事的名称，点击名称也能打开故事
+
+修复：
+
+- 在[代码标签页](./writing-docs/code-panel.md#editing-the-code)中，未写完的代码报错时指出的位置不在你所写的代码中；清空代码后也会报错。现在清空代码后什么也不显示
+- 在[元素面板](./addons/bundled/devtools.md#change-styles-and-html)中，添加属性时按 <kbd>Esc</kbd> 仍会添加该属性；在 HTML 的所选行上按 <kbd>Enter</kbd> 无法开始输入
+- 按下工具栏菜单的按钮时，如果工具栏恰好更新，菜单会在打开后立即关闭
 
 ## 0.1.0 {#010}
 
@@ -576,4 +588,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 7bb86bb3bea4 -->
+<!-- translated from: 113d662649b8 -->
