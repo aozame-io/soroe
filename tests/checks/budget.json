@@ -24,7 +24,8 @@
   "build": {
     "modules": 174,
     "sourceKB": 764,
-    "outputFiles": 56,
-    "outputKB": 3171
+    "outputFiles": 62,
+    "outputKB": 3171,
+    "firstLoadKB": 336
   }
 }

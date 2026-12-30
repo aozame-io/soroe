@@ -1,7 +1,4 @@
-/**
- * Preview runtime: runs inside the iframe, loads CSF modules lazily,
- * composes stories and mounts them with the configured renderer.
- */
+/** Runs inside the iframe: loads CSF modules lazily, composes stories and mounts them with the renderer. */
 import { listenToManager, send, type ToManager } from '../../shared/channel/channel';
 import { serializable, serializeArgs } from '../../shared/channel/serialize';
 import { readAnnotations } from '../../shared/csf/annotations';
@@ -22,6 +19,7 @@ import { setUpAddons } from './addonSetup';
 import { createConsoleCapture } from './consoleCapture';
 import { createController } from './controller';
 import { createDevice } from './device';
+import { opensDocs, prepareDocs } from './docsEarly';
 import { followCatalogLinks } from './docsLinks';
 import { docsTheme } from './docsTheme';
 import { forwardShortcuts, mustFind, setFeatures } from './dom';
@@ -29,7 +27,7 @@ import { withFrameArgs } from './embedded/frameArgs';
 import { servePage } from './embedded/frameSize';
 import { frameUrl } from './embedded/storyFrames';
 import { storyParts } from './embedded/storyParts';
-import { installHighlights } from './highlights';
+import { listenForHighlights } from './highlight/highlightsLater';
 import { createLoader, embeddedIndex, entriesOf, fetchIndex } from './loader';
 import { createRecorder, pageIsEmpty, resetPage } from './recorder';
 import { revealing } from './reveal';
@@ -67,6 +65,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
   const asked = previewQuery(globalThis.location.search);
+  if (opensDocs(asked)) void prepareDocs();
   if (embedded) servePage(globalThis.parent);
   // Globals that a story changes itself; `test` puts them back before the next story, as it does a mode's
   const modeKeys = new Set<string>();
@@ -136,7 +135,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     storyUrl: (storyId) => frameUrl(storyId, buildArgsParam(globals, controller.globals())),
     parts: storyParts({ entries: () => index.entries, load: loader.load, renderer }),
   });
-  if (options.features?.['highlight'] !== false) installHighlights();
+  if (options.features?.['highlight'] !== false) listenForHighlights();
   followCatalogLinks(mustFind('#docs-root'), post);
   setUpAddons(addons);
   if (!embedded) followStoryUpdates(controller, modeKeys);

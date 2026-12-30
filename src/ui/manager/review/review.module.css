@@ -214,38 +214,12 @@
   display: none;
 }
 
-.review-cell {
-  display: grid;
-  gap: var(--soroe-space-s);
-}
-
-.review-card {
-  display: block;
-  padding: 0;
-  overflow: hidden;
-  cursor: pointer;
-  background: var(--soroe-story-bg);
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-m);
-}
-
-.review-card:hover,
-.review-card:focus-visible {
-  border-color: var(--soroe-accent);
-}
-
 /* a page-sized preview shown at half size */
 .review-frame {
-  position: relative;
-  display: block;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
+  background: var(--soroe-story-bg);
 }
 
 .review-frame iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 200%;
   height: 200%;
   pointer-events: none;

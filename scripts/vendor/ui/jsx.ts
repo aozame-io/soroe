@@ -24,6 +24,7 @@ export {
   MenuSeparator,
   Muted,
   PanelHeader,
+  PictureCard,
   SearchField,
   SegmentedControl,
   Select,

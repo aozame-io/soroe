@@ -4,5 +4,6 @@ export {
   createHoverOverlay,
   describeBoxes,
   elementAt,
+  type HoverOverlay,
   RULER_SIZE,
 } from '@najimu/devtools/page';

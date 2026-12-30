@@ -11,9 +11,8 @@ import { cleanupHooks as resetPreviewHooks, runEffects } from '../../story/run/p
 import { showDocsRoot } from '../common/fonts';
 import { createA11yReports } from './a11yReports';
 import { createActions } from './actions';
-import { cleanupSlot, storyMessage, type ControllerOptions } from './controllerParts';
+import { cleanupSlot, docsDrawing, storyMessage, type ControllerOptions } from './controllerParts';
 import { createDocsEdits } from './docsArgs';
-import { drawDocs, loadDocs } from './docsPage';
 import { isTranslated } from './docsTranslate';
 import { applyGlobals, mustFind, showError, startPage, StoryNotFoundError } from './dom';
 import { createEditing, prepareWritten } from './edited/prepare';
@@ -89,6 +88,7 @@ export function createController(o: ControllerOptions) {
 
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
     if (o.device?.leaves() === true) return;
+    const { drawDocs, loadDocs } = await docsDrawing(entry, load);
     await loadDocs(entry, o);
     if (!(await makeRoom(mine, 'docs'))) return;
     showDocsRoot(root, docsRoot);

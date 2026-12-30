@@ -1,7 +1,7 @@
 # What's new
 
-These pages describe the current source, which can be ahead of the versions on npm. 0.1.0 has everything that these pages
-mark with "Added after" an earlier version. A plain install gives you 0.1.0:
+These pages describe the current source, which can be ahead of the versions on npm. 0.1.1 has everything that these pages
+mark with "Added after" an earlier version. A plain install gives you 0.1.1:
 
 ```sh
 bun add -d @soroe/soroe
@@ -14,10 +14,10 @@ bunx soroe --version
 bun info @soroe/soroe dist-tags
 ```
 
-To read the documentation of a released version, open its tag: [docs for 0.1.0](https://github.com/aozame-io/soroe/tree/v0.1.0/docs).
+To read the documentation of a released version, open its tag: [docs for 0.1.1](https://github.com/aozame-io/soroe/tree/v0.1.1/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0
+## After 0.1.1
 
 In the source, but not on npm yet.
 
@@ -34,15 +34,31 @@ In the source, but not on npm yet.
   | `assert`        | `expect`                                                         |
   | `sleep`         | `waitFor`, which waits only as long as needed                    |
 
-- `soroe dev --https` loads the preview only through the certificate you gave with `--ssl-cert`. If that certificate has expired, the
-  preview no longer opens, and an error tells you to make a new one
+## 0.1.1
+
+Added since 0.1.0:
+
 - Stories show in a [sandboxed iframe](./sharing/embed.md#in-a-sandboxed-iframe) without `allow-same-origin`, where the browser gives
   a page no storage. With the MSW addon every story failed there
-- Fixes: in the [Code tab](./writing-docs/code-panel.md#editing-the-code), the error for unfinished code gives a place in your code,
-  and emptied code draws nothing instead of an error. In the
-  [Elements panel](./addons/bundled/devtools.md#change-styles-and-html), <kbd>Esc</kbd> while you add a property no longer adds it, and
-  <kbd>Enter</kbd> in the chosen line of the HTML starts writing. A
-  menu of the toolbar stays open when the toolbar changes while you press its button
+
+Changed:
+
+- The sidebar of a large catalog answers faster: with about 3,000 stories, filtering takes about 60 ms instead of 300. When more than
+  2,000 rows are open, only the rows near the visible part are on the page, so the browser's own find (`Ctrl F`) misses the others. The
+  filter and the search (`⌘ K` / `Ctrl K`) find them all
+- The first page loads less script. The parts for docs pages, Inspect, Measure and highlights load when they are first used
+- `soroe dev --https` loads the preview only through the certificate you gave with `--ssl-cert`. If that certificate has expired, the
+  preview no longer opens, and an error tells you to make a new one
+- A catalog in dark colors prints in light colors
+- The cards of a [review](./ai/tools.md#reviewing-a-change) show the component and the story on two lines, and the name opens the story too
+
+Fixed:
+
+- In the [Code tab](./writing-docs/code-panel.md#editing-the-code), the error for unfinished code gave a place that was not in your
+  code, and emptied code gave an error. Emptied code now draws nothing
+- In the [Elements panel](./addons/bundled/devtools.md#change-styles-and-html), <kbd>Esc</kbd> while you add a property still added it,
+  and <kbd>Enter</kbd> in the chosen line of the HTML did not start writing
+- A menu of the toolbar closed at once when the toolbar changed while you pressed its button
 
 ## 0.1.0
 

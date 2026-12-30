@@ -49,7 +49,10 @@ function read(rules: string, wanted: readonly string[]): Tokens {
   );
 }
 
-const outside = css.replaceAll(MEDIA, '');
+/** ダークは `@media not print` の中にある（紙にはライトで刷る）。画面で効くので、外にあるものとして読む */
+const outside = css.replaceAll(MEDIA, (_, query: string, rules: string) =>
+  query.trim() === 'not print' ? rules : '',
+);
 
 /** そのテーマで効く値。ダークは :root（ライト）に重ねる。`light` はオフホワイト、`white` は設定で選べる白 */
 export const tokensOf = (theme: Theme): Tokens => read(outside, SELECTORS[theme]);

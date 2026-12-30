@@ -9,14 +9,15 @@ import {
   REMOVE_HIGHLIGHT,
   RESET_HIGHLIGHT,
   SCROLL_INTO_VIEW,
-} from '../../highlightApi';
-import { isRecord } from '../../shared/guards';
-import { emit, on, onStory, renderedContext } from '../../story/run/hub';
-import { scrollMotion } from '../common/jump';
+} from '../../../highlightApi';
+import { isRecord } from '../../../shared/guards';
+import { emit, on, onStory, renderedContext } from '../../../story/run/hub';
+import { scrollMotion } from '../../common/jump';
 import {
   type Box,
   eventDetails,
   type Highlight,
+  type HighlightEvent,
   isTargeted,
   mapBoxes,
   mapElements,
@@ -40,8 +41,14 @@ function disabled(): boolean {
   return isRecord(highlight) && highlight['disable'] === true;
 }
 
-/** Starts listening on the channel. Returns a function that removes everything again. */
-export function installHighlights(doc: Document = document): () => void {
+/**
+ * Starts listening on the channel, after taking `missed`: the events that came before this was read.
+ * Returns a function that removes everything again.
+ */
+export function installHighlights(
+  doc: Document = document,
+  missed: readonly HighlightEvent[] = [],
+): () => void {
   const highlights = new Map<string, Highlight>();
   const boxEls = new Map<Element, HTMLElement>();
   const keyframes = keyframeStyles(doc);
@@ -193,8 +200,8 @@ export function installHighlights(doc: Document = document): () => void {
   };
   let scrollTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const offs = [
-    on(HIGHLIGHT, (options: unknown) => {
+  const handlers: Record<HighlightEvent['event'], (...args: unknown[]) => void> = {
+    [HIGHLIGHT]: (options) => {
       const highlight = normalizeOptions(options);
       if (highlight === undefined) {
         console.warn('[soroe] Ignoring highlight without an id', options);
@@ -204,10 +211,10 @@ export function installHighlights(doc: Document = document): () => void {
       highlights.delete(highlight.id);
       if (highlight.selectors.length > 0) highlights.set(highlight.id, highlight);
       update();
-    }),
-    on(REMOVE_HIGHLIGHT, remove),
-    on(RESET_HIGHLIGHT, reset),
-    on(SCROLL_INTO_VIEW, (selector: unknown, options: unknown) => {
+    },
+    [REMOVE_HIGHLIGHT]: remove,
+    [RESET_HIGHLIGHT]: reset,
+    [SCROLL_INTO_VIEW]: (selector, options) => {
       if (typeof selector !== 'string') return;
       clearTimeout(scrollTimer);
       highlights.delete(SCROLL_ID);
@@ -239,9 +246,15 @@ export function installHighlights(doc: Document = document): () => void {
       if (blink !== undefined) highlights.set(SCROLL_ID, blink);
       update();
       scrollTimer = setTimeout(() => remove(SCROLL_ID), 3500);
-    }),
+    },
+  };
+  const offs = [
+    ...Object.entries(handlers).map(([event, handler]) => on(event, handler)),
     onStory('cleanup', reset),
   ];
+  missed.forEach(({ event, args }) => {
+    handlers[event](...args);
+  });
 
   const onClick = (e: MouseEvent): void => {
     const menu = doc.querySelector(`#${MENU_ID}`);
