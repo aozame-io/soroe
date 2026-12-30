@@ -36,6 +36,10 @@ Fixed:
   right, and back below the story when it was turned off
 - The page with every component [side by side](./get-started/browse-stories.md#see-components-side-by-side) could freeze in Firefox:
   nothing on it was painted again, so clicks seemed to do nothing
+- `soroe preview` answers only to `localhost`, addresses, the `--host` name and the
+  [allowed hosts](./api/main-config.md#security), and only pages of those can read its `index.json` and manifests. Any website
+  you had open could read them before
+- The [MCP server](./ai/mcp.md) refuses a request that holds more than 20 messages. One request could keep it busy for long
 
 ## 0.1.0-beta.4
 

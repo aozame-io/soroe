@@ -3,7 +3,7 @@
 /** Storybook's `core` in main.ts. */
 export type CoreOptions = {
   /**
-   * More names the dev server answers to, such as the name a reverse proxy serves it under.
+   * More names the dev server and `soroe preview` answer to, such as the name a reverse proxy serves it under.
    * `.example.com` also covers every subdomain. This machine's own names (`localhost`), addresses and
    * the `--host` name are always allowed. `true` turns the check off (insecure): a website you visit
    * could then reach the dev server under a name of its own.

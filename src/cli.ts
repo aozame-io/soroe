@@ -123,6 +123,7 @@ async function servePreview(o: Options): Promise<void> {
     port: config.port,
     hostname: o.host ?? 'localhost',
     tls: o.tls,
+    hosts: { host: o.host, allowed: config.allowedHosts },
     mcp: async (req) => {
       const { previewMcp } = await import('./tools/previewMcp');
       return previewMcp(req, root, o.host);

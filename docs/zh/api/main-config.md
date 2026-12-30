@@ -78,6 +78,8 @@ export default defineConfig({
 - `index.json`、清单和搜索文本可以被本机的页面读取，这样本机的另一个目录就能[组合](../sharing/composition.md)它；允许的主机上的页面也可以读取。
   其他网站无法读取。
 
+`soroe preview` 也遵循其中的第一条和最后一条规则，因为它提供的目录可能尚未公开。
+
 这些措施并不能挡住其他机器。使用 `--host 0.0.0.0`（或你所在网络的地址）时，任何能访问服务器的人都能做目录页面能做的事。请只在你信任的网络中使用。
 
 **与 Storybook 的区别**：`insecureIframeMessaging` 会被接受，但不起作用。目录界面和画布始终位于同一个源，并忽略来自其他源的消息；显示
@@ -159,4 +161,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 66187b2d9b76 -->
+<!-- translated from: 053f568c9a78 -->

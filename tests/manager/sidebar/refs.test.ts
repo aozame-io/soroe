@@ -260,14 +260,16 @@ describe('refs of dependencies (package.json storybook.url)', () => {
   });
 });
 
-test('a served catalog lets other origins read its index', async () => {
+test('a served catalog lets a catalog on another port of this machine read its index', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'soroe-refs-serve-'));
   const server = serveDir(dir, { port: 0, hostname: '127.0.0.1' });
   try {
     await Bun.write(join(dir, 'index.json'), '{"v":1,"entries":{}}');
     await Bun.write(join(dir, 'index.html'), '<p>hi</p>');
-    const json = await fetch(`${serverUrl(server)}index.json`);
-    expect(json.headers.get('access-control-allow-origin')).toBe('*');
+    const json = await fetch(`${serverUrl(server)}index.json`, {
+      headers: { origin: 'http://localhost:6006' },
+    });
+    expect(json.headers.get('access-control-allow-origin')).toBe('http://localhost:6006');
     const page = await fetch(serverUrl(server));
     expect(page.headers.get('access-control-allow-origin')).toBeNull();
   } finally {

@@ -86,6 +86,8 @@ The dev server reads your sources and runs tests, so it answers only its own pag
   catalog can [compose](../sharing/composition.md) this one, and by pages of the allowed hosts. Other
   websites cannot read them.
 
+`soroe preview` follows the first and the last of these rules, because the catalog it serves may not be public yet.
+
 None of this keeps out other machines. With `--host 0.0.0.0` (or any address of your network), whoever
 can reach the server can do what the catalog's page can. Use it on a network you trust.
 

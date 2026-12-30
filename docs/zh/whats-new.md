@@ -29,6 +29,8 @@ bun info @soroe/soroe dist-tags
 
 - devtools 插件的[检查](./addons/bundled/devtools.md#inspect)现在会在你上次选择的位置打开面板。以前开启时面板会移到右侧，关闭时又会移回故事下方
 - 在 Firefox 中打开[并排显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)时，画面可能停止更新，点击后看起来没有任何反应。此问题已修复
+- `soroe preview` 现在只响应 `localhost`、地址、传给 `--host` 的名称和[允许的主机](./api/main-config.md#security)，也只有这些页面能读取它的 `index.json` 和清单。以前你打开的任何网站都能读取
+- [MCP 服务器](./ai/mcp.md)现在会拒绝包含超过 20 条消息的请求。以前一个请求就能长时间占用服务器
 
 ## 0.1.0-beta.4 {#010-beta4}
 
@@ -537,4 +539,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 90d7b1541c1f -->
+<!-- translated from: aefcca9b2637 -->

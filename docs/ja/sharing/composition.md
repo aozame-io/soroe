@@ -23,7 +23,7 @@ export default defineConfig({
   `?path=/story/design_button--primary` へのリンクがそのまま使えます。
 - `expanded: false` にすると、サイドバーで ref が最初は閉じた状態になります。
 - 相手のカタログは、`index.json`（Storybook 6 なら `stories.json`）へのクロスオリジンのリクエストを許可している必要があります。
-  `soroe preview` は最初から許可しています。Soroe の開発サーバーは同じマシンのページと
+  Soroe の開発サーバーと `soroe preview` は同じマシンのページと
   [許可したホスト](../api/main-config.md#security)のページに許可します。
 - 相手が Soroe のビルドで、ログインなしで読める `soroe-search.json`（0.0.3 より後に追加）があれば、そのドキュメントと
   説明の中も検索できます。
@@ -76,4 +76,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: fc2ccc4216ba -->
+<!-- translated from: 15c0a56d5c69 -->

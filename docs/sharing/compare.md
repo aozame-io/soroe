@@ -241,7 +241,7 @@ git needs the history back to where the branch forked. In GitHub Actions, get it
 ## Limits
 
 - The other catalog must allow cross-origin requests for its `index.json`, as in
-  [composition](./composition.md). The Soroe dev server and `soroe preview` do.
+  [composition](./composition.md). The Soroe dev server and `soroe preview` allow it for pages on the same machine.
 - A story that the other catalog does not have, because it is new or was renamed, says so and is shown
   alone; docs pages do the same. Stories and docs pages of composed catalogs are not compared: the compare mode stays on, and
   the bar says so.

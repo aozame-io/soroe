@@ -123,6 +123,12 @@ describe('the /mcp endpoint', () => {
       read,
     );
     expect(await batch.json()).toEqual([{ jsonrpc: '2.0', id: 7, result: {} }]);
+    const pings = Array.from({ length: 21 }, (_, id) => ({ jsonrpc: '2.0', id, method: 'ping' }));
+    const most = await mcpResponse(post(pings.slice(1)), read);
+    expect(await most.json()).toHaveLength(20);
+    const tooMany = await mcpResponse(post(pings), read);
+    expect(tooMany.status).toBe(400);
+    expect(await tooMany.json()).toMatchObject({ id: null, error: { code: -32_600 } });
     const notes = await mcpResponse(post([{ jsonrpc: '2.0', method: 'x' }]), read);
     expect(notes.status).toBe(202);
     const get = await mcpResponse(new Request('http://localhost/mcp'), read);

@@ -1,5 +1,5 @@
 /**
- * Who the dev server answers. It reads the project's sources and runs tests, so a
+ * Who the dev server answers (and `soroe preview`, which only reads). It reads the project's sources and runs tests, so a
  * website open in the same browser must not reach it:
  *
  * - the `Host` of every request must be this machine, an address, the `--host` name or one of
@@ -105,7 +105,7 @@ export function hostRefusal(
   // no `Host` at all is not a browser
   if (host !== undefined && (host === null || !isAllowedHost(host.hostname, rules)))
     return refused(
-      'This host is not allowed to reach the dev server. Add it to `core.allowedHosts` in the config, or start the server with `--host <name>`.',
+      'This host is not allowed to reach this server. Add it to `core.allowedHosts` in the config, or start the server with `--host <name>`.',
     );
   const checked = own === 'always' || (own === 'writes' && !SAFE_METHODS.has(req.method));
   if (checked && !isOwnOrigin(req, rules))
