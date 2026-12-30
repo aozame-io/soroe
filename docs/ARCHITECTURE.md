@@ -53,6 +53,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
    `node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
    両方が使う関数にファイルの読み書きを足したくなったら、Bun の側だけのファイルに分ける。
 2. **画面と Bun の側は、互いのファイルを読まない**（ui-bun・bun-ui）。両方が使う名前や型は `src/shared` に出す。
+   `src/cli.ts` のような直下の入口や、`src/shared`・`src/story` でも、Node・Bun の API を使うファイルは画面を読まない（server-ui）。
 3. **マネージャーとプレビューは、互いのファイルを読まない**（preview-manager・manager-preview）。別々の束（バンドル）に
    なるので、片方の状態がもう片方に入り込む。両方で使う部品は `src/ui/common` に置く。
 4. **本体が同梱のアドオンから読むのは `shared.ts` だけ**（core-addons）。テーマや言語のように本体と分け合う名前と型を

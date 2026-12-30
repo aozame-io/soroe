@@ -27,7 +27,7 @@ export const IMPACT: readonly (readonly [pattern: RegExp, score: number, who: st
   ],
   [/^src\/(?:server\/dev|(?:server|shared)\/request)\//u, 1, 'dev サーバー（外から届く所）'],
   [
-    /^src\/(?:compile\/(?:frameworks|angular|vite|svelteCsf|plugins)|story\/(?:angular|svelteCsf)|ui\/(?:addons|compat))\/|^packages\/addon-/u,
+    /^src\/(?:compile\/(?:frameworks|angular|vite|svelteCsf|plugins|compat)|story\/(?:angular|svelteCsf)|ui\/(?:addons|compat))\/|^packages\/addon-/u,
     0.4,
     '選んだ人だけが通る所（フレームワーク・アドオン）',
   ],

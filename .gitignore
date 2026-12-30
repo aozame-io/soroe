@@ -1,7 +1,7 @@
 node_modules
 catalog-static
 coverage
-!/src/coverage/
+!/src/server/coverage/
 *.log
 .DS_Store
 catalog-visual-report

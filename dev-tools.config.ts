@@ -38,6 +38,15 @@ const FORBIDDEN: Architecture['forbidden'] = [
     known: [],
   },
   {
+    name: 'server-ui',
+    why: '公開の入口（src の直下）と src/shared・src/story のうち、Node・Bun の API を使うファイルは、画面のファイル（src/ui）を読まない。両方が使う名前や型は src/shared に出す',
+    from: ['src/*.ts', 'src/shared/**', 'src/story/**'],
+    to: ['src/ui/**'],
+    exceptTo: ['src/ui/addons/*/shared.ts'],
+    fromServer: true,
+    known: [],
+  },
+  {
     name: 'preview-manager',
     why: 'プレビュー（iframe の中）は、マネージャー（外枠の画面）のファイルを読まない。両方で使うものは src/ui/common に置く',
     from: ['src/ui/preview/**', 'src/ui/mdx/**'],
