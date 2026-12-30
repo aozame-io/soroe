@@ -23,9 +23,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 import { declarations } from '../scripts/declarations';
+import { packTarball } from '../scripts/packTarball';
 import { isRecord, TYPES_DIR } from '../scripts/publishManifest';
 import { manifest, packages } from '../scripts/releasePackages';
-import { packed } from './packed';
 import { compilers, type Compiler } from './repo/compilers';
 import { vueProblems } from './repo/vueTypes';
 
@@ -61,7 +61,7 @@ const tarballs = new Map<string, string>();
 await Promise.all(
   dirs.map(async (dir) => {
     const { name } = await manifest(dir);
-    tarballs.set(name, await packed(dir, work));
+    tarballs.set(name, await packTarball(dir, work));
   }),
 );
 console.log(

@@ -1,5 +1,5 @@
 /**
- * 公開する package.json を作る（scripts/release.ts と tests/packed.ts）。リポジトリのものとの違いは、型の宣言
+ * 公開する package.json を作る（scripts/packTarball.ts と scripts/releaseTarballs.ts）。リポジトリのものとの違いは、型の宣言
  * （scripts/declarations.ts が作る `dts/`）を exports に足すことと、開発用の項目を外すこと。
  *
  * リポジトリの package.json は `.ts` を指したままにする。リポジトリの中の型検査が、作った時点の古い `.d.ts` ではなく
@@ -97,7 +97,7 @@ export async function publishManifestOf(dir: string): Promise<Json> {
 
 /**
  * 公開する package.json を書いてから `fn` を動かし、終わったら（落ちても）元に戻す。
- * 手元で `npm pack` するときに使う。Release ワークフローは作業ツリーを捨てるので、戻さずに書くだけ
+ * tarball を作るとき（scripts/packTarball.ts）に使う
  */
 export async function withPublishManifest<T>(dir: string, fn: () => Promise<T>): Promise<T> {
   const path = join(dir, 'package.json');

@@ -4,9 +4,10 @@
 版の元は本体の `package.json` の `version`。版を上げて main に入れると、まず main への push の CI（`ci.yml`）が回り、それが通ったら GitHub Actions の Release（`.github/workflows/release.yml`。中身は `scripts/release.ts`）が、CI が通ったその commit について
 
 1. 全パッケージの版がそろっていることと、本体の版が npm にまだ無いことを確かめ
-2. GitHub の環境 `npm` で、全パッケージを npm に公開し（本体が先。リポジトリが公開なら provenance つき）
-3. タグ `v<版>` と GitHub のリリース（ノートは自動生成）を作り
-4. サイト（`.github/workflows/site.yml`）を作り直して、出した版のドキュメントと例に入れ替える
+2. 公開する tarball を全パッケージ分作り（依存を入れてビルドするジョブ。公開の権限は持たない）
+3. GitHub の環境 `npm` で、その tarball を npm に公開し（本体が先。リポジトリが公開なら provenance つき。依存は入れず、tarball の `package.json` がソースと合わなければ何も出さない）
+4. タグ `v<版>` と GitHub のリリース（ノートは自動生成）を作り
+5. サイト（`.github/workflows/site.yml`）を作り直して、出した版のドキュメントと例に入れ替える
 
 公開は必ず環境 `npm` で動き、環境の URL は公開した版の本体の npm のページ（`https://www.npmjs.com/package/@soroe/soroe/v/<版>`）になる。
 リリース 1 回につき、環境の履歴（リポジトリのトップの Deployments）に 1 件残る。
@@ -140,6 +141,7 @@ mise run release:version -- 0.1.0-alpha.1 # 0.0.2 から 0.1.0 のプレリリ�
 トークンをリポジトリに置かず、GitHub Actions の OIDC で npm に認証する（[Trusted publishing](https://docs.npmjs.com/trusted-publishers)）。
 npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動いたときだけ公開してよい」と設定する。
 
+- 公開の権限（`id-token: write`）を持つのは `publish` ジョブだけで、そこでは `bun install` もビルドもしない。依存に悪いコードが混ざっても、npm に公開する権限までは取られないようにするため。生成するものを足すときは `pack` ジョブに足す
 - 公開するジョブは GitHub ホストのランナー（`ubuntu-24.04`）で動かす。npm の Trusted Publishing はそれ以外のランナーに対応していない
 - npm CLI 11.5.1 以上・Node 22.14 以上が要る（dist-tag を寄せるには npm 11.21.0 以上）。今使っている npm 12 は Node 22.22.2 以上・24.15 以上・26 以上のどれかで動く。Node はランナーに入っているもの、npm は `scripts/releasePackages.ts` に書いた版を npx で使う
 - provenance（どのコミット・どのワークフローから作ったかの署名）は **リポジトリが公開のときだけ** 付く。npm は非公開リポジトリからの provenance を受け付けない（付けると公開ごと落ちる）ので、`scripts/release.ts` がリポジトリの公開・非公開を見て切り替える。`package.json` の `repository` がこのリポジトリと一致している必要がある

@@ -11,19 +11,20 @@
  *                                             （数字が飛んだら落とす。決まりは releaseVersion.ts の allowedNext）
  *   bun scripts/release.ts step-main          origin/main の版と比べて step する（lint:deps。origin/main が無いか npm を読めなければ飛ばす）
  *   bun scripts/release.ts plan               本体の版が npm にまだ無いかを見る（GITHUB_OUTPUT に publish・version・url）
- *   bun scripts/release.ts publish            まだ出ていないパッケージを npm に出す。本体が先
+ *   bun scripts/release.ts pack               公開する tarball を全パッケージ分、release-tarballs/ に作る（先に scripts/declarations.ts）
+ *   bun scripts/release.ts publish            pack が作った tarball のうち、まだ出ていないものを npm に出す。本体が先
  *   bun scripts/release.ts retag              出した版より古い版を指す dist-tag を、その版に寄せる（決まりは releaseVersion.ts の tagsToMove）
  *   bun scripts/release.ts release            タグ v<版> と GitHub のリリースを作る（無ければ。gh を使う）
  *
  * publish と release は「npm やタグの今の状態」を見て足りない分だけを行うので、途中で落ちても
  * 同じコマンドで続きからやり直せる。
- * 依存のパッケージは使わない（release.yml の version・release ジョブは bun だけを入れて、bun install をしない）。
+ * 依存のパッケージは使わない（release.yml の version・publish・release ジョブは bun だけを入れて、bun install をしない）。
  */
 /* oxlint-disable no-await-in-loop -- パッケージは 1 つずつ順に確かめて出す（本体が先。並べると順序が崩れ、どこで落ちたか読めない） */
-import { appendFile, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { appendFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
-import { publishManifestOf } from './publishManifest';
+import { packTarball } from './packTarball';
 import {
   annotate,
   distTags,
@@ -40,6 +41,7 @@ import {
   versioned,
   waitForRegistry,
 } from './releasePackages';
+import { checkedTarballs, TARBALLS } from './releaseTarballs';
 import {
   allowedBeforePublic,
   allowedNext,
@@ -185,34 +187,35 @@ async function plan(): Promise<boolean> {
   return true;
 }
 
+/** 公開する tarball を全部作る。依存とビルドのコードが動くので、公開の権限を持たないジョブで動かす */
+async function packAll(): Promise<boolean> {
+  const dirs = await packages();
+  // 先に全部のパッケージの files を確かめる（1 つでも欠けていたら、どれも作らない）
+  if (!(await check()) || !(await filesPresent(dirs))) return false;
+  // npx が同じ npm を同時に取りに行かないように、1 つずつ包む
+  await Array.fromAsync(dirs, (dir) => packTarball(dir, TARBALLS));
+  return true;
+}
+
 async function publishAll(): Promise<boolean> {
   // 公開の直前にもう一度、npm に出ている版の次に出してよい版かを見る（だめなら何も出さない）
   if (!(await check()) || !(await stepPublished())) return false;
-  // 先に全部のパッケージの files を確かめる（1 つでも欠けていたら、どれも出さない）
-  const dirs = await packages();
-  if (!(await filesPresent(dirs))) return false;
+  // 先に全部の tarball を確かめる（1 つでも合わなければ、どれも出さない）
+  const checked = await checkedTarballs(await packages(), TARBALLS);
   // --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
   // npm は非公開リポジトリからの provenance を受け付けず、付けると公開ごと落ちるので、公開リポジトリのときだけ付ける
   // （REPO_PRIVATE は release.yml が渡す。Trusted Publishing なら公開リポジトリでは付けなくても自動で付く）
   const provenance = process.env['REPO_PRIVATE'] === 'false' ? ['--provenance'] : [];
   // oxlint-disable-next-line no-restricted-syntax -- 本体が先（ほかのパッケージが peer で本体を指すため）。前のものが公開できてから次を出す
-  for (const dir of dirs) {
+  for (const { dir, tarball } of checked) {
     const pkg = await manifest(dir);
     if ((await registryStatus(dir)) === 200) {
       console.log(`${pkg.name}@${pkg.version} は公開済み`);
       continue;
     }
-    // この作業ツリーの写しの package.json を公開用に書き換える：exports に型の宣言（dts/）を
-    // 足し、開発用の workspaces を外す（scripts/publishManifest.ts。宣言が無ければここで止まる）。
-    await writeFile(
-      join(dir, 'package.json'),
-      `${JSON.stringify(await publishManifestOf(dir), null, 2)}\n`,
-    );
     // --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
     // --tag: プレリリースは alpha・beta・rc、それ以外は latest（npm はプレリリースに --tag を求める）
-    await Bun.$`npx --yes ${NPM} publish --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`.cwd(
-      dir,
-    );
+    await Bun.$`npx --yes ${NPM} publish ${tarball} --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`;
   }
   return true;
 }
@@ -268,13 +271,14 @@ async function createRelease(): Promise<boolean> {
 }
 
 const USAGE =
-  '使い方: bun scripts/release.ts version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | step <前の版> | plan | publish | retag | release';
+  '使い方: bun scripts/release.ts version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | step <前の版> | plan | pack | publish | retag | release';
 
 const commands: Record<string, ((arg: string | undefined) => Promise<boolean>) | undefined> = {
   check,
   step,
   'step-main': stepMain,
   plan,
+  pack: packAll,
   publish: publishAll,
   retag,
   release: createRelease,

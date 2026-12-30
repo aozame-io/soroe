@@ -18,9 +18,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { declarations } from '../scripts/declarations';
+import { packTarball } from '../scripts/packTarball';
 import { manifest, packages } from '../scripts/releasePackages';
 import { assertIncludes, fail } from './installHelpers';
-import { packed } from './packed';
 
 const root = resolve(import.meta.dir, '..');
 process.chdir(root);
@@ -73,7 +73,7 @@ async function main(): Promise<void> {
   const dirs = await packages();
   const manifests = await Promise.all(dirs.map((dir) => manifest(dir)));
   const names = manifests.map((pkg) => pkg.name);
-  const tarballs = await Promise.all(dirs.map((dir) => packed(dir, work)));
+  const tarballs = await Array.fromAsync(dirs, (dir) => packTarball(dir, work));
   console.error(`packed: ${names.join(' ')}`);
 
   await mkdir(project, { recursive: true });
