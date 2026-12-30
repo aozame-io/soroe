@@ -37,6 +37,11 @@ In the source, but not on npm yet.
 - **`soroe test` now fails when the catalog has no stories**, with exit code 1. It used to succeed, also when a typo in
   [`stories`](./writing-stories/index.md) was the reason. If your CI fails after the update, check `stories` in the config. If the
   package really has no stories yet, run `soroe test --passWithNoTests`
+- **The type check now reports a story that leaves out a required prop**, as Storybook's types do. It concerns
+  `StoryObj<typeof meta>` of a meta written with `satisfies Meta<…>`, and `meta.story()`. Stories run as before. If `tsc` fails
+  after the update, give the prop in the `args` of the story, or in the meta for all its stories. For a story whose `render` does
+  not read the args, use `StoryObj<typeof Button>` ([TypeScript](./writing-stories/typescript.md#typing-csf-3-stories)). With
+  `Meta<typeof Component>` in a Vue project, args are now checked against the props, which they were not
 
 Added:
 
@@ -57,6 +62,8 @@ Fixed:
 
 - One story file with a syntax error stopped `soroe dev` from starting, without naming the file. The other stories now show, and the
   sidebar and the terminal name the file, the line and the column
+- Correct stories were type errors: with args besides the component's props (`Meta<ButtonProps & { note: string }>`), for class
+  components, and with `Meta<typeof Component>` in Svelte
 
 ## 0.1.1
 

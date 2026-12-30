@@ -16,6 +16,7 @@
 /* oxlint-disable typescript/no-explicit-any -- Svelte の型引数の「何でも」は any でしか書けない（unknown だと、どの部品も当てはまらない） */
 import type { Component, ComponentProps, Snippet } from 'svelte';
 
+import type { GivenArgs } from '../../shared/csf/inferArgs';
 import type { Args as AnyArgs, Meta, StoryContext } from '../../shared/types';
 import {
   definePreview as defineBasePreview,
@@ -33,14 +34,16 @@ type ArgsOf<TRender, TComponent extends Component<any>> =
     ? TArgs
     : ComponentProps<TComponent>;
 
-type SvelteMetaInput<TRender, TComponent extends Component<any>, TArgs> = Omit<
-  Meta<TArgs>,
-  'render' | 'component' | 'args'
-> & {
+type SvelteMetaInput<
+  TRender,
+  TComponent extends Component<any>,
+  TArgs,
+  TGiven extends PropertyKey = string,
+> = Omit<Meta<TArgs>, 'render' | 'component' | 'args'> & {
   component?: TComponent;
   /** Snippet that renders the stories without content of their own. */
   render?: TRender;
-  args?: Partial<TArgs>;
+  args?: GivenArgs<TArgs, TGiven>;
 };
 
 /** Describes the component of the file. Call it in `<script module>`. */
@@ -59,18 +62,22 @@ type FactoryStory<TArgs extends Record<string, any>> = Component<
 >;
 
 /** What `preview.meta()` returns in a Svelte project: `meta.story()`, and `Story` for Svelte files. */
-export type SvelteMeta<TArgs extends Record<string, any>> = MetaFactory<unknown, TArgs> & {
+export type SvelteMeta<
+  TArgs extends Record<string, any>,
+  TGiven extends PropertyKey = string,
+> = MetaFactory<unknown, TArgs, TGiven> & {
   Story: FactoryStory<TArgs>;
 };
 
 export type SveltePreview<TExtra = unknown> = Omit<PreviewFactory, 'meta' | 'type'> & {
-  meta: <TRender, TComponent extends Component<any>>(
+  meta: <TRender, TComponent extends Component<any>, TGiven extends PropertyKey = never>(
     meta: SvelteMetaInput<
       TRender | ((args: any, context: StoryContext) => unknown),
       TComponent,
-      ArgsOf<TRender, TComponent> & TExtra
+      ArgsOf<TRender, TComponent> & TExtra,
+      TGiven
     >,
-  ) => SvelteMeta<ArgsOf<TRender, TComponent> & TExtra>;
+  ) => SvelteMeta<ArgsOf<TRender, TComponent> & TExtra, TGiven>;
   /** Types only: args that the component does not declare. */
   type: <T extends { args?: AnyArgs }>() => SveltePreview<TExtra & NonNullable<T['args']>>;
 };

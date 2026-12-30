@@ -27,6 +27,12 @@ export const Primary: Story = { args: { primary: true } };
 export const Wrong: Story = { args: { size: 'huge' } };
 ```
 
+必須の props を meta もストーリーも渡していないと、型エラーになります。すべてのストーリーに必要な props は、meta の `args` に書いて
+ください。`render` が args を読まないストーリーに `args` は要りません。そのストーリーの型を `StoryObj<typeof Button>` にすると、
+どの args も省略できます。
+
+props に無い args は、`satisfies Meta<ButtonProps & { note: string }>` のように meta の型に足します。ストーリーでも使えるようになります。
+
 `Meta<typeof Button>` を型注釈として書くこと（`const meta: Meta<typeof Button> = …`）もできますが、どの args を meta が渡しているかの情報は
 失われます。
 
@@ -73,4 +79,4 @@ Soroe のために `tsconfig.json` へ足す設定はありません。Bun は S
 （`.d.ts`）も入っていて、型検査が読むのは宣言のほうです。`lib` と `target` は何でもかまいません。`moduleResolution` は `bundler`・`node16`・
 `nodenext` のどれでも動き、ストーリーを書くだけなら `@types/bun` も要りません。
 
-<!-- translated from: 061e21120b07 -->
+<!-- translated from: 95f9bac65c93 -->

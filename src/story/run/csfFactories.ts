@@ -5,6 +5,7 @@
  * go down the same path. Browser-safe: used in the preview and in unit tests.
  */
 import { previewLayers, TESTS } from '../../shared/csf/factoryTags';
+import type { GivenArgs, RequiredArgs } from '../../shared/csf/inferArgs';
 import { isPlainObject, isRecord } from '../../shared/guards';
 import type {
   Annotations,
@@ -25,11 +26,15 @@ import { composeProjectAnnotations } from './projectAnnotations';
 export type ArgsOf<C> = ComponentProps<C>;
 
 /** `preview.meta({ component, … })`'s input: Storybook's meta annotations, typed by the component. */
-export type MetaInput<C, TArgs> = Omit<Meta, 'component' | keyof Annotations | 'play'> & {
+export type MetaInput<C, TArgs, TGiven extends PropertyKey = string> = Omit<
+  Meta,
+  'component' | keyof Annotations | 'play'
+> & {
   component?: C;
+  args?: GivenArgs<TArgs, TGiven>;
   /** Default `play` for every story of the file that has none. */
   play?: PlayFunction<TArgs>;
-} & Annotations<TArgs>;
+} & Omit<Annotations<TArgs>, 'args'>;
 
 export type StoryInput<TArgs> = StoryAnnotations<TArgs>;
 
@@ -61,14 +66,28 @@ export type StoryFactory<TArgs = Args> = {
   };
 };
 
-export type MetaFactory<C = unknown, TArgs = ArgsOf<C>> = {
+/** `TGiven`: the names of the args the meta gives. A story has to give the other required ones. */
+export type MetaFactory<C = unknown, TArgs = ArgsOf<C>, TGiven extends PropertyKey = string> = {
   readonly _tag: 'Meta';
   input: MetaInput<C, TArgs>;
   preview: PreviewFactory;
   /** Defines a story; a function is shorthand for `{ render }`. */
-  story: (input?: StoryInput<TArgs> | (() => RenderResult)) => StoryFactory<TArgs>;
+  story: {
+    /** A `render` that takes no args needs none. */
+    (
+      input: (() => RenderResult) | (StoryInput<TArgs> & { render: () => RenderResult }),
+    ): StoryFactory<TArgs>;
+    (...none: unknown extends RequiredArgs<TArgs, TGiven> ? [] : [never]): StoryFactory<TArgs>;
+    /** Last, so that its error is the one shown: it names what is missing. */
+    // oxlint-disable-next-line typescript/unified-signatures -- 1 つにまとめると、render の引数の型が決まらない
+    (input: StoryInput<TArgs> & RequiredArgs<TArgs, TGiven>): StoryFactory<TArgs>;
+  };
   /** Types only (Storybook's `meta.type<{ args }>()`): extra args for one story. */
-  type: <T extends { args?: Args }>() => MetaFactory<C, TArgs & NonNullable<T['args']>>;
+  type: <T extends { args?: Args }>() => MetaFactory<
+    C,
+    TArgs & NonNullable<T['args']>,
+    Exclude<TGiven, keyof NonNullable<T['args']>>
+  >;
 };
 
 export type PreviewInput = Preview & {
@@ -81,12 +100,14 @@ export type PreviewFactory = {
   input: PreviewInput;
   /** The addons' annotations and this preview's, composed as the catalog does. */
   readonly composed: Preview;
-  meta: <C = unknown>(input: MetaInput<C, ArgsOf<C>>) => MetaFactory<C>;
+  meta: <C = unknown, TGiven extends PropertyKey = never>(
+    input: MetaInput<C, ArgsOf<C>, TGiven>,
+  ) => MetaFactory<C, ArgsOf<C>, TGiven>;
   /** Types only (Storybook's `preview.type<{ args }>()`). */
   type: <T extends { args?: Args }>() => {
-    meta: <C = unknown>(
-      input: MetaInput<C, ArgsOf<C> & NonNullable<T['args']>>,
-    ) => MetaFactory<C, ArgsOf<C> & NonNullable<T['args']>>;
+    meta: <C = unknown, TGiven extends PropertyKey = never>(
+      input: MetaInput<C, ArgsOf<C> & NonNullable<T['args']>, TGiven>,
+    ) => MetaFactory<C, ArgsOf<C> & NonNullable<T['args']>, TGiven>;
   };
 };
 
@@ -199,7 +220,7 @@ function defineMeta<C, TArgs>(
     _tag: 'Meta',
     input,
     preview,
-    story: (story) =>
+    story: (story?: StoryInput<TArgs> | (() => RenderResult)) =>
       defineStory(typeof story === 'function' ? { render: story } : (story ?? {}), meta),
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 型だけを足す関数。中身は同じ meta
     type: () => meta as never,
@@ -220,8 +241,10 @@ export function definePreview(input: PreviewInput): PreviewFactory {
       composed ??= composeProjectAnnotations(previewLayers(preview));
       return composed;
     },
-    meta: (meta) => defineMeta(meta, preview),
-    type: () => ({ meta: (meta) => defineMeta(meta, preview) }),
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- どの args があるかは型だけの話。中身は同じ meta
+    meta: (meta) => defineMeta(meta as never, preview) as never,
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 同上
+    type: () => ({ meta: (meta) => defineMeta(meta as never, preview) as never }),
   };
   return preview;
 }

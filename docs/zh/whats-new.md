@@ -35,6 +35,10 @@ bun info @soroe/soroe dist-tags
 
 - **目录中没有任何故事时，`soroe test` 现在会失败**，以代码 1 退出。以前即使是因为 [`stories`](./writing-stories/index.md) 写错，也会成功。
   如果更新后 CI 失败，请检查配置中的 `stories`。如果这个包确实还没有故事，请运行 `soroe test --passWithNoTests`
+- **遗漏必填 prop 的故事现在会出现类型错误**，与 Storybook 的类型一致。涉及用 `satisfies Meta<…>` 编写的 meta 的 `StoryObj<typeof meta>`，
+  以及 `meta.story()`。故事的运行方式不变。如果更新后 `tsc` 失败，请在故事的 `args` 中提供该 prop；所有故事都需要时，写在 meta 的 `args` 中。
+  `render` 不读取 args 的故事，可以使用 `StoryObj<typeof Button>`（[TypeScript](./writing-stories/typescript.md#typing-csf-3-stories)）。在 Vue 项目中，
+  `Meta<typeof Component>` 的 args 以前不与 props 核对，现在会核对
 
 新增：
 
@@ -55,6 +59,8 @@ bun info @soroe/soroe dist-tags
 
 - 只要有一个故事文件存在语法错误，`soroe dev` 就无法启动，也不说明是哪个文件。现在会照常显示其他故事，并在侧边栏和终端中指出
   文件、行和列
+- 正确的故事有时会出现类型错误：使用组件 props 之外的 args（`Meta<ButtonProps & { note: string }>`）时、使用类组件时，以及在 Svelte 中
+  使用 `Meta<typeof Component>` 时
 
 ## 0.1.1 {#011}
 
@@ -628,4 +634,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 7fb70e5e2067 -->
+<!-- translated from: 27e44f97d4c1 -->
