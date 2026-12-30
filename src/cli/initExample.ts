@@ -12,7 +12,7 @@ export const Secondary: Story = {};
 const jsxStory = (
   pragma: string,
 ): string => `${pragma}import type { Meta, StoryObj } from '@soroe/soroe';
-import { fn } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 
 function Button({ label, primary = false, onClick }: { label: string; primary?: boolean; onClick?: () => void }) {
   return (
