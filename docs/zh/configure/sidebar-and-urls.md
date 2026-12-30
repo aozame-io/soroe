@@ -73,7 +73,7 @@ addons.setConfig({
 });
 ```
 
-_0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）_ 全局变量改变时会重新绘制标签，因此标签可以跟随工具栏的语言：
+全局变量改变时会重新绘制标签，因此标签可以跟随工具栏的语言：
 
 ```ts nocheck
 import { addons } from '@soroe/soroe/manager';
@@ -91,14 +91,17 @@ addons.register('acme/labels', (api) => {
 
 ## URL {#urls}
 
-| URL                                            | 打开的内容                                                          |
-| ---------------------------------------------- | ------------------------------------------------------------------- |
-| `?path=/story/<story id>`                      | 故事                                                                |
-| `?path=/docs/<docs id>`                        | 文档页                                                              |
-| `?path=/settings/about`、`/settings/shortcuts` | “关于”页面和键盘快捷键页面                                          |
-| `&args=key:value;…`                            | 更改过的 args（[格式](../writing-stories/args.md#args-in-the-url)） |
-| `&globals=key:value;…`                         | 更改过的 globals                                                    |
-| `&tags=a;!b`                                   | 侧边栏的标签筛选                                                    |
+| URL                                                                                     | 打开的内容                                                                                         |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `?path=/story/<story id>`                                                               | 故事                                                                                               |
+| `?path=/docs/<docs id>`                                                                 | 文档页                                                                                             |
+| `?path=/grid/`、`?path=/grid/<分组>`                                                    | [并排显示所有组件](../get-started/browse-stories.md#see-components-side-by-side)，或只显示某个分组 |
+| `?path=/settings/about`、`/settings/shortcuts`、`/settings/language`、`/settings/theme` | 设置菜单中的各个页面                                                                               |
+| `&args=key:value;…`                                                                     | 更改过的 args（[格式](../writing-stories/args.md#args-in-the-url)）                                |
+| `&globals=key:value;…`                                                                  | 更改过的 globals                                                                                   |
+| `&tags=a;!b`                                                                            | 侧边栏的标签筛选                                                                                   |
+| `&statuses=new;!related`                                                                | 侧边栏的状态筛选                                                                                   |
+| `&compare=slider`                                                                       | 故事[更改前后的比较](../sharing/compare.md)：`slider`、`side` 或 `diff`                            |
 
 id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-components-and-hierarchy.md#ids-and-urls)），因此链接可以在两个工具之间通用。只对单次访问更改布局的
 参数见[嵌入](../sharing/embed.md#embedding-the-catalog-with-a-reduced-ui)。
@@ -107,4 +110,4 @@ id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-c
 
 没有 `dev` 标签的故事不会列出，带有配置了 `hideFromSidebar` 的标签的条目则始终隐藏（参见[标签](../writing-stories/tags.md)）。
 
-<!-- translated from: 4f4a6d543109 -->
+<!-- translated from: 823d3d5dc374 -->

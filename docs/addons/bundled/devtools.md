@@ -52,8 +52,6 @@ one on turns the other off.
 
 ![The Elements panel with two changes: the HTML of a card, the table of its styles with two changed values, and the sign that something is being edited](../../images/elements.webp)
 
-Added after 0.1.0-beta.2.
-
 Click a value in the Elements panel and type another. The story shows it at once.
 
 - <kbd>↑</kbd> and <kbd>↓</kbd> change the number at the cursor by 1, with <kbd>Shift</kbd> by 10 and with <kbd>Alt</kbd> by 0.1

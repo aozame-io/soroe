@@ -157,7 +157,7 @@ In Soroe, `Meta`, `StoryObj` and `Preview` come from `@soroe/soroe`
 
 ### no-title-property-in-meta
 
-For projects that use only [automatic titles](../sidebar-and-urls.md).
+For projects that use only [automatic titles](../../writing-stories/naming-components-and-hierarchy.md#automatic-titles).
 
 ### no-uninstalled-addons
 

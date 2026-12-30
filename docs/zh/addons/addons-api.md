@@ -98,8 +98,6 @@ addons.register('acme/lint', () => {
 
 ### 搜索 {#search}
 
-_0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。_
-
 `experimental_setSearchSource(source)` 在[搜索窗口](../get-started/browse-stories.md#search-in-docs-and-descriptions)中加入一个显示插件自己的结果的分区。Storybook 没有这个函数。
 只能有一个来源，后一次调用会替换前一次。它所用的文件由插件预设的 [`experimental_searchFiles`](./writing-presets.md#adding-files-for-the-search) 生成：
 
@@ -145,7 +143,7 @@ experimental_setSearchSource({
 - `toolButton({ icon, label, onClick, pressed, disabled })`：`label` 是按钮的名称和提示。只有可以开启和关闭的工具才需要传入 `pressed`。
 - `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`：`children` 显示在复选框下方。
 
-面板或页面的内容可以使用 `@soroe/soroe/ui` 中的部件（_0.1.0-beta.2 之后新增_）。它们与 Soroe 自身界面使用的部件相同，会跟随目录的主题，也可以在预览中
+面板或页面的内容可以使用 `@soroe/soroe/ui` 中的部件。它们与 Soroe 自身界面使用的部件相同，会跟随目录的主题，也可以在预览中
 使用：
 
 - 按钮和链接：`button`、`buttonLink`、`iconButton`、`tool`、`toolLink`
@@ -153,8 +151,7 @@ experimental_setSearchSource({
 - 标签页：`tabList`、`tab`、`selectTab`
 - 文本和数据：`table`、`tableSection`、`disclosure`、`badge`、`kbd`、`muted`、`empty`、`errorBox`、`panelHeader`、`icon` 与 `drawing`
 
-两个链接、`iconButton`、`fileField`、标签页、`table`、`tableSection`、`disclosure` 和 `kbd` 在 0.1.0-beta.3 之后新增，
-`button` 的属性 `emphasis`（`strong` 或 `quiet`）、`tone: 'danger'` 和 `size`（`s` 或 `l`）也是。在 0.1.0-beta.3 中，它们是 `tone: 'primary'` 和 `quiet`。每个函数都返回一个元素，因此可以像其他子元素一样传给 `h`：
+`button` 还可以传入 `emphasis`（`strong` 或 `quiet`）、`tone: 'danger'` 和 `size`（`s` 或 `l`）。每个函数都返回一个元素，因此可以像其他子元素一样传给 `h`：
 
 ```ts nocheck
 import { button, textField } from '@soroe/soroe/ui';
@@ -182,7 +179,7 @@ h('div', {}, name, button({ onClick: () => save(name.value) }, 'Save'));
 `STORY_RENDERED` 等事件效果相同，并且在 Storybook 中也能使用。
 `onDocsRendered` 会收到页面的索引条目及其参数。`storyFrame(id)` 也是 Soroe 特有的，返回一个 iframe，用当前的全局变量显示故事；
 `storyFrame(id, { until: 2 })` 会让 play 函数在两个交互之后停下；`storyFrame(id, { args })` 可以[给故事传入其他 args](#args-of-a-story-frame)。`walkPlay(iframe, id, visit)` 在页面上的 iframe 中运行故事的 play 函数，
-在第一个交互之前以及每个交互之后调用 `visit`，并传入已运行交互的标签（`done`）和故事的 `document`。返回的 Promise 的值说明它是如何结束的（_0.1.0-alpha.9 之后_；之前没有值）：
+在第一个交互之前以及每个交互之后调用 `visit`，并传入已运行交互的标签（`done`）和故事的 `document`。返回的 Promise 的值说明它是如何结束的：
 
 | `status`    | 含义                                                                                                     |
 | ----------- | -------------------------------------------------------------------------------------------------------- |
@@ -200,8 +197,6 @@ if (end.status !== 'passed') console.warn(end.error);
 `createElement(type, props)` 用目录自己的 JSX 渲染器创建元素（React、Preact 或 hono/jsx；其他渲染器会抛出错误）。
 
 ### 故事 iframe 的 args {#args-of-a-story-frame}
-
-_0.1.0-alpha.9 之后新增（[更新内容](../whats-new.md)）。_
 
 `storyFrame(id, { args })` 显示故事时会替换它的部分 args。之后可以用 `updateFrameArgs(iframe, changes)` 更改；`resetFrameArgs(iframe, names?)` 恢复故事自身的
 args，可以恢复全部，也可以只恢复指定名称的：
@@ -236,4 +231,4 @@ resetFrameArgs(frame, ['disabled']);
 - 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
 - 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
 
-<!-- translated from: 3f0f6dcff1e2 -->
+<!-- translated from: dd6cde7ae362 -->

@@ -48,8 +48,6 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 ## 适应画布 {#fit-into-the-canvas}
 
-_0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。_
-
 比画布大的尺寸会缩小显示，无需滚动即可看到全部。能放下的尺寸以 100% 显示，不会放大。故事的尺寸仍是您选择的尺寸，因此断点和媒体查询的结果不变。
 
 工具栏的缩放按钮从该比例继续调整，旁边的百分比就是当前的缩放比例。大于 100% 时放大按钮会着色，小于 100% 时缩小按钮会着色。调整窗口或面板大小时，您自己设置的缩放比例会保留。点击百分比或选择其他尺寸，即可重新适应画布。
@@ -57,8 +55,6 @@ _0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。_
 文字太小难以阅读时，请放大，或者关闭面板、将面板移到右侧以腾出空间。
 
 ## 浏览器自报的设备 {#what-the-browser-says-it-is}
-
-_0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。_
 
 选择真实设备时，浏览器也会自称是该设备。有些组件不看窗口宽度，而是在手机和电脑上显示不同的内容，这样就可以检查它们。要检查电脑上的窄窗口，请使用[自定义尺寸](#any-size)，此时浏览器仍如实报告自己。
 
@@ -108,8 +104,6 @@ export default preview;
 
 ## 任意尺寸 {#any-size}
 
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
-
 从菜单中选择设备后，其尺寸固定不变，只能旋转。要尝试其他尺寸，请选择**自定义尺寸**，它从之前所选的设备或当前画布的大小开始。然后用以下任一方式更改尺寸：
 
 - **拖动**预览的右边缘、下边缘或角。
@@ -126,8 +120,6 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 ## 设备边框 {#device-frame}
 
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
-
 ![同一页面显示在手机边框内，边框按钮旁有角度菜单](../../images/zh/device-frame.webp)
 
 点击画布上方的**设备边框**按钮，故事周围会画出一个设备：手机、平板、笔记本电脑或显示器，取决于当前视口。旋转视口时，手机和平板的边框也会一起旋转。
@@ -139,8 +131,6 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 浏览器会记住是否显示边框。它不包含在 URL 中，也不会出现在[并排对比](../sharing/compare.md)和视觉测试的截图里。
 
 ## 角度 {#angle}
-
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 显示边框时，可以从其他角度查看设备：
 
@@ -157,7 +147,7 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 `@soroe/soroe/viewport` 导出以下列表：
 
-- `DEVICE_VIEWPORTS`：默认菜单中的真实设备，从 iPhone 18 Pro、Pixel 11 到 iPad、折叠屏、MacBook 和显示器。_0.0.3 之后新增。_
+- `DEVICE_VIEWPORTS`：默认菜单中的真实设备，从 iPhone 18 Pro、Pixel 11 到 iPad、折叠屏、MacBook 和显示器。
 - `MINIMAL_VIEWPORTS`：默认菜单顶部的四种尺寸，与 Storybook 相同。
 - `INITIAL_VIEWPORTS`：Storybook 在 `storybook/viewport` 中提供的手机和平板，例如 `iphone14`、`ipad11p`。
 
@@ -175,4 +165,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: 0c1310f31878 -->
+<!-- translated from: d8c3971923e9 -->

@@ -50,8 +50,6 @@ export default defineConfig({
 
 ## プロジェクトのフォルダ {#the-project-folder}
 
-_0.1.0-alpha.9 より後に追加（[新着情報](../whats-new.md)）。_
-
 プリセットのどの関数でも、オプションの `root` にプロジェクトの絶対パスが入っています。プロジェクトのファイルは、ここを起点に読んでください。
 `soroe build --cwd <dir>` で動かすと、`process.cwd()` は別のフォルダになります。プロジェクトが `root` という名前のオプションを書いても、アドオンには届きません。
 
@@ -141,8 +139,6 @@ export const stories = (entries: string[]) => [...entries, 'src/**/*.labels.json
 
 ## マニフェストを足す {#adding-manifests}
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
-
 `experimental_manifests(existing, options)` は、Storybook と同じく、ビルドにマニフェストのデータを足します。それまでの
 [マニフェスト](../ai/manifests.md)を名前ごとに受け取り、足したものと合わせてすべて返します。それぞれが `manifests/<name>.json` に
 書き出され、開発サーバーではリクエストのたびに作り直します。`options` には、`manifestEntries`（`manifest` タグの付いた
@@ -160,8 +156,6 @@ export const experimental_manifests = async (
 足したデータは、アドオンのパネルやプレビューのファイルから `fetch` で読めます。関数が例外を投げると、エラーをログに出してビルドを続けます。
 
 ## 検索で使うファイルを足す {#adding-files-for-the-search}
-
-_0.1.0-beta.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 `experimental_searchFiles(existing, options)` は、アドオン独自の検索で読むファイルを作ります。Storybook にはない関数です。それまでの
 ファイルを名前ごとに受け取り、足したものと合わせてすべて返します。中身は文字列、`Uint8Array`、`Blob` のどれかです。それぞれが
@@ -192,4 +186,4 @@ export const experimental_searchFiles = (
 してください。Soroe が `mdxCompiler` を呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` も、
 この仕組みを使ったプリセットです。
 
-<!-- translated from: d74c226ec668 -->
+<!-- translated from: 8344d335699a -->

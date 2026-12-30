@@ -26,7 +26,7 @@ export default defineConfig({
 | `title`                 | `string`。サイドバーの一番上に出る                                                                                                                                                                                                                                                                            | ロゴは[テーマ](../configure/theming.md)                                              |
 | `stories`               | glob か `{ directory, files, titlePrefix }`。既定は `['src/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}', 'stories/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}']`                                                                                                                                                      | [ストーリーを書く](../writing-stories/index.md)                                      |
 | `docs`                  | glob。既定は `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`。Storybook の `{ defaultName, docsMode }` でも可（glob は既定のまま）                                                                                                                                                               | [ドキュメントを書く](../writing-docs/index.md)                                       |
-| `renderer`              | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` かモジュールのパス。既定は `package.json` から検出                                                                                                                                                                                 | [フレームワーク](../get-started/frameworks/index.md)                                 |
+| `renderer`              | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'angular' \| 'hono' \| 'vanilla'` かモジュールのパス。既定は `package.json` から検出                                                                                                                                                                    | [フレームワーク](../get-started/frameworks/index.md)                                 |
 | `framework`             | `{ name: 'react', options: { strictMode: true } }`: オプション付きのレンダラー、または `@storybook/react-vite` のような Storybook のフレームワークパッケージ。フレームワークのプリセットが設定する                                                                                                            | [React](../get-started/frameworks/react.md#strict-mode)                              |
 | `viteConfigPath`        | Vite の設定ファイルのパス。`false` なら読まない。既定は設定ファイルの隣の `vite.config.*`                                                                                                                                                                                                                     | [Vite を使うプロジェクト](../configure/vite.md)                                      |
 | `viteFinal`             | `(config, { configType }) => config`。カタログで使う Vite の設定を変える                                                                                                                                                                                                                                      | [Vite を使うプロジェクト](../configure/vite.md#for-the-catalog-only)                 |
@@ -155,22 +155,22 @@ export default labelsPlugin;
 
 ## Storybook の `main.ts` との比較 {#compared-with-storybooks-maints}
 
-| Storybook                                                           | Soroe                                                                                                                  |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `stories`（`{ directory, files, titlePrefix }` オブジェクトを含む） | `stories`                                                                                                              |
-| `framework`                                                         | React、Preact、Vue、Svelte、Web Components、HTML のパッケージは同じ。Next.js と SvelteKit はフレームワークのプリセット |
-| `security`                                                          | 同じ（`insecureIframeMessaging` は効果なし: [セキュリティ](#security)）                                                |
-| `staticDirs`                                                        | `staticDirs`                                                                                                           |
-| `previewHead`、`previewBody`、`managerHead`                         | 同じ                                                                                                                   |
-| `docs`（`defaultName`、`docsMode`）、`build.test`、`logLevel`       | 同じ                                                                                                                   |
-| `env`                                                               | `env`（ほかの式には `define`）                                                                                         |
-| `typescript.reactDocgen: false`                                     | `typescript.reactDocgen: false`（ほかの `typescript` オプションは無視される）                                          |
-| `viteFinal`、ビルダーのオプションの `viteConfigPath`                | 同じ（[Vite を使うプロジェクト](../configure/vite.md)）                                                                |
-| `webpackFinal`、`swc`、`babel`、`core.builder`                      | 不要。TypeScript は Bun がコンパイルし、バンドラーのプラグインは `bunfig.toml` に書く                                  |
-| `experimental_indexers`                                             | 同じ                                                                                                                   |
-| `core.disableTelemetry`                                             | 不要。何も収集しない                                                                                                   |
+| Storybook                                                           | Soroe                                                                                                                                   |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `stories`（`{ directory, files, titlePrefix }` オブジェクトを含む） | `stories`                                                                                                                               |
+| `framework`                                                         | React、Preact、Vue、Svelte、Angular、Web Components、HTML のパッケージは同じ。Next.js、SvelteKit、TanStack はフレームワークのプリセット |
+| `security`                                                          | 同じ（`insecureIframeMessaging` は効果なし: [セキュリティ](#security)）                                                                 |
+| `staticDirs`                                                        | `staticDirs`                                                                                                                            |
+| `previewHead`、`previewBody`、`managerHead`                         | 同じ                                                                                                                                    |
+| `docs`（`defaultName`、`docsMode`）、`build.test`、`logLevel`       | 同じ                                                                                                                                    |
+| `env`                                                               | `env`（ほかの式には `define`）                                                                                                          |
+| `typescript.reactDocgen: false`                                     | `typescript.reactDocgen: false`（ほかの `typescript` オプションは無視される）                                                           |
+| `viteFinal`、ビルダーのオプションの `viteConfigPath`                | 同じ（[Vite を使うプロジェクト](../configure/vite.md)）                                                                                 |
+| `webpackFinal`、`swc`、`babel`、`core.builder`                      | 不要。TypeScript は Bun がコンパイルし、バンドラーのプラグインは `bunfig.toml` に書く                                                   |
+| `experimental_indexers`                                             | 同じ                                                                                                                                    |
+| `core.disableTelemetry`                                             | 不要。何も収集しない                                                                                                                    |
 
 **未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 053f568c9a78 -->
+<!-- translated from: 08fb93902e60 -->

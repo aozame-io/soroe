@@ -35,11 +35,33 @@ addons.setConfig({
 | `sidebar`                             | `showRoots`, `collapsedRoots`, `renderLabel` ([Sidebar & URLs](./sidebar-and-urls.md)) |
 | `theme`                               | The UI theme ([Theming](./theming.md))                                                 |
 | `locale`                              | Language of the UI: `'en'`, `'ja'` or `'zh-CN'` (below)                                |
+| `componentLocale`                     | `'browser'` starts your components in the browser's language (below)                   |
 | `layoutCustomisations`                | Functions that decide the layout per story (below)                                     |
 
-Toolbar ids: `sidebar`, `compare`, `remount`, `zoom`, `storybook/background`, `storybook/outline`,
-`storybook/viewport`, `storybook/measure-addon/tool`, `soroe/color-picker/tool`, `fullscreen`, `eject`, `copy`, `addons`,
-`renderTime`, `global:<name>` for a menu of your own [globals](../essentials/toolbars-and-globals.md), and those of addons.
+The ids of the toolbar's tools, from left to right:
+
+| Id                             | Tool                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `sidebar`                      | The button that shows and hides the sidebar                                                       |
+| `zoom`                         | Zoom in, out and back                                                                             |
+| `storybook/background`         | [Background](../essentials/backgrounds.md) and grid                                               |
+| `storybook/outline`            | [Outline](../essentials/measure-and-outline.md)                                                   |
+| `storybook/viewport`           | [Viewport](../essentials/viewport.md)                                                             |
+| `storybook/a11y/vision`        | The vision simulator, with [`@soroe/addon-a11y`](../writing-tests/accessibility-testing.md)       |
+| `storybook/measure-addon/tool` | [Rulers and measure](../essentials/measure-and-outline.md)                                        |
+| `soroe/color-picker/tool`      | [Color picker](../essentials/color-picker.md)                                                     |
+| `global:<name>`                | A menu of your own [globals](../essentials/toolbars-and-globals.md)                               |
+| `renderTime`                   | [Render time](#render-time)                                                                       |
+| `compare`                      | [Compare before and after](../sharing/compare.md)                                                 |
+| `play`                         | Run the interactions, while they do not [run on opening](../writing-tests/interaction-testing.md) |
+| `remount`                      | Reload the story                                                                                  |
+| `fullscreen`                   | Full screen                                                                                       |
+| `eject`                        | Open the canvas in a new tab                                                                      |
+| `copy`, `copy-markdown`        | Copy the link, alone or as Markdown (with [`share`](../sharing/links.md))                         |
+| `open-in-editor`               | Open the file in your editor (dev server)                                                         |
+| `addons`                       | The button that shows and hides the addon panel                                                   |
+
+Tools of addons have the id they were [added with](../addons/addon-types.md).
 
 ## Render time
 
@@ -73,7 +95,7 @@ addons.setConfig({ locale: 'ja' });
 The headings and tables that docs pages add by themselves follow the same language. Names of stories,
 your own text, the results of accessibility checks and the messages of the CLI are not translated.
 
-The same page has the language of your components, apart from that of the UI (added after 0.1.0-alpha.3).
+The same page has the language of your components, apart from that of the UI.
 It offers what the project has declared: the items of a `locale` toolbar menu in
 [`globalTypes`](../essentials/toolbars-and-globals.md), or the locales of the
 [i18n addon](../addons/bundled/i18n.md). It sets the `locale` global, like the toolbar menu, and your
@@ -81,7 +103,7 @@ browser keeps it for the next visit. A link with a locale in `globals=` wins ove
 story that sets its own.
 
 Until the user picks one, components are shown in the project's own language. To start in the browser's
-language instead, set `componentLocale` (added after 0.1.0-alpha.4):
+language instead, set `componentLocale`:
 
 ```ts file=.soroe/manager.ts project=component-locale
 import { addons } from '@soroe/soroe/manager';
@@ -100,8 +122,6 @@ runs in the visitor's language.
 **Differs from Storybook:** Storybook's UI is in English only, and it has no settings for components.
 
 ## Theme
-
-_Added after 0.1.0-alpha.3_
 
 The settings menu also has a **Theme** page, with separate choices for the UI and for your components:
 

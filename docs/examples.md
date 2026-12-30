@@ -56,6 +56,8 @@ requests are mocked with [MSW](./writing-stories/mocking-data-and-modules/mockin
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../examples/tailwind)   | [Styling and CSS](./configure/styling-and-css.md)  |
 
+A small [Angular](./get-started/frameworks/angular.md) catalog is in [`examples/angular`](../examples/angular). It has no live demo.
+
 ## Themes for the catalog UI
 
 The React shop admin again, ten times: each catalog gives Soroe's own screens another look with a

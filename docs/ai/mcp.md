@@ -58,8 +58,6 @@ export default defineConfig({
 
 ## A built catalog
 
-_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
-
 A catalog that is already built can answer agents too, from the files it publishes alone (the
 [manifests](./manifests.md), the story index and the search texts). Nothing reads your sources and no
 browser runs, so the tools that need them (`test-run`, `inspect-*`, `review-create`, `stories-changed`,
@@ -96,7 +94,7 @@ machine:
 bunx soroe build --mcp cloudflare
 ```
 
-The build then also writes `_worker.js` (a function of about 12 KB compressed that answers `/mcp` and
+The build then also writes `_worker.js` (a function of about 17 KB compressed that answers `/mcp` and
 reads the catalog's files), `_routes.json` (on Cloudflare Pages, only `/mcp` runs the function) and
 `.assetsignore`. On Cloudflare Pages, deploy the folder as it is. For a Worker with static assets,
 point the configuration at the script:

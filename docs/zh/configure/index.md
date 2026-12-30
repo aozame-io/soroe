@@ -49,5 +49,6 @@ plugins = ["bun-plugin-tailwind"]
 - [侧边栏与 URL](./sidebar-and-urls.md)
 - [功能与行为](./features-and-behavior.md)
 - [界面主题](./theming.md)
+- [ESLint 插件](./integration/eslint-plugin.md)
 
-<!-- translated from: 085015ec4e3a -->
+<!-- translated from: 6e1b6ef77279 -->

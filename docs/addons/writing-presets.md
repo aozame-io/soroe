@@ -50,8 +50,6 @@ bundler plugins go in `bunfig.toml`.
 
 ## The project folder
 
-_Added after 0.1.0-alpha.9 ([what's new](../whats-new.md))._
-
 The options of every preset function also hold `root`, the absolute path of the project. Read the project's files from
 there: with `soroe build --cwd <dir>`, `process.cwd()` is another folder. An option that the project calls `root` itself
 does not reach the addon.
@@ -144,8 +142,6 @@ export const stories = (entries: string[]) => [...entries, 'src/**/*.labels.json
 
 ## Adding manifests
 
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
-
 `experimental_manifests(existing, options)` adds data to the build, as in Storybook. It gets the
 [manifests](../ai/manifests.md) so far by name and returns all of them. Each one is written to
 `manifests/<name>.json`, and the dev server makes it anew when it is asked for. `options` has the
@@ -164,8 +160,6 @@ An addon's panel or preview file can then `fetch` it. When the function throws, 
 build goes on.
 
 ## Adding files for the search
-
-_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._
 
 `experimental_searchFiles(existing, options)` makes the files that an addon's own way to search reads. Storybook has
 no such function. It gets the files so far by name and returns all of them, as strings, `Uint8Array`s or `Blob`s. Each one is

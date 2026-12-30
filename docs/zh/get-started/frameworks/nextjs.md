@@ -171,8 +171,6 @@ export async function Greeting() {
 
 ## 字体 {#fonts}
 
-_在构建时获取 Google Fonts 是 0.0.2 之后的功能（[更新内容](../../whats-new.md)）。_
-
 与 Next.js 一样，`next/font/local` 和 `next/font/google` 返回 `className`、`style` 和 `variable`：
 
 ```tsx nocheck
@@ -227,4 +225,4 @@ export function Logo() {
 
 使用 TypeScript 时，请安装 `next` 以使用它自己的类型，或在 `tsconfig.json` 中用 `paths` 让 `next/*` 模块指向模拟模块。
 
-<!-- translated from: b6a7ff7b1aee -->
+<!-- translated from: 068c79fe419b -->

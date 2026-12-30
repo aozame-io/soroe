@@ -47,6 +47,8 @@
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [スタイルと CSS](./configure/styling-and-css.md)   |
 
+小さな [Angular](./get-started/frameworks/angular.md) のカタログが [`examples/angular`](../../examples/angular) にあります。ライブデモはありません。
+
 ## カタログの画面のテーマ {#themes-for-the-catalog-ui}
 
 React の店の管理画面を 10 通りの見た目で用意しました。どのカタログも Soroe 自身の画面を[テーマ](./configure/theming.md)で変えています。
@@ -66,4 +68,4 @@ React の店の管理画面を 10 通りの見た目で用意しました。ど�
 | [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 暖かい焦げ茶、オレンジのアクセント、ロゴ画像                           |
 | [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | ドットのウェブフォント、紺と黄色、大きめの文字、角丸なし               |
 
-<!-- translated from: 7b9129bfab72 -->
+<!-- translated from: 391faaf88a9f -->

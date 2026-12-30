@@ -22,13 +22,13 @@
 
 ## 支持哪些 UI 库？ {#which-ui-libraries-are-supported}
 
-支持 React、Preact、Vue 3、Svelte 5、Lit、Angular、hono/jsx 和纯 HTML / Web Components，以及 Next.js、Nuxt、SvelteKit 和 Astro 项目（[框架](./get-started/frameworks/index.md)）。其他库可以
+支持 React、Preact、Vue 3、Svelte 5、Lit、Angular、hono/jsx 和纯 HTML / Web Components，以及 Next.js、Nuxt、SvelteKit、Astro、React Router 和 TanStack Start 项目（[框架](./get-started/frameworks/index.md)）。其他库可以
 通过[自定义渲染器](./api/renderer.md)添加。
 
 ## 为什么某个 prop 没有控件？ {#why-does-a-prop-have-no-control}
 
 控件由 arg 的值、`argTypes` 以及 meta 的 `component` 的类型决定。如果无法读取 props（[读取的内容](./writing-docs/autodocs.md#docgen)），请在 `args` 中为该 arg 赋值，或在 `argTypes` 中
-描述它（[控件](./essentials/controls.md)）。函数没有控件。
+描述它（[控件](./essentials/controls.md)）。函数没有可选的值，它的行里有一个可以[编写 JavaScript](./essentials/controls.md#writing-javascript-for-a-function) 的输入框。
 
 ## 我的故事没有出现在侧边栏中 {#my-story-does-not-appear-in-the-sidebar}
 
@@ -55,4 +55,4 @@
 
 安全问题请不要提交 issue，而是按照 [SECURITY.md](../../SECURITY.md) 中的说明私下报告。
 
-<!-- translated from: 6d6e770aacf6 -->
+<!-- translated from: 369d86abf216 -->

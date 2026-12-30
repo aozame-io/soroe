@@ -1,7 +1,7 @@
 # What's new
 
-These pages describe the current source, which can be ahead of the versions on npm. 0.1.1 has everything that these pages
-mark with "Added after" an earlier version. A plain install gives you 0.1.1:
+These pages describe the current source, which can be ahead of the versions on npm. What is not on
+npm yet is listed first, under "After 0.1.1". A plain install gives you 0.1.1:
 
 ```sh
 bun add -d @soroe/soroe

@@ -1,6 +1,6 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.1.0 之后新增”等、以 0.1.1 之前的版本标注的功能，都已包含在 0.1.1 中。普通安装得到的是 0.1.1：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。尚未发布到 npm 的更改列在最前面的“0.1.1 之后”中。普通安装得到的是 0.1.1：
 
 ```sh
 bun add -d @soroe/soroe
@@ -605,4 +605,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f472f13c4942 -->
+<!-- translated from: ab6414cc9b21 -->

@@ -86,7 +86,7 @@ addons.setConfig({
 });
 ```
 
-_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md)):_ the labels are drawn again when a global changes, so they can
+The labels are drawn again when a global changes, so they can
 follow the language of the toolbar:
 
 ```ts nocheck
@@ -105,14 +105,17 @@ addons.register('acme/labels', (api) => {
 
 ## URLs
 
-| URL                                            | Opens                                                               |
-| ---------------------------------------------- | ------------------------------------------------------------------- |
-| `?path=/story/<story id>`                      | A story                                                             |
-| `?path=/docs/<docs id>`                        | A docs page                                                         |
-| `?path=/settings/about`, `/settings/shortcuts` | The About and Keyboard shortcuts pages                              |
-| `&args=key:value;…`                            | Changed args ([format](../writing-stories/args.md#args-in-the-url)) |
-| `&globals=key:value;…`                         | Changed globals                                                     |
-| `&tags=a;!b`                                   | The sidebar's tag filter                                            |
+| URL                                                                                     | Opens                                                                                                              |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `?path=/story/<story id>`                                                               | A story                                                                                                            |
+| `?path=/docs/<docs id>`                                                                 | A docs page                                                                                                        |
+| `?path=/grid/`, `?path=/grid/<group>`                                                   | [All components side by side](../get-started/browse-stories.md#see-components-side-by-side), or those of one group |
+| `?path=/settings/about`, `/settings/shortcuts`, `/settings/language`, `/settings/theme` | The pages of the settings menu                                                                                     |
+| `&args=key:value;…`                                                                     | Changed args ([format](../writing-stories/args.md#args-in-the-url))                                                |
+| `&globals=key:value;…`                                                                  | Changed globals                                                                                                    |
+| `&tags=a;!b`                                                                            | The sidebar's tag filter                                                                                           |
+| `&statuses=new;!related`                                                                | The sidebar's status filter                                                                                        |
+| `&compare=slider`                                                                       | The story [before and after a change](../sharing/compare.md): `slider`, `side` or `diff`                           |
 
 Ids follow Storybook's rules (see [Naming components](../writing-stories/naming-components-and-hierarchy.md#ids-and-urls)),
 so links can be moved between the two tools. Parameters that change the layout for one visit are listed

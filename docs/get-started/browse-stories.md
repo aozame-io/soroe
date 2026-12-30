@@ -43,8 +43,6 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
 <video src="../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing &quot;milestone&quot; in the search window and opening a result: the docs page opens at that place with the word marked"></video>
 
-Added after 0.0.3. The window with a preview was added after 0.1.0-beta.2 ([what's new](../whats-new.md)).
-
 The window first lists the components, stories and docs pages whose names have every word you type, in any
 order. Below them is what the search found in:
 
@@ -73,8 +71,6 @@ draws, values that code computes, or the code of your stories. The texts are in
 
 ## See components side by side
 
-_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
-
 ![The grid page: small previews of every component, grouped as in the sidebar, with size buttons at the top](../images/grid.webp)
 
 The grid button next to the catalog's name opens a page with all components, each drawn live from its
@@ -101,7 +97,7 @@ At the top of the page, choose:
 
 ![The same page as a list: a line for each component with a small preview, its name and its group](../images/grid-list.webp)
 
-The list (added after 0.1.0-beta.2) puts the names below each other, which makes them easier to look through. Its previews are live, too: they follow the toolbar's theme,
+The list puts the names below each other, which makes them easier to look through. Its previews are live, too: they follow the toolbar's theme,
 language and other choices. Groups, the filter by name and the tag filters work as with the cards. Your browser remembers which of the two you chose,
 and a size for each of them.
 
@@ -139,8 +135,7 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 
 Tools that do not fit are behind the **…** button at the end, the less often used ones first, so the
 toolbar never scrolls sideways. The button is highlighted while one of the tools behind it is on. When
-the toolbar also switches the theme, the background and the grid are always behind this button. This way of fitting,
-and the same toolbar on docs pages, were added after 0.1.0-alpha.4 ([what's new](../whats-new.md)).
+the toolbar also switches the theme, the background and the grid are always behind this button.
 
 A docs page has the same toolbar. Tools that need a single story, such as the viewport, stay in their
 place but are disabled.
@@ -166,8 +161,6 @@ and the size. To start every reader with the panel on the right, set
 [`panelPosition`](../configure/features-and-behavior.md).
 
 ## Phones and tablets
-
-_Added after 0.0.3 ([what's new](../whats-new.md))._
 
 ![The catalog on a phone: the story fills the screen, and a bar at the bottom opens the sidebar and the addon panel](../images/mobile.webp)
 
@@ -215,7 +208,7 @@ Change them on the Keyboard shortcuts page (`?path=/settings/shortcuts`): click 
 new keys, or press `Backspace` to go back to the default. Your choices are saved in the browser.
 `F6` cannot be changed.
 
-Everything in the catalog works without a mouse (added after 0.1.0-alpha.3):
+Everything in the catalog works without a mouse:
 
 - **Sidebar tree**: `↑` and `↓` go through the rows, `→` opens a group or goes into it, `←` closes it
   or goes to its parent, `Enter` opens a story. `Tab` goes on to the row's menu button.

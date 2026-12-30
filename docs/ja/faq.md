@@ -26,7 +26,7 @@
 
 ## どの UI ライブラリに対応していますか？ {#which-ui-libraries-are-supported}
 
-React、Preact、Vue 3、Svelte 5、Lit、Angular、hono/jsx、プレーンな HTML と Web Components、さらに Next.js・Nuxt・SvelteKit・Astro の
+React、Preact、Vue 3、Svelte 5、Lit、Angular、hono/jsx、プレーンな HTML と Web Components、さらに Next.js・Nuxt・SvelteKit・Astro・React Router・TanStack Start の
 プロジェクトに対応しています（[フレームワーク](./get-started/frameworks/index.md)）。ほかのライブラリは
 [独自のレンダラー](./api/renderer.md)で追加できます。
 
@@ -34,7 +34,7 @@ React、Preact、Vue 3、Svelte 5、Lit、Angular、hono/jsx、プレーンな H
 
 コントロールは arg の値、`argTypes`、meta の `component` の型から決まります。props を読み取れないとき
 （[読み取るもの](./writing-docs/autodocs.md#docgen)）は、`args` で値を渡すか、`argTypes` に書いてください
-（[コントロール](./essentials/controls.md)）。関数にはコントロールが付きません。
+（[コントロール](./essentials/controls.md)）。関数の行には、値を選ぶコントロールの代わりに [JavaScript を書く欄](./essentials/controls.md#writing-javascript-for-a-function)があります。
 
 ## ストーリーがサイドバーに出ません {#my-story-does-not-appear-in-the-sidebar}
 
@@ -65,4 +65,4 @@ UI は英語・日本語・簡体字中国語に対応していて、ブラウ�
 
 セキュリティの問題は issue に書かず、[SECURITY.md](../../SECURITY.md) に書いた方法で、非公開で報告してください。
 
-<!-- translated from: 6d6e770aacf6 -->
+<!-- translated from: 369d86abf216 -->

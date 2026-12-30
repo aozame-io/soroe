@@ -23,7 +23,7 @@ export default defineConfig({
 - `expanded: false` 让 ref 在侧边栏中默认折叠。
 - 对方的目录必须允许对其 `index.json`（Storybook 6 为 `stories.json`）的跨源请求。Soroe 的开发服务器和 `soroe preview`
   允许本机的页面和[允许的主机](../api/main-config.md#security)上的页面。
-- 如果对方是 Soroe 构建，并且有无需登录即可读取的 `soroe-search.json`（0.0.3 之后新增），搜索也会查找其中的文档和说明。
+- 如果对方是 Soroe 构建，并且有无需登录即可读取的 `soroe-search.json`，搜索也会查找其中的文档和说明。
 - 画布会加载 ref 自己的 `iframe.html`。控件等面板属于对方的目录，因此面板中会显示一个链接，用来在那里打开该故事。
 - 无法加载的 ref 在侧边栏中没有条目。与 Storybook 一样，树的下方会显示它的名称、地址和**重试**按钮；浏览器控制台会显示警告。
 
@@ -67,4 +67,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: 15c0a56d5c69 -->
+<!-- translated from: 98a7b98ba724 -->

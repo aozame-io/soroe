@@ -1,8 +1,7 @@
 # 新着情報
 
-このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
-「0.1.0 より後に追加」のように、0.1.1 より前のバージョンの名前で書いてある機能は、すべて 0.1.1 に入っています。
-普通に入れると 0.1.1 になります。
+このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。npm にまだ出ていない変更は、
+最初の「0.1.1 より後」にまとめてあります。普通に入れると 0.1.1 になります。
 
 ```sh
 bun add -d @soroe/soroe
@@ -781,4 +780,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f472f13c4942 -->
+<!-- translated from: ab6414cc9b21 -->

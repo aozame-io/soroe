@@ -1,7 +1,5 @@
 # Draw
 
-_Added after 0.1.0-alpha.5 ([what's new](../../whats-new.md))._
-
 The draw addon is for a review in a call, where one person shares their screen. Point at a story or a docs
 page with a laser pointer, draw on it, and write next to it.
 

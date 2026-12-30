@@ -23,7 +23,7 @@ jobs:
   stories:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -57,7 +57,7 @@ jobs:
   stories:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 } # the history, to compare with the base branch
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
@@ -79,7 +79,7 @@ jobs:
     strategy:
       matrix: { part: [1, 2, 3, 4] }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -92,8 +92,6 @@ jobs:
 每个部分只报告自己的故事：使用 `--visual` 时，一个部分不会报告没有故事使用的基准图；`--coverage` 只包含该部分运行过的内容。
 
 ## 检查能否构建 {#check-the-build}
-
-_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 每次更改只需运行其中一个命令：
 
@@ -114,7 +112,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -132,7 +130,7 @@ CI 任务中最慢的部分通常是安装工具，而不是目录本身：小�
 - 如果任务环境中只有 Node.js，请缓存 Soroe 存放所下载的 Bun 的文件夹：
 
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: ~/.cache/soroe
     key: soroe-bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
@@ -156,7 +154,7 @@ Soroe 会重新读取 docgen 读过的每个文件，重新查找它找过但没
 要在多次 CI 运行之间保留它，请缓存该文件夹：
 
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: node_modules/.cache/soroe/compile
     key: soroe-compile-${{ github.sha }}
@@ -172,4 +170,4 @@ Soroe 会重新读取 docgen 读过的每个文件，重新查找它找过但没
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: a474fcdfc841 -->
+<!-- translated from: 1e9cbbb922d7 -->

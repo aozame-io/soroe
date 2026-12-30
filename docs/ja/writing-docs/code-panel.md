@@ -52,8 +52,6 @@ export const HandWritten: Story = {
 
 ## コードを編集する {#editing-the-code}
 
-_0.1.0-beta.2 より後に追加_
-
 コードタブのコードはその場で書き換えられます。入力を止めると、少し遅れてストーリーの表示に反映されます。`soroe dev` でも、公開した
 カタログでも同じです。**編集前に戻す**を押すと、元のコードに戻ります。
 
@@ -73,4 +71,4 @@ _0.1.0-beta.2 より後に追加_
 
 コードタブを出さないようにするには、ストーリー・meta・プレビューで `parameters.docs.codePanel: false` を設定します。
 
-<!-- translated from: 519e84eb8ea7 -->
+<!-- translated from: db39bfe7bf25 -->

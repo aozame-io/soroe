@@ -52,8 +52,6 @@ export const HandWritten: Story = {
 
 ## Editing the code
 
-_Added after 0.1.0-beta.2._
-
 In the Code tab, the code is a text field. The story follows a moment after you stop typing, in `soroe dev` and in a
 published catalog alike. **Undo all edits** brings the story's own code back.
 

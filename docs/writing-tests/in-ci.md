@@ -25,7 +25,7 @@ jobs:
   stories:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -62,7 +62,7 @@ jobs:
   stories:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 } # the history, to compare with the base branch
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
@@ -86,7 +86,7 @@ jobs:
     strategy:
       matrix: { part: [1, 2, 3, 4] }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -103,8 +103,6 @@ Each part reports only its own stories: with `--visual` a part does not report t
 story uses, and `--coverage` covers what that part ran.
 
 ## Check the build
-
-_Added after 0.0.3 ([what's new](../whats-new.md))._
 
 On every change, one of these is enough:
 
@@ -127,7 +125,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -145,7 +143,7 @@ catalog takes well under a second. Two things keep installs fast:
 - If the job only has Node.js, cache the folder where Soroe keeps the Bun it downloads:
 
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: ~/.cache/soroe
     key: soroe-bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
@@ -178,7 +176,7 @@ catalog whose stories import the project's own components has nothing to keep.
 To keep it between CI runs, cache the folder:
 
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: node_modules/.cache/soroe/compile
     key: soroe-compile-${{ github.sha }}

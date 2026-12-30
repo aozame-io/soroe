@@ -19,7 +19,7 @@ catalog-static/
 └── assets/          every other file, with a content hash in its name
 ```
 
-- ストーリーはファイルごとに分割され、開いたときに読み込まれます。アクセシビリティの検査（axe-core、約 680 KB）は別の
+- ストーリーはファイルごとに分割され、開いたときに読み込まれます。アクセシビリティの検査（axe-core、約 650 KB）は別の
   ファイルで、検査を実行するときだけ読み込みます。
 - JavaScript と CSS は圧縮し、使わないコードを取り除きます。ソースマップは書き出しません。
 - 同じソースからは常に同じファイル名ができるので、`assets/` は無期限にキャッシュできます
@@ -46,14 +46,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
       - run: bunx soroe build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: { path: catalog-static }
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
 ```
 
 ## ストーリーにリンクする {#linking-to-stories}
@@ -69,4 +69,4 @@ globals（`&args=…&globals=…`）も、サイドバーのタグの絞り込�
 AI エージェントは、公開したカタログを MCP で読めます。エージェントのマシンで `soroe mcp <url>` を動かすか、`soroe build --mcp cloudflare` が
 出力に加える関数を使います（[MCP サーバー](../ai/mcp.md#a-built-catalog)）。
 
-<!-- translated from: ccbe72e45bbf -->
+<!-- translated from: ef69c14c2bcb -->

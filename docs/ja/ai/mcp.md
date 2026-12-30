@@ -57,8 +57,6 @@ export default defineConfig({
 
 ## ビルドしたカタログ {#a-built-catalog}
 
-_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）_
-
 ビルド済みのカタログも、公開するファイル（[マニフェスト](./manifests.md)、ストーリーのインデックス、検索用のテキスト）だけで
 エージェントに応えられます。ソースを読まず、ブラウザーも動かさないので、それらが必要なツール（`test-run`、`inspect-*`、`review-create`、
 `stories-changed`、`stories-find-by-component`）は出しません。
@@ -92,7 +90,7 @@ claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
 bunx soroe build --mcp cloudflare
 ```
 
-このビルドは `_worker.js`（`/mcp` に応えてカタログのファイルを読む関数。圧縮して約 12 KB）と、`_routes.json`（Cloudflare Pages で
+このビルドは `_worker.js`（`/mcp` に応えてカタログのファイルを読む関数。圧縮して約 17 KB）と、`_routes.json`（Cloudflare Pages で
 `/mcp` だけが関数を動かすようにする）と、`.assetsignore` も書き出します。Cloudflare Pages にはこのフォルダをそのままデプロイします。
 静的アセット付きの Worker では設定でこのスクリプトを指します。
 
@@ -129,4 +127,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 `@storybook/mcp` に渡してください）、ビルドしたカタログが合成しているカタログ（`refs`）、ログインが必要な合成カタログへのサインイン。
 ログインが必要なカタログについては、ツールはそのカタログ自身の MCP サーバーのアドレスを返します。
 
-<!-- translated from: 04fbbd323960 -->
+<!-- translated from: 27d3b4b72e72 -->
