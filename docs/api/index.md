@@ -34,7 +34,3 @@
 | `@soroe/soroe/nextjs`, `/nuxt`, `/sveltekit`, `/astro` | Framework presets, plugins and mocks                                                              | `@storybook/nextjs` ...               |
 | `@soroe/soroe/addons/*`                                | Bundled addons                                                                                    | addon packages                        |
 | `@soroe/soroe/storybook-compat`                        | Bun plugin for Storybook addons' preview code                                                     | —                                     |
-
-The `fn`, `find`, `type`, `waitFor`, `assert` and `sleep` exported from `@soroe/soroe` itself are older
-helpers kept for compatibility. In new code, use those of `@soroe/soroe/test`, as you would
-`storybook/test`.

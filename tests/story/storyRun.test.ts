@@ -11,7 +11,7 @@ import * as vanilla from '../../src/story/renderers/vanilla';
 import { definePreview } from '../../src/story/run/csfFactories';
 import { composeStories, composeStory, setProjectAnnotations } from '../../src/story/run/portable';
 import { useEffect } from '../../src/story/run/previewHooks';
-import { fn, isMock } from '../../src/story/testing/fn';
+import { fn, isMockFunction } from '../../src/story/testing/spy';
 import rtlPreview from '../../src/ui/addons/rtl/preview';
 import { flush, setupDom } from '../support/dom';
 
@@ -60,7 +60,7 @@ describe('run()', () => {
           await step('click', async () => {
             await userEvent.click(canvas.getByRole('button', { name: 'hi!' }));
           });
-          log.push(isMock(args['onToggle']) ? 'play with a spy' : 'play');
+          log.push(isMockFunction(args['onToggle']) ? 'play with a spy' : 'play');
         },
       },
       meta,

@@ -5,8 +5,8 @@
  */
 import { isRecord } from '../../shared/guards';
 import type { Args, PlayContext, RendererModule, StoryContext } from '../../shared/types';
-import { fn } from '../testing/fn';
 import { playExtras } from '../testing/instrument';
+import { fn } from '../testing/spy';
 import { a11yMode, checkA11y } from './a11y';
 import type { PreparedStory } from './compose';
 import { mountNotDestructured, type Mount } from './mountUtils';

@@ -21,6 +21,19 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 In the source, but not on npm yet.
 
+- **You need to change your stories if they import test helpers from `@soroe/soroe` itself.** Those older helpers are gone. Import
+  these from [`@soroe/soroe/test`](./writing-tests/interaction-testing.md) instead:
+
+  | Before          | Now                                                              |
+  | --------------- | ---------------------------------------------------------------- |
+  | `fn`, `waitFor` | The same names                                                   |
+  | `mocked`        | The same name. It no longer throws for a function without a mock |
+  | `isMock`        | `isMockFunction`                                                 |
+  | `find`          | `within(canvasElement).getByRole()` and the other queries        |
+  | `type`          | `userEvent.type()`                                               |
+  | `assert`        | `expect`                                                         |
+  | `sleep`         | `waitFor`, which waits only as long as needed                    |
+
 - `soroe dev --https` loads the preview only through the certificate you gave with `--ssl-cert`. If that certificate has expired, the
   preview no longer opens, and an error tells you to make a new one
 - Stories show in a [sandboxed iframe](./sharing/embed.md#in-a-sandboxed-iframe) without `allow-same-origin`, where the browser gives

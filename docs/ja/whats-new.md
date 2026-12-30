@@ -22,6 +22,19 @@ bun info @soroe/soroe dist-tags
 
 ソースには入っていますが、npm にはまだありません。
 
+- **`@soroe/soroe` から直接テスト用のヘルパーをインポートしているストーリーは、書き直しが必要です。** この古いヘルパーはなくなりました。代わりに、
+  次のものを [`@soroe/soroe/test`](./writing-tests/interaction-testing.md) からインポートしてください。
+
+  | これまで        | これから                                                           |
+  | --------------- | ------------------------------------------------------------------ |
+  | `fn`、`waitFor` | 同じ名前                                                           |
+  | `mocked`        | 同じ名前。モックではない関数を渡しても、エラーを投げなくなりました |
+  | `isMock`        | `isMockFunction`                                                   |
+  | `find`          | `within(canvasElement).getByRole()` などのクエリ                   |
+  | `type`          | `userEvent.type()`                                                 |
+  | `assert`        | `expect`                                                           |
+  | `sleep`         | `waitFor`（必要な間だけ待ちます）                                  |
+
 - `soroe dev --https` は `--ssl-cert` で渡した証明書を確かめてから、プレビューを読み込みます。証明書の期限が切れているとプレビューは開かず、
   新しく作り直すように伝えるエラーが出ます
 - ブラウザーが保存領域を使わせない [sandbox 付きの iframe](./sharing/embed.md#in-a-sandboxed-iframe)（`allow-same-origin` が無いもの）でも、
@@ -752,4 +765,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 7bb86bb3bea4 -->
+<!-- translated from: 1371ba4a3b97 -->

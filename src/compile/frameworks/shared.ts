@@ -11,8 +11,7 @@ import { send } from '../../shared/channel/channel';
 import { actionLog } from '../../shared/channel/serialize';
 import { isRecord } from '../../shared/guards';
 import type { Parameters, RendererModule, StoryContext } from '../../shared/types';
-import { fn, type Mock } from '../../story/testing/fn';
-import { type MockInstance, onMockCall } from '../../story/testing/spy';
+import { fn, type Mock, type MockInstance, onMockCall } from '../../story/testing/spy';
 
 type Current = { id: string; parameters: Parameters };
 

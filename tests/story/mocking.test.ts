@@ -15,7 +15,7 @@ import {
 import { isRecord } from '../../src/shared/guards';
 import { automock, resetModuleMocks } from '../../src/story/mocking/runtime';
 import { sb } from '../../src/story/run/sb';
-import { fn, isMock, mocked } from '../../src/story/testing/fn';
+import { fn, isMockFunction } from '../../src/story/testing/spy';
 
 const dirs: string[] = [];
 afterAll(async () => {
@@ -46,12 +46,6 @@ describe('fn() mock helpers', () => {
     expect(await load()).toBe('a');
     await expect(load()).rejects.toThrow('nope');
   });
-
-  test('mocked() narrows spies and rejects plain functions', () => {
-    const spy = fn((): number => 1);
-    expect(mocked(spy).mockReturnValue(2)()).toBe(2);
-    expect(() => mocked(() => 1)).toThrow('is not a mock');
-  });
 });
 
 describe('automock', () => {
@@ -62,11 +56,11 @@ describe('automock', () => {
 
   test('functions become spies, classes and values are kept; reset restores', () => {
     const m = automock(original, false, 'session');
-    expect(isMock(m['getUser'])).toBe(true);
+    expect(isMockFunction(m['getUser'])).toBe(true);
     expect(m['Store']).toBe(Store);
     expect(m['VERSION']).toBe(3);
     const { getUser } = m;
-    if (!isMock(getUser)) throw new Error('not a mock');
+    if (!isMockFunction(getUser)) throw new Error('not a mock');
     expect(getUser()).toBeUndefined();
     getUser.mockReturnValue('story');
     expect(getUser()).toBe('story');
@@ -77,7 +71,7 @@ describe('automock', () => {
 
   test('spy: true keeps the real implementation', () => {
     const { getUser } = automock(original, true, 'session');
-    if (!isMock(getUser)) throw new Error('not a mock');
+    if (!isMockFunction(getUser)) throw new Error('not a mock');
     expect(getUser()).toBe('real');
   });
 });

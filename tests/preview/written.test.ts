@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
 import type { Args } from '../../src/shared/types';
-import { fn, isMock } from '../../src/story/testing/fn';
+import { fn, isMockFunction } from '../../src/story/testing/spy';
 import { firstCode, problemOf } from '../../src/ui/common/writtenCode';
 import { codeOf, withCode } from '../../src/ui/preview/written';
 
@@ -109,7 +109,7 @@ test("the story's own spy records the calls, and has its own code back after the
   });
   expect(call(5)).toBe(5);
   expect(call(0)).toBeUndefined();
-  expect(isMock(onClick) && onClick.mock.calls).toEqual([[5], [0]]);
+  expect(isMockFunction(onClick) && onClick.mock.calls).toEqual([[5], [0]]);
   expect(own.mock.calls).toEqual([[5], [0]]);
   expect(own()).toBe('own');
 });

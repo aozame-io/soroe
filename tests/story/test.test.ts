@@ -4,7 +4,6 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
 import { action } from '../../src/compile/frameworks/shared';
 import { automock } from '../../src/story/mocking/runtime';
-import { fn as legacyFn, mocked as legacyMocked } from '../../src/story/testing/fn';
 import {
   callLabel,
   describeValue,
@@ -175,11 +174,11 @@ describe('spies are the same everywhere and reset between stories (as storybook/
     bunExpect(onSubmit.getMockName()).toBe('onSubmit');
   });
 
-  test('fn of soroe, framework mocks and automocks are Vitest spies', async () => {
-    const legacy = legacyFn((n: number) => n + 1);
-    legacy(1);
-    await expect(legacy).toHaveBeenCalledWith(1);
-    bunExpect(legacy.getMockName()).toBe('vi.fn()');
+  test('fn(), framework mocks and automocks are Vitest spies', async () => {
+    const spy = fn((n: number) => n + 1);
+    spy(1);
+    await expect(spy).toHaveBeenCalledWith(1);
+    bunExpect(spy.getMockName()).toBe('vi.fn()');
 
     const push = action<[href: string]>('router.push');
     push('/next');
@@ -190,10 +189,10 @@ describe('spies are the same everywhere and reset between stories (as storybook/
     if (!isMockFunction(getUser)) throw new Error('not mocked');
     getUser();
     await expect(getUser).toHaveBeenCalled();
-    await expect(mocked(legacyMocked(getUser))).toHaveBeenCalledOnce();
+    await expect(mocked(getUser)).toHaveBeenCalledOnce();
 
     resetMocks({});
-    await expect(legacy).not.toHaveBeenCalled();
+    await expect(spy).not.toHaveBeenCalled();
     await expect(push).not.toHaveBeenCalled();
     bunExpect(push.getMockName()).toBe('router.push');
   });

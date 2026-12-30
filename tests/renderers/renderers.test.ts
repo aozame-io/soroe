@@ -7,7 +7,6 @@ import {
   render as vanillaRender,
   unmount as vanillaUnmount,
 } from '../../src/story/renderers/vanilla';
-import { find, type } from '../../src/story/testing/testing';
 import { argsTable, markdownish, rendered } from '../../src/ui/preview/docsParts';
 import { flush, setupDom } from '../support/dom';
 
@@ -217,33 +216,5 @@ describe('hono renderer', () => {
       '<div>{children}</div>',
     );
     expect(hono.sourceSnippet(() => null, {})).toBeUndefined();
-  });
-});
-
-describe('play helpers (DOM)', () => {
-  test('find checks the element class', () => {
-    document.body.innerHTML = '<p id="p">x</p><input id="i">';
-    expect(find(document, '#p').textContent).toBe('x');
-    expect(() => find(document, '#nope')).toThrow('No element matches "#nope"');
-    expect(() => find(document, '#p', HTMLInputElement)).toThrow(
-      'is a <p>, not a HTMLInputElement',
-    );
-  });
-
-  test('type() fires input per character and change at the end', async () => {
-    const input = find(document, '#i', HTMLInputElement);
-    const seen: string[] = [];
-    input.addEventListener('input', () => {
-      seen.push(input.value);
-    });
-    input.addEventListener('change', () => {
-      seen.push('change');
-    });
-    await type(input, 'ab');
-    expect(seen).toEqual(['a', 'ab', 'change']);
-    const area = document.createElement('textarea');
-    await type(area, 'z', { delay: 1 });
-    expect(area.value).toBe('z');
-    document.body.innerHTML = '';
   });
 });
