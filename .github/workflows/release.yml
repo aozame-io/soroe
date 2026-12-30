@@ -1,7 +1,7 @@
 # 版を上げて main に入れ、その commit の CI が通ったら、npm に公開して GitHub のリリースを作る。
 # 本体（@soroe/soroe）と packages/*（@soroe/*）は同じ版でそろえて毎回一緒に出す（変わっていないパッケージも）。
 # 版の元は本体の package.json の version。上げるときは `mise run release:version -- patch`。
-# 中身は scripts/release.ts（check / plan / publish / release）。
+# 中身は scripts/release.ts（check / plan / approved / pack / publish / release）。
 #
 # **CI を 2 回回さない。** main への push で動く CI（ci.yml）が通り終わったら、その commit を対象に動く（workflow_run）。
 # CI が落ちた・取り消された commit では動かない。公開するのは CI が通った commit そのもの（workflow_run.head_sha）で、
@@ -11,7 +11,8 @@
 #   0. （main への push の）CI が通る
 #   1. version: 版がそろっているか、npm に出ている一番新しい版から数字を飛ばさずに 1 段だけ進んでいるか
 #      （0.0.1 の次に 0.0.3・0.2.0 などは落とす）、本体の版が npm にまだ無いかを見る。あれば何もせずに終わる。
-#      マージは止められないので、版がおかしければここで落として npm には何も出さない（publish の直前にも同じ確認をする）
+#      マージは止められないので、版がおかしければここで落として npm には何も出さない（publish の直前にも同じ確認をする）。
+#      正式版なら、その commit を main に入れた PR を人が承認した記録があるかも見る（scripts/releaseApproval.ts）
 #   2. pack: 依存を入れて、公開する tarball を全パッケージ分作る。依存とビルドのコードが動くので、公開の権限は渡さない
 #   3. publish: 環境 npm で、受け取った tarball を npm に公開する（Trusted Publishing。トークンを置かない）。
 #      依存を入れず、tarball の中身がソースと合うかを確かめてから出す。
@@ -60,8 +61,10 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      # 手で起動したとき、その commit で CI が通ったかを見る
+      # 手で起動したとき、その commit で CI が通ったかを見る。正式版の PR の承認の記録を読む
       actions: read
+      # commit から、それを main に入れた PR を引く
+      pull-requests: read
     outputs:
       publish: ${{ steps.plan.outputs.publish }}
       url: ${{ steps.plan.outputs.url }}
@@ -100,6 +103,14 @@ jobs:
           cache: false
       - id: plan
         run: bun scripts/release.ts plan
+      # pack が動くときは必ず見る。ここで落ちたら、後ろのジョブは走らず、npm には何も出ない
+      - name: 正式版なら、人が承認したか
+        if: steps.plan.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_SHA: ${{ steps.sha.outputs.sha }}
+        run: bun scripts/release.ts approved
 
   pack:
     name: 公開する tarball を作る

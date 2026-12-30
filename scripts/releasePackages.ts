@@ -155,6 +155,14 @@ export async function registryStatus(dir: string): Promise<number> {
   return res.status;
 }
 
+/** 今の版が npm にまだ無いパッケージのディレクトリ。あるか無いか分からない応答なら止める */
+export async function unpublished(dirs: string[]): Promise<string[]> {
+  const status = await Promise.all(dirs.map(registryStatus));
+  const odd = status.find((code) => code !== 200 && code !== 404);
+  if (odd !== undefined) throw new Error(`npm のレジストリから想定外の応答（${String(odd)}）`);
+  return dirs.filter((_, i) => status[i] === 404);
+}
+
 /** npm にまだ見えないパッケージ（name@version） */
 async function missingFromRegistry(dirs: string[]): Promise<string[]> {
   const status = await Promise.all(dirs.map(registryStatus));
