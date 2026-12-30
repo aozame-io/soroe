@@ -88,6 +88,11 @@ test.each(PROJECTS)(
     info.mockRestore();
     expect(await Bun.file(join(dir, 'soroe.config.ts')).text()).toContain(config);
     const written = await readdir(join(dir, 'src/stories'));
+    // The helpers that `@soroe/soroe` itself exports are the old ones (docs/api/index.md)
+    const sources = await Promise.all(
+      written.map((name) => Bun.file(join(dir, 'src/stories', name)).text()),
+    );
+    expect(sources.join('\n')).not.toMatch(/import \{.*\} from '@soroe\/soroe'/u);
     const stories = written.filter((f) => f.includes('.stories.'));
     expect(stories).toHaveLength(1);
     const file = Bun.file(join(dir, 'src/stories', stories[0] ?? ''));
