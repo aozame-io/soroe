@@ -106,8 +106,6 @@ addons.register('acme/lint', () => {
 
 ### 検索 {#search}
 
-_0.1.0-beta.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 `experimental_setSearchSource(source)` は、[検索の窓](../get-started/browse-stories.md#search-in-docs-and-descriptions)に、アドオン独自の結果の欄を
 足します。Storybook にはない関数です。登録できるのは 1 つで、あとから呼ぶと置き換わります。検索で使うファイルはアドオンのプリセットの
 [`experimental_searchFiles`](./writing-presets.md#adding-files-for-the-search) で作ります。
@@ -157,7 +155,7 @@ experimental_setSearchSource({
   ツールにだけ渡します。
 - `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`: `children` はチェックボックスの下に入ります。
 
-パネルやページの中身には、`@soroe/soroe/ui` の部品を使えます（_0.1.0-beta.2 より後に追加_）。Soroe 自身の画面と同じ部品で、
+パネルやページの中身には、`@soroe/soroe/ui` の部品を使えます。Soroe 自身の画面と同じ部品で、
 カタログのテーマに合わせて色が変わり、プレビューでも動きます。
 
 - ボタンとリンク: `button`、`buttonLink`、`iconButton`、`tool`、`toolLink`
@@ -166,9 +164,7 @@ experimental_setSearchSource({
 - タブ: `tabList`、`tab`、`selectTab`
 - 文字とデータ: `table`、`tableSection`、`disclosure`、`badge`、`kbd`、`muted`、`empty`、`errorBox`、`panelHeader`、`icon` と `drawing`
 
-リンクの 2 つ、`iconButton`、`fileField`、タブ、`table`、`tableSection`、`disclosure`、`kbd` は、0.1.0-beta.3 より後に追加しました。
-`button` に渡す `emphasis`（`strong` か `quiet`）、`tone: 'danger'`、`size`（`s` か `l`）も同じです。0.1.0-beta.3 では、`tone: 'primary'` と
-`quiet` でした。部品はどれも要素を返すので、ほかの子要素と同じように `h` に渡せます。
+`button` には、`emphasis`（`strong` か `quiet`）、`tone: 'danger'`、`size`（`s` か `l`）も渡せます。部品はどれも要素を返すので、ほかの子要素と同じように `h` に渡せます。
 
 ```ts nocheck
 import { button, textField } from '@soroe/soroe/ui';
@@ -201,7 +197,7 @@ Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイ�
 `storyFrame(id, { until: 2 })` とすると、play 関数を 2 つ目のインタラクションの後で止めます。`storyFrame(id, { args })` では、[ストーリーに別の args を渡せます](#args-of-a-story-frame)。
 `walkPlay(iframe, id, visit)` は、ページに置いた iframe の中でストーリーの play 関数を動かします。
 最初のインタラクションの前と、1 つ終わるたびに `visit` を呼び、終わったインタラクションのラベル（`done`）とストーリーの `document` を渡します。
-返す Promise の値で、どう終わったかが分かります（_0.1.0-alpha.9 より後_。それまでは値がありません）。
+返す Promise の値で、どう終わったかが分かります。
 
 | `status`    | 意味                                                                                                                                                               |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -219,8 +215,6 @@ if (end.status !== 'passed') console.warn(end.error);
 `createElement(type, props)` は、カタログ自身の JSX レンダラー（React、Preact、hono/jsx）で要素を作ります。ほかのレンダラーではエラーを投げます。
 
 ### ストーリーの iframe の args {#args-of-a-story-frame}
-
-_0.1.0-alpha.9 より後に追加（[新着情報](../whats-new.md)）。_
 
 `storyFrame(id, { args })` は、args の一部を置き換えてストーリーを表示します。後から変えるには `updateFrameArgs(iframe, changes)` を使います。
 `resetFrameArgs(iframe, names?)` は、ストーリー自身の args に戻します。名前を渡すと、その args だけを戻します。
@@ -258,4 +252,4 @@ resetFrameArgs(frame, ['disabled']);
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: 3f0f6dcff1e2 -->
+<!-- translated from: dd6cde7ae362 -->

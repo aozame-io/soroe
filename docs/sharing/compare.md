@@ -1,7 +1,5 @@
 # Compare before and after
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 For a design review, the catalog can show each story as it was before a change next to how it is now.
 Both are the real stories, not pictures: you can click, type and resize them. Give the address of the
 same catalog from before the change, for example the one built from your main branch:
@@ -42,7 +40,7 @@ scroll together. `compare=slider`, `compare=side` or `compare=diff` in the addre
 
 ### Docs pages
 
-_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._ The docs page of a component has the same three views, so a changed
+The docs page of a component has the same three views, so a changed
 description, table of props or code shows next to the stories. MDX and Markdown pages have them, too; in a catalog built with
 `--review`, those show [their changed lines](#the-stories-that-changed) instead.
 
@@ -54,8 +52,6 @@ A catalog on another origin shows its docs pages in English and in light colors,
 the colors of your UI. Serve both from one origin to compare them.
 
 ## Several points in the past
-
-_Added after 0.0.5 ([what's new](../whats-new.md))._
 
 To see what changed since a release, or since a commit, give `compare` a list. Each entry is one catalog
 from the past:
@@ -165,7 +161,7 @@ A published catalog stays as it was built, so the version of Soroe that made it 
 not have to build it again: catalogs of every version since 0.0.1 can be compared. Each change to Soroe is
 tested against catalogs built with the released versions.
 
-_Added after 0.1.0-beta.1 ([what's new](../whats-new.md))._ A catalog says in its `index.json` which version made it.
+A catalog says in its `index.json` which version made it.
 The bar over the story says when the two sides may differ for another reason than your change:
 
 - **An arg did not arrive.** A catalog on another origin gets your args through its address, which cannot
@@ -190,8 +186,6 @@ Build the pull request first: a build empties its output folder.
 Upload `review/` to any static host to share it. A relative address starts at the catalog's own page.
 
 ## The stories that changed
-
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 
 ![The page with all components, narrowed to the ones that changed, each marked as New, Modified or Related](../images/review.webp)
 

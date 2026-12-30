@@ -58,7 +58,7 @@ export const FullWidth: Story = {
 | 参数          | 用途                                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `layout`      | `'padded'`（默认）、`'centered'` 或 `'fullscreen'`（[故事布局](../configure/story-layout.md)）                                       |
-| `actions`     | `argTypesRegex`（[操作](../essentials/actions.md)）                                                                                  |
+| `actions`     | `argTypesRegex`、`expandLevel`（[操作](../essentials/actions.md)）                                                                   |
 | `backgrounds` | `options`、`grid`、`disable`（[Backgrounds](../essentials/backgrounds.md)）                                                          |
 | `viewport`    | `options`、`disable`（[视口](../essentials/viewport.md)）                                                                            |
 | `a11y`        | `test`、`rules`、`disable`（[无障碍测试](../writing-tests/accessibility-testing.md)）                                                |
@@ -70,4 +70,4 @@ export const FullWidth: Story = {
 插件也会添加自己的 parameters，例如 `msw`、`i18n`、`pseudo`、`themes`、`design`，以及框架的 parameters（`nextjs`、`nuxt`）。完整
 列表见 [parameters 参考](../api/parameters.md)。
 
-<!-- translated from: 6dcc4c1dcf8c -->
+<!-- translated from: 0677725917f2 -->

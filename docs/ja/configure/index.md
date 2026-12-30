@@ -51,5 +51,6 @@ plugins = ["bun-plugin-tailwind"]
 - [サイドバーと URL](./sidebar-and-urls.md)
 - [機能と動作](./features-and-behavior.md)
 - [テーマ](./theming.md)
+- [ESLint プラグイン](./integration/eslint-plugin.md)
 
-<!-- translated from: 085015ec4e3a -->
+<!-- translated from: 6e1b6ef77279 -->

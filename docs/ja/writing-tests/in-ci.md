@@ -25,7 +25,7 @@ jobs:
   stories:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -62,7 +62,7 @@ jobs:
   stories:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 } # the history, to compare with the base branch
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
@@ -85,7 +85,7 @@ jobs:
     strategy:
       matrix: { part: [1, 2, 3, 4] }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -101,8 +101,6 @@ jobs:
 `--coverage` に入るのは、その部分が実行した分だけです。
 
 ## ビルドできるかを確かめる {#check-the-build}
-
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
 変更のたびに実行するのは、次のどれか 1 つで足ります。
 
@@ -125,7 +123,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
@@ -144,7 +142,7 @@ CI のジョブで一番時間がかかるのは、普通はカタログでは�
 - ジョブに Node.js しか無ければ、Soroe がダウンロードした Bun を置くフォルダをキャッシュします。
 
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: ~/.cache/soroe
     key: soroe-bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
@@ -174,7 +172,7 @@ React、Preact、hono/jsx のカタログでは、ストーリーがパッケー
 コンパイル結果を次の CI の実行でも使うには、フォルダをキャッシュします。
 
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: node_modules/.cache/soroe/compile
     key: soroe-compile-${{ github.sha }}
@@ -191,4 +189,4 @@ React、Preact、hono/jsx のカタログでは、ストーリーがパッケー
 
 [公開](../sharing/publish.md)を見てください。
 
-<!-- translated from: a474fcdfc841 -->
+<!-- translated from: 1e9cbbb922d7 -->

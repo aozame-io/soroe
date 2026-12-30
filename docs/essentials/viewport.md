@@ -53,8 +53,6 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 ## Fit into the canvas
 
-_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._
-
 A size that is larger than the canvas is shown smaller, so you see all of it without scrolling. A size that
 fits is shown at 100%, never larger. The story still has the size you chose, so breakpoints and media queries
 give the same result.
@@ -66,8 +64,6 @@ the window or a panel. Press the percentage to fit the size into the canvas agai
 When the text gets too small to read, zoom in, or make room by closing the panel or moving it to the right.
 
 ## What the browser says it is
-
-_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._
 
 While a real device is chosen, the browser also says that it is that device. A component that shows one thing on a
 phone and another on a computer, whatever the width of the window, can be checked that way. For a computer with a
@@ -125,8 +121,6 @@ To check those, use the device mode of your browser's DevTools, or a real device
 
 ## Any size
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 A device from the menu keeps its size; you can only rotate it. To try other sizes, choose **Custom size**. It
 starts from the device you had, or from the canvas as it is. Then change the size in one of these ways:
 
@@ -146,8 +140,6 @@ The kept ratio is not. The size is locked in a story that sets the viewport itse
 
 ## Device frame
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 ![The same page inside the frame of a phone, with the angle menu next to the frame button](../images/device-frame.webp)
 
 The device button above the canvas draws a device around the story: a phone, a tablet, a laptop or a
@@ -163,8 +155,6 @@ Your browser remembers whether the frame is on. It is not part of the URL, and i
 [side-by-side comparison](../sharing/compare.md) and of screenshots in visual tests.
 
 ## Angle
-
-_Added after 0.0.3 ([what's new](../whats-new.md))._
 
 With the frame on, the device can be seen from another side:
 
@@ -186,7 +176,7 @@ change at an angle.
 `@soroe/soroe/viewport` exports these lists:
 
 - `DEVICE_VIEWPORTS`: the real devices of the default menu, from the iPhone 18 Pro and the Pixel 11 to
-  iPads, foldables, MacBooks and monitors. _Added after 0.0.3._
+  iPads, foldables, MacBooks and monitors.
 - `MINIMAL_VIEWPORTS`: the four sizes at the top of the default menu, as in Storybook.
 - `INITIAL_VIEWPORTS`: the phones and tablets that Storybook has in `storybook/viewport`, such as
   `iphone14` or `ipad11p`.

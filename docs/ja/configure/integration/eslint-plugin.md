@@ -155,7 +155,7 @@ Soroe では、`Meta`、`StoryObj`、`Preview` を `@soroe/soroe` からイン�
 
 ### no-title-property-in-meta {#no-title-property-in-meta}
 
-[自動タイトル](../sidebar-and-urls.md)だけを使うプロジェクト向けです。
+[自動タイトル](../../writing-stories/naming-components-and-hierarchy.md#automatic-titles)だけを使うプロジェクト向けです。
 
 ### no-uninstalled-addons {#no-uninstalled-addons}
 
@@ -217,4 +217,4 @@ Soroe はストーリーファイルを実行せずにインデックスする�
 - `static-csf-properties` は、上に書いたとおり Soroe のインデクサーに合わせています。
 - Storybook と同じく、MDX ファイルは対象外です。
 
-<!-- translated from: 0ee25a222bb2 -->
+<!-- translated from: 02585bd76289 -->

@@ -46,6 +46,8 @@
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [样式与 CSS](./configure/styling-and-css.md)       |
 
+[`examples/angular`](../../examples/angular) 中有一个小型 [Angular](./get-started/frameworks/angular.md) 目录，没有在线演示。
+
 ## 目录界面的主题 {#themes-for-the-catalog-ui}
 
 同一个 React 店铺后台，十种外观：每个目录都用[主题](./configure/theming.md)改变了 Soroe 自身界面的样子。它们都设置了主题的全部变量、
@@ -64,4 +66,4 @@
 | [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 温暖的深棕色，橙色强调色，带徽标图片                         |
 | [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | 像素网络字体，藏青加黄色，更大的文字，没有圆角               |
 
-<!-- translated from: 7b9129bfab72 -->
+<!-- translated from: 391faaf88a9f -->

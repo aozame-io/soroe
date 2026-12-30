@@ -48,8 +48,6 @@ export default defineConfig({
 
 ## 项目文件夹 {#the-project-folder}
 
-_0.1.0-alpha.9 之后新增（[更新内容](../whats-new.md)）。_
-
 预设的每个函数收到的选项中都有 `root`，即项目的绝对路径。请从这里读取项目的文件：使用 `soroe build --cwd <dir>` 时，`process.cwd()` 是另一个文件夹。
 如果项目自己写了名为 `root` 的选项，它不会传给插件。
 
@@ -137,8 +135,6 @@ export const stories = (entries: string[]) => [...entries, 'src/**/*.labels.json
 
 ## 添加清单 {#adding-manifests}
 
-_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
-
 与 Storybook 一样，`experimental_manifests(existing, options)` 向构建中添加数据。它按名称接收目前为止的[清单](../ai/manifests.md)，并返回全部清单。每个清单
 都会写入 `manifests/<name>.json`，开发服务器则在每次请求时重新生成。`options` 中有 `manifestEntries`（带 `manifest` 标签的故事和页面）、故事 `index` 和项目的
 `root`：
@@ -155,8 +151,6 @@ export const experimental_manifests = async (
 之后插件的面板或预览文件就可以用 `fetch` 读取它。函数抛出异常时，会记录错误并继续构建。
 
 ## 添加搜索用的文件 {#adding-files-for-the-search}
-
-_0.1.0-beta.2 之后新增（[更新内容](../whats-new.md)）。_
 
 `experimental_searchFiles(existing, options)` 生成插件自己的搜索方式所读取的文件。Storybook 没有这个函数。它按名称接收目前为止的文件，并返回全部文件，内容可以是字符串、
 `Uint8Array` 或 `Blob`。每个文件都会写入 `soroe-search/<name>`，开发服务器则在收到请求时生成。`options` 中有 `parts`（搜索所读取的名称、说明和文档文本）、故事
@@ -183,4 +177,4 @@ export const experimental_searchFiles = (
 预设还可以导出 `mdxCompiler(options)`，它返回一个函数（或其 Promise）：`(source, { file, jsxImportSource }) => Promise<string>`。该函数把 `.mdx` 页面转换为 JS
 模块，并把相对导入改为绝对路径。只有项目中有 `.mdx` 文件时，Soroe 才会调用它。`@soroe/addon-mdx` 就是这样的预设。
 
-<!-- translated from: d74c226ec668 -->
+<!-- translated from: 8344d335699a -->

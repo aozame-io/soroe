@@ -1,8 +1,5 @@
 # Mocking network requests
 
-_The bundled addon was added after 0.0.2 ([what's new](../../whats-new.md)). With 0.0.2, follow
-[its own page](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)._
-
 For components that fetch their own data, answer the requests in the story instead of changing the
 component. Soroe uses the real [Mock Service Worker](https://mswjs.io/) (MSW, 2.8 or later, or 3), through
 a bundled addon with the same API as
@@ -143,8 +140,6 @@ The loader starts the worker before the story's own [loaders](../loaders.md) run
 fetch mocked data too, and handlers are reset after each story.
 
 ## Without a service worker
-
-_Added after 0.1.0._
 
 In a [sandboxed iframe](../../sharing/embed.md#in-a-sandboxed-iframe) the browser allows no service worker. MSW then
 answers `fetch` and `XMLHttpRequest` inside the page, with the same handlers. These still reach the real network, and the

@@ -50,8 +50,6 @@ export const HandWritten: Story = {
 
 ## 编辑代码 {#editing-the-code}
 
-_0.1.0-beta.2 之后新增_
-
 “代码”标签页中的代码可以直接修改。停止输入片刻后，故事的显示会随之更新，在 `soroe dev` 和已发布的目录中都一样。点击**撤销所有编辑**可以恢复原来的代码。
 
 - 编辑只显示在你自己的页面上。它不会保存到文件，也不会包含在链接中，重新加载后就会消失。查看其他故事期间，编辑会保留
@@ -66,4 +64,4 @@ _0.1.0-beta.2 之后新增_
 
 在故事、meta 或预览中设置 `parameters.docs.codePanel: false`，可以去掉“代码”标签页。
 
-<!-- translated from: 519e84eb8ea7 -->
+<!-- translated from: db39bfe7bf25 -->

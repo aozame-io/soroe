@@ -38,8 +38,7 @@ export default preview;
 - `items` には文字列（値とタイトルの両方になる）か `{ value, title }` のオブジェクトを書けます。
 - `initialGlobals` はカタログを開いたときの値です。globalTypes の `defaultValue` では、globals ごとに同じ値を指定できます。
 - ライトとダークの 2 つだけのメニューは、押すたびに切り替わるボタンになります。選択肢がそれ以外の `theme` のメニューと、`locale`・
-  `lang`・`language` のメニューは、値の代わりにアイコンを表示します（0.1.0-alpha.4 より後に追加、
-  [新着情報](../whats-new.md)）。
+  `lang`・`language` のメニューは、値の代わりにアイコンを表示します。
 - 選択した値は URL に残ります（`globals=density:compact`）。
 
 ## ストーリーで globals を固定する {#pinning-globals-in-stories}
@@ -66,4 +65,4 @@ export const Compact: StoryObj<typeof meta> = { globals: { density: 'compact' } 
 組み込みのツールも globals（`backgrounds`、`viewport`、`measureEnabled`、`outline`、`vision`）を使います。アドオンも、
 i18n アドオンの `locale` のように、独自の globals を追加します。
 
-<!-- translated from: 32449e4bc0f5 -->
+<!-- translated from: 7b317a72324e -->

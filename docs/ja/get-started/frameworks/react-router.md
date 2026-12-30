@@ -1,7 +1,5 @@
 # React Router
 
-_0.1.0-alpha.5 より後に追加（[新着情報](../../whats-new.md)）。_
-
 フレームワークモードの React Router アプリ（`vite.config.ts` に `reactRouter()` があり、ルートを `app/` に置くアプリ）に、プリセットは
 要りません。[Vite の設定](../../configure/vite.md)に React Router のプラグインがあれば、ルートモジュールをストーリーで使えます。
 
@@ -129,4 +127,4 @@ export const NotFound: Story = {
   React Router のプラグインはテストでは動きません。`soroe test` は使えます。
 - Remix 2（`@remix-run/dev`）。
 
-<!-- translated from: dca4ebb44623 -->
+<!-- translated from: 2cfbb669f69b -->

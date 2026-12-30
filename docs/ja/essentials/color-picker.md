@@ -1,7 +1,5 @@
 # カラーピッカー（Color picker）
 
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
-
 ツールバーの**色を取る**ボタン（ショートカット `C`）を押して、画面の好きな場所をクリックします。次のものが出ます。
 
 - HEX・RGB・OKLCH で書いた色。それぞれコピーできます
@@ -33,4 +31,4 @@ Firefox と Safari、それに `http` のアドレスでは、代わりにキャ
 [コントロール](./controls.md)のページにあります。要素のスタイルをその場で見るには、
 [DevTools アドオン](../addons/bundled/devtools.md)の Inspect を使ってください。
 
-<!-- translated from: 5f50ad751c44 -->
+<!-- translated from: b873f8fc0cbc -->

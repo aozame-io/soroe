@@ -27,14 +27,15 @@ Yes. CSF 3, CSF 2 function stories and CSF Factories work, with the same ids and
 ## Which UI libraries are supported?
 
 React, Preact, Vue 3, Svelte 5, Lit, Angular, hono/jsx and plain HTML / Web Components, plus Next.js, Nuxt,
-SvelteKit and Astro projects ([Frameworks](./get-started/frameworks/index.md)). Others can be added with
+SvelteKit, Astro, React Router and TanStack Start projects ([Frameworks](./get-started/frameworks/index.md)). Others can be added with
 a [custom renderer](./api/renderer.md).
 
 ## Why does a prop have no control?
 
 Controls come from arg values, `argTypes` and the types of the meta's `component`. When the props cannot
 be read ([what is read](./writing-docs/autodocs.md#docgen)), give the arg a value in `args`, or describe
-it in `argTypes` ([Controls](./essentials/controls.md)). Functions have no control.
+it in `argTypes` ([Controls](./essentials/controls.md)). A function has no
+value to pick: its row has a field where you can [write JavaScript](./essentials/controls.md#writing-javascript-for-a-function).
 
 ## My story does not appear in the sidebar
 

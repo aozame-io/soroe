@@ -1,7 +1,5 @@
 # React Router
 
-_0.1.0-alpha.5 之后新增（[更新内容](../../whats-new.md)）。_
-
 使用框架模式的 React Router 应用（`vite.config.ts` 中有 `reactRouter()`，路由放在 `app/` 中）不需要预设。只要 Soroe 在
 [Vite 配置](../../configure/vite.md)中找到 React Router 的插件，路由模块就可以在故事中使用：
 
@@ -127,4 +125,4 @@ export const NotFound: Story = {
   不运行。`soroe test` 可以使用。
 - Remix 2（`@remix-run/dev`）。
 
-<!-- translated from: dca4ebb44623 -->
+<!-- translated from: 2cfbb669f69b -->

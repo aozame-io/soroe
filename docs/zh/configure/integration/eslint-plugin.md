@@ -144,7 +144,7 @@ meta 就是默认导出。CSF Factories 文件（`preview.meta()`）不需要默
 
 ### no-title-property-in-meta {#no-title-property-in-meta}
 
-用于只使用[自动标题](../sidebar-and-urls.md)的项目。
+用于只使用[自动标题](../../writing-stories/naming-components-and-hierarchy.md#automatic-titles)的项目。
 
 ### no-uninstalled-addons {#no-uninstalled-addons}
 
@@ -198,4 +198,4 @@ Soroe 建立索引时不会运行故事文件，因此以下内容必须直接�
 - `static-csf-properties` 以 Soroe 的索引器为准（见上文）。
 - 与 Storybook 一样，不对 MDX 文件进行 lint。
 
-<!-- translated from: 0ee25a222bb2 -->
+<!-- translated from: 02585bd76289 -->

@@ -97,8 +97,6 @@ bunx soroe dev --config-dir .catalogs/product
 
 ## ビルドできるかを確かめる {#check-the-build}
 
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
-
 ```sh
 bunx soroe build --check
 ```
@@ -131,4 +129,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: ff41c9c28f71 -->
+<!-- translated from: 34bef84a3608 -->

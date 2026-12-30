@@ -19,7 +19,7 @@ catalog-static/
 └── assets/          every other file, with a content hash in its name
 ```
 
-- Stories are split by file and loaded when opened. The accessibility checker (axe-core, about 680 KB)
+- Stories are split by file and loaded when opened. The accessibility checker (axe-core, about 650 KB)
   is a separate file loaded only when a check runs.
 - JavaScript and CSS are minified and tree-shaken. No source maps are written.
 - The same sources always produce the same file names, so `assets/` can be cached forever
@@ -47,14 +47,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
       - run: bunx soroe build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: { path: catalog-static }
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
 ```
 
 ## Linking to stories

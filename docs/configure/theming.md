@@ -79,7 +79,7 @@ addons.setConfig({
 On phones and tablets, buttons and fields stay 4 pixels taller, as without a theme. The sizes are for the catalog
 UI: docs pages keep their own, and so do your stories.
 
-Differs from Storybook: its theme has no variables for sizes. These five are Soroe's own.
+**Differs from Storybook:** its theme has no variables for sizes. These five are Soroe's own.
 
 ## Icons
 
@@ -107,7 +107,7 @@ addons.setConfig({
 The three work together. They are the same as the styles of [`@najimu/icons`](https://aozame-io.github.io/najimu/icons#styles), which has
 the icons of the catalog UI for your own app. As with the sizes, docs pages and your stories are not affected.
 
-Differs from Storybook: its theme has no variables for icons. These three are Soroe's own.
+**Differs from Storybook:** its theme has no variables for icons. These three are Soroe's own.
 
 ## Fonts
 
@@ -187,7 +187,7 @@ const preview: Preview = { parameters: { docs: { theme: themes.dark } } };
 export default preview;
 ```
 
-Differs from Storybook: there, docs pages are light until you set a theme.
+**Differs from Storybook:** there, docs pages are light until you set a theme.
 
 To switch the theme of your components rather than of the catalog, see
 [Themes](../essentials/themes.md).
@@ -216,7 +216,7 @@ button switches docs pages between the two, and the settings page the UI. The ad
 `parameters.darkMode.light` and `parameters.darkMode.dark`. These come with the canvas, so the built-in theme shows for a
 moment the first time someone opens the catalog. If you give both, the pair in `.soroe/manager.ts` is used.
 
-Differs from Storybook: there, `theme` is one theme.
+**Differs from Storybook:** there, `theme` is one theme.
 
 ## Examples
 

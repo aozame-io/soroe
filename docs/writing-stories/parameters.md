@@ -62,7 +62,7 @@ Decorators, loaders, render and play functions receive the merged parameters in 
 | Parameter     | Used by                                                                                                                                      |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `layout`      | `'padded'` (default), `'centered'` or `'fullscreen'` ([Story layout](../configure/story-layout.md))                                          |
-| `actions`     | `argTypesRegex` ([Actions](../essentials/actions.md))                                                                                        |
+| `actions`     | `argTypesRegex`, `expandLevel` ([Actions](../essentials/actions.md))                                                                         |
 | `backgrounds` | `options`, `grid`, `disable` ([Backgrounds](../essentials/backgrounds.md))                                                                   |
 | `viewport`    | `options`, `disable` ([Viewport](../essentials/viewport.md))                                                                                 |
 | `a11y`        | `test`, `rules`, `disable` ([Accessibility tests](../writing-tests/accessibility-testing.md))                                                |

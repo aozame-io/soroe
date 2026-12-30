@@ -20,6 +20,7 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `highlight.disable`                                      | `true` でハイライトを無効にする                                                              | [Highlight](../essentials/highlight.md)                                                                   |
 | `a11y.test`                                              | `'todo'`（既定）、`'error'`、`'off'`                                                         | [アクセシビリティテスト](../writing-tests/accessibility-testing.md)                                       |
 | `a11y.rules`                                             | `{ [ruleId]: { enabled } }`                                                                  | [アクセシビリティテスト](../writing-tests/accessibility-testing.md)                                       |
+| `a11y.config`、`a11y.options`、`a11y.context`            | axe-core に渡す設定、実行時のオプション、検査する範囲                                        | [アクセシビリティテスト](../writing-tests/accessibility-testing.md)                                       |
 | `a11y.disable`                                           | `true` で検査を飛ばす                                                                        | [アクセシビリティテスト](../writing-tests/accessibility-testing.md)                                       |
 | `test.mockReset`、`test.clearMocks`、`test.restoreMocks` | 各ストーリーの前にスパイをどうリセットするか                                                 | [インタラクションテスト](../writing-tests/interaction-testing.md#mocks-between-stories)                   |
 | `test.dangerouslyIgnoreUnhandledErrors`                  | `true`: `play` の間に処理されなかったエラーでストーリーを失敗にしない                        | [インタラクションテスト](../writing-tests/interaction-testing.md#unhandled-errors)                        |
@@ -37,6 +38,7 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `docs.subtitle`                                          | ドキュメントページのタイトルの下に出す文                                                     | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
 | `componentSubtitle`                                      | `docs.subtitle` と同じ文。Storybook の古い名前で、両方あるときはこちらを使う                 | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
 | `docs.toc`                                               | `true` か `{ headingSelector, title, … }`。ページの横に目次を出す                            | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
+| `docs.translate`                                         | `(text, context) => string \| undefined`。タイトル、名前、説明を、選んだ言語で表示する       | [Autodocs](../writing-docs/autodocs.md#in-more-than-one-language)                                         |
 | `visual`                                                 | `{ modes, viewports, mask, ignoreSelectors, delay, threshold, maxDiffPixels, … }`            | [ビジュアルテスト](../writing-tests/visual-testing.md)                                                    |
 | `chromatic`                                              | `visual` より低い優先度で読む（`modes`、`diffThreshold`、`disableSnapshot` など）            | [ビジュアルテスト](../writing-tests/visual-testing.md#coming-from-chromatic)                              |
 | `msw`                                                    | `{ handlers }` か配列（msw アドオン）                                                        | [ネットワークリクエストのモック](../writing-stories/mocking-data-and-modules/mocking-network-requests.md) |
@@ -46,10 +48,11 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `pseudo`                                                 | `{ hover, focus, …, rootSelector }`                                                          | [疑似状態](../addons/bundled/pseudo-states.md)                                                            |
 | `design`                                                 | `{ type, url, name, accessToken }` か配列                                                    | [デザイン](../addons/bundled/design.md)                                                                   |
 | `darkMode`                                               | `{ current, dark, light, darkClass, lightClass, classTarget, stylePreview }`                 | [ダークモード](../addons/bundled/dark-mode.md)                                                            |
-| `reactRouter`                                            | `{ routing, location, navigationHistory, hydrationData, future, fallback }`                  | [React Router](../addons/bundled/react-router.md#parameters)                                              |
+| `reactRouter`                                            | `{ routing, location, navigationHistory, hydrationData, future, fallback, disable }`         | [React Router](../addons/bundled/react-router.md#parameters)                                              |
 | `devtools.disable`                                       | `true` で DevTools のツールとパネルを隠す                                                    | [DevTools](../addons/bundled/devtools.md)                                                                 |
 | `nextjs`                                                 | `{ appDirectory, navigation, router, image }`                                                | [Next.js](../get-started/frameworks/nextjs.md)                                                            |
 | `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                                 | [Nuxt](../get-started/frameworks/nuxt.md)                                                                 |
+| `tanstack.router`                                        | ストーリーを表示するルートと、その params やローダーのデータ                                 | [TanStack Router と Start](../get-started/frameworks/tanstack-react.md)                                   |
 
 ## 言語 {#language}
 
@@ -78,4 +81,4 @@ export const German: StoryObj<typeof meta> = {
 };
 ```
 
-<!-- translated from: 4176eac6995d -->
+<!-- translated from: c41caae739b4 -->

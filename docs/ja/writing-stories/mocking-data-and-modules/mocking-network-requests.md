@@ -1,9 +1,5 @@
 # ネットワークリクエストのモック
 
-_同梱のアドオンは 0.0.2 より後に追加（[新着情報](../../whats-new.md)）。0.0.2 では
-[そのバージョンのページ](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)に
-従ってください。_
-
 自分でデータを取得するコンポーネントは、コンポーネントを変えずに、ストーリーの中でリクエストへの応答を用意します。Soroe は本物の
 [Mock Service Worker](https://mswjs.io/)（MSW。2.8 以降か 3）を、[msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon) と
 同じ API の同梱アドオンから使います。
@@ -143,8 +139,6 @@ export const ServerError: Story = {
 
 ## Service Worker が使えないとき {#without-a-service-worker}
 
-_0.1.0 より後に追加。_
-
 [sandbox 付きの iframe](../../sharing/embed.md#in-a-sandboxed-iframe) では、ブラウザーが Service Worker を許可しません。その場合、MSW は
 ページの中で `fetch` と `XMLHttpRequest` に応答します。ハンドラーは同じものが使われます。次のリクエストは実際のネットワークに送られ、
 コンソールでもそのことを知らせます。
@@ -219,4 +213,4 @@ await mock.module('msw/browser', async () => {
 
 `soroe test` は本物のブラウザーで動くので、カタログと同じく service worker を使います。
 
-<!-- translated from: f659d11392ae -->
+<!-- translated from: 08d76fe5503d -->

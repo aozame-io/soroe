@@ -18,8 +18,6 @@
 
 ## iframe をストーリーの大きさに合わせる {#fit-the-iframe-to-the-story}
 
-_0.1.0-alpha.9 より後に追加。_
-
 `embed=true` を付けて開いたストーリーは、埋め込んだページに自分の大きさを伝えます。伝えるのは、描画のたびと、
 後から大きさが変わったときです。埋め込むページのオリジンは問いません。
 
@@ -49,8 +47,6 @@ _0.1.0-alpha.9 より後に追加。_
 ストーリーを埋め込んだページなら、どのページでもこの値を受け取れます。ストーリーのほかの内容は伝わりません。
 
 ## sandbox 付きの iframe に埋め込む {#in-a-sandboxed-iframe}
-
-_0.1.0 より後に追加。_
 
 `sandbox` に `allow-same-origin` が無い iframe でも、ストーリーを表示できます。この iframe の中では、ブラウザーは保存領域、Cookie、
 Service Worker をページに使わせません。
@@ -95,4 +91,4 @@ UI の一部を隠したカタログ全体を埋め込むには、`index.html` �
 ドキュメントページも同じ `iframe.html` で、`viewMode=docs` を付けて開くと描画されます
 （`iframe.html?id=components-button--docs&viewMode=docs`）。
 
-<!-- translated from: 47a291a8e876 -->
+<!-- translated from: 5b663124ea35 -->

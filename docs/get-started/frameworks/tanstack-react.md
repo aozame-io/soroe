@@ -1,7 +1,5 @@
 # TanStack Router and TanStack Start
 
-_Added after 0.1.0-alpha.5 ([what's new](../../whats-new.md))._
-
 React components from a TanStack Router or TanStack Start app render inside a TanStack Router of their own, and what
 runs on Start's server is mocked. It is a port of Storybook's `@storybook/tanstack-react`, with the same parameters. It
 needs a [Vite config](../../configure/vite.md), which these apps have.

@@ -60,7 +60,7 @@ export const FullWidth: Story = {
 | parameter     | 使うもの                                                                                                                                           |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `layout`      | `'padded'`（既定）、`'centered'`、`'fullscreen'`（[ストーリーのレイアウト](../configure/story-layout.md)）                                         |
-| `actions`     | `argTypesRegex`（[アクション](../essentials/actions.md)）                                                                                          |
+| `actions`     | `argTypesRegex`、`expandLevel`（[アクション](../essentials/actions.md)）                                                                           |
 | `backgrounds` | `options`、`grid`、`disable`（[Backgrounds](../essentials/backgrounds.md)）                                                                        |
 | `viewport`    | `options`、`disable`（[ビューポート](../essentials/viewport.md)）                                                                                  |
 | `a11y`        | `test`、`rules`、`disable`（[アクセシビリティテスト](../writing-tests/accessibility-testing.md)）                                                  |
@@ -72,4 +72,4 @@ export const FullWidth: Story = {
 アドオンの parameters（`msw`、`i18n`、`pseudo`、`themes`、`design`）や、フレームワークの parameters（`nextjs`、`nuxt`）も
 あります。すべての一覧は [parameters のリファレンス](../api/parameters.md)にあります。
 
-<!-- translated from: 6dcc4c1dcf8c -->
+<!-- translated from: 0677725917f2 -->

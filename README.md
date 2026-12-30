@@ -19,9 +19,10 @@ isolation, with the stories you already write for Storybook.
 - **Built on Bun**: the dev server, bundler, TypeScript compiler and Markdown parser are Bun's own.
   Story files are indexed without running them ([speed](#speed)).
 - **Many renderers**: React 18/19, Preact, Vue 3, Svelte 5, Lit, Angular, hono/jsx, plain HTML and Web
-  Components, plus Next.js, Nuxt, SvelteKit and Astro projects. Or bring your own renderer.
+  Components, plus Next.js, Nuxt, SvelteKit, Astro, React Router and TanStack Start projects. Or bring
+  your own renderer.
 - **Light to install**: the catalog UI is small, and it and the testing libraries are bundled in the
-  package, so installing it adds no dependencies.
+  package.
 - **Testing included**: interaction tests, accessibility checks and visual regression tests, run in
   headless Chrome with `soroe test`, or with Vitest and bun test.
 

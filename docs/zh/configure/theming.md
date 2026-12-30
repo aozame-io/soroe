@@ -196,4 +196,4 @@ addons.setConfig({
 [十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: 55b6baaa660d -->
+<!-- translated from: cef433c6353b -->

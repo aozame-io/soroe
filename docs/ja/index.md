@@ -25,7 +25,7 @@ features:
     details: 開発サーバー、バンドラー、TypeScript コンパイラー、Markdown パーサーは Bun のものです。ストーリーファイルは実行せずにインデックスします。
     link: /ja/get-started/install
   - title: 多くのレンダラー
-    details: React、Preact、Vue、Svelte、Lit、Angular、hono/jsx、プレーンな HTML、Web Components と、Next.js・Nuxt・SvelteKit・Astro のプロジェクトに対応しています。
+    details: React、Preact、Vue、Svelte、Lit、Angular、hono/jsx、プレーンな HTML、Web Components と、Next.js・Nuxt・SvelteKit・Astro・React Router・TanStack Start のプロジェクトに対応しています。
     link: /ja/get-started/frameworks/
   - title: テストも付属
     details: インタラクション・アクセシビリティ・ビジュアルのテストを、1 つのコマンドでヘッドレス Chrome で実行できます。Vitest と bun test でも動きます。
@@ -34,8 +34,8 @@ features:
     details: コンポーネントとその型からドキュメントページと args の表を作ります。Markdown や MDX で自分のページも書けます。
     link: /ja/writing-docs/
   - title: 軽いインストール
-    details: カタログの UI は小さく、UI とテストに使うライブラリは同梱しているので、入れても依存パッケージが増えません。
+    details: カタログの UI は小さく、UI とテストに使うライブラリは同梱しています。
     link: /ja/faq
 ---
 
-<!-- translated from: 3a39dcf2ea85 -->
+<!-- translated from: 20f2498997d6 -->

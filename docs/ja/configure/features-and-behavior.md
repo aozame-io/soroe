@@ -34,11 +34,33 @@ addons.setConfig({
 | `sidebar`                             | `showRoots`、`collapsedRoots`、`renderLabel`（[サイドバーと URL](./sidebar-and-urls.md)） |
 | `theme`                               | UI のテーマ（[テーマ](./theming.md)）                                                     |
 | `locale`                              | UI の言語。`'en'`、`'ja'`、`'zh-CN'`（下記）                                              |
+| `componentLocale`                     | `'browser'` で、コンポーネントをブラウザーの言語で表示し始める（下記）                    |
 | `layoutCustomisations`                | ストーリーごとにレイアウトを決める関数（下記）                                            |
 
-ツールバーの id は次のとおりです。`sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、
-`storybook/viewport`、`storybook/measure-addon/tool`、`soroe/color-picker/tool`、`fullscreen`、`eject`、`copy`、`addons`、
-`renderTime`、自分で定義した[グローバル](../essentials/toolbars-and-globals.md)のメニューを指す `global:<名前>` と、アドオンが追加したツールの id。
+ツールバーのツールの id は、左から順に次のとおりです。
+
+| id                             | ツール                                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `sidebar`                      | サイドバーを出し入れするボタン                                                                                |
+| `zoom`                         | 拡大、縮小、元の倍率に戻す                                                                                    |
+| `storybook/background`         | [背景](../essentials/backgrounds.md)とグリッド                                                                |
+| `storybook/outline`            | [Outline](../essentials/measure-and-outline.md)                                                               |
+| `storybook/viewport`           | [ビューポート](../essentials/viewport.md)                                                                     |
+| `storybook/a11y/vision`        | 見え方のシミュレーター（[`@soroe/addon-a11y`](../writing-tests/accessibility-testing.md) を入れたとき）       |
+| `storybook/measure-addon/tool` | [ルーラーと寸法](../essentials/measure-and-outline.md)                                                        |
+| `soroe/color-picker/tool`      | [カラーピッカー](../essentials/color-picker.md)                                                               |
+| `global:<名前>`                | 自分で定義した[グローバル](../essentials/toolbars-and-globals.md)のメニュー                                   |
+| `renderTime`                   | [描画時間](#render-time)                                                                                      |
+| `compare`                      | [変更前後の比較](../sharing/compare.md)                                                                       |
+| `play`                         | インタラクションを実行する。[開いたときに実行](../writing-tests/interaction-testing.md)しない設定の間だけ出る |
+| `remount`                      | ストーリーを再読み込みする                                                                                    |
+| `fullscreen`                   | 全画面表示                                                                                                    |
+| `eject`                        | キャンバスを新しいタブで開く                                                                                  |
+| `copy`、`copy-markdown`        | リンクをコピーする。Markdown の形でコピーするボタンは、[`share`](../sharing/links.md) を設定したときに出る    |
+| `open-in-editor`               | ファイルをエディターで開く（開発サーバー）                                                                    |
+| `addons`                       | アドオンパネルを出し入れするボタン                                                                            |
+
+アドオンのツールの id は、[追加するときに指定した](../addons/addon-types.md)ものです。
 
 ## 描画時間 {#render-time}
 
@@ -71,14 +93,14 @@ addons.setConfig({ locale: 'ja' });
 ドキュメントページに自動で入る見出しと表も、同じ言語になります。ストーリーの名前、自分で書いた文章、
 アクセシビリティのチェック結果、CLI のメッセージは翻訳されません。
 
-設定の同じページで、コンポーネントの言語も UI とは別に選べます（0.1.0-alpha.3 より後に追加）。選択肢はプロジェクトに
+設定の同じページで、コンポーネントの言語も UI とは別に選べます。選択肢はプロジェクトに
 登録されている言語です。[`globalTypes`](../essentials/toolbars-and-globals.md) にある `locale` のツールバーメニューの項目か、
 [i18n アドオン](../addons/bundled/i18n.md)のロケールが並びます。ここで選ぶと、ツールバーのメニューと同じく globals の `locale` が変わり、
 選んだ言語はブラウザーに保存されて次に開いたときも使われます。`globals=` にロケールを書いたリンクと、自分でロケールを決めている
 ストーリーは、この設定より優先されます。
 
 ユーザーが選ぶまで、コンポーネントはプロジェクトの既定の言語で表示されます。最初からブラウザーの言語で表示するには、
-`componentLocale` を設定します（0.1.0-alpha.4 より後に追加）。
+`componentLocale` を設定します。
 
 ```ts file=.soroe/manager.ts project=component-locale
 import { addons } from '@soroe/soroe/manager';
@@ -96,8 +118,6 @@ addons.setConfig({ componentLocale: 'browser' });
 **Storybook との違い**: Storybook の UI は英語だけで、コンポーネント用の設定もありません。
 
 ## テーマ {#theme}
-
-_0.1.0-alpha.3 より後に追加_
 
 設定メニューには**テーマ**のページもあり、UI とコンポーネントを別々に選べます。
 
@@ -134,4 +154,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: 465c58f65558 -->
+<!-- translated from: febcb8efe36c -->

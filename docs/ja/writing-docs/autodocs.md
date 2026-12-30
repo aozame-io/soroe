@@ -77,8 +77,6 @@ export const Secondary: Story = {
 arg を元に戻します。変更はこのページの中だけに反映され、URL には入りません。専用の iframe に表示するストーリー
 （`docs.story.inline: false`）には反映されません。
 
-_ドキュメントページのコントロールは 0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
-
 `parameters.docs.controls` の `include`、`exclude`（名前か正規表現）、`sort`（`'alpha'`、`'requiredFirst'`）で、表の内容を
 調整できます。meta に `subcomponents` があると、コンポーネントごとにタブが付きます
 （[サブコンポーネント](../writing-stories/stories-for-multiple-components.md#subcomponents)）。
@@ -174,11 +172,7 @@ export default meta;
 export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 ```
 
-<!-- translated from: 9a09269ddc0c -->
-
 ## 複数の言語で書く {#in-more-than-one-language}
-
-_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）。Storybook には無い機能です。_
 
 `parameters.docs.translate` を使うと、ドキュメントページの言葉を、ツールバーで選んだ言語のものに置き換えられます。言語を変えると
 ページは描き直されます。`undefined` を返した文字は元のまま表示します。
@@ -217,4 +211,4 @@ export default {
 サイドバーは[独自のラベル](../configure/sidebar-and-urls.md#custom-labels)、MDX のページは
 [複数の言語のページ](./mdx.md#pages-in-more-than-one-language)を見てください。
 
-<!-- translated from: 098d9704ee00 -->
+<!-- translated from: 4eb534e83cd9 -->

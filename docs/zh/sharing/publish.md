@@ -19,7 +19,7 @@ catalog-static/
 └── assets/          every other file, with a content hash in its name
 ```
 
-- 故事按文件拆分，打开时才加载。无障碍检查器（axe-core，约 680 KB）是单独的文件，只在运行检查时加载。
+- 故事按文件拆分，打开时才加载。无障碍检查器（axe-core，约 650 KB）是单独的文件，只在运行检查时加载。
 - JavaScript 和 CSS 会经过压缩和 tree shaking。不会输出 source map。
 - 相同的源代码总是生成相同的文件名，因此 `assets/` 可以永久缓存
   （`Cache-Control: public, max-age=31536000, immutable`）。`index.html`、`iframe.html`、`index.json`、`soroe-search.json`、`manifests/` 和
@@ -44,14 +44,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.5.0 }
       - run: bun install --frozen-lockfile
       - run: bunx soroe build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: { path: catalog-static }
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
 ```
 
 ## 链接到故事 {#linking-to-stories}
@@ -65,4 +65,4 @@ jobs:
 AI 代理可以通过 MCP 读取已发布的目录：在它们的机器上运行 `soroe mcp <url>`，或使用 `soroe build --mcp cloudflare` 加到输出中的函数
 （[MCP 服务器](../ai/mcp.md#a-built-catalog)）。
 
-<!-- translated from: ccbe72e45bbf -->
+<!-- translated from: ef69c14c2bcb -->

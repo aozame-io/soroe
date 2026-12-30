@@ -106,8 +106,6 @@ addons.register('acme/lint', () => {
 
 ### Search
 
-_Added after 0.1.0-beta.2 ([what's new](../whats-new.md))._
-
 `experimental_setSearchSource(source)` adds a section with an addon's own results to the
 [search window](../get-started/browse-stories.md#search-in-docs-and-descriptions). Storybook has no such function. There is one source; a
 later call replaces it. Files for it come from [`experimental_searchFiles`](./writing-presets.md#adding-files-for-the-search) of the
@@ -159,7 +157,7 @@ At most five results are shown.
 - `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`: the children go below the checkboxes.
 
 `@soroe/soroe/ui` has the parts for the inside of a panel or a page, the same ones that Soroe's own screens use. They follow
-the catalog's theme and work in the preview too (_added after 0.1.0-beta.2_):
+the catalog's theme and work in the preview too:
 
 - Buttons and links: `button`, `buttonLink`, `iconButton`, `tool`, `toolLink`
 - Fields: `textField`, `textArea`, `selectField`, `fileField`, `switchField`, `choice` and `choices` (checkboxes and radio buttons),
@@ -167,9 +165,7 @@ the catalog's theme and work in the preview too (_added after 0.1.0-beta.2_):
 - Tabs: `tabList`, `tab`, `selectTab`
 - Text and data: `table`, `tableSection`, `disclosure`, `badge`, `kbd`, `muted`, `empty`, `errorBox`, `panelHeader`, `icon` with `drawing`
 
-The links, `iconButton`, `fileField`, the tabs, `table`, `tableSection`, `disclosure` and `kbd` were added after 0.1.0-beta.3, and so were the
-attributes of `button`: `emphasis` (`strong` or `quiet`), `tone: 'danger'` and `size` (`s` or `l`). In 0.1.0-beta.3 they were `tone: 'primary'`
-and `quiet`. Each part returns an element, so it goes into `h` like any other child:
+`button` also takes `emphasis` (`strong` or `quiet`), `tone: 'danger'` and `size` (`s` or `l`). Each part returns an element, so it goes into `h` like any other child:
 
 ```ts nocheck
 import { button, textField } from '@soroe/soroe/ui';
@@ -203,7 +199,7 @@ gets the page's index entry and its parameters. `storyFrame(id)`, also specific 
 shows a story with the globals on screen; `storyFrame(id, { until: 2 })` stops its play function after two
 interactions, and `storyFrame(id, { args })` [gives the story other args](#args-of-a-story-frame). `walkPlay(iframe, id, visit)` plays a story in an iframe of your page and calls `visit` before the first
 interaction and after each, with the labels of what has run (`done`) and the story's `document`. It resolves to how that
-ended (_after 0.1.0-alpha.9_; nothing before):
+ended:
 
 | `status`    | Meaning                                                                                                                                  |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -223,8 +219,6 @@ over its args. `createElement(type, props)` makes an element with the catalog's 
 hono/jsx; it throws with any other).
 
 ### Args of a story frame
-
-_Added after 0.1.0-alpha.9 ([what's new](../whats-new.md))._
 
 `storyFrame(id, { args })` shows a story with some of its args replaced. `updateFrameArgs(iframe, changes)` changes them
 later, and `resetFrameArgs(iframe, names?)` goes back to the story's own args, all of them or only the named ones:

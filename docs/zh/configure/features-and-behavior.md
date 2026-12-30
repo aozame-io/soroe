@@ -34,10 +34,33 @@ addons.setConfig({
 | `sidebar`                             | `showRoots`、`collapsedRoots`、`renderLabel`（[侧边栏与 URL](./sidebar-and-urls.md)） |
 | `theme`                               | UI 主题（[界面主题](./theming.md)）                                                   |
 | `locale`                              | UI 的语言：`'en'`、`'ja'` 或 `'zh-CN'`（见下文）                                      |
+| `componentLocale`                     | `'browser'` 让组件一开始就使用浏览器的语言（见下文）                                  |
 | `layoutCustomisations`                | 决定每个故事布局的函数（见下文）                                                      |
 
-工具栏 id：`sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、`storybook/viewport`、`storybook/measure-addon/tool`、`soroe/color-picker/tool`、`fullscreen`、`eject`、
-`copy`、`addons`、`renderTime`、表示自定义[全局变量](../essentials/toolbars-and-globals.md)菜单的 `global:<名称>`，以及插件的工具 id。
+工具栏中各工具的 id，从左到右依次为：
+
+| id                             | 工具                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `sidebar`                      | 显示和隐藏侧边栏的按钮                                                                     |
+| `zoom`                         | 放大、缩小和恢复                                                                           |
+| `storybook/background`         | [背景](../essentials/backgrounds.md)和网格                                                 |
+| `storybook/outline`            | [Outline](../essentials/measure-and-outline.md)                                            |
+| `storybook/viewport`           | [视口](../essentials/viewport.md)                                                          |
+| `storybook/a11y/vision`        | 视觉模拟器（安装 [`@soroe/addon-a11y`](../writing-tests/accessibility-testing.md) 后出现） |
+| `storybook/measure-addon/tool` | [标尺和测量](../essentials/measure-and-outline.md)                                         |
+| `soroe/color-picker/tool`      | [取色器](../essentials/color-picker.md)                                                    |
+| `global:<名称>`                | 自定义[全局变量](../essentials/toolbars-and-globals.md)的菜单                              |
+| `renderTime`                   | [渲染时间](#render-time)                                                                   |
+| `compare`                      | [比较更改前后](../sharing/compare.md)                                                      |
+| `play`                         | 运行交互，仅在设置为[打开时不运行](../writing-tests/interaction-testing.md)期间出现        |
+| `remount`                      | 重新加载故事                                                                               |
+| `fullscreen`                   | 全屏                                                                                       |
+| `eject`                        | 在新标签页中打开画布                                                                       |
+| `copy`、`copy-markdown`        | 复制链接；设置了 [`share`](../sharing/links.md) 时，还可以复制为 Markdown 格式             |
+| `open-in-editor`               | 在编辑器中打开文件（开发服务器）                                                           |
+| `addons`                       | 显示和隐藏插件面板的按钮                                                                   |
+
+插件工具的 id 是[添加时指定](../addons/addon-types.md)的 id。
 
 ## 渲染时间 {#render-time}
 
@@ -69,11 +92,11 @@ addons.setConfig({ locale: 'ja' });
 
 文档页自动添加的标题和表格也使用同一语言。故事的名称、你自己编写的文字、无障碍检查的结果以及 CLI 的消息不会翻译。
 
-同一页面还可以单独选择组件的语言（0.1.0-alpha.3 之后新增）。可选项是项目已声明的语言：[`globalTypes`](../essentials/toolbars-and-globals.md) 中
+同一页面还可以单独选择组件的语言。可选项是项目已声明的语言：[`globalTypes`](../essentials/toolbars-and-globals.md) 中
 `locale` 工具栏菜单的各项，或 [i18n 插件](../addons/bundled/i18n.md)的区域设置。它与工具栏菜单一样设置 `locale` 全局变量，浏览器会将其保留到下次访问。
 在 `globals=` 中指定了区域设置的链接，以及自行设定了区域设置的故事，优先于此设置。
 
-在用户做出选择之前，组件以项目自身的语言显示。如果希望一开始就使用浏览器的语言，请设置 `componentLocale`（0.1.0-alpha.4 之后新增）：
+在用户做出选择之前，组件以项目自身的语言显示。如果希望一开始就使用浏览器的语言，请设置 `componentLocale`：
 
 ```ts file=.soroe/manager.ts project=component-locale
 import { addons } from '@soroe/soroe/manager';
@@ -88,8 +111,6 @@ addons.setConfig({ componentLocale: 'browser' });
 **与 Storybook 的区别**：Storybook 的界面只有英文，也没有针对组件的设置。
 
 ## 主题 {#theme}
-
-_0.1.0-alpha.3 之后新增_
 
 设置菜单中还有**主题**页面，可以分别为界面和组件选择：
 
@@ -121,4 +142,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: 465c58f65558 -->
+<!-- translated from: febcb8efe36c -->

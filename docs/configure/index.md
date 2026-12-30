@@ -52,3 +52,4 @@ A project with a `vite.config.*` can keep its Vite plugins there: see [Projects 
 - [Sidebar & URLs](./sidebar-and-urls.md)
 - [Features and behavior](./features-and-behavior.md)
 - [Theming](./theming.md)
+- [ESLint plugin](./integration/eslint-plugin.md)

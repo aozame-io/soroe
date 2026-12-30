@@ -43,8 +43,6 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ![有两处更改的元素面板：卡片的 HTML、改过两个值的样式表格，以及编辑中的标志](../../../images/zh/elements.webp)
 
-0.1.0-beta.2 之后新增。
-
 在**元素**面板中点击一个值并输入新的值，故事会立即随之变化。
 
 - <kbd>↑</kbd> 和 <kbd>↓</kbd> 使光标处的数字增减 1，按住 <kbd>Shift</kbd> 时为 10，按住 <kbd>Alt</kbd> 时为 0.1
@@ -172,4 +170,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: 8116667a79e0 -->
+<!-- translated from: f94262ca82d6 -->

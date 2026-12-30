@@ -80,7 +80,7 @@ addons.setConfig({
 });
 ```
 
-_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）_ グローバルが変わるとラベルを描き直すので、ツールバーの言語に
+グローバルが変わるとラベルを描き直すので、ツールバーの言語に
 合わせられます。
 
 ```ts nocheck
@@ -99,14 +99,17 @@ addons.register('acme/labels', (api) => {
 
 ## URL {#urls}
 
-| URL                                            | 開くもの                                                            |
-| ---------------------------------------------- | ------------------------------------------------------------------- |
-| `?path=/story/<story id>`                      | ストーリー                                                          |
-| `?path=/docs/<docs id>`                        | ドキュメントページ                                                  |
-| `?path=/settings/about`、`/settings/shortcuts` | 「このツールについて」とキーボードショートカットのページ            |
-| `&args=key:value;…`                            | 変更した args（[形式](../writing-stories/args.md#args-in-the-url)） |
-| `&globals=key:value;…`                         | 変更した globals                                                    |
-| `&tags=a;!b`                                   | サイドバーのタグの絞り込み                                          |
+| URL                                                                                     | 開くもの                                                                                                                     |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `?path=/story/<story id>`                                                               | ストーリー                                                                                                                   |
+| `?path=/docs/<docs id>`                                                                 | ドキュメントページ                                                                                                           |
+| `?path=/grid/`、`?path=/grid/<グループ>`                                                | [コンポーネントを並べたページ](../get-started/browse-stories.md#see-components-side-by-side)。グループを付けると、その中だけ |
+| `?path=/settings/about`、`/settings/shortcuts`、`/settings/language`、`/settings/theme` | 設定メニューの各ページ                                                                                                       |
+| `&args=key:value;…`                                                                     | 変更した args（[形式](../writing-stories/args.md#args-in-the-url)）                                                          |
+| `&globals=key:value;…`                                                                  | 変更した globals                                                                                                             |
+| `&tags=a;!b`                                                                            | サイドバーのタグの絞り込み                                                                                                   |
+| `&statuses=new;!related`                                                                | サイドバーのステータスの絞り込み                                                                                             |
+| `&compare=slider`                                                                       | [変更前後の比較](../sharing/compare.md)。`slider`、`side`、`diff` のどれか                                                   |
 
 id は Storybook の規則に従うので（[コンポーネントの名前](../writing-stories/naming-components-and-hierarchy.md#ids-and-urls)）、
 2 つのツールの間でリンクを移せます。その URL で開いたときだけレイアウトを変えるパラメーターは、
@@ -117,4 +120,4 @@ id は Storybook の規則に従うので（[コンポーネントの名前](../
 `dev` タグの無いストーリーは一覧に出ません。`hideFromSidebar` を設定したタグのストーリーは常に隠れます
 （[タグ](../writing-stories/tags.md)）。
 
-<!-- translated from: 4f4a6d543109 -->
+<!-- translated from: 823d3d5dc374 -->

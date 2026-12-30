@@ -1,8 +1,5 @@
 # 模拟网络请求
 
-_自带插件是 0.0.2 之后新增的（[更新内容](../../whats-new.md)）。使用 0.0.2 时，请参阅
-[该版本的页面](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)。_
-
 对于自己获取数据的组件，请在故事中响应请求，而不要改动组件。Soroe 使用真正的 [Mock Service Worker](https://mswjs.io/)（MSW，2.8 及以后的
 版本，或 3），通过与 [msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon) 具有相同 API 的自带插件接入。
 
@@ -135,8 +132,6 @@ export const ServerError: Story = {
 
 ## 无法使用 Service Worker 时 {#without-a-service-worker}
 
-_0.1.0 之后新增。_
-
 在[沙盒 iframe](../../sharing/embed.md#in-a-sandboxed-iframe) 中，浏览器不允许使用 Service Worker。此时 MSW 用同样的处理器，在页面内部响应
 `fetch` 和 `XMLHttpRequest`。以下请求仍会发往真实网络，控制台也会提示：
 
@@ -209,4 +204,4 @@ await mock.module('msw/browser', async () => {
 
 `soroe test` 在真实浏览器中运行，因此与目录一样使用 service worker。
 
-<!-- translated from: f659d11392ae -->
+<!-- translated from: 08d76fe5503d -->

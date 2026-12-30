@@ -18,8 +18,6 @@
 
 ## 让 iframe 适应故事的大小 {#fit-the-iframe-to-the-story}
 
-_0.1.0-alpha.9 之后新增。_
-
 用 `embed=true` 打开的故事会把自己的大小告诉嵌入它的页面：每次渲染时，以及之后大小发生变化时。嵌入页面可以属于任何来源：
 
 ```html
@@ -46,8 +44,6 @@ _0.1.0-alpha.9 之后新增。_
 任何嵌入该故事的页面都能收到这些数值，但得不到故事的其他内容。
 
 ## 在沙盒 iframe 中嵌入 {#in-a-sandboxed-iframe}
-
-_0.1.0 之后新增。_
 
 即使 iframe 的 `sandbox` 不含 `allow-same-origin`，故事也能显示。在这种 iframe 中，浏览器不让页面使用存储、Cookie 和 Service Worker：
 
@@ -88,4 +84,4 @@ _0.1.0 之后新增。_
 文档页也由同一个 `iframe.html` 渲染，加上 `viewMode=docs` 即可：
 `iframe.html?id=components-button--docs&viewMode=docs`。
 
-<!-- translated from: 47a291a8e876 -->
+<!-- translated from: 5b663124ea35 -->
