@@ -1,0 +1,112 @@
+/*
+ * ガイドの見た目のうち、テーマのトークン（docs.config.ts の theme）では言えないもの。枠と部品は @najimu/docs のもの。
+ * 部品は parts.css。
+ */
+:root {
+  /* 横のメニューは、カタログのサイドバーと同じ灰色（scripts/vendor/palette.css の --soroe-bg） */
+  --g-side: light-dark(#e2e7ee, #1c1f24);
+
+  /* 浮いて見せるコードの面。真っ白にはしない */
+  --g-raised: color-mix(in srgb, var(--najimu-surface), var(--najimu-bg));
+}
+
+/* 日本語の書体は漢字も持っている。中国語のページでは使わない */
+:root[data-najimu-theme]:lang(zh) {
+  --najimu-font:
+    "Najimu Sans", system-ui, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+
+/* 主なページへのリンクは、カタログのタブと同じ下線で今いる所を示す */
+#guide .g-places {
+  gap: var(--najimu-space-m);
+  align-self: stretch;
+}
+
+#guide .g-places a {
+  height: auto;
+  font-weight: var(--najimu-weight-normal);
+  color: var(--najimu-text-muted);
+  border-radius: 0;
+}
+
+#guide .g-places a:hover {
+  color: var(--najimu-text);
+}
+
+#guide .g-places a[aria-current] {
+  font-weight: var(--najimu-weight-bold);
+  color: var(--najimu-accent-text);
+  box-shadow: inset 0 -2px currentcolor;
+}
+
+/* 目次の題名。読み上げには nav の名前で伝わっている */
+#guide aside nav[aria-label]::before {
+  display: block;
+  padding: 0 var(--najimu-space-m) var(--najimu-space-s);
+  font-size: var(--najimu-text-s);
+  font-weight: var(--najimu-weight-bold);
+  content: attr(aria-label) / "";
+}
+
+/* 本文 */
+#guide .g-article {
+  font-size: var(--najimu-text-m);
+  line-height: 1.8;
+}
+
+#guide .g-article > h1 {
+  font-size: clamp(30px, 4vw, 38px);
+}
+
+#guide .g-article > h2 {
+  padding-block-end: var(--najimu-space-m);
+  margin-block-start: 56px;
+  font-size: 24px;
+  border-block-end: 1px solid var(--najimu-border);
+}
+
+#guide .g-article > h3 {
+  margin-block-start: 36px;
+  font-size: 19px;
+}
+
+#guide .g-code pre {
+  font-size: 15px;
+  background: var(--g-raised);
+}
+
+#guide .g-copy {
+  background: none;
+}
+
+/* 表は、カタログの Docs と同じ枠 */
+#guide .g-article table {
+  line-height: 1.6;
+  border-collapse: collapse;
+}
+
+#guide .g-article :is(th, td) {
+  padding: var(--najimu-space-m) var(--najimu-space-l);
+  border: 1px solid var(--najimu-border);
+}
+
+#guide .g-article th {
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
+  background: var(--g-side);
+}
+
+/* 白い画面写真の端が分かるように */
+#guide .g-article > p > img,
+#guide .g-article video {
+  box-sizing: border-box;
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
+#guide .g-article video {
+  width: 100%;
+}

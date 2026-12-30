@@ -5,6 +5,10 @@
   "type": "module",
   "devDependencies": {
     "@fontsource-variable/noto-sans-jp": "6.0.0",
+    "@najimu/docs": "0.2.0-alpha.9",
+    "@najimu/ui": "0.2.0-alpha.9",
+    "onnxruntime-web": "1.31.1",
+    "preact": "11.3.0",
     "subset-font": "2.10.0",
     "vitepress": "2.0.0-alpha.21",
     "vue": "3.5.48"

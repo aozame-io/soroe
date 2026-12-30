@@ -12,6 +12,10 @@ export const SITE = 'https://aozame-io.github.io/soroe/';
 /** サイトを置くパス（`/soroe/`）。VitePress の base */
 export const BASE = new URL(SITE).pathname;
 
+/** SNS などに貼られたときの絵 */
+export const SHARE_IMAGE =
+  'https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-light.png';
+
 /** 日本語の書体の CSS の場所（site/japaneseFont.ts が作る） */
 export const FONT_CSS = 'fonts/ja.css';
 /** 上に入っていない字の CSS。好きな字を打てる例のカタログだけが読む */

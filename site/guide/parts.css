@@ -1,0 +1,234 @@
+/* ガイドの部品の見た目: トップページ（Home.tsx・Overview.tsx）とギャラリー（Gallery.tsx） */
+
+/* トップページ */
+.soroe-hero {
+  display: grid;
+  gap: var(--najimu-space-xl);
+  padding-block: clamp(40px, 6vw, 80px) clamp(32px, 4vw, 56px);
+}
+
+.soroe-hero > * {
+  margin: 0;
+}
+
+.soroe-hero h1 {
+  display: flex;
+  gap: 0.3em;
+  align-items: center;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.1;
+}
+
+.soroe-hero-mark svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.soroe-hero-text {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: var(--najimu-weight-bold);
+  line-height: 1.3;
+}
+
+.soroe-hero-text:lang(ja) {
+  word-break: auto-phrase;
+}
+
+.soroe-hero-lead {
+  max-width: 44em;
+  font-size: var(--najimu-text-l);
+  line-height: 1.8;
+  color: var(--najimu-text-muted);
+}
+
+.soroe-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-m);
+}
+
+.soroe-shot-play {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.soroe-shot-play:focus-visible {
+  outline: 3px solid var(--najimu-accent);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.soroe-shot :is(img, video) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--najimu-border);
+  border-radius: 12px;
+}
+
+.soroe-shot video {
+  aspect-ratio: 16 / 10;
+  background: #17171c;
+}
+
+/* 選んだ明暗（data-najimu-theme）か、選んでいなければ端末の明暗の写真だけを出す */
+.soroe-shot .is-dark,
+[data-najimu-theme="dark"] .soroe-shot .is-light {
+  display: none;
+}
+
+[data-najimu-theme="dark"] .soroe-shot .is-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-najimu-theme="system"] .soroe-shot .is-light {
+    display: none;
+  }
+
+  [data-najimu-theme="system"] .soroe-shot .is-dark {
+    display: block;
+  }
+}
+
+.soroe-shot-play span {
+  position: absolute;
+  inset-block-end: var(--najimu-space-xl);
+  inset-inline-end: var(--najimu-space-xl);
+  padding: var(--najimu-space-s) var(--najimu-space-xl);
+  font-weight: var(--najimu-weight-bold);
+  color: #fff;
+  background: #5050c0;
+  border-radius: 20px;
+}
+
+.soroe-shot-play span::before {
+  margin-inline-end: var(--najimu-space-m);
+  content: "▶" / "";
+}
+
+.soroe-shot p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-m) var(--najimu-space-2xl);
+  justify-content: center;
+}
+
+.soroe-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--najimu-space-xl);
+  padding-block: var(--najimu-space-3xl);
+  margin-block: 0;
+  list-style: none;
+}
+
+/* 枠の全体が押せる */
+.soroe-features li,
+.soroe-card {
+  position: relative;
+  background: var(--g-raised);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
+}
+
+.soroe-features li {
+  padding: var(--najimu-space-xl) var(--najimu-space-2xl);
+}
+
+:is(.soroe-features li, .soroe-card):hover {
+  border-color: var(--najimu-accent);
+}
+
+.soroe-features h2 {
+  margin: 0 0 var(--najimu-space-m);
+  font-size: var(--najimu-text-l);
+}
+
+.soroe-features p {
+  margin: 0;
+  line-height: 1.7;
+  color: var(--najimu-text-muted);
+}
+
+:is(.soroe-features h2 a, .soroe-card-name) {
+  color: inherit;
+  text-decoration: none;
+}
+
+:is(.soroe-features h2 a, .soroe-card-name)::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: var(--najimu-radius-m);
+}
+
+:is(.soroe-features h2 a, .soroe-card-name):focus-visible {
+  outline: none;
+}
+
+:is(.soroe-features h2 a, .soroe-card-name):focus-visible::after {
+  outline: 2px solid var(--najimu-accent);
+}
+
+/* ギャラリー */
+.soroe-gallery h2 {
+  margin-block: 40px var(--najimu-space-xl);
+  font-size: 24px;
+}
+
+.soroe-gallery ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--najimu-space-xl);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.soroe-card {
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.soroe-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-block-end: 1px solid var(--najimu-border);
+}
+
+.soroe-card > div {
+  padding: var(--najimu-space-l) var(--najimu-space-xl);
+}
+
+.soroe-card-name {
+  font-weight: var(--najimu-weight-bold);
+}
+
+.soroe-card p {
+  margin: var(--najimu-space-xs) 0 0;
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
+}
+
+.soroe-card .soroe-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-xs) var(--najimu-space-l);
+  margin-block-start: var(--najimu-space-m);
+}
+
+/* 枠の全体のリンクより上 */
+.soroe-card-links a {
+  position: relative;
+  z-index: 1;
+}

@@ -12,6 +12,8 @@ on:
       - 'src/**'
       - 'packages/**'
       - 'examples/showcase/**'
+      - 'site/**'
+      - 'scripts/guide.ts'
       - 'examples/apps/shared/**'
       - 'examples/apps/vue/**'
       - 'examples/apps/svelte/**'
@@ -58,6 +60,7 @@ jobs:
       - run: mise run site:pr -- "origin/$BASE"
         env:
           BASE: ${{ github.base_ref }}
+          PREVIEW_PR: ${{ github.event.pull_request.number }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           # 名前は scripts/previews.ts の artifactName と同じ
