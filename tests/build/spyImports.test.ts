@@ -4,7 +4,11 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { importsOnlySpies, SPY_NAMES } from '../../src/compile/mocking/spyImports';
+import {
+  importsOnlySpies,
+  SPY_NAMES,
+  spyImportsPlugin,
+} from '../../src/compile/mocking/spyImports';
 import { buildStatic } from '../../src/server/build/static';
 // oxlint-disable-next-line import/no-namespace -- モジュールが出す名前の一覧を比べる
 import * as spies from '../../src/story/testing/spy';
@@ -80,6 +84,31 @@ export const One = {${names.includes('expect') ? ' play: () => expect(1).toBe(1)
 `;
 
 describe('a build', () => {
+  test('a module that is no file reads the whole module', async () => {
+    const { outputs } = await Bun.build({
+      entrypoints: ['made:up'],
+      root: join(import.meta.dir, '../..'),
+      target: 'browser',
+      plugins: [
+        spyImportsPlugin(false),
+        {
+          name: 'made-up',
+          setup(build) {
+            build.onResolve({ filter: /^made:up$/u }, () => ({ path: 'up', namespace: 'made' }));
+            build.onLoad({ filter: /./u, namespace: 'made' }, () => ({
+              contents: `import { fn } from '${TEST}'; console.log(fn);`,
+              loader: 'js',
+            }));
+            build.onResolve({ filter: /^@soroe\/soroe\/test$/u }, () => ({
+              path: join(import.meta.dir, '../../src/test.ts'),
+            }));
+          },
+        },
+      ],
+    });
+    expect(outputs[0]?.size).toBeGreaterThan(400_000);
+  });
+
   test('only the story that uses expect loads the test libraries', async () => {
     const root = join(work, 'own');
     await Bun.write(join(root, 'Light.stories.ts'), story('Light', TEST, 'fn'));
