@@ -45,3 +45,6 @@ bench/*/results*/
 
 # 試験が例の中に一時的に作るプロジェクト。並んで走る knip・lint が拾わないように
 examples/*/.tmp-*/
+
+# 公開する tarball（release.yml の pack ジョブが作る）
+/release-tarballs

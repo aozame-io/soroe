@@ -23,9 +23,9 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 
 import { declarations } from '../scripts/declarations';
+import { packTarball } from '../scripts/packTarball';
 import { NPM } from '../scripts/releasePackages';
 import { assertIncludes, bunlessPath, exists, fail, InstallCheckError } from './installHelpers';
-import { packed } from './packed';
 
 type ShellArgs = Parameters<typeof Bun.$> extends [TemplateStringsArray, ...infer R] ? R : never;
 
@@ -58,12 +58,12 @@ function sh(cwd: string, env: Record<string, string | undefined> = {}) {
 }
 
 // --- tarball -----------------------------------------------------------------------
-// 公開するのと同じ形で作る（型の宣言を入れ、package.json の exports がそれを指す。tests/packed.ts）
+// 公開するのと同じ形で作る（型の宣言を入れ、package.json の exports がそれを指す。scripts/packTarball.ts）
 process.chdir(root);
 await declarations();
-const tarball = await packed('.', work);
+const tarball = await packTarball('.', work);
 // MDX はアドオン（別パッケージ）。satteri（OS 別バイナリ）はこちらの依存
-const addon = await packed('packages/addon-mdx', work);
+const addon = await packTarball('packages/addon-mdx', work);
 console.log(`packed: ${tarball} ${addon}`);
 
 const mdxPage = `import { Canvas, Meta } from '@soroe/soroe/blocks';

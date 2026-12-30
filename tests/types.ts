@@ -23,9 +23,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 import { declarations } from '../scripts/declarations';
+import { packTarball } from '../scripts/packTarball';
 import { isRecord, TYPES_DIR } from '../scripts/publishManifest';
 import { manifest, packages } from '../scripts/releasePackages';
-import { packed } from './packed';
 import { compilers, type Compiler } from './repo/compilers';
 import { vueProblems } from './repo/vueTypes';
 
@@ -58,12 +58,11 @@ const started = performance.now();
 await declarations();
 const dirs = await packages();
 const tarballs = new Map<string, string>();
-await Promise.all(
-  dirs.map(async (dir) => {
-    const { name } = await manifest(dir);
-    tarballs.set(name, await packed(dir, work));
-  }),
-);
+// npx が同じ npm を同時に取りに行かないように、1 つずつ包む
+await Array.fromAsync(dirs, async (dir) => {
+  const { name } = await manifest(dir);
+  tarballs.set(name, await packTarball(dir, work));
+});
 console.log(
   `packed: ${[...tarballs.keys()].join(' ')}（${String(Math.round(performance.now() - started))} ms）`,
 );
