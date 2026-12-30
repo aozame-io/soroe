@@ -7,7 +7,7 @@
 import { useEffect, useId, useState } from '#preact';
 import { cx } from '#ui';
 import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, WarningIcon } from '#ui/icons';
-import { Button, Tool } from '#ui/jsx';
+import { Button, PictureCard, Tool } from '#ui/jsx';
 
 import type { ReviewState } from '../../../shared/options/reviews';
 import type { IndexEntry, StoryIndex } from '../../../shared/types';
@@ -54,15 +54,12 @@ function Card({ entry, id, globals, onOpen }: CardProps) {
       ? undefined
       : `iframe.html?id=${encodeURIComponent(id)}&viewMode=story${globals === '' ? '' : `&globals=${globals}`}`;
   return (
-    <div class={s['review-cell']}>
-      {/* oxlint-disable-next-line react/forbid-elements -- ストーリーの縮小表示を丸ごと押せるようにするもので、ボタンの見た目や高さは要らない */}
-      <button
-        type="button"
-        class={s['review-card']}
-        title={label}
-        aria-label={label}
-        onClick={onOpen}
-      >
+    <PictureCard
+      title={component}
+      ratio={3 / 2}
+      aria-label={label}
+      onClick={onOpen}
+      picture={
         <span class={s['review-frame']}>
           {src === undefined ? null : (
             // A new frame for each address: changing `src` would add a step to the browser's history
@@ -70,12 +67,10 @@ function Card({ entry, id, globals, onOpen }: CardProps) {
             <iframe key={src} loading="lazy" src={src} title={name} tabIndex={-1} />
           )}
         </span>
-      </button>
-      <span>
-        <strong>{component}</strong>
-        {entry === undefined ? null : ` / ${entry.name}`}
-      </span>
-    </div>
+      }
+    >
+      {entry?.name}
+    </PictureCard>
   );
 }
 
