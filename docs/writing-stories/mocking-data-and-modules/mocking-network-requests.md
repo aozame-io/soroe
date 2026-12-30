@@ -142,6 +142,18 @@ its documentation.
 The loader starts the worker before the story's own [loaders](../loaders.md) run, so loaders can
 fetch mocked data too, and handlers are reset after each story.
 
+## Without a service worker
+
+_Added after 0.1.0._
+
+In a [sandboxed iframe](../../sharing/embed.md#in-a-sandboxed-iframe) the browser allows no service worker. MSW then
+answers `fetch` and `XMLHttpRequest` inside the page, with the same handlers. These still reach the real network, and the
+console says so:
+
+- Images, style sheets and other files the browser loads itself
+- Requests of code that stored `fetch` in a variable before the first story was shown, such as a client that is created
+  when its module is loaded
+
 ## In bun test
 
 happy-dom has no service worker, so answer the requests by intercepting `fetch` instead. Replace

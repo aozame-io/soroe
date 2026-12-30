@@ -141,6 +141,17 @@ export const ServerError: Story = {
 アドオンのローダーがストーリー自身の[ローダー](../loaders.md)より先に worker を起動するので、ストーリーのローダーでもモックしたデータを取得できます。
 ハンドラーはストーリーごとにリセットされます。
 
+## Service Worker が使えないとき {#without-a-service-worker}
+
+_0.1.0 より後に追加。_
+
+[sandbox 付きの iframe](../../sharing/embed.md#in-a-sandboxed-iframe) では、ブラウザーが Service Worker を許可しません。その場合、MSW は
+ページの中で `fetch` と `XMLHttpRequest` に応答します。ハンドラーは同じものが使われます。次のリクエストは実際のネットワークに送られ、
+コンソールでもそのことを知らせます。
+
+- 画像やスタイルシートなど、ブラウザーが自分で読み込むファイル
+- 最初のストーリーが表示される前に `fetch` を変数に入れたコードからのリクエスト。モジュールの読み込み時に作られる API クライアントなどです
+
 ## bun test で使う {#in-bun-test}
 
 happy-dom には service worker が無いので、代わりに `fetch` をインターセプトして応答します。テストの preload で `msw/browser` を
@@ -208,4 +219,4 @@ await mock.module('msw/browser', async () => {
 
 `soroe test` は本物のブラウザーで動くので、カタログと同じく service worker を使います。
 
-<!-- translated from: 995fcb902b1d -->
+<!-- translated from: f659d11392ae -->
