@@ -86,8 +86,14 @@ export async function devManager(first: ResolvedConfig, wsToken: string): Promis
 /** Where the server reaches itself: a wildcard address is not one to connect to. */
 const LOOPBACK: Readonly<Record<string, string>> = { '0.0.0.0': '127.0.0.1', '::': '::1' };
 
-/** The certificates the server was given, as text: what it must show when it calls itself. */
-const pem = async (cert: TLSOptions['cert']): Promise<string> => {
+const PEM_END = '-----END CERTIFICATE-----';
+
+/**
+ * The certificates the server shows, as text: what it must meet when it calls itself. A file can
+ * hold the authorities behind the certificate too (`fullchain.pem`). Those are left out: trusted,
+ * they would let in every certificate they signed.
+ */
+const ownCertificates = async (cert: TLSOptions['cert']): Promise<string> => {
   const texts = await Promise.all(
     [cert ?? []]
       .flat()
@@ -97,7 +103,7 @@ const pem = async (cert: TLSOptions['cert']): Promise<string> => {
         ).text(),
       ),
   );
-  return texts.join('\n');
+  return texts.map((text) => `${text.split(PEM_END, 1).join('')}${PEM_END}\n`).join('');
 };
 
 /** Node's words for an old certificate do not say whose it is. */
@@ -162,7 +168,7 @@ export async function previewPage(
   bundlePath: string;
   respond: (req: Request, server: Server<SocketData>) => Promise<Response>;
 }> {
-  const ca = await pem(tls?.cert);
+  const ca = await ownCertificates(tls?.cert);
   const bundlePath = `/__soroe/${crypto.randomUUID()}/iframe.html`;
   return {
     bundlePath,
