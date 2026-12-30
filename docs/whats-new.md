@@ -34,6 +34,20 @@ In the source, but not on npm yet.
   | `assert`        | `expect`                                                         |
   | `sleep`         | `waitFor`, which waits only as long as needed                    |
 
+- **`soroe test` now fails when the catalog has no stories**, with exit code 1. It used to succeed, also when a typo in
+  [`stories`](./writing-stories/index.md) was the reason. If your CI fails after the update, check `stories` in the config. If the
+  package really has no stories yet, run `soroe test --passWithNoTests`
+
+Added:
+
+- A [config](./api/main-config.md) with an option Soroe does not have is told: ``titel is not an option: did you mean `title`?``
+- A glob of `stories` that matches no file is told by `soroe dev`, `build` and `test`
+
+Fixed:
+
+- One story file with a syntax error stopped `soroe dev` from starting, without naming the file. The other stories now show, and the
+  sidebar and the terminal name the file, the line and the column
+
 ## 0.1.1
 
 Added since 0.1.0:

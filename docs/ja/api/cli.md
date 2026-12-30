@@ -46,6 +46,7 @@ soroe <command> [options]
 | `--debug`                    | すべて             | 出力を増やす（`--loglevel debug`）                                                                                                                                                                                                                              |
 | `--browser <path>`           | `test`             | 使う Chrome か Chromium（既定は `BUN_CHROME_PATH` か自動検出）                                                                                                                                                                                                  |
 | `--maxWorkers <n>`           | `test`             | 同時にストーリーを実行するブラウザーのページ数。数か、`50%` のような CPU 数に対する割合で書く（既定は CPU 数 − 1。CPU が 2 つなら 2）                                                                                                                           |
+| `--passWithNoTests`          | `test`             | テストするストーリーが無くても、コード 0 で終了する。付けないと、カタログにストーリーが無いときと、絞り込みに合うストーリーが無いときはコード 1 で終了する                                                                                                      |
 | `--changed [ref]`            | `test`             | 変更に関わるストーリーだけを試す（[詳しくは](../writing-tests/in-ci.md#only-what-changed)）                                                                                                                                                                     |
 | `--shard <part>/<parts>`     | `test`             | ストーリーの一部だけを試し、実行を複数のマシンに分ける（[詳しくは](../writing-tests/in-ci.md#several-machines)）                                                                                                                                                |
 | `--visual`                   | `test`             | スクリーンショットを基準画像とも比べる                                                                                                                                                                                                                          |
@@ -129,4 +130,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 34bef84a3608 -->
+<!-- translated from: bc83c39755d8 -->

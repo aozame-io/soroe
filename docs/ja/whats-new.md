@@ -34,6 +34,20 @@ bun info @soroe/soroe dist-tags
   | `assert`        | `expect`                                                           |
   | `sleep`         | `waitFor`（必要な間だけ待ちます）                                  |
 
+- **カタログにストーリーが 1 つも無いと、`soroe test` は失敗し、コード 1 で終了するようになりました。** これまでは、
+  [`stories`](./writing-stories/index.md) の書き間違いが原因でも成功していました。更新したあとに CI が失敗したら、設定の `stories` を
+  確かめてください。まだストーリーの無いパッケージでは `soroe test --passWithNoTests` を実行してください
+
+次の機能を追加しました。
+
+- [設定](./api/main-config.md)に Soroe に無いオプションがあると、``titel is not an option: did you mean `title`?`` のように警告します
+- `stories` のグロブに合うファイルが 1 つも無いと、`soroe dev`・`build`・`test` が警告します
+
+次の問題を直しました。
+
+- 構文エラーのあるストーリーファイルが 1 つでもあると `soroe dev` が起動せず、どのファイルが原因かも表示しませんでした。
+  今はほかのストーリーを表示し、サイドバーとターミナルにファイル名と行・列を表示します
+
 ## 0.1.1 {#011}
 
 0.1.0 から、次の機能を追加しました。
@@ -780,4 +794,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: ab6414cc9b21 -->
+<!-- translated from: 5031038c474c -->

@@ -33,6 +33,19 @@ bun info @soroe/soroe dist-tags
   | `assert`        | `expect`                                   |
   | `sleep`         | `waitFor`（只等待所需的时间）              |
 
+- **目录中没有任何故事时，`soroe test` 现在会失败**，以代码 1 退出。以前即使是因为 [`stories`](./writing-stories/index.md) 写错，也会成功。
+  如果更新后 CI 失败，请检查配置中的 `stories`。如果这个包确实还没有故事，请运行 `soroe test --passWithNoTests`
+
+新增：
+
+- [配置](./api/main-config.md)中有 Soroe 没有的选项时会发出警告，例如 ``titel is not an option: did you mean `title`?``
+- `stories` 中的某个 glob 没有匹配到文件时，`soroe dev`、`build` 和 `test` 会发出警告
+
+修复：
+
+- 只要有一个故事文件存在语法错误，`soroe dev` 就无法启动，也不说明是哪个文件。现在会照常显示其他故事，并在侧边栏和终端中指出
+  文件、行和列
+
 ## 0.1.1 {#011}
 
 自 0.1.0 以来新增：
@@ -605,4 +618,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: ab6414cc9b21 -->
+<!-- translated from: 5031038c474c -->

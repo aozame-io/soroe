@@ -213,6 +213,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;
   const shown = config.previewOnly ? previewOnlyUrl(url) : url;
   log.ready(shown, Math.round(performance.now() - t0), count, state.files.length);
+  if (first.errors.length > 0) log.error(first.errors.join('\n'));
 
   return {
     url,

@@ -16,6 +16,10 @@ Chrome は `--browser <path>`、環境変数 `BUN_CHROME_PATH`、Bun の自動�
 ストーリーはブラウザーの複数のページで同時に実行します。ページの既定の数は、Storybook の test-runner と同じく CPU 数 − 1 です（CPU が 2 つなら 2）。
 `--maxWorkers <n>` で変えられます（`--maxWorkers 1` で 1 つずつ）。
 
+テストするストーリーが 1 つも無いと、`soroe test` はコード 1 で終了します。`stories` を書き間違えたまま CI が成功するのを防ぐためです。
+まだストーリーの無いパッケージでは `--passWithNoTests` を付けてください。`--shard` の一部や `--changed` で対象のストーリーが無いときは、
+付けなくても成功します。
+
 ## GitHub Actions {#github-actions}
 
 ```yaml
@@ -189,4 +193,4 @@ React、Preact、hono/jsx のカタログでは、ストーリーがパッケー
 
 [公開](../sharing/publish.md)を見てください。
 
-<!-- translated from: 1e9cbbb922d7 -->
+<!-- translated from: 73fb05dda6ce -->

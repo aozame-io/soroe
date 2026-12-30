@@ -14,6 +14,9 @@ Chrome 通过 `--browser <path>`、环境变量 `BUN_CHROME_PATH` 或 Bun 的自
 故事在多个浏览器页面中同时运行：与 Storybook 的 test-runner 一样，默认数量为 CPU 数减 1（只有 2 个 CPU 时为 2）。可以用 `--maxWorkers <n>` 设置（`--maxWorkers 1` 表示
 逐个运行）。
 
+没有可测试的故事时，`soroe test` 以代码 1 退出，以免 `stories` 写错了 CI 却仍然通过。对于还没有故事的包，请加上 `--passWithNoTests`。
+`--shard` 的某一份或 `--changed` 没有选中故事时，不加也会成功。
+
 ## GitHub Actions {#github-actions}
 
 ```yaml
@@ -170,4 +173,4 @@ Soroe 会重新读取 docgen 读过的每个文件，重新查找它找过但没
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: 1e9cbbb922d7 -->
+<!-- translated from: 73fb05dda6ce -->

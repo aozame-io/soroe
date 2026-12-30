@@ -72,26 +72,30 @@ const Share = pipe(
 );
 const Selectors = itemsOf(text('Selector', { min: 1, max: 10_000 }));
 
+const FIELDS = {
+  disable: boolean(),
+  disableSnapshot: boolean(),
+  viewports: itemsOf(ViewportModel),
+  modes: tableOf(Word, Mode),
+  delay: Delay,
+  threshold: Share,
+  diffThreshold: Share,
+  diffIncludeAntiAliasing: boolean(),
+  maxDiffPixels: Pixels,
+  maxDiffPixelRatio: Share,
+  mask: Selectors,
+  ignoreSelectors: Selectors,
+  cropToViewport: boolean(),
+  prefersColorScheme: ColorSchemeModel,
+  prefersReducedMotion: picklist(['reduce', 'no-preference']),
+  forcedColors: picklist(['active', 'none']),
+  media: picklist(['print', 'screen']),
+};
+
+export const VISUAL_FIELDS = Object.keys(FIELDS);
+
 const Settings = pipe(
-  fieldsOf({
-    disable: boolean(),
-    disableSnapshot: boolean(),
-    viewports: itemsOf(ViewportModel),
-    modes: tableOf(Word, Mode),
-    delay: Delay,
-    threshold: Share,
-    diffThreshold: Share,
-    diffIncludeAntiAliasing: boolean(),
-    maxDiffPixels: Pixels,
-    maxDiffPixelRatio: Share,
-    mask: Selectors,
-    ignoreSelectors: Selectors,
-    cropToViewport: boolean(),
-    prefersColorScheme: ColorSchemeModel,
-    prefersReducedMotion: picklist(['reduce', 'no-preference']),
-    forcedColors: picklist(['active', 'none']),
-    media: picklist(['print', 'screen']),
-  }),
+  fieldsOf(FIELDS),
   transform(({ disableSnapshot, diffThreshold, viewports, modes, ...settings }): VisualSettings => {
     const all: VisualSettings = {
       ...settings,

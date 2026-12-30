@@ -66,6 +66,9 @@ Values that do not fit are left out, and the rest of the config counts. `soroe d
 the file, the option and the reason: `soroe.config.ts: port was ignored: 70000 is more than 65535`. A title can have 500
 characters. A longer one is cut, also with a warning: `soroe.config.ts: title has 612 characters and was cut to 500`.
 
+An option Soroe does not have gets a warning too, with the name that was most likely meant:
+``soroe.config.ts: titel is not an option: did you mean `title`?`` Storybook's own options in the table below get none.
+
 ## Security
 
 As in Storybook, the dev server can only be shown in a frame by its own pages and by pages on

@@ -46,6 +46,7 @@ type Options = {
   tls: TLSOptions | undefined;
   browser: string | undefined;
   test: ReturnType<typeof testOptions>;
+  passWithNoTests: boolean;
   coverageDir: string | undefined;
   host: string | undefined;
   open: boolean;
@@ -103,7 +104,6 @@ async function dev(o: Options): Promise<void> {
   });
   if (o.smokeTest) {
     await srv.close();
-    if (srv.errors.length > 0) log.error(srv.errors.join('\n'));
     return process.exit(srv.errors.length > 0 ? 1 : 0);
   }
   if (o.open) openBrowser(pageUrl(srv.url, o.initialPath, o.overrides.previewOnly === true));
@@ -175,7 +175,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   },
   test: async (o) => {
     const { runTests } = await import('./server/runner/runner');
-    const { passed, failed, skipped, coverage } = await runTests({
+    const summary = await runTests({
       cwd: o.cwd,
       filter: o.positionals[1],
       browser: o.browser,
@@ -183,11 +183,12 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       coverageDir: o.coverageDir,
       ...o.overrides,
     });
+    const { coverage } = summary;
     if (coverage !== undefined && o.coverageDir !== undefined) {
       console.log(coverage.table);
       log.info(`coverage written to ${relative(o.cwd, o.coverageDir) || '.'}`);
     }
-    reportTests(o.positionals[1], { passed, failed, skipped });
+    reportTests(summary, { filter: o.positionals[1], passWithNoTests: o.passWithNoTests });
   },
 };
 
@@ -239,6 +240,7 @@ async function main(args: string[]): Promise<void> {
     positionals,
     browser: values.browser,
     test: testOptions(values),
+    passWithNoTests: values.passWithNoTests,
     coverageDir: values.coverage
       ? resolve(
           values['coverage-directory'] ??
