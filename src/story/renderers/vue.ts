@@ -157,6 +157,7 @@ export function vueRenderer(prepare?: Prepare): Pick<RendererModule, 'render' | 
 export const { render, unmount } = vueRenderer();
 export const remountOnUpdate = true;
 
+export { definePreview } from '../run/csfFactories';
 export { decorated } from './vueKept';
 
 /** The props a component declares (`props: ['a']` or `props: { a: … }`), in camel case. */

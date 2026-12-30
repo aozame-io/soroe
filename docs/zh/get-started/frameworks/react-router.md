@@ -23,7 +23,7 @@ export default defineConfig({
 ```
 
 ```tsx nocheck
-// app/routes/user.tsx
+// app/routes/user.tsx, in app/routes.ts as route('users/:id', 'routes/user.tsx')
 import { Form } from 'react-router';
 
 import { findUser, renameUser } from '../lib/db.server';
@@ -125,4 +125,4 @@ export const NotFound: Story = {
   不运行。`soroe test` 可以使用。
 - Remix 2（`@remix-run/dev`）。
 
-<!-- translated from: 2cfbb669f69b -->
+<!-- translated from: 13f2d11c0215 -->

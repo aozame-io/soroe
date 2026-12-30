@@ -28,6 +28,10 @@ Next.js、Nuxt、SvelteKit、Astro のプロジェクト（依存パッケージ
 コンポーネント用の Vite のプラグインがあれば、Soroe がそこからプラグインを読むので `bunfig.toml` は書きません
 （[Vite を使うプロジェクト](../configure/vite.md)）。
 
+素の `tsc` は `.vue`、`.svelte`、`.astro` のインポートの型を知らないので、例のストーリーでエラーを出します。足す宣言は
+フレームワークのページにあります（[Vue](./frameworks/vue.md)、[Svelte](./frameworks/svelte.md)、
+[Astro](./frameworks/astro.md)）。`vue-tsc` と `svelte-check` なら、何も足さずに済みます。
+
 ## パッケージ {#packages}
 
 | npm のパッケージ                                                             | 用途                                                                             |
@@ -100,4 +104,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: 76c4bf397213 -->
+<!-- translated from: 6d96f4d60c03 -->

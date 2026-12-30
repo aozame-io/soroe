@@ -69,7 +69,7 @@ export type Listed = None<Exclude<keyof RendererModule, (typeof CONTRACT)[number
 
 /** What a renderer's file exports besides the contract: its public API for stories and addons. */
 const EXTRAS: Record<string, string[]> = {
-  'story/renderers/vue.ts': ['setup', 'vueRenderer'],
+  'story/renderers/vue.ts': ['definePreview', 'setup', 'vueRenderer'],
   'story/renderers/svelte.ts': ['defineMeta', 'definePreview'],
   'story/renderers/lit.ts': ['spreadArgs'],
   'story/renderers/angular.ts': [

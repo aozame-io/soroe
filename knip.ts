@@ -52,7 +52,7 @@ export default {
         'examples/*/addons/*/{manager,preview}.ts',
         // React 互換モード（managerMode: 'react'）で、src/compile/compat/plugin.ts が storybook/* の import をパスで差し替える先。
         // export は Storybook の同名モジュールの API
-        'src/ui/compat/{managerApi,theming,components,csf}.ts',
+        'src/ui/compat/{managerApi,theming,components,csf,addonFactory}.ts',
         // 例の bunfig.toml の [test] preload からだけ読まれる（bun test で happy-dom を入れる）
         'examples/happydom.ts',
         // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム

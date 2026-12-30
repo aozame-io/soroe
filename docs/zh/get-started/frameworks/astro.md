@@ -7,7 +7,7 @@
 import { defineConfig } from '@soroe/soroe';
 import { astro } from '@soroe/soroe/astro';
 
-export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dir }) });
+export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dirname }) });
 ```
 
 ```toml file=bunfig.toml
@@ -77,4 +77,4 @@ export const Warning: Story = { args: { tone: 'warning', title: 'Careful' } };
 - 不支持在 frontmatter 中导入图片；请使用 `public/` 中的文件。
 - 在静态构建中，控件无法重新渲染 `.astro` 故事（因为没有服务器）。
 
-<!-- translated from: 0fc2ddfd79f0 -->
+<!-- translated from: 51d251d38590 -->

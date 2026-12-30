@@ -26,6 +26,10 @@ Next.js、Nuxt、SvelteKit 或 Astro 项目（依赖中有 `next`、`nuxt`、`@s
 `init` 不会改动项目已有的 `bunfig.toml`，而是显示需要添加的行。Vue 或 Svelte 项目的 `vite.config.*` 中已有用于组件的 Vite 插件时，不会写入
 `bunfig.toml`，因为 Soroe 会从那里读取插件（[使用 Vite 的项目](../configure/vite.md)）。
 
+单独使用 `tsc` 时，它不认识 `.vue`、`.svelte` 或 `.astro` 的导入，会在示例故事中报错。需要添加的声明见各框架的页面
+（[Vue](./frameworks/vue.md)、[Svelte](./frameworks/svelte.md)、[Astro](./frameworks/astro.md)）。使用 `vue-tsc` 和
+`svelte-check` 则无需添加。
+
 ## 包 {#packages}
 
 | npm 上的包                                                                   | 用途                                                                    |
@@ -88,4 +92,4 @@ Bun 的二进制文件是可选的 peer dependency，因此包管理器不会自
 
 Soroe 读取同样的故事文件。让 `stories` 指向它们，把 `.storybook/preview.ts` 的内容移到 `.soroe/preview.ts`，并更改导入即可。完整步骤见[迁移指南](../migration.md)。
 
-<!-- translated from: 76c4bf397213 -->
+<!-- translated from: 6d96f4d60c03 -->

@@ -9,6 +9,18 @@ import { defineConfig } from '@soroe/soroe';
 export default defineConfig({ renderer: 'react' });
 ```
 
+```tsx file=src/components/Button.tsx
+type ButtonProps = { label: string; primary?: boolean; onClick?: () => void };
+
+export function Button({ label, primary = false, onClick }: ButtonProps) {
+  return (
+    <button type="button" style={{ fontWeight: primary ? 700 : 400 }} onClick={onClick}>
+      {label}
+    </button>
+  );
+}
+```
+
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { fn } from '@soroe/soroe/test';

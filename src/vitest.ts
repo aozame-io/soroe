@@ -19,7 +19,7 @@
  */
 import { basename, join, relative } from 'node:path';
 
-import { DATA_STORY_FILES, titleFor } from './compile/indexer/storiesSpec';
+import { NO_MODULE_FILES, titleFor } from './compile/indexer/storiesSpec';
 import { storyFilter } from './compile/indexer/storyHot';
 import { addonPreviews } from './server/config/addonEntries';
 import { A11Y_ADDON } from './server/config/addonResolve';
@@ -184,7 +184,7 @@ async function settingsOf(viteRoot: string, given: unknown): Promise<VitestSetti
     include: config.stories.map((p) => (base === '' ? p : join(base, p))),
     // Vitest's defaults, and the stories written in Svelte: Vite's Svelte plugin compiles them
     // to a component without story exports.
-    exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte', DATA_STORY_FILES],
+    exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte', NO_MODULE_FILES],
     deps: await browserDeps(config),
     // Without a browser Vitest picks Svelte's server half, which renders nothing
     conditions:

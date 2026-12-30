@@ -28,6 +28,8 @@ describe('vitest plugin', () => {
     expect(optimizeDeps.include).toContain('react-dom/client');
     expect(optimizeDeps.include).toContain('@soroe/addon-a11y > axe-core');
     expect(settings.include).toEqual(['react/src/**/*.stories.{ts,tsx}']);
+    // Pages that `stories` names, as Storybook's own setup does, are no test files
+    expect(settings.exclude.some((glob) => new Bun.Glob(glob).match('src/Intro.mdx'))).toBe(true);
     const out = await plugin.transform(
       'const a = 1;',
       `${join(root, 'src/components/Button.stories.tsx')}?v=1`,
