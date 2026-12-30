@@ -1,7 +1,7 @@
-/** What stays and what goes when the addons panel is drawn again (src/client/manager/panels/panel.ts). */
+/** What stays and what goes when the addons panel is drawn again (src/ui/manager/panels/panel.ts). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { addPanel } from '../../../src/client/manager/registry';
+import { addPanel } from '../../../src/ui/manager/registry';
 import { deliver, flush, setupDom } from '../../dom';
 import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
 

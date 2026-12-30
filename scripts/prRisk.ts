@@ -15,7 +15,7 @@
  * 決まりの出どころは .claude/skills/pr-review-notes/SOURCES.md。
  * どの項目にも入っていない変更ファイルは、「読んだだけ」の項目として最後に足す（書き忘れた変更を低く見せない）。
  */
-import { isRecord } from '../src/guards';
+import { isRecord } from '../src/shared/guards';
 
 /** 影響。上から順に見て、最初に合った行の点。壊れたときに困る人の広さで並べてある */
 export const IMPACT: readonly (readonly [pattern: RegExp, score: number, who: string])[] = [
@@ -25,9 +25,9 @@ export const IMPACT: readonly (readonly [pattern: RegExp, score: number, who: st
     1,
     'npm に出るもの・公開の手順',
   ],
-  [/^src\/(?:dev|request)\//u, 1, 'dev サーバー（外から届く所）'],
+  [/^src\/(?:server\/dev|(?:server|shared)\/request)\//u, 1, 'dev サーバー（外から届く所）'],
   [
-    /^src\/(?:frameworks|addons|angular|vite|compat|svelteCsf)\/|^src\/plugins\/|^packages\/addon-/u,
+    /^src\/(?:compile\/(?:frameworks|angular|vite|svelteCsf|plugins)|story\/(?:angular|svelteCsf)|ui\/(?:addons|compat))\/|^packages\/addon-/u,
     0.4,
     '選んだ人だけが通る所（フレームワーク・アドオン）',
   ],

@@ -4,16 +4,16 @@ import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { writeCoverageHtml } from '../../src/coverage/html';
+import { writeCoverageHtml } from '../../src/server/coverage/html';
 import {
   coverageFilter,
   coverageOptions,
   coverageTable,
   toIstanbul,
   toLcov,
-} from '../../src/coverage/report';
-import { decodeMappings, decodeVlq, inlineSourceMap } from '../../src/coverage/sourceMap';
-import { addScript, mergeCoverage, type CoverageMap } from '../../src/coverage/v8';
+} from '../../src/server/coverage/report';
+import { decodeMappings, decodeVlq, inlineSourceMap } from '../../src/server/coverage/sourceMap';
+import { addScript, mergeCoverage, type CoverageMap } from '../../src/server/coverage/v8';
 
 test('VLQ and mappings decode to original lines', () => {
   expect(decodeVlq('AAAA')).toEqual([0, 0, 0, 0]);

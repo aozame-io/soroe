@@ -3,16 +3,16 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- composeStories はストーリーファイルの export をまとめて受け取る API
 import * as ButtonStories from '../../examples/react/src/components/Button.stories';
-import rtlPreview from '../../src/addons/rtl/preview';
+import type { Decorator, PlayContext, StoryContext } from '../../src/shared/types';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す
-import * as react from '../../src/renderers/react';
+import * as react from '../../src/story/renderers/react';
 // oxlint-disable-next-line import/no-namespace -- 同上
-import * as vanilla from '../../src/renderers/vanilla';
-import { definePreview } from '../../src/story/csfFactories';
-import { composeStories, composeStory, setProjectAnnotations } from '../../src/story/portable';
-import { useEffect } from '../../src/story/previewHooks';
-import { fn, isMock } from '../../src/testing/fn';
-import type { Decorator, PlayContext, StoryContext } from '../../src/types';
+import * as vanilla from '../../src/story/renderers/vanilla';
+import { definePreview } from '../../src/story/run/csfFactories';
+import { composeStories, composeStory, setProjectAnnotations } from '../../src/story/run/portable';
+import { useEffect } from '../../src/story/run/previewHooks';
+import { fn, isMock } from '../../src/story/testing/fn';
+import rtlPreview from '../../src/ui/addons/rtl/preview';
 import { flush, setupDom } from '../dom';
 
 setupDom();

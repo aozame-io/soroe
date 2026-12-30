@@ -1,9 +1,9 @@
 /** Custom Elements Manifests come from many tools: what one wrote in another shape is left out alone. */
 import { expect, test } from 'bun:test';
 
-import { manifestDeclaration } from '../../src/docgen/cem';
-import { Manifest } from '../../src/docgen/cemModel';
-import { read } from '../../src/model/read';
+import { manifestDeclaration } from '../../src/shared/docgen/cem';
+import { Manifest } from '../../src/shared/docgen/cemModel';
+import { read } from '../../src/shared/model/read';
 
 const manifest = read(Manifest, {
   schemaVersion: '1.0.0',

@@ -1,9 +1,9 @@
-/** Preact / hono/jsx stories follow Bun's React Fast Refresh updates (src/story/refresh.ts). */
+/** Preact / hono/jsx stories follow Bun's React Fast Refresh updates (src/story/run/refresh.ts). */
 import { afterEach, expect, test } from 'bun:test';
 
-import { prepareStory } from '../../src/story/compose';
-import { bridgeFastRefresh, latestComponent } from '../../src/story/refresh';
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
+import { prepareStory } from '../../src/story/run/compose';
+import { bridgeFastRefresh, latestComponent } from '../../src/story/run/refresh';
 
 const HOOK = '__REACT_DEVTOOLS_GLOBAL_HOOK__';
 const LATEST = Symbol.for('soroe.latestComponent');

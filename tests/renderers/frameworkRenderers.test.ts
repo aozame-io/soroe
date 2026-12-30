@@ -3,7 +3,7 @@ import { describe, expect, spyOn, test } from 'bun:test';
 
 import type { ComponentChildren } from 'preact';
 
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
 import { flush, setupDom } from '../dom';
 
 setupDom();
@@ -28,7 +28,7 @@ function quietly<T>(fn: () => Promise<T>): Promise<T> {
 
 describe('preact renderer', () => {
   test('mounts, keeps state across re-renders, remounts after an error', async () => {
-    const preact = await import('../../src/renderers/preact');
+    const preact = await import('../../src/story/renderers/preact');
     const { h } = await import('preact');
     const { useState } = await import('preact/hooks');
     function Counter({ label }: { label: string }): ComponentChildren {
@@ -65,7 +65,7 @@ describe('preact renderer', () => {
   });
 
   test('default render and source snippets', async () => {
-    const preact = await import('../../src/renderers/preact');
+    const preact = await import('../../src/story/renderers/preact');
     const { h } = await import('preact');
     const Button = (p: { label?: string }): ComponentChildren => p.label;
     expect(preact.defaultRender(Button, { label: 'x' })).toMatchObject({ type: Button });
@@ -108,7 +108,7 @@ describe('preact renderer', () => {
 
 describe('vue renderer', () => {
   test('setup(): every story app gets the plugins before it is mounted', async () => {
-    const vue = await import('../../src/renderers/vue');
+    const vue = await import('../../src/story/renderers/vue');
     const { h, inject } = await import('vue');
     const seen: unknown[] = [];
     const install: Parameters<typeof vue.setup>[0] = async (app, context) => {
@@ -133,7 +133,7 @@ describe('vue renderer', () => {
   });
 
   test('defaultRender: args that are not props fill the slots of their names', async () => {
-    const vue = await import('../../src/renderers/vue');
+    const vue = await import('../../src/story/renderers/vue');
     const { defineComponent, h } = await import('vue');
     const Panel = defineComponent({
       props: ['title', 'is-open'],
@@ -173,7 +173,7 @@ describe('vue renderer', () => {
   });
 
   test('patches the same component in place, remounts a new one, reports errors', async () => {
-    const vue = await import('../../src/renderers/vue');
+    const vue = await import('../../src/story/renderers/vue');
     const { defineComponent, h, ref } = await import('vue');
     const count = ref(0);
     const Counter = defineComponent({
@@ -216,7 +216,7 @@ describe('vue renderer', () => {
   });
 
   test('decorators: `<story />` in a decorator component renders the inner story', async () => {
-    const vue = await import('../../src/renderers/vue');
+    const vue = await import('../../src/story/renderers/vue');
     const { h, resolveComponent } = await import('vue');
     const el = canvas();
     const inner = () => ({ render: () => h('b', null, 'inner') });
@@ -235,7 +235,7 @@ describe('vue renderer', () => {
   });
 
   test('default render (slot args) and source snippets', async () => {
-    const vue = await import('../../src/renderers/vue');
+    const vue = await import('../../src/story/renderers/vue');
     const { h, isVNode } = await import('vue');
     const Button = { name: 'AppButton', props: ['label'], render: () => null };
     expect(isVNode(vue.defaultRender(Button, { label: 'x' }))).toBe(true);

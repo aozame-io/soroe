@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import { directionOf, i18nConfigOf } from '../../src/addons/i18n/shared';
-import { dedent, tokenize } from '../../src/client/highlight';
-import { initialGlobalsOf } from '../../src/story/previewAnnotations';
+import { initialGlobalsOf } from '../../src/story/run/previewAnnotations';
+import { directionOf, i18nConfigOf } from '../../src/ui/addons/i18n/shared';
+import { dedent, tokenize } from '../../src/ui/common/highlight';
 
 describe('i18n', () => {
   test('parameters.i18n seeds globals.locale; explicit initialGlobals win', () => {

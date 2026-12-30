@@ -8,19 +8,19 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
-import { argTypesFromDocgen, docgenDescription } from '../../src/docgen/argTypes';
-import { cemApiDescription } from '../../src/docgen/cemApi';
-import { cemArgTypes } from '../../src/docgen/cemArgTypes';
-import { elementFinder, storyTags } from '../../src/docgen/elements';
-import { docgenOf, registerDocgen, type DocgenRow } from '../../src/docgen/registry';
+import { cemApiDescription } from '../../src/compile/docgen/cemApi';
+import { elementFinder, storyTags } from '../../src/compile/docgen/elements';
+import { docgenImporter } from '../../src/compile/docgen/sidecar';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { loadConfig } from '../../src/server/config/config';
+import { buildManifests } from '../../src/server/manifest/files';
+import { argTypesFromDocgen, docgenDescription } from '../../src/shared/docgen/argTypes';
+import { cemArgTypes } from '../../src/shared/docgen/cemArgTypes';
+import { docgenOf, registerDocgen, type DocgenRow } from '../../src/shared/docgen/registry';
 import {
   getCustomElementsManifest,
   setCustomElementsManifest,
-} from '../../src/docgen/runtimeManifest';
-import { docgenImporter } from '../../src/docgen/sidecar';
-import { buildIndex } from '../../src/indexer/indexer';
-import { buildManifests } from '../../src/manifest/files';
+} from '../../src/shared/docgen/runtimeManifest';
 import { pick } from '../helpers';
 
 let root = '';

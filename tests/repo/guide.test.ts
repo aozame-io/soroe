@@ -7,7 +7,7 @@ import { array, object, optional, parse, pipe, regex } from '#vendor/valibot.js'
 import { OPEN_SOURCE, SAMPLES, THEMED } from '../../site/gallery';
 import { aboutVideo, SHOTS } from '../../site/guide/images';
 import { LOCALES } from '../../site/locales';
-import { text } from '../../src/model/text';
+import { text } from '../../src/shared/model/text';
 
 const root = resolve(import.meta.dir, '../..');
 const LANGUAGES = ['', ...Object.keys(LOCALES)];

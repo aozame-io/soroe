@@ -1,9 +1,9 @@
 /** What Inspect says about an element, row by row (happy-dom). */
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
-import { TIP, type TipDelay } from '../../../src/addons/devtools/shared';
 import type { PreviewApi } from '../../../src/previewApi';
-import type { StoryContext } from '../../../src/types';
+import type { StoryContext } from '../../../src/shared/types';
+import { TIP, type TipDelay } from '../../../src/ui/addons/devtools/shared';
 import { flush, setupDom } from '../../dom';
 
 setupDom();
@@ -38,7 +38,7 @@ beforeAll(async () => {
     value: { supports: (_: string, value: string) => ['black', 'white', 'red'].includes(value) },
   });
   Object.assign(document, { getAnimations: () => [] });
-  const { default: addon } = await import('../../../src/addons/devtools/preview');
+  const { default: addon } = await import('../../../src/ui/addons/devtools/preview');
   expect(addon.initialGlobals).toEqual({ inspect: false });
   addon.setup?.({
     emit: () => undefined,

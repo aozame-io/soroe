@@ -1,9 +1,9 @@
 /** What a page says about its browser while it is shown as another device, and that nothing is left of it afterwards. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { PAGE_DEVICE } from '../../src/build/iframe';
-import type { DeviceName } from '../../src/client/addons';
-import { NAME_PREFIX, pageDevice, type PageDevice } from '../../src/story/pageDevice';
+import { PAGE_DEVICE } from '../../src/server/build/iframe';
+import type { DeviceName } from '../../src/shared/viewport/options';
+import { NAME_PREFIX, pageDevice, type PageDevice } from '../../src/story/run/pageDevice';
 import { setupDom } from '../dom';
 
 setupDom('', { device: { prefersColorScheme: 'light' } });

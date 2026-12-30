@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { configureActions } from '../../src/actions';
-import { actionLog } from '../../src/client/serialize';
+import { actionLog } from '../../src/shared/channel/serialize';
 import { deliver, flush, setupDom } from '../dom';
 import { $, $$, bootManager, entry, managerConfigScript, path, type Boot } from '../managerBoot';
 import { range } from '../range';

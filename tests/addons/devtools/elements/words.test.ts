@@ -8,14 +8,14 @@ import {
   readValue,
   variablesIn,
   writeValue,
-} from '../../../../src/addons/devtools/elements/declarations';
-import { diffOf, diffText, htmlDiff } from '../../../../src/addons/devtools/elements/diff';
+} from '../../../../src/ui/addons/devtools/elements/declarations';
+import { diffOf, diffText, htmlDiff } from '../../../../src/ui/addons/devtools/elements/diff';
 import {
   propertyNames,
   stepNumber,
   valuesFor,
-} from '../../../../src/addons/devtools/elements/suggest';
-import type { Edit, HtmlEdit, StyleEdit } from '../../../../src/addons/devtools/shared';
+} from '../../../../src/ui/addons/devtools/elements/suggest';
+import type { Edit, HtmlEdit, StyleEdit } from '../../../../src/ui/addons/devtools/shared';
 import { setupDom } from '../../../dom';
 import { installCssom } from './cssom';
 

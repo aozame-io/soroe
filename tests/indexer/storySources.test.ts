@@ -1,12 +1,12 @@
-/** Stories' source travels with the story file's module, not index.json (src/indexer/storySources.ts). */
+/** Stories' source travels with the story file's module, not index.json (src/compile/indexer/storySources.ts). */
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { originalSource } from '../../src/client/preview/storySources';
-import { withStorySources } from '../../src/indexer/storySources';
-import { STORY_SOURCES } from '../../src/story/hookNames';
+import { withStorySources } from '../../src/compile/indexer/storySources';
+import { STORY_SOURCES } from '../../src/story/run/hookNames';
+import { originalSource } from '../../src/ui/preview/storySources';
 
 const dir = await mkdtemp(join(tmpdir(), 'soroe-story-sources-'));
 afterAll(() => rm(dir, { recursive: true, force: true }));

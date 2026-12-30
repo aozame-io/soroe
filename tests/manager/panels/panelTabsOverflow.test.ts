@@ -9,7 +9,7 @@ setupDom(managerConfigScript({ dev: false }));
 let fitting: (widths: number[], room: number, active: number) => number[];
 
 beforeAll(async () => {
-  const { fittingTabs } = await import('../../../src/client/manager/panels/panelTabsOverflow');
+  const { fittingTabs } = await import('../../../src/ui/manager/panels/panelTabsOverflow');
   fitting = (widths, room, active) =>
     [...fittingTabs(widths, 2, room, active)].toSorted((a, b) => a - b);
 });

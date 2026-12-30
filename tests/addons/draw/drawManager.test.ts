@@ -1,9 +1,9 @@
 /** The draw addon in the manager: the button, the bar and what they tell the preview (happy-dom). */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import { ACT, CAN, CLOSE, PEN, READY } from '../../../src/addons/draw/shared';
-import type { ManagerContext, visibleTools } from '../../../src/client/manager/registry';
 import type { API } from '../../../src/manager';
+import { ACT, CAN, CLOSE, PEN, READY } from '../../../src/ui/addons/draw/shared';
+import type { ManagerContext, visibleTools } from '../../../src/ui/manager/registry';
 import { flush, setupDom } from '../../dom';
 
 setupDom('<div id="app"></div>');
@@ -29,9 +29,9 @@ const ctx = { storyId: 'a--b', viewMode: 'docs', parameters: {} } as unknown as 
 let tools: typeof visibleTools;
 
 beforeAll(async () => {
-  ({ visibleTools: tools } = await import('../../../src/client/manager/registry'));
-  const { loadAddons } = await import('../../../src/client/manager/storybookApi');
-  await import('../../../src/addons/draw/manager');
+  ({ visibleTools: tools } = await import('../../../src/ui/manager/registry'));
+  const { loadAddons } = await import('../../../src/ui/manager/storybookApi');
+  await import('../../../src/ui/addons/draw/manager');
   loadAddons(api);
 });
 
@@ -182,7 +182,7 @@ const settle = async (): Promise<void> => {
 };
 
 test('on the grid the catalog holds the drawing itself, and the preview is told to put the pen away', async () => {
-  const { state } = await import('../../../src/client/manager/state');
+  const { state } = await import('../../../src/ui/manager/state');
   const before = state.page;
   state.page = '/grid/';
   try {
@@ -203,8 +203,8 @@ test('on the grid the catalog holds the drawing itself, and the preview is told 
 });
 
 test('on a page without a toolbar a button in its corner opens the tools, and the bar lies on the page', async () => {
-  const { state } = await import('../../../src/client/manager/state');
-  const { pageView } = await import('../../../src/client/manager/ui');
+  const { state } = await import('../../../src/ui/manager/state');
+  const { pageView } = await import('../../../src/ui/manager/ui');
   const corner = (): HTMLElement | null =>
     document.querySelector<HTMLElement>('#app > div > [data-draw-tool]');
   document.querySelector('#app')?.append(pageView);
@@ -234,7 +234,7 @@ test('on a page without a toolbar a button in its corner opens the tools, and th
 });
 
 test('in a comparison the catalog holds the drawing too: both versions lie under it', async () => {
-  const { state } = await import('../../../src/client/manager/state');
+  const { state } = await import('../../../src/ui/manager/state');
   state.compare = 'slider';
   state.viewMode = 'story';
   try {

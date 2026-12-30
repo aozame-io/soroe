@@ -13,8 +13,8 @@ import { expect } from 'bun:test';
 
 import { array, boolean, constantFrom, integer, option, record } from 'fast-check';
 
-import { selectStories } from '../../../src/runner/runner';
-import type { IndexEntry } from '../../../src/types';
+import { selectStories } from '../../../src/server/runner/runner';
+import type { IndexEntry } from '../../../src/shared/types';
 import { oracle } from '../oracle';
 
 type Input = { tested: boolean[]; parts: number; filter: string | undefined };

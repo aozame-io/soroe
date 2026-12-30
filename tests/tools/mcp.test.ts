@@ -3,9 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { startDevServer } from '../../src/dev/server';
-import type { Catalog } from '../../src/published/load';
-import { mcpResponse } from '../../src/tools/mcp';
+import { startDevServer } from '../../src/server/dev/server';
+import { mcpResponse } from '../../src/server/tools/mcp';
+import type { Catalog } from '../../src/shared/published/load';
 import { pick } from '../helpers';
 
 const catalog: Catalog = {

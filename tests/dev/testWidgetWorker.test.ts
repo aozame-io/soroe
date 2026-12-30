@@ -4,8 +4,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { spawnTests } from '../../src/testWidget/spawn';
-import { serveWorker, type WorkerMessage, type WorkerOptions } from '../../src/testWidget/worker';
+import { spawnTests } from '../../src/server/testWidget/spawn';
+import {
+  serveWorker,
+  type WorkerMessage,
+  type WorkerOptions,
+} from '../../src/server/testWidget/worker';
 import { warmChrome } from '../chrome';
 
 const root = await mkdtemp(join(tmpdir(), 'soroe-worker-'));

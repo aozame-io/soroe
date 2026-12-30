@@ -4,15 +4,15 @@ import { join } from 'node:path';
 
 import { compile } from 'svelte/compiler';
 
+import { compileSvelteStories, isStoriesFile } from '../../src/compile/svelteCsf/compile';
 import { UPDATE_STORY_ARGS } from '../../src/coreEvents';
-import { csfMeta } from '../../src/csf/factoryTags';
-import { isRecord } from '../../src/guards';
 import { on } from '../../src/previewApi';
-import { type PreparedStory, prepareStory } from '../../src/story/compose';
-import { rendererOptions } from '../../src/story/rendererOptions';
-import { createContext } from '../../src/story/storyContext';
-import { compileSvelteStories, isStoriesFile } from '../../src/svelteCsf/compile';
-import { svelteCsfSnippet } from '../../src/svelteCsf/source';
+import { csfMeta } from '../../src/shared/csf/factoryTags';
+import { isRecord } from '../../src/shared/guards';
+import { type PreparedStory, prepareStory } from '../../src/story/run/compose';
+import { rendererOptions } from '../../src/story/run/rendererOptions';
+import { createContext } from '../../src/story/run/storyContext';
+import { svelteCsfSnippet } from '../../src/story/svelteCsf/source';
 import { flush, setupDom } from '../dom';
 import { pick } from '../helpers';
 import { useSvelteClient } from '../svelteClient';
@@ -83,7 +83,7 @@ describe('snippets', () => {
   });
 
   test('mocks go by their name', async () => {
-    const { fn } = await import('../../src/testing/fn');
+    const { fn } = await import('../../src/story/testing/fn');
     const nameless = Object.defineProperty(() => 1, 'name', { value: '' });
     expect(svelteCsfSnippet('{f(args.a, args.b)}', { a: fn(), b: nameless })).toBe(
       '{f(fn(), () => {})}',
@@ -122,7 +122,7 @@ describe('rendering', () => {
     play: () => Promise<void>;
     update: (next: Record<string, unknown>) => Promise<void>;
   }> {
-    const renderer = await import('../../src/renderers/svelte');
+    const renderer = await import('../../src/story/renderers/svelte');
     const prepared = prepareStory(
       name,
       mod[name],
@@ -184,7 +184,7 @@ describe('rendering', () => {
   });
 
   test('definePreview(): meta.story() and Story, also after type()', async () => {
-    const { definePreview } = await import('../../src/renderers/svelte');
+    const { definePreview } = await import('../../src/story/renderers/svelte');
     const preview = definePreview({});
     const meta = preview.type<{ args: { extra: number } }>().meta({ args: { extra: 1 } });
     expect(typeof meta.Story).toBe('function');
@@ -256,7 +256,7 @@ describe('rendering', () => {
   });
 
   test('descriptions come from the comments, snippets from the markup', async () => {
-    const { sourceSnippet } = await import('../../src/renderers/svelte');
+    const { sourceSnippet } = await import('../../src/story/renderers/svelte');
     const { prepared } = await show(panelFile, 'WithChildren');
     expect(prepared.parameters['docs']).toEqual({
       description: {

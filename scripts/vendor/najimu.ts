@@ -23,7 +23,7 @@ const THEME = 'node_modules/@najimu/theme';
 export const PALETTE = 'scripts/vendor/palette.css';
 /** Soroe の画面だけの、文字・アイコン・ボタンの大きさ。同じように重ねる */
 export const SIZES = 'scripts/vendor/sizes.css';
-/** Soroe が、部品を通さずにクラスの名前で使うもの（src/compat/components.ts など） */
+/** Soroe が、部品を通さずにクラスの名前で使うもの（src/ui/compat/components.ts など） */
 const CLASSES = new Set([
   'badge',
   'button',

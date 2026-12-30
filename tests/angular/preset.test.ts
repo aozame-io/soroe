@@ -3,7 +3,7 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { previewAnnotations } from '../../src/angular/preset';
+import { previewAnnotations } from '../../src/compile/angular/preset';
 
 const root = join(tmpdir(), `soroe-angular-preset-${crypto.randomUUID()}`);
 afterAll(() => rm(root, { recursive: true, force: true }));

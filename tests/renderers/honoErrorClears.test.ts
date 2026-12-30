@@ -6,11 +6,11 @@ import { expect, test } from 'bun:test';
 
 import { createElement } from 'hono/jsx/dom';
 
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
 import { setupDom } from '../dom';
 
 setupDom();
-const hono = await import('../../src/renderers/hono');
+const hono = await import('../../src/story/renderers/hono');
 // The renderer reads nothing of it
 const context = {} as StoryContext;
 

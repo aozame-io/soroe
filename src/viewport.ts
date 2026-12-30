@@ -5,11 +5,11 @@
  *   import { INITIAL_VIEWPORTS } from '@soroe/soroe/viewport';
  *   parameters: { viewport: { options: INITIAL_VIEWPORTS } }
  */
-import type { DeviceName, Viewport } from './client/addons';
+import type { DeviceName, Viewport } from './shared/viewport/options';
 
-export { MINIMAL_VIEWPORTS, type DeviceName, type Viewport } from './client/addons';
+export { MINIMAL_VIEWPORTS, type DeviceName, type Viewport } from './shared/viewport/options';
 /** Soroe's own, longer list: the devices of the default menu. */
-export { DEVICE_VIEWPORTS } from './client/viewportDevices';
+export { DEVICE_VIEWPORTS } from './shared/viewport/devices';
 
 /** All that Storybook's list has are iPhones, iPads and phones with Android. */
 const nameOf = (name: string): DeviceName => {

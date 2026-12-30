@@ -1,15 +1,5 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import {
-  dispatchEvent,
-  findShortcut,
-  listen,
-  visiblePanels,
-  visibleTools,
-  type ManagerContext,
-} from '../../src/client/manager/registry';
-import { matchShortcut, shortcutLabel } from '../../src/client/manager/settings/shortcut';
-import { setPageHandler } from '../../src/client/manager/storybookApi';
 import { SHARED_STATE_CHANGED, STORY_CHANGED } from '../../src/coreEvents';
 import {
   addons,
@@ -22,6 +12,16 @@ import {
   useSharedState,
   controlOrMetaKey,
 } from '../../src/manager';
+import {
+  dispatchEvent,
+  findShortcut,
+  listen,
+  visiblePanels,
+  visibleTools,
+  type ManagerContext,
+} from '../../src/ui/manager/registry';
+import { matchShortcut, shortcutLabel } from '../../src/ui/manager/settings/shortcut';
+import { setPageHandler } from '../../src/ui/manager/storybookApi';
 import { ctx, fake } from '../managerFake';
 
 /** Labels and the main modifier follow the OS that runs the tests. */

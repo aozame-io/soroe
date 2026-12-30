@@ -1,8 +1,8 @@
 /** The control of a function arg in the panel: opening the field, writing, errors, and going back. */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import type { WrittenCode } from '../../../src/client/writtenCode';
-import { isRecord } from '../../../src/guards';
+import type { WrittenCode } from '../../../src/shared/channel/writtenCode';
+import { isRecord } from '../../../src/shared/guards';
 import { deliver, flush, setupDom } from '../../dom';
 import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
 

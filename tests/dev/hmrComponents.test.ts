@@ -13,7 +13,7 @@ import { project, removeProjects } from '../styleProject';
 warmChrome();
 afterAll(removeProjects);
 
-const PLUGINS = join(import.meta.dir, '../../src/plugins');
+const PLUGINS = join(import.meta.dir, '../../src/compile/plugins');
 
 const FRAMEWORKS = [
   {

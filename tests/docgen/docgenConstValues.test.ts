@@ -4,16 +4,16 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { angularInfo } from '../../src/angular/docgen';
-import { angularClasses } from '../../src/angular/jit';
-import { sbType } from '../../src/docgen/argTypes';
-import { cemArgTypes } from '../../src/docgen/cemArgTypes';
-import { elementDeclaration } from '../../src/docgen/customElement';
-import { componentDocs } from '../../src/docgen/react';
-import { svelteDocgen } from '../../src/docgen/svelte';
-import { svelteArgTypes } from '../../src/docgen/svelteInfo';
-import { vueDocgen } from '../../src/docgen/vue';
-import type { ArgTypes } from '../../src/types';
+import { angularInfo } from '../../src/compile/angular/docgen';
+import { angularClasses } from '../../src/compile/angular/jit';
+import { elementDeclaration } from '../../src/compile/docgen/customElement';
+import { componentDocs } from '../../src/compile/docgen/react';
+import { svelteDocgen } from '../../src/compile/docgen/svelte';
+import { svelteArgTypes } from '../../src/compile/docgen/svelteInfo';
+import { vueDocgen } from '../../src/compile/docgen/vue';
+import { sbType } from '../../src/shared/docgen/argTypes';
+import { cemArgTypes } from '../../src/shared/docgen/cemArgTypes';
+import type { ArgTypes } from '../../src/shared/types';
 
 const dir = await mkdtemp(join(tmpdir(), 'soroe-const-values-'));
 await Bun.write(

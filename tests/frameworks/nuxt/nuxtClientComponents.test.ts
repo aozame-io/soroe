@@ -4,7 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildTable, componentName, injectIntoSfc } from '../../../src/frameworks/nuxt/autoImports';
+import {
+  buildTable,
+  componentName,
+  injectIntoSfc,
+} from '../../../src/compile/frameworks/nuxt/autoImports';
 
 const made: string[] = [];
 

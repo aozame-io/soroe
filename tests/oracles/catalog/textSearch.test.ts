@@ -3,9 +3,9 @@ import { describe, expect } from 'bun:test';
 
 import { array, boolean, constantFrom, integer, record } from 'fast-check';
 
-import { textSearch, type Piece } from '../../../src/client/manager/search/textSearch';
-import type { SearchPart } from '../../../src/search/parts';
-import type { IndexEntry, StoryIndex } from '../../../src/types';
+import type { SearchPart } from '../../../src/shared/search/parts';
+import type { IndexEntry, StoryIndex } from '../../../src/shared/types';
+import { textSearch, type Piece } from '../../../src/ui/manager/search/textSearch';
 import { oracle } from '../oracle';
 
 const entry = (id: string, title: string): IndexEntry => ({

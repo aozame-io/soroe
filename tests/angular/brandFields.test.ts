@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { withoutBrandFields } from '../../src/angular/brandFields';
-import { compileAngular } from '../../src/plugins/angular';
+import { withoutBrandFields } from '../../src/compile/angular/brandFields';
+import { compileAngular } from '../../src/compile/plugins/angular';
 
 test('a field that only marks a type is not left in the class, as in TypeScript', () => {
   const code = `declare const tag: unique symbol;

@@ -26,7 +26,7 @@ test('should draw the newest version of an async component after a Fast Refresh 
   });
   const { createElement, Suspense, act } = await import('react');
   const { createRoot } = await import('react-dom/client');
-  const { jsx } = await import('../../../src/frameworks/nextjs/jsxRuntime');
+  const { jsx } = await import('../../../src/compile/frameworks/nextjs/jsxRuntime');
   Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
 
   const Old = async ({ name }: { name: string }) => {

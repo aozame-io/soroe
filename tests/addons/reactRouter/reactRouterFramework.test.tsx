@@ -1,5 +1,5 @@
 /**
- * React Router's framework mode (src/frameworks/reactRouter, src/vite/frameworks.ts): route modules
+ * React Router's framework mode (src/compile/frameworks/reactRouter, src/compile/vite/frameworks.ts): route modules
  * lose their server code and get their props from the router, in a project whose Vite config has
  * React Router's plugin.
  */
@@ -13,15 +13,15 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 // oxlint-disable-next-line import/no-namespace -- プロジェクトの Vite を、モジュールの形のまま渡す
 import * as realVite from 'vite';
 
-import { clientRouteModule } from '../../../src/frameworks/reactRouter/routeModule';
-import { routeProps } from '../../../src/frameworks/reactRouter/routeProps';
-import { appDirectory, routeFiles } from '../../../src/frameworks/reactRouter/routes';
-import { reactRouterPlugin } from '../../../src/frameworks/reactRouter/vitePlugin';
-import { isRecord } from '../../../src/guards';
-import { log } from '../../../src/log';
-import { parseModule } from '../../../src/plugins/ast';
-import { isReactRouter } from '../../../src/vite/frameworks';
-import { vitePlugin } from '../../../src/vite/plugin';
+import { clientRouteModule } from '../../../src/compile/frameworks/reactRouter/routeModule';
+import { routeProps } from '../../../src/compile/frameworks/reactRouter/routeProps';
+import { appDirectory, routeFiles } from '../../../src/compile/frameworks/reactRouter/routes';
+import { reactRouterPlugin } from '../../../src/compile/frameworks/reactRouter/vitePlugin';
+import { parseModule } from '../../../src/compile/plugins/ast';
+import { isReactRouter } from '../../../src/compile/vite/frameworks';
+import { vitePlugin } from '../../../src/compile/vite/plugin';
+import { isRecord } from '../../../src/shared/guards';
+import { log } from '../../../src/shared/log';
 import { project, removeProjects } from '../../styleProject';
 import { openVite } from '../../viteProjects';
 

@@ -1,8 +1,8 @@
 /** "Recently opened": what the search shows while nothing is typed, as Storybook. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { recentItems } from '../../../src/client/manager/search/recent';
-import type { StoryIndex } from '../../../src/types';
+import type { StoryIndex } from '../../../src/shared/types';
+import { recentItems } from '../../../src/ui/manager/search/recent';
 import { flush, setupDom } from '../../dom';
 import {
   $,

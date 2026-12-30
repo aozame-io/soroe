@@ -4,13 +4,13 @@ import { mkdir, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../src/build/static';
-import { loadConfig, type ConfigOverrides } from '../../src/config/config';
-import { startDevServer } from '../../src/dev/server';
-import { buildIndex } from '../../src/indexer/indexer';
-import { collectSearch } from '../../src/manifest/searchBuild';
-import { SEARCH_FILE } from '../../src/search/parts';
-import { toParts } from '../../src/search/partsModel';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { buildStatic } from '../../src/server/build/static';
+import { loadConfig, type ConfigOverrides } from '../../src/server/config/config';
+import { startDevServer } from '../../src/server/dev/server';
+import { collectSearch } from '../../src/server/manifest/searchBuild';
+import { SEARCH_FILE } from '../../src/shared/search/parts';
+import { toParts } from '../../src/shared/search/partsModel';
 
 const root = join(tmpdir(), `soroe-search-${process.pid}`);
 const options: ConfigOverrides = { renderer: 'react' };

@@ -4,7 +4,7 @@
     // 本物の Nuxt では .nuxt/tsconfig.json がこれらを持つ。この例は nuxt を入れていないので差し替え先を見る
     "paths": {
       "soroe": ["../../src/index.ts"],
-      "#imports": ["../../src/frameworks/nuxt/mocks/app.ts"],
+      "#imports": ["../../src/compile/frameworks/nuxt/mocks/app.ts"],
       "~/*": ["./app/*"]
     }
   },

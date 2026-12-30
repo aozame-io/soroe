@@ -5,9 +5,9 @@ import {
   applicationConfig,
   componentWrapperDecorator,
   moduleMetadata,
-} from '../../src/angular/decorators';
-import { moduleParts } from '../../src/angular/moduleParts';
-import type { StoryContext, StoryFnAngularReturnType } from '../../src/angular/types';
+} from '../../src/story/angular/decorators';
+import { moduleParts } from '../../src/story/angular/moduleParts';
+import type { StoryContext, StoryFnAngularReturnType } from '../../src/story/angular/types';
 import {
   BrowserModule,
   ButtonComponent,

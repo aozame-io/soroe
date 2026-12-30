@@ -1,5 +1,5 @@
 /**
- * The ZIP archives that the export addon writes (src/addons/export/zip.ts), read back by a reader written
+ * The ZIP archives that the export addon writes (src/ui/addons/export/zip.ts), read back by a reader written
  * here from the format's description (PKWARE's APPNOTE.TXT, sections 4.3.7, 4.3.12 and 4.3.16) with
  * node:zlib for the inflating, and with the checksum of `Bun.hash.crc32`.
  */
@@ -8,7 +8,7 @@ import { inflateRawSync } from 'node:zlib';
 
 import { array, constantFrom, record, string, tuple, uint8Array } from 'fast-check';
 
-import { zipWriter } from '../../../src/addons/export/zip';
+import { zipWriter } from '../../../src/ui/addons/export/zip';
 import { range } from '../../range';
 import { oracle } from '../oracle';
 

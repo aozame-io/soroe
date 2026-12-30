@@ -1,4 +1,4 @@
-// 利用者のプロジェクトの Nuxt が持つモジュール。src/frameworks/nuxt/app/ がブラウザ側で使う分だけ書く
+// 利用者のプロジェクトの Nuxt が持つモジュール。src/compile/frameworks/nuxt/app/ がブラウザ側で使う分だけ書く
 // （nuxt はこのリポジトリに入れていない。本物は projectPlugin.ts がプロジェクトから解決する）
 declare module '#app/nuxt' {
   import type { App } from 'vue';

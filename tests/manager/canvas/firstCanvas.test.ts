@@ -1,4 +1,4 @@
-/** What is kept of the canvas for the first paint of the next visit (src/client/manager/canvas/firstCanvas.ts). */
+/** What is kept of the canvas for the first paint of the next visit (src/ui/manager/canvas/firstCanvas.ts). */
 import { afterEach, beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import { setupDom } from '../../dom';
@@ -7,9 +7,9 @@ setupDom('<div id="app"></div>');
 
 /** They read the page when they are loaded. */
 const load = async () => ({
-  ...(await import('../../../src/client/manager/state')),
-  ...(await import('../../../src/client/manager/ui')),
-  ...(await import('../../../src/client/manager/canvas/firstCanvas')),
+  ...(await import('../../../src/ui/manager/state')),
+  ...(await import('../../../src/ui/manager/ui')),
+  ...(await import('../../../src/ui/manager/canvas/firstCanvas')),
 });
 let m: Awaited<ReturnType<typeof load>>;
 

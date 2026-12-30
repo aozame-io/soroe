@@ -2,10 +2,10 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { read } from '../../src/model/read';
-import { PageMessage } from '../../src/status/pageMessages';
-import { a11yOutcome, coverageSummary } from '../../src/status/testWidgetState';
-import { readSettings, saveSettings } from '../../src/testWidget/files';
+import { readSettings, saveSettings } from '../../src/server/testWidget/files';
+import { read } from '../../src/shared/model/read';
+import { PageMessage } from '../../src/shared/status/pageMessages';
+import { a11yOutcome, coverageSummary } from '../../src/shared/status/testWidgetState';
 import {
   last,
   nextRun,

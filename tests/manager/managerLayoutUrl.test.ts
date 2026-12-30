@@ -1,7 +1,7 @@
 /** Layout parameters of the URL, custom parameters and `layoutCustomisations`, as in Storybook. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { customParams, layoutParams, previewSrc } from '../../src/client/manager/urlParams';
+import { customParams, layoutParams, previewSrc } from '../../src/ui/manager/urlParams';
 import { setupDom } from '../dom';
 import { $, bootManager, entry, key, managerConfigScript, path, type Boot } from '../managerBoot';
 

@@ -1,18 +1,18 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 /**
- * Docgen read from source text (src/docgen/): the component shapes JSX files use, the TypeScript
+ * Docgen read from source text (src/compile/docgen/): the component shapes JSX files use, the TypeScript
  * type forms props are written in, Vue `<script setup>` macros, and parity with what Storybook
  * 11.0.7's docgen reports for the shop-admin React catalog (tests/fixtures/storybook-docgen).
  */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { docComment, jsDoc } from '../../src/docgen/jsDoc';
-import { componentDocs, destructuredDefaults } from '../../src/docgen/react';
-import { describeType, isArrow, splitTop, stripComments } from '../../src/docgen/source';
-import { propsOfType, type DocgenProp } from '../../src/docgen/types';
-import { vueDocgen } from '../../src/docgen/vue';
+import { docComment, jsDoc } from '../../src/compile/docgen/jsDoc';
+import { componentDocs, destructuredDefaults } from '../../src/compile/docgen/react';
+import { propsOfType, type DocgenProp } from '../../src/compile/docgen/types';
+import { vueDocgen } from '../../src/compile/docgen/vue';
+import { describeType, isArrow, splitTop, stripComments } from '../../src/shared/docgen/source';
 import { readJson } from '../helpers';
 
 const docsOf = (src: string, path = '/x/C.tsx') =>

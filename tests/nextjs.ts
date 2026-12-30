@@ -7,10 +7,10 @@ import { beforeAll } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import { decorators, loaders } from '../src/frameworks/nextjs/preview';
-import { render } from '../src/frameworks/nextjs/renderer';
-import { restoreAllMocks } from '../src/testing/spy';
-import type { HookContext, StoryContext } from '../src/types';
+import { decorators, loaders } from '../src/compile/frameworks/nextjs/preview';
+import { render } from '../src/compile/frameworks/nextjs/renderer';
+import type { HookContext, StoryContext } from '../src/shared/types';
+import { restoreAllMocks } from '../src/story/testing/spy';
 import { fakeWindow, flush, setupDom } from './dom';
 
 setupDom('', {

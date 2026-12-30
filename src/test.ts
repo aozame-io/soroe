@@ -36,11 +36,16 @@ import {
   type MaybeMocked,
 } from '#vendor/testing.js';
 
-import { callLabel, instantInteraction, interaction, registerTestApi } from './testing/instrument';
-import { clearAllMocks, isMockFunction, resetAllMocks, restoreAllMocks } from './testing/spy';
-import type { Parameters as StoryParameters } from './types';
+import type { Parameters as StoryParameters } from './shared/types';
+import {
+  callLabel,
+  instantInteraction,
+  interaction,
+  registerTestApi,
+} from './story/testing/instrument';
+import { clearAllMocks, isMockFunction, resetAllMocks, restoreAllMocks } from './story/testing/spy';
 
-export { expect } from './testing/testExpect';
+export { expect } from './story/testing/testExpect';
 
 // ---------- Testing Library ----------
 
@@ -217,7 +222,7 @@ export { userEvent as uninstrumentedUserEvent, type UserEvent } from '#vendor/te
 
 // ---------- spies ----------
 
-// The registry of src/testing/spy.ts resets them between stories (Vitest's own helpers no longer see `fn()`).
+// The registry of src/story/testing/spy.ts resets them between stories (Vitest's own helpers no longer see `fn()`).
 export {
   clearAllMocks,
   fn,
@@ -226,7 +231,7 @@ export {
   resetAllMocks,
   restoreAllMocks,
   spyOn,
-} from './testing/spy';
+} from './story/testing/spy';
 export type { MockInstance, Mocked, MockedFunction } from '#vendor/testing.js';
 
 /** Type helper, as in `storybook/test` (`mocked(fn).mockReturnValue(...)`). */
@@ -235,7 +240,7 @@ export function mocked<T>(item: T): MaybeMocked<T> {
   return item as MaybeMocked<T>;
 }
 
-// ---------- hooks for the preview (see src/client/preview/play/run.ts) ----------
+// ---------- hooks for the preview (see src/ui/preview/play/run.ts) ----------
 
 /**
  * Before each render, like Storybook's `parameters.test`: `restoreMocks` (default), `clearMocks`

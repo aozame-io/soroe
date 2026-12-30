@@ -1,8 +1,8 @@
 /** Boots the manager UI (`main.ts`) in happy-dom against a small index; one boot per test file. */
 import { spyOn } from 'bun:test';
 
-import type { API } from '../src/client/manager/storybookApi';
-import type { IndexEntry } from '../src/types';
+import type { IndexEntry } from '../src/shared/types';
+import type { API } from '../src/ui/manager/apiTypes';
 import { fakeWindow, flush, urlOf } from './dom';
 
 export const managerConfigScript = (config: Record<string, unknown> = {}): string =>
@@ -106,13 +106,13 @@ export async function bootManager(o: {
     },
   });
   let api: API | undefined;
-  const { addons } = await import('../src/client/manager/storybookApi');
+  const { addons } = await import('../src/ui/manager/storybookApi');
   addons.register('test/boot', (registered) => {
     api = registered;
     o.register?.(registered);
   });
   history.replaceState(null, '', o.url);
-  const { boot } = await import('../src/client/manager/main');
+  const { boot } = await import('../src/ui/manager/main');
   await boot();
   await flush();
   if (api === undefined) throw new Error('the manager did not start the addons');

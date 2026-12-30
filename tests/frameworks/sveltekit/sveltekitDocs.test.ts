@@ -2,14 +2,14 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は svelte の差し替えの後に import する）
-import type * as Nav from '../../../src/frameworks/sveltekit/mocks/navigation';
+import type * as Nav from '../../../src/compile/frameworks/sveltekit/mocks/navigation';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as State from '../../../src/frameworks/sveltekit/mocks/state.svelte';
+import type * as State from '../../../src/compile/frameworks/sveltekit/mocks/state.svelte';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as Preview from '../../../src/frameworks/sveltekit/preview';
+import type * as Preview from '../../../src/compile/frameworks/sveltekit/preview';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
-import type * as KitRenderer from '../../../src/frameworks/sveltekit/renderer';
-import type { StoryContext } from '../../../src/types';
+import type * as KitRenderer from '../../../src/compile/frameworks/sveltekit/renderer';
+import type { StoryContext } from '../../../src/shared/types';
 import { setupDom } from '../../dom';
 import { useSvelteClient } from '../../svelteClient';
 
@@ -22,10 +22,10 @@ let nav: typeof Nav;
 
 beforeAll(async () => {
   await useSvelteClient();
-  kit = await import('../../../src/frameworks/sveltekit/renderer');
-  preview = await import('../../../src/frameworks/sveltekit/preview');
-  state = await import('../../../src/frameworks/sveltekit/mocks/state.svelte');
-  nav = await import('../../../src/frameworks/sveltekit/mocks/navigation');
+  kit = await import('../../../src/compile/frameworks/sveltekit/renderer');
+  preview = await import('../../../src/compile/frameworks/sveltekit/preview');
+  state = await import('../../../src/compile/frameworks/sveltekit/mocks/state.svelte');
+  nav = await import('../../../src/compile/frameworks/sveltekit/mocks/navigation');
 });
 
 /** A hand-written Svelte 5 component: writes `x` before its anchor. */

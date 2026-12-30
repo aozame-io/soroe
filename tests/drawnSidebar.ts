@@ -1,6 +1,6 @@
 /** The sidebar tree drawn on a page of its own, for the tests of what its rows show. */
-import type { SidebarProps } from '../src/client/manager/sidebar/sidebar';
-import { drawSidebar } from '../src/client/manager/sidebar/sidebarDraw';
+import type { SidebarProps } from '../src/ui/manager/sidebar/sidebar';
+import { drawSidebar } from '../src/ui/manager/sidebar/sidebarDraw';
 
 type Shown = Omit<SidebarProps, 'onSearch'> & Partial<SidebarProps>;
 

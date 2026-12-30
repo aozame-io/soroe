@@ -8,10 +8,10 @@
 
 /** `soroe test` の既定と同じ */
 const TIMEOUT = 15_000;
-/** 描画と play が終わると、結果が入る（src/client/preview/runtime.ts） */
+/** 描画と play が終わると、結果が入る（src/ui/preview/runtime.ts） */
 const OPENED = 'globalThis.__SOROE__?.opened';
 
-/** src/csf/urlArgs.ts が受け取る文字と色 */
+/** src/shared/csf/urlArgs.ts が受け取る文字と色 */
 const SAFE = /^[a-zA-Z0-9 _-]*$/u;
 const DECIMAL = /^-?[0-9]+\.[0-9]+$/u;
 const HEX = /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/iu;
@@ -74,7 +74,7 @@ export function urlParam(option, values) {
 }
 
 /**
- * @param {import('../src/types.ts').StoryIndex} index
+ * @param {import('../src/shared/types.ts').StoryIndex} index
  * @returns {{ id: string, title: string, path: string }[]}
  */
 function storiesIn(index) {
@@ -99,7 +99,7 @@ async function idOf(page, name, address, timeout) {
     throw new Error(
       `gotoStory: the catalog answered ${String(response.status())} for ${address}. Is baseURL (or the url option) the address of the catalog?`,
     );
-  const index = /** @type {import('../src/types.ts').StoryIndex} */ (await response.json());
+  const index = /** @type {import('../src/shared/types.ts').StoryIndex} */ (await response.json());
   const stories = storiesIn(index);
   const same = name.toLowerCase();
   const found = stories.find((story) => story.path.toLowerCase() === same);

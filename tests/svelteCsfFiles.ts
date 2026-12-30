@@ -1,7 +1,7 @@
 /** Sources of small Svelte stories files, and Svelte's parser for them. */
 import { parse as svelteParse } from 'svelte/compiler';
 
-import type { Parse } from '../src/svelteCsf/parse';
+import type { Parse } from '../src/compile/svelteCsf/parse';
 
 // oxlint-disable-next-line typescript/no-deprecated -- 使う側は modern: true で呼ぶ
 export const parse: Parse = svelteParse;

@@ -1,4 +1,4 @@
-/** Projects with stylesheets, for the tests of src/styles. */
+/** Projects with stylesheets, for the tests of src/compile/styles. */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

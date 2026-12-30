@@ -4,10 +4,10 @@ import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
-import { buildIndex } from '../../src/indexer/indexer';
-import { listChanged, storyUsage } from '../../src/project/listChanged';
-import { changedReviews } from '../../src/review/changed';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { loadConfig } from '../../src/server/config/config';
+import { listChanged, storyUsage } from '../../src/server/project/listChanged';
+import { changedReviews } from '../../src/server/review/changed';
 
 const root = await realpath(await mkdtemp(join(tmpdir(), 'soroe-changed-parts-')));
 afterAll(() => rm(root, { recursive: true, force: true }));

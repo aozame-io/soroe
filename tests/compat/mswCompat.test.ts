@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { storybookCompat } from '../../src/compat/plugin';
+import { storybookCompat } from '../../src/compile/compat/plugin';
 
 const root = join(import.meta.dir, '../..');
 
@@ -40,7 +40,7 @@ test('msw-storybook-addon resolves to the bundled addon only when it is not inst
     expect(res.success).toBe(dir !== root);
     return seen;
   };
-  expect(await inputs(tmpdir())).toEqual([join(root, 'src/addons/msw/csf3.ts')]);
+  expect(await inputs(tmpdir())).toEqual([join(root, 'src/ui/addons/msw/csf3.ts')]);
   // Installed: left to the bundler, which finds the package from a file of the project
   expect(await inputs(root)).toEqual([]);
 });

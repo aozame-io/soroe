@@ -3,13 +3,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildManager } from '../../../src/build/builder';
-import { managerHtml } from '../../../src/build/managerHtml';
-import { serveDir, serverUrl } from '../../../src/build/serveStatic';
-import { autoRefs } from '../../../src/config/autoRefs';
-import { loadConfig } from '../../../src/config/config';
-import { read } from '../../../src/model/read';
-import { CatalogAnswer, composeRefIndex } from '../../../src/options/catalogIndex';
+import { buildManager } from '../../../src/server/build/builder';
+import { managerHtml } from '../../../src/server/build/managerHtml';
+import { serveDir, serverUrl } from '../../../src/server/build/serveStatic';
+import { autoRefs } from '../../../src/server/config/autoRefs';
+import { loadConfig } from '../../../src/server/config/config';
+import { read } from '../../../src/shared/model/read';
+import { CatalogAnswer, composeRefIndex } from '../../../src/shared/options/catalogIndex';
 import {
   indexUrls,
   mergeIndexes,
@@ -17,8 +17,8 @@ import {
   refIframeUrl,
   toRefs,
   type Ref,
-} from '../../../src/options/refs';
-import type { StoryIndex } from '../../../src/types';
+} from '../../../src/shared/options/refs';
+import type { StoryIndex } from '../../../src/shared/types';
 
 const design: Ref = {
   id: 'design',

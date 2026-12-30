@@ -1,7 +1,7 @@
-/** The steps that a module of a Nuxt project goes through (src/frameworks/nuxt/transform.ts). */
+/** The steps that a module of a Nuxt project goes through (src/compile/frameworks/nuxt/transform.ts). */
 import { expect, test } from 'bun:test';
 
-import { directImports } from '../../../src/frameworks/nuxt/projectPlugin';
+import { directImports } from '../../../src/compile/frameworks/nuxt/projectPlugin';
 import {
   componentMap,
   directComponents,
@@ -9,7 +9,7 @@ import {
   injectConstants,
   injectDefines,
   injectKeys,
-} from '../../../src/frameworks/nuxt/transform';
+} from '../../../src/compile/frameworks/nuxt/transform';
 
 const component = (name: string, mode = 'all') => ({
   name,

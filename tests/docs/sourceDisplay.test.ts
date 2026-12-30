@@ -1,9 +1,9 @@
 /** What the Code tab and docs "Show code" display: `parameters.docs.source` and the story's own source. */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { sourceFor } from '../../src/client/preview/source';
-import { prepareStory } from '../../src/story/compose';
-import type { IndexEntry, RendererModule } from '../../src/types';
+import type { IndexEntry, RendererModule } from '../../src/shared/types';
+import { prepareStory } from '../../src/story/run/compose';
+import { sourceFor } from '../../src/ui/preview/source';
 
 const renderer = { sourceSnippet: () => '<Button label="Hi" />' } as unknown as RendererModule;
 const plain = {} as unknown as RendererModule;

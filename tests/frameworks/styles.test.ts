@@ -1,14 +1,20 @@
 /**
  * Stylesheets that need more than Bun: Sass, the project's PostCSS config and CSS Modules on the
- * dev server (src/styles): finding files and compiling. The PostCSS config: postcssConfig.test.ts.
+ * dev server (src/compile/styles): finding files and compiling. The PostCSS config: postcssConfig.test.ts.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { compileStyle, forgetPostcssConfig, preprocess } from '../../src/styles/compile';
-import { readStyle, styleBlockSource } from '../../src/styles/languages';
-import { findCss, findLess, findSass, rebaseUrls, setStyleAliases } from '../../src/styles/resolve';
-import { setSassOptions } from '../../src/styles/sass';
+import { compileStyle, forgetPostcssConfig, preprocess } from '../../src/compile/styles/compile';
+import { readStyle, styleBlockSource } from '../../src/compile/styles/languages';
+import {
+  findCss,
+  findLess,
+  findSass,
+  rebaseUrls,
+  setStyleAliases,
+} from '../../src/compile/styles/resolve';
+import { setSassOptions } from '../../src/compile/styles/sass';
 import { BRAND, outside, project, removeProjects } from '../styleProject';
 
 afterAll(removeProjects);

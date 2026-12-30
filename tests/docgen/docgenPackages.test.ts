@@ -1,22 +1,26 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 /**
  * Docgen of components that packages export, read from their declaration files as Storybook 11
  * reads them with TypeScript (tests/fixtures/docgen-package/ui is a package shaped like a design
  * system: polymorphic components, factories, statics, style props), and how a story file's
  * component is picked when the meta names none.
  */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { argTypesFromDocgen } from '../../src/docgen/argTypes';
-import { readModule, substitute, typeParams } from '../../src/docgen/declarations';
-import { packageDocgenHandler, pendingPrewarm } from '../../src/docgen/packageEndpoint';
-import { packageComponentDoc } from '../../src/docgen/packages';
-import { typesEntry } from '../../src/docgen/packageTypes';
-import { inferredComponent, registerDocgen, type DocgenRow } from '../../src/docgen/registry';
-import { writeDocgenModules } from '../../src/docgen/sidecar';
-import { prepareStory } from '../../src/story/compose';
+import { readModule, substitute, typeParams } from '../../src/compile/docgen/declarations';
+import { packageDocgenHandler, pendingPrewarm } from '../../src/compile/docgen/packageEndpoint';
+import { packageComponentDoc } from '../../src/compile/docgen/packages';
+import { typesEntry } from '../../src/compile/docgen/packageTypes';
+import { writeDocgenModules } from '../../src/compile/docgen/sidecar';
+import { argTypesFromDocgen } from '../../src/shared/docgen/argTypes';
+import {
+  inferredComponent,
+  registerDocgen,
+  type DocgenRow,
+} from '../../src/shared/docgen/registry';
+import { prepareStory } from '../../src/story/run/compose';
 
 let root = '';
 beforeAll(async () => {

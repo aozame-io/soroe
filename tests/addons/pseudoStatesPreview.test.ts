@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
 import type { PreviewApi } from '../../src/previewApi';
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
 import { flush, setupDom } from '../dom';
 
 setupDom();
@@ -12,7 +12,7 @@ const hooks: { rendered?: Hook; cleanup?: () => unknown } = {};
 let decorate: (ctx: StoryContext) => unknown;
 
 beforeAll(async () => {
-  const { default: addon } = await import('../../src/addons/pseudoStates/preview');
+  const { default: addon } = await import('../../src/ui/addons/pseudoStates/preview');
   addon.setup?.({
     onStoryRendered: (fn: Hook) => {
       hooks.rendered = fn;

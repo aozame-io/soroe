@@ -1,16 +1,16 @@
-/** The dots and counts of "Run component tests" (src/client/manager/testing/testResults.tsx). */
+/** The dots and counts of "Run component tests" (src/ui/manager/testing/testResults.tsx). */
 import { beforeAll, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- bootManager の後に import() するモジュールの型
 import type * as Preact from '#preact';
 import type { ComponentChildren } from '#preact';
 
-import type { App } from '../../../src/client/manager/app';
-import type { state as State } from '../../../src/client/manager/state';
+import type { StatusValue } from '../../../src/shared/status/statusStore';
+import { INITIAL_STATE, type TestWidgetState } from '../../../src/shared/status/testWidgetState';
+import type { App } from '../../../src/ui/manager/app';
+import type { state as State } from '../../../src/ui/manager/state';
 // oxlint-disable-next-line import/no-namespace -- bootManager の後に import() するモジュールの型
-import type * as Results from '../../../src/client/manager/testing/testResults';
-import type { StatusValue } from '../../../src/status/statusStore';
-import { INITIAL_STATE, type TestWidgetState } from '../../../src/status/testWidgetState';
+import type * as Results from '../../../src/ui/manager/testing/testResults';
 import { setupDom } from '../../dom';
 import { bootManager, devMessage, entry, managerConfigScript } from '../../managerBoot';
 
@@ -32,8 +32,8 @@ beforeAll(async () => {
     ],
   });
   preact = await import('#preact');
-  view = await import('../../../src/client/manager/testing/testResults');
-  manager = await import('../../../src/client/manager/state');
+  view = await import('../../../src/ui/manager/testing/testResults');
+  manager = await import('../../../src/ui/manager/state');
 });
 
 const calls: string[] = [];

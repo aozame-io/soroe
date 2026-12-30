@@ -1,6 +1,6 @@
-import { isRecord } from '../src/guards';
-import type { StoryContext } from '../src/types';
-import type { RgbaImage } from '../src/visual/png';
+import type { RgbaImage } from '../src/server/visual/png';
+import { isRecord } from '../src/shared/guards';
+import type { StoryContext } from '../src/shared/types';
 import { range } from './range';
 
 export async function fetchJson(url: string): Promise<unknown> {

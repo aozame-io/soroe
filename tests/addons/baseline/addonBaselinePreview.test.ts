@@ -8,8 +8,8 @@ import type {
   Entry,
   Report,
 } from '../../../packages/addon-baseline/src/shared';
-import type { dispatch as Dispatch, runStoryHooks as RunHooks } from '../../../src/story/hub';
-import type { StoryContext } from '../../../src/types';
+import type { StoryContext } from '../../../src/shared/types';
+import type { dispatch as Dispatch, runStoryHooks as RunHooks } from '../../../src/story/run/hub';
 import { flush, ORIGIN, setupDom, urlOf, waitFor } from '../../dom';
 
 setupDom('<div id="storybook-root"></div><div id="error-display"><blink></blink></div>');
@@ -53,7 +53,7 @@ beforeAll(async () => {
     return Response.json(data);
   };
   globalThis.fetch = Object.assign(answer, { preconnect: () => undefined });
-  const hub = await import('../../../src/story/hub');
+  const hub = await import('../../../src/story/run/hub');
   ({ dispatch, runStoryHooks } = hub);
   ({ afterEach } = await import('../../../packages/addon-baseline/src/preview'));
   hub.on('soroe/baseline/result', (_id: string, result: Report | string) => {

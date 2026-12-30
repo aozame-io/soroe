@@ -23,7 +23,7 @@ afterAll(() => rm(work, { recursive: true, force: true }));
 
 const item = (more: Partial<Item> = {}): Item => ({
   title: 'A change',
-  files: ['src/coverage/report.ts'],
+  files: ['src/server/coverage/report.ts'],
   likelihood: 'local',
   checked: 'both',
   ...more,
@@ -33,16 +33,16 @@ describe('impact comes from where the file is', () => {
   test.each([
     ['tests/runner/x.test.ts', 0.1],
     ['packages/addon-a11y/tests/x.ts', 0.1],
-    ['src/coverage/report.test.ts', 0.1],
+    ['src/server/coverage/report.test.ts', 0.1],
     ['.github/workflows/release.yml', 1],
     ['scripts/releasePackages.ts', 1],
     ['package.json', 1],
     ['packages/addon-a11y/package.json', 1],
     ['examples/react/package.json', 0.2],
-    ['src/dev/server.ts', 1],
-    ['src/frameworks/nuxt/index.ts', 0.4],
+    ['src/server/dev/server.ts', 1],
+    ['src/compile/frameworks/nuxt/index.ts', 0.4],
     ['packages/addon-a11y/src/index.ts', 0.4],
-    ['src/coverage/report.ts', 0.7],
+    ['src/server/coverage/report.ts', 0.7],
     ['.github/workflows/ci.yml', 0.4],
     ['bun.lock', 0.4],
     ['docs/faq.md', 0.2],
@@ -93,8 +93,16 @@ describe('score', () => {
 
 test('changed files that no item names become an item of their own', () => {
   const items = [item()];
-  expect(withLeftovers(items, ['src/coverage/report.ts'])).toEqual(items);
-  const more = withLeftovers(items, ['src/coverage/report.ts', 'a', 'b', 'c', 'd', 'e', 'f']);
+  expect(withLeftovers(items, ['src/server/coverage/report.ts'])).toEqual(items);
+  const more = withLeftovers(items, [
+    'src/server/coverage/report.ts',
+    'a',
+    'b',
+    'c',
+    'd',
+    'e',
+    'f',
+  ]);
   expect(more).toHaveLength(2);
   expect(more[1]).toMatchObject({ files: ['a', 'b', 'c', 'd', 'e', 'f'], checked: 'read' });
   expect(more[1]?.look).toEndWith(' ほか');
@@ -114,7 +122,7 @@ test('the table: highest first, the whole pull request takes the highest', () =>
 });
 
 describe('rules that hold the chosen levels up', () => {
-  const file = 'src/coverage/report.ts';
+  const file = 'src/server/coverage/report.ts';
 
   test('a large change cannot be called unlikely to break: 200 lines and 400 lines raise the level', () => {
     const small = scoreItem(item({ likelihood: 'trivial' }), new Map([[file, 199]]));
@@ -155,10 +163,13 @@ describe('rules that hold the chosen levels up', () => {
 
   test('the table says why a score was raised, how deep to look, and when to split', () => {
     const text = riskMarkdown(
-      [item({ likelihood: 'trivial' }), item({ title: 'Other', files: ['src/visual/visual.ts'] })],
+      [
+        item({ likelihood: 'trivial' }),
+        item({ title: 'Other', files: ['src/server/visual/visual.ts'] }),
+      ],
       new Map([
         [file, 250],
-        ['src/visual/visual.ts', 150],
+        ['src/server/visual/visual.ts', 150],
       ]),
     );
     expect(text).toContain('| A change<br>⬆️ 200 行以上なので、起きやすさを上げた |');

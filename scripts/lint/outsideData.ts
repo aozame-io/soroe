@@ -2,8 +2,8 @@
  * Soroe のソースだけに当てる lint の決まり（.oxlintrc.json の `jsPlugins`）。外から来たデータを、必ずモデルで
  * 確かめさせる。考え方と書き方は docs/DATA.md。
  *
- * - `outside-data/read-with-model`: `JSON.parse`・`.json()`・`Bun.TOML.parse` を直に呼ばない。`src/model/read.ts` の関数を使う
- * - `outside-data/named-values`: Valibot の `string`・`number` を直に使わない。`src/model/text.ts` の `text` などで、
+ * - `outside-data/read-with-model`: `JSON.parse`・`.json()`・`Bun.TOML.parse` を直に呼ばない。`src/shared/model/read.ts` の関数を使う
+ * - `outside-data/named-values`: Valibot の `string`・`number` を直に使わない。`src/shared/model/text.ts` の `text` などで、
  *   ブランドと最小・最大を付ける
  *
  * 前からある違反の数は `oxlint-suppressions.json` にある。減らすだけで、増やさない。
@@ -43,7 +43,7 @@ const readWithModel: Rule = {
         context.report({
           node,
           message:
-            '外から来たデータは、モデルで確かめてから使う。`src/model/read.ts` の readJson・readBody・read を使う（docs/DATA.md）',
+            '外から来たデータは、モデルで確かめてから使う。`src/shared/model/read.ts` の readJson・readBody・read を使う（docs/DATA.md）',
         });
     },
   }),
@@ -62,7 +62,7 @@ const namedValues: Rule = {
           context.report({
             node: specifier,
             message:
-              '文字列と数には、ブランドと最小・最大を付ける。`src/model/text.ts` の text・shownText・amount を使う。決まった値なら literal か picklist（docs/DATA.md）',
+              '文字列と数には、ブランドと最小・最大を付ける。`src/shared/model/text.ts` の text・shownText・amount を使う。決まった値なら literal か picklist（docs/DATA.md）',
           });
         });
     },

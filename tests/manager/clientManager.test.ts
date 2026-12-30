@@ -5,7 +5,7 @@
  */
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
-import type { IndexEntry } from '../../src/types';
+import type { IndexEntry } from '../../src/shared/types';
 import { deliver, fakeWindow, flush, openList, pick, setupDom, toolSelectOf, urlOf } from '../dom';
 import { range } from '../range';
 
@@ -213,7 +213,7 @@ beforeAll(async () => {
     '/?path=/story/components-button--secondary&globals=outline:!true;brand.dense:!true',
   );
   // the generated manager entry imports the addons, then calls boot()
-  const { boot } = await import('../../src/client/manager/main');
+  const { boot } = await import('../../src/ui/manager/main');
   await boot();
   await flush();
 });
@@ -740,7 +740,7 @@ describe('manager', () => {
   });
 
   test('the canvas has the color of the UI until something is drawn', async () => {
-    const { setCanvasLoading } = await import('../../src/client/manager/ui');
+    const { setCanvasLoading } = await import('../../src/ui/manager/ui');
     const loading = (): boolean => $('#storybook-preview-iframe').classList.contains('is-loading');
     const id = 'components-button--secondary';
     [
@@ -756,7 +756,7 @@ describe('manager', () => {
   });
 
   test('render time, errors without controls', async () => {
-    const { getConfig, setConfig } = await import('../../src/client/manager/registry');
+    const { getConfig, setConfig } = await import('../../src/ui/manager/registry');
     const toolbarBefore = getConfig().toolbar ?? {};
     fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
     // Off until the project turns it on
@@ -1040,7 +1040,7 @@ describe('manager', () => {
   });
 
   test('shortcut labels follow the platform', async () => {
-    const { shortcutLabel } = await import('../../src/client/manager/settings/shortcuts');
+    const { shortcutLabel } = await import('../../src/ui/manager/settings/shortcuts');
     expect(shortcutLabel('search', true)).toBe('⌘ K');
     expect(shortcutLabel('openInIsolation', true)).toBe('⌥ ⇧ I');
     expect(shortcutLabel('prevStory', false)).toBe('Alt ←');
@@ -1224,7 +1224,7 @@ describe('manager', () => {
   });
 
   test('a failing clipboard says so', async () => {
-    const { copy } = await import('../../src/client/manager/ui');
+    const { copy } = await import('../../src/ui/manager/ui');
     await copy('fail', 'nope');
     expect($('.soroe-toast').textContent).toBe('Copy failed');
     // The toast hides itself again.
@@ -1233,7 +1233,7 @@ describe('manager', () => {
   });
 
   test('state: storage failures and backgrounds', async () => {
-    const { store } = await import('../../src/client/manager/state');
+    const { store } = await import('../../src/ui/manager/state');
     const setItem = spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
     });
@@ -1246,7 +1246,7 @@ describe('manager', () => {
 
   test('dom helpers', async () => {
     const { h, valueOf } = await import('#ui');
-    const { mustFind } = await import('../../src/client/manager/dom');
+    const { mustFind } = await import('../../src/ui/manager/dom');
     expect(() => mustFind('#missing')).toThrow('Missing element: #missing');
     const opt = h(
       'option',

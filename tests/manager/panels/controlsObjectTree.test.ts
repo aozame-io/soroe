@@ -1,7 +1,8 @@
 /** The object control as a tree: editing in place, adding, removing, and the JSON text (happy-dom). */
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import { controlFor } from '../../../src/client/controls/controlInputs';
+import type { ArgType } from '../../../src/shared/types';
+import { controlFor } from '../../../src/ui/controls/controlInputs';
 import {
   addAt,
   getAt,
@@ -9,8 +10,7 @@ import {
   removeAt,
   setAt,
   textOf,
-} from '../../../src/client/controls/objectPaths';
-import type { ArgType } from '../../../src/types';
+} from '../../../src/ui/controls/objectPaths';
 import { setupDom } from '../../dom';
 
 setupDom();

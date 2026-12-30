@@ -1,7 +1,7 @@
-/** A page that goes away leaves the worker of the mocks registered (src/addons/msw/keepWorker.ts). */
+/** A page that goes away leaves the worker of the mocks registered (src/ui/addons/msw/keepWorker.ts). */
 import { afterAll, expect, test } from 'bun:test';
 
-import { keepRegistered } from '../../../src/addons/msw/keepWorker';
+import { keepRegistered } from '../../../src/ui/addons/msw/keepWorker';
 
 const got: unknown[] = [];
 class FakeServiceWorker {

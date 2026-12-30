@@ -8,7 +8,7 @@ import {
   packageDir,
   resolveExports,
   setupSingleCopy,
-} from '../../src/bundler/singleCopy';
+} from '../../src/compile/bundler/singleCopy';
 
 describe('one copy of each framework', () => {
   test('リンクで入れたとき、soroe の中から読む vue はプロジェクトのものになる', async () => {
@@ -50,7 +50,7 @@ describe('one copy of each framework', () => {
   });
 
   test('自身のファイルかどうかとパッケージの場所', () => {
-    const renderer = resolve(import.meta.dir, '../../src/frameworks/nextjs/renderer.tsx');
+    const renderer = resolve(import.meta.dir, '../../src/compile/frameworks/nextjs/renderer.tsx');
     expect(isOwnFile(renderer)).toBe(true);
     expect(isOwnFile(resolve(import.meta.dir, '../../node_modules/react/index.js'))).toBe(false);
     expect(isOwnFile(join(tmpdir(), 'x.ts'))).toBe(false);

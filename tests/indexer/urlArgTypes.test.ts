@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import { toArgTypes } from '../../src/csf/urlArgTypes';
-import type { ArgType } from '../../src/types';
+import { toArgTypes } from '../../src/shared/csf/urlArgTypes';
+import type { ArgType } from '../../src/shared/types';
 
 const one = (value: unknown, argType: ArgType | undefined, own?: unknown): unknown =>
   toArgTypes({ x: value }, argType === undefined ? {} : { x: argType }, { x: own });

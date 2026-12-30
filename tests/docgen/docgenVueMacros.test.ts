@@ -1,8 +1,8 @@
 /** Vue docgen besides props and emits: `defineModel`, slots, `defineExpose`, and their arg types. */
 import { describe, expect, test } from 'bun:test';
 
-import { vueArgTypes } from '../../src/docgen/argTypes';
-import { vueDocgen } from '../../src/docgen/vue';
+import { vueDocgen } from '../../src/compile/docgen/vue';
+import { vueArgTypes } from '../../src/shared/docgen/argTypes';
 
 describe('vueDocgen: defineModel, slots and defineExpose', () => {
   test('defineModel is a prop with its update event', () => {

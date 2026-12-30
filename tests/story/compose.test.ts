@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
-import { inferControls } from '../../src/csf/argTypes';
-import { decorateStory, prepareStory } from '../../src/story/compose';
-import { fn } from '../../src/testing/fn';
-import type { Decorator } from '../../src/types';
+import { inferControls } from '../../src/shared/csf/argTypes';
+import type { Decorator } from '../../src/shared/types';
+import { decorateStory, prepareStory } from '../../src/story/run/compose';
+import { fn } from '../../src/story/testing/fn';
 import { context, pick } from '../helpers';
 
 const wrapped = (wrap: string, inner: unknown): { wrap: string; inner: unknown } => ({

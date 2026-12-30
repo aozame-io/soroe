@@ -4,11 +4,11 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { Controller } from '../../src/client/preview/controller';
-import { followStoryUpdates } from '../../src/client/preview/storyUpdates';
 import { RESET_STORY_ARGS, UPDATE_GLOBALS, UPDATE_STORY_ARGS } from '../../src/coreEvents';
-import { runTests } from '../../src/runner/runner';
-import { emit } from '../../src/story/hub';
+import { runTests } from '../../src/server/runner/runner';
+import { emit } from '../../src/story/run/hub';
+import type { Controller } from '../../src/ui/preview/controller';
+import { followStoryUpdates } from '../../src/ui/preview/storyUpdates';
 import { warmChrome } from '../chrome';
 
 warmChrome();

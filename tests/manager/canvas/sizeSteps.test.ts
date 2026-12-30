@@ -1,7 +1,7 @@
 /** The sizes of the Rendering menu's zoom and text size rows (docs/essentials/toolbars-and-globals). */
 import { expect, test } from 'bun:test';
 
-import { textOptions, textSizeOf, zoomOptions } from '../../../src/addons/devtools/sizeSteps';
+import { textOptions, textSizeOf, zoomOptions } from '../../../src/ui/addons/devtools/sizeSteps';
 
 type Row =
   | readonly [unknown, string]

@@ -1,11 +1,11 @@
 /** The badges of the tag badges addon in MDX pages, and the tooltips of badges. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { renderBadge } from '../../../src/addons/tagBadges/badge';
-import { CustomBadge, MDXBadges } from '../../../src/addons/tagBadges/blocks';
-import type { TagBadgeParameters } from '../../../src/addons/tagBadges/shared';
-import type { CsfModule } from '../../../src/story/compose';
-import { connectBridge, dispatch } from '../../../src/story/hub';
+import type { CsfModule } from '../../../src/story/run/compose';
+import { connectBridge, dispatch } from '../../../src/story/run/hub';
+import { renderBadge } from '../../../src/ui/addons/tagBadges/badge';
+import { CustomBadge, MDXBadges } from '../../../src/ui/addons/tagBadges/blocks';
+import type { TagBadgeParameters } from '../../../src/ui/addons/tagBadges/shared';
 import { csf, index, mdx } from '../../docsPage';
 import { fake } from '../../managerFake';
 
@@ -22,8 +22,8 @@ const badges = (root: ParentNode): string[] =>
 beforeAll(async () => {
   // a story's tags are those of the index
   index.entries['comp-button--small'].tags = ['dev', 'new', 'deprecated', 'status:done'];
-  const { setConfig } = await import('../../../src/client/manager/registry');
-  const { defaultConfig } = await import('../../../src/addons/tagBadges/shared');
+  const { setConfig } = await import('../../../src/ui/manager/registry');
+  const { defaultConfig } = await import('../../../src/ui/addons/tagBadges/shared');
   setConfig({
     tagBadges: [
       {
@@ -44,7 +44,7 @@ beforeAll(async () => {
       ...defaultConfig,
     ] satisfies TagBadgeParameters,
   });
-  await import('../../../src/addons/tagBadges/manager');
+  await import('../../../src/ui/addons/tagBadges/manager');
   // the manager's side of the channel: its answers come back to the page
   fake.api.on('storybook/addon-tag-badges/mdxBadgeRenderResponse', (response) => {
     dispatch('storybook/addon-tag-badges/mdxBadgeRenderResponse', [response]);

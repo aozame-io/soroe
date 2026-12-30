@@ -9,7 +9,7 @@
 import type { KnipConfig } from 'knip';
 
 export default {
-  // package.json の imports（`#internal/*`）は src/ownPaths.ts の ownPath() に渡す文字列で使う。
+  // package.json の imports（`#internal/*`）は src/shared/ownPaths.ts の ownPath() に渡す文字列で使う。
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
   // （使われているかは tests/repo/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
   ignoreIssues: {
@@ -23,17 +23,17 @@ export default {
         'sodatsu.config.ts',
         // CLI（package.json の bin）と公開する入口（exports）は knip が自分で見つける。
         // 下の 3 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
-        'src/client/preview/runtime.ts',
-        'src/client/manager/main.ts',
-        'src/client/manager/review/docsDiff.tsx',
-        // `build --mcp cloudflare` が束ねる関数。src/build/edge.ts が作る入口からだけ読まれる
-        'src/tools/edge/cloudflare.ts',
+        'src/ui/preview/runtime.ts',
+        'src/ui/manager/main.ts',
+        'src/ui/manager/review/docsDiff.tsx',
+        // `build --mcp cloudflare` が束ねる関数。src/server/build/edge.ts が作る入口からだけ読まれる
+        'src/server/tools/edge/cloudflare.ts',
         // Angular: プリセット（設定がパスで渡す）と、プラグインが変換結果の末尾に足す import の先
-        'src/angular/preset.ts',
+        'src/compile/angular/preset.ts',
         // Angular の例のスタイル。部品の styleUrl・angular.json の styles・Sass の includePaths から読まれる（import 文は無い）
         'examples/angular/src/**/*.{css,scss}',
-        // *.stories.svelte を変換した結果（src/svelteCsf/compile.ts）から読まれる
-        'src/svelteCsf/runtime.ts',
+        // *.stories.svelte を変換した結果（src/compile/svelteCsf/compile.ts）から読まれる
+        'src/story/svelteCsf/runtime.ts',
         // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む
         'examples/*/soroe.config.ts',
         'examples/*/.soroe/preview.tsx',
@@ -47,22 +47,22 @@ export default {
         'examples/themes/*/soroe.config.ts',
         'examples/themes/*/.soroe/{preview.tsx,manager.ts}',
         'examples/themes/*/{brand.css,public/manager.css}',
-        // 組み込みアドオンの manager / preview 側。設定（src/config/addonResolve.ts）がパスで渡し、生成した入口から読まれる
-        'src/addons/*/{manager,preview}.ts',
+        // 組み込みアドオンの manager / preview 側。設定（src/server/config/addonResolve.ts）がパスで渡し、生成した入口から読まれる
+        'src/ui/addons/*/{manager,preview}.ts',
         'examples/*/addons/*/{manager,preview}.ts',
-        // React 互換モード（managerMode: 'react'）で、src/compat/plugin.ts が storybook/* の import をパスで差し替える先。
+        // React 互換モード（managerMode: 'react'）で、src/compile/compat/plugin.ts が storybook/* の import をパスで差し替える先。
         // export は Storybook の同名モジュールの API
-        'src/compat/{managerApi,theming,components,csf}.ts',
+        'src/ui/compat/{managerApi,theming,components,csf}.ts',
         // 例の bunfig.toml の [test] preload からだけ読まれる（bun test で happy-dom を入れる）
         'examples/happydom.ts',
         // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
         'examples/**/*.mdx',
-        'src/client/mdx/jsx-runtime.ts',
+        'src/ui/mdx/jsx-runtime.ts',
         // モジュールモック。dev が生成する bunfig の plugins から読まれる plugin と、import を差し替える先の __mocks__
-        'src/mocking/servePlugin.ts',
+        'src/compile/mocking/servePlugin.ts',
         // Vite の設定。dev が生成する bunfig の plugins から読まれる plugin と、別プロセスで起こす worker の束ね役
-        'src/vite/servePlugin.ts',
-        'src/vite/workerBuild.ts',
+        'src/compile/vite/servePlugin.ts',
+        'src/compile/vite/workerBuild.ts',
         'examples/**/__mocks__/*.{ts,tsx}',
         // mise の test:coverage タスクから直接実行する
         'scripts/*.ts',
@@ -86,15 +86,15 @@ export default {
         'tests/fixtures/docgen-package/**',
         // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
         // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
-        'src/frameworks/*/{renderer,preset,preview,jsxRuntime}.{ts,tsx}',
+        'src/compile/frameworks/*/{renderer,preset,preview,jsxRuntime}.{ts,tsx}',
         // 設定を待って読むために、別のプロセスで起こす（ownPath でパスを渡す）
-        'src/frameworks/{nextjs/readConfig,nuxt/readNuxt,sveltekit/readEnv}.ts',
+        'src/compile/frameworks/{nextjs/readConfig,nuxt/readNuxt,sveltekit/readEnv}.ts',
         // nuxt が入っているプロジェクトで使うレンダラーと、Nuxt の生成物に足すルーターの設定（どちらもパスで渡す）
-        'src/frameworks/nuxt/app/{renderer,routerOptions}.ts',
+        'src/compile/frameworks/nuxt/app/{renderer,routerOptions}.ts',
         // dev が生成する bunfig の plugins からパスで読まれる
-        'src/styles/plugin.ts',
-        'src/frameworks/astro/renderers/*.{ts,tsx}',
-        'src/frameworks/*/mocks/*.{ts,tsx}',
+        'src/compile/styles/plugin.ts',
+        'src/compile/frameworks/astro/renderers/*.{ts,tsx}',
+        'src/compile/frameworks/*/mocks/*.{ts,tsx}',
         // Nuxt は composables・utils・components を import なしで使う（自動インポート）。
         // SvelteKit の例は svelte.config.js の kit.alias（$ui）から読む
         'examples/nuxt/app/{composables,utils,components}/**/*.{ts,vue}',

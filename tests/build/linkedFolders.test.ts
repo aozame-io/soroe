@@ -8,8 +8,8 @@ import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { linksFrom } from '../../src/build/pageLinks';
-import { changedFiles, changedPath, rootSpelledAs } from '../../src/project/git';
+import { linksFrom } from '../../src/server/build/pageLinks';
+import { changedFiles, changedPath, rootSpelledAs } from '../../src/server/project/git';
 
 const made: string[] = [];
 afterAll(async () => {

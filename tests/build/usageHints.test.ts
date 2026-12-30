@@ -1,7 +1,7 @@
 /** The hints for wrong commands and options: what counts as close, and that no hint names something that is not there. */
 import { describe, expect, test } from 'bun:test';
 
-import { HELP } from '../../src/cli/cliOptions';
+import { HELP } from '../../src/server/cli/cliOptions';
 import {
   closest,
   COMMAND_HINTS,
@@ -10,7 +10,7 @@ import {
   refusedOption,
   unknownCommand,
   unknownOption,
-} from '../../src/cli/usageHints';
+} from '../../src/server/cli/usageHints';
 
 describe('editDistance', () => {
   test.each([

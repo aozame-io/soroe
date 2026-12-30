@@ -15,10 +15,10 @@ import {
   useState,
   useStoryContext,
 } from '../../src/previewApi';
-import { decorateStory } from '../../src/story/compose';
-import { hub } from '../../src/story/hub';
-import { cleanupHooks, runEffects, withHooks } from '../../src/story/previewHooks';
-import type { Decorator, StoryContext } from '../../src/types';
+import type { Decorator, StoryContext } from '../../src/shared/types';
+import { decorateStory } from '../../src/story/run/compose';
+import { hub } from '../../src/story/run/hub';
+import { cleanupHooks, runEffects, withHooks } from '../../src/story/run/previewHooks';
 
 const story = (id: string) =>
   ({

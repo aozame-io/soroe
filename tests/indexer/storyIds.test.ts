@@ -4,10 +4,10 @@
  */
 import { expect, test } from 'bun:test';
 
-import { read } from '../../src/model/read';
-import { StoryInput, StoryInputs } from '../../src/tools/args';
-import { findStoryIds } from '../../src/tools/storyIds';
-import type { IndexEntry } from '../../src/types';
+import { StoryInput, StoryInputs } from '../../src/server/tools/args';
+import { findStoryIds } from '../../src/server/tools/storyIds';
+import { read } from '../../src/shared/model/read';
+import type { IndexEntry } from '../../src/shared/types';
 
 const story = (id: string, title: string, name: string, exportName: string): IndexEntry => ({
   id,

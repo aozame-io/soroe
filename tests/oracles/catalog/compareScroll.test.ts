@@ -12,14 +12,14 @@
  * pulls the longer page back, or sends the two back and forth for ever.
  *
  * Not covered: a reader who scrolls a page to its end while its content is still growing towards
- * the place they scrolled to before (it looks the same as a page that got shorter); pages of another origin, which are scrolled by messages (src/client/scroll.ts), and
+ * the place they scrolled to before (it looks the same as a page that got shorter); pages of another origin, which are scrolled by messages (src/ui/common/scroll.ts), and
  * the frame of the screen in which each page is drawn, which only a browser shows.
  */
 import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, record, tuple, type Arbitrary } from 'fast-check';
 
-import { scrollTogether } from '../../../src/client/manager/review/compareScroll';
+import { scrollTogether } from '../../../src/ui/manager/review/compareScroll';
 import { scrollPage as page } from '../../scrollPage';
 import { oracle } from '../oracle';
 

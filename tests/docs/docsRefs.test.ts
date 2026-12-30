@@ -4,11 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { startDevServer, type DevServer } from '../../src/dev/server';
-import type { Ref } from '../../src/options/refs';
-import type { Catalog } from '../../src/published/load';
-import { mcpEndpoint, refusal } from '../../src/request/mcpHttp';
-import { mcpResponse } from '../../src/tools/mcp';
+import { startDevServer, type DevServer } from '../../src/server/dev/server';
+import { mcpEndpoint, refusal } from '../../src/server/request/mcpHttp';
+import { mcpResponse } from '../../src/server/tools/mcp';
+import type { Ref } from '../../src/shared/options/refs';
+import type { Catalog } from '../../src/shared/published/load';
 import { pick } from '../helpers';
 
 const local: Catalog = {

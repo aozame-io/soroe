@@ -1,8 +1,8 @@
 /** The story list of `iframe.html?navigator=true` (`--preview-only`). */
 import { expect, spyOn, test } from 'bun:test';
 
-import { showNavigator } from '../../src/client/preview/navigator';
-import type { IndexEntry } from '../../src/types';
+import type { IndexEntry } from '../../src/shared/types';
+import { showNavigator } from '../../src/ui/preview/navigator';
 import { setupDom } from '../dom';
 
 setupDom('<div id="storybook-root"></div>');

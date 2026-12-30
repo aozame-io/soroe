@@ -4,11 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../src/build/static';
-import { checkValues, parsePort } from '../../src/cli/cliValues';
-import { loadConfig } from '../../src/config/config';
-import { toUserConfig } from '../../src/config/userConfig';
-import { noting } from '../../src/model/notes';
+import { buildStatic } from '../../src/server/build/static';
+import { checkValues, parsePort } from '../../src/server/cli/cliValues';
+import { loadConfig } from '../../src/server/config/config';
+import { toUserConfig } from '../../src/server/config/userConfig';
+import { noting } from '../../src/shared/model/notes';
 
 const LONG = 'あ'.repeat(612);
 let dir: string;

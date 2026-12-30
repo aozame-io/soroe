@@ -1,8 +1,8 @@
 /** The lines that `soroe test --visual` prints below a story (docs/writing-tests/visual-testing). */
 import { expect, test } from 'bun:test';
 
-import { reportVisual } from '../../src/runner/visualRunner';
-import type { VisualResult } from '../../src/visual/visual';
+import { reportVisual } from '../../src/server/runner/visualRunner';
+import type { VisualResult } from '../../src/server/visual/visual';
 
 const shot = (over: Partial<VisualResult>): VisualResult => ({
   id: 'button--primary',

@@ -48,7 +48,7 @@ async function build(): Promise<Numbers> {
   const outDir = join(work, 'catalog');
   // 前のビルドの残り（.soroe のキャッシュ）で、読むモジュールが変わらないように
   process.env['SOROE_COMPILE_CACHE'] = 'off';
-  const { buildStatic } = await import('../src/build/static');
+  const { buildStatic } = await import('../src/server/build/static');
   const started = performance.now();
   await buildStatic({ cwd: join(root, 'examples/react'), outDir, quiet: true });
   const ms = Math.round(performance.now() - started);

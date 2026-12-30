@@ -1,12 +1,8 @@
 /** The toolbar and panel halves of the bundled addons, each drawn on its own (happy-dom). */
 import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import type {
-  ManagerContext,
-  visiblePanels,
-  visibleTools,
-} from '../../src/client/manager/registry';
 import type { API } from '../../src/manager';
+import type { ManagerContext, visiblePanels, visibleTools } from '../../src/ui/manager/registry';
 import { flush, openList, setupDom, toolSelectOf, waitFor } from '../dom';
 
 setupDom('<div id="app"></div>');
@@ -63,13 +59,13 @@ function tool(id: string, viewMode?: string): HTMLElement | undefined {
 const pressed = (id: string): string | null | undefined => tool(id)?.getAttribute('aria-pressed');
 
 beforeAll(async () => {
-  registry = await import('../../src/client/manager/registry');
-  const { loadAddons } = await import('../../src/client/manager/storybookApi');
-  await import('../../src/addons/measure/manager');
-  await import('../../src/addons/devtools/manager');
-  await import('../../src/addons/pseudoStates/manager');
-  await import('../../src/addons/themes/manager');
-  await import('../../src/addons/design/manager');
+  registry = await import('../../src/ui/manager/registry');
+  const { loadAddons } = await import('../../src/ui/manager/storybookApi');
+  await import('../../src/ui/addons/measure/manager');
+  await import('../../src/ui/addons/devtools/manager');
+  await import('../../src/ui/addons/pseudoStates/manager');
+  await import('../../src/ui/addons/themes/manager');
+  await import('../../src/ui/addons/design/manager');
   loadAddons(api);
 });
 beforeEach(() => {
@@ -107,7 +103,7 @@ describe('Measure', () => {
   });
 
   test('on docs pages it and Inspect stay in their place, but cannot be used', async () => {
-    const { state } = await import('../../src/client/manager/state');
+    const { state } = await import('../../src/ui/manager/state');
     globals = { measureEnabled: true };
     state.viewMode = 'docs';
     try {

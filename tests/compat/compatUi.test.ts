@@ -15,7 +15,7 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
   setupDom('<div id="app"></div>');
 
   test('every component renders', async () => {
-    const c = await import('../../src/compat/components');
+    const c = await import('../../src/ui/compat/components');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const html = renderToStaticMarkup(
       createElement(
@@ -107,8 +107,8 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
   });
 
   test('styled, css, keyframes, Global, ThemeProvider and withTheme', async () => {
-    const t = await import('../../src/compat/theming');
-    const { serialize } = await import('../../src/compat/cssText');
+    const t = await import('../../src/ui/compat/theming');
+    const { serialize } = await import('../../src/ui/compat/cssText');
     const spin = t.keyframes`from { rotate: 0deg } to { rotate: 360deg }`;
     expect(spin).toMatch(/^wck-/u);
     const shared = t.css({ margin: 0, zIndex: 2, lineHeight: 1.5 });

@@ -1,17 +1,17 @@
 /** The DOM JSX runtime of compiled MDX pages and the doc blocks, in happy-dom. */
 import { describe, expect, test } from 'bun:test';
 
-import { Fragment, append, block, jsx, jsxs } from '../../src/client/mdx/jsx-runtime';
-import { activeScope, showScope, withScope, type MdxScope } from '../../src/client/mdx/scope';
-import { renderMdxDocs } from '../../src/client/preview/mdx/mdxDocs';
+import type { IndexEntry, RendererModule } from '../../src/shared/types';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
   sourceSnippet as vanillaSnippet,
   unmount as vanillaUnmount,
-} from '../../src/renderers/vanilla';
-import type { CsfModule } from '../../src/story/compose';
-import type { IndexEntry, RendererModule } from '../../src/types';
+} from '../../src/story/renderers/vanilla';
+import type { CsfModule } from '../../src/story/run/compose';
+import { Fragment, append, block, jsx, jsxs } from '../../src/ui/mdx/jsx-runtime';
+import { activeScope, showScope, withScope, type MdxScope } from '../../src/ui/mdx/scope';
+import { renderMdxDocs } from '../../src/ui/preview/mdx/mdxDocs';
 import { setupDom } from '../dom';
 
 setupDom();
@@ -125,7 +125,7 @@ describe('MDX runtime and doc blocks', () => {
   });
 
   test('doc blocks attached with <Meta of>', async () => {
-    const blocks = await import('../../src/client/preview/mdx/blocks');
+    const blocks = await import('../../src/ui/preview/mdx/blocks');
     const out = await render(() =>
       jsxs(Fragment, {
         children: [
@@ -167,7 +167,7 @@ describe('MDX runtime and doc blocks', () => {
   });
 
   test('doc blocks explain what is missing', async () => {
-    const blocks = await import('../../src/client/preview/mdx/blocks');
+    const blocks = await import('../../src/ui/preview/mdx/blocks');
     const sameMeta = { ...csf };
     const out = await render(() =>
       jsxs(Fragment, {

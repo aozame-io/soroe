@@ -7,8 +7,8 @@ import { beforeAll } from 'bun:test';
 import type { screen as Screen } from '../packages/addon-compose/src/screen';
 import type { Draft, Drawn } from '../packages/addon-compose/src/shared';
 import type { ScreenNode } from '../packages/addon-compose/src/tree';
-import type { CsfModule } from '../src/story/compose';
-import type { Args, IndexEntry, RendererModule, StoryContext } from '../src/types';
+import type { Args, IndexEntry, RendererModule, StoryContext } from '../src/shared/types';
+import type { CsfModule } from '../src/story/run/compose';
 import { flush, setupDom, waitFor } from './dom';
 
 type H = (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]) => unknown;
@@ -144,7 +144,7 @@ export function screenKit(name: string, { renderer, h, useState }: Tools) {
   };
   /** What the panel sends: the tree to draw instead of the file's. */
   async function draft(tree: ScreenNode, more: Partial<Draft> = {}): Promise<void> {
-    const { dispatch } = await import('../src/story/hub');
+    const { dispatch } = await import('../src/story/run/hub');
     const before = posted.length;
     dispatch(E('draft'), [
       JSON.stringify({ key: KEY, root: tree, selected: tree.id, editing: true, ...more }),
@@ -163,9 +163,9 @@ export function screenKit(name: string, { renderer, h, useState }: Tools) {
   beforeAll(async () => {
     const [{ createController }, { hub, renderedContext }, { storyParts }, own] = await Promise.all(
       [
-        import('../src/client/preview/controller'),
-        import('../src/story/hub'),
-        import('../src/client/preview/embedded/storyParts'),
+        import('../src/ui/preview/controller'),
+        import('../src/story/run/hub'),
+        import('../src/ui/preview/embedded/storyParts'),
         renderer(),
       ],
     );

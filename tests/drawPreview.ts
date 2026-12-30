@@ -3,8 +3,8 @@ import { beforeAll, beforeEach } from 'bun:test';
 
 import type { Pen, Tool } from '#ui/pen';
 
-import { PEN } from '../src/addons/draw/shared';
 import type { PreviewApi } from '../src/previewApi';
+import { PEN } from '../src/ui/addons/draw/shared';
 import { setupDom, waitFor } from './dom';
 
 setupDom('<div id="storybook-root"><button id="save">Save</button></div>');
@@ -24,7 +24,7 @@ const hooks: Partial<Record<On, Listener>> = {};
 export const happens = (what: On, context: { id?: string; viewMode?: string }): void =>
   hooks[what]?.(context);
 
-const { default: addon } = await import('../src/addons/draw/preview');
+const { default: addon } = await import('../src/ui/addons/draw/preview');
 addon.setup?.({
   on: (event: string, fn: Listener) => {
     listeners[event] = fn;

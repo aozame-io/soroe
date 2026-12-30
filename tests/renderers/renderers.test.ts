@@ -1,14 +1,14 @@
 /** Renderers (vanilla, React, hono/jsx), docs page parts and the play helpers, in happy-dom. */
 import { beforeAll, describe, expect, mock, test } from 'bun:test';
 
-import { argsTable, markdownish, rendered } from '../../src/client/preview/docsParts';
+import type { RendererModule, StoryContext } from '../../src/shared/types';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
   unmount as vanillaUnmount,
-} from '../../src/renderers/vanilla';
-import { find, type } from '../../src/testing/testing';
-import type { RendererModule, StoryContext } from '../../src/types';
+} from '../../src/story/renderers/vanilla';
+import { find, type } from '../../src/story/testing/testing';
+import { argsTable, markdownish, rendered } from '../../src/ui/preview/docsParts';
 import { flush, setupDom } from '../dom';
 
 setupDom();
@@ -98,7 +98,7 @@ describe('vanilla renderer', () => {
 describe('react renderer', () => {
   let react: RendererModule;
   beforeAll(async () => {
-    react = await import('../../src/renderers/react');
+    react = await import('../../src/story/renderers/react');
   });
 
   test('mounts, keeps state across re-renders, remounts after an error', async () => {
@@ -169,16 +169,16 @@ describe('react renderer', () => {
 
   test('source snippets keep the name of the source where a build shortened the function', async () => {
     // ビルドしたカタログでは関数名が 1 文字になる。docgen が書いた名前（ソースの名前）を出す
-    const { registerDocgen } = await import('../../src/docgen/registry');
+    const { registerDocgen } = await import('../../src/shared/docgen/registry');
     const d = (): null => null;
     const meta = { component: d };
     registerDocgen({ default: meta }, [
       [{ Button: d }, 'Button', { displayName: 'Button', description: '', props: {} }, true],
     ]);
     expect(react.sourceSnippet?.(d, { label: 'Save' }, 'x')).toBe('<Button label="Save" />');
-    const preact = await import('../../src/renderers/preact');
+    const preact = await import('../../src/story/renderers/preact');
     expect(preact.sourceSnippet(d, {})).toBe('<Button />');
-    const hono = await import('../../src/renderers/hono');
+    const hono = await import('../../src/story/renderers/hono');
     expect(hono.sourceSnippet(d, {})).toBe('<Button />');
     // 自分で付けた displayName が先
     const named = Object.assign((): null => null, { displayName: 'Fancy' });
@@ -191,7 +191,7 @@ describe('react renderer', () => {
 
 describe('hono renderer', () => {
   test('mounts with hono/jsx/dom and reports errors', async () => {
-    const hono = await import('../../src/renderers/hono');
+    const hono = await import('../../src/story/renderers/hono');
     const { createElement } = await import('hono/jsx/dom');
     const el = document.createElement('div');
     document.body.append(el);

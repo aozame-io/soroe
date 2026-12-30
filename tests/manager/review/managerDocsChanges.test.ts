@@ -78,7 +78,7 @@ beforeAll(async () => {
   });
   deliver({ type: 'previewReady', globalTypes: {}, initialGlobals: {} }, preview.win);
   // The build adds it to the manager of a catalog with a list
-  await import('../../../src/client/manager/review/docsDiff');
+  await import('../../../src/ui/manager/review/docsDiff');
 });
 
 const press = async (el: HTMLElement | null | undefined): Promise<void> => {

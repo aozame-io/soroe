@@ -23,7 +23,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { isRecord } from '../src/guards';
+import { isRecord } from '../src/shared/guards';
 import type { Answers, SortCase, TitleCase } from '../tests/oracles/catalog/storybookAnswers';
 
 const [dir] = Bun.argv.slice(2);

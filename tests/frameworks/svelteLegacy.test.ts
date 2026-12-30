@@ -1,8 +1,8 @@
 /** Docgen of Svelte components without runes, beyond the fixtures of docgenParity.test.ts. */
 import { expect, test } from 'bun:test';
 
-import { svelteDocgen } from '../../src/docgen/svelte';
-import { svelteArgTypes } from '../../src/docgen/svelteInfo';
+import { svelteDocgen } from '../../src/compile/docgen/svelte';
+import { svelteArgTypes } from '../../src/compile/docgen/svelteInfo';
 
 const SOURCE = `<script lang="ts">
   import { createEventDispatcher } from 'svelte';

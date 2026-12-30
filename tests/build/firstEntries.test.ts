@@ -1,12 +1,12 @@
-/** What the first paint is told of the stories (src/build/firstEntries.ts). */
+/** What the first paint is told of the stories (src/server/build/firstEntries.ts). */
 import { afterAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { firstEntries } from '../../src/build/firstEntries';
-import { loadConfig } from '../../src/config/config';
-import { buildIndex } from '../../src/indexer/indexer';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { firstEntries } from '../../src/server/build/firstEntries';
+import { loadConfig } from '../../src/server/config/config';
 
 const made: string[] = [];
 afterAll(async () => {

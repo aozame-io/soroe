@@ -1,7 +1,7 @@
 /** A toolbar menu drawn anew while it is open (happy-dom). */
 import { expect, test } from 'bun:test';
 
-import { createStayOpen } from '../../src/addons/stayOpen';
+import { createStayOpen } from '../../src/ui/addons/stayOpen';
 import { setupDom } from '../dom';
 
 setupDom();

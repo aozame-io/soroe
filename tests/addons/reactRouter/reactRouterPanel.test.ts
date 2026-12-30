@@ -1,17 +1,16 @@
 /** The React Router addon, manager side: the "React Router" panel that logs the router events. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { EVENTS, PANEL_ID } from '../../../src/addons/reactRouter/constants';
-import type { ManagerContext } from '../../../src/client/manager/registry';
 import { STORY_CHANGED } from '../../../src/coreEvents';
 import type { API } from '../../../src/manager';
+import { EVENTS, PANEL_ID } from '../../../src/ui/addons/reactRouter/constants';
+import type { ManagerContext } from '../../../src/ui/manager/registry';
 import { setupDom } from '../../dom';
 
 setupDom();
 
-const { dispatchEvent, listen, visiblePanels } =
-  await import('../../../src/client/manager/registry');
-const { loadAddons } = await import('../../../src/client/manager/storybookApi');
+const { dispatchEvent, listen, visiblePanels } = await import('../../../src/ui/manager/registry');
+const { loadAddons } = await import('../../../src/ui/manager/storybookApi');
 
 const state = new Map<string, unknown>();
 const emitted: string[] = [];
@@ -43,7 +42,7 @@ const title = (): unknown => {
 const view = (): HTMLElement => panel().render(ctx(), document.createElement('div')) as HTMLElement;
 
 beforeAll(async () => {
-  await import('../../../src/addons/reactRouter/manager');
+  await import('../../../src/ui/addons/reactRouter/manager');
   loadAddons(api);
 });
 

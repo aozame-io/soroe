@@ -1,26 +1,21 @@
 /** Data handling of the client in happy-dom: serialization, the channel, loading, actions, play. */
 import { describe, expect, mock, spyOn, test } from 'bun:test';
 
-import { listenToManager, send } from '../../src/client/channel';
-import { createActions } from '../../src/client/preview/actions';
-import { mustFind } from '../../src/client/preview/dom';
-import {
-  createLoader,
-  embeddedIndex,
-  fetchIndex,
-  shareIndex,
-} from '../../src/client/preview/loader';
-import { sourceFor } from '../../src/client/preview/source';
-import { serializable, serializeArgTypes } from '../../src/client/serialize';
+import { listenToManager, send } from '../../src/shared/channel/channel';
+import { serializable, serializeArgTypes } from '../../src/shared/channel/serialize';
+import type { IndexEntry, RendererModule, StoryIndex } from '../../src/shared/types';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
   sourceSnippet as vanillaSnippet,
   unmount as vanillaUnmount,
-} from '../../src/renderers/vanilla';
-import { prepareStory } from '../../src/story/compose';
-import { fn } from '../../src/testing/fn';
-import type { IndexEntry, RendererModule, StoryIndex } from '../../src/types';
+} from '../../src/story/renderers/vanilla';
+import { prepareStory } from '../../src/story/run/compose';
+import { fn } from '../../src/story/testing/fn';
+import { createActions } from '../../src/ui/preview/actions';
+import { mustFind } from '../../src/ui/preview/dom';
+import { createLoader, embeddedIndex, fetchIndex, shareIndex } from '../../src/ui/preview/loader';
+import { sourceFor } from '../../src/ui/preview/source';
 import { jsonFetch, ORIGIN, setupDom } from '../dom';
 
 setupDom();

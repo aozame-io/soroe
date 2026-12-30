@@ -1,7 +1,7 @@
 /** `?path=/docs/…` links on docs pages open in the manager, as in Storybook. */
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import { followCatalogLinks } from '../../src/client/preview/docsLinks';
+import { followCatalogLinks } from '../../src/ui/preview/docsLinks';
 import { setupDom } from '../dom';
 
 setupDom();

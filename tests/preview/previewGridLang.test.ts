@@ -1,10 +1,10 @@
 /** The grid of the backgrounds tool, `parameters.htmlLang` and `parameters.docs.lang` (happy-dom). */
 import { describe, expect, test } from 'bun:test';
 
-import { Fragment, jsx, jsxs } from '../../src/client/mdx/jsx-runtime';
-import { applyDocsGlobals, applyGlobals, setFeatures } from '../../src/client/preview/dom';
-import { ArgTypes, Canvas, Description, Meta } from '../../src/client/preview/mdx/blocks';
-import type { CsfModule } from '../../src/story/compose';
+import type { CsfModule } from '../../src/story/run/compose';
+import { Fragment, jsx, jsxs } from '../../src/ui/mdx/jsx-runtime';
+import { applyDocsGlobals, applyGlobals, setFeatures } from '../../src/ui/preview/dom';
+import { ArgTypes, Canvas, Description, Meta } from '../../src/ui/preview/mdx/blocks';
 import { csf, mdx } from '../docsPage';
 
 const gridOn = { backgrounds: { grid: true } };

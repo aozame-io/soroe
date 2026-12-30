@@ -1,8 +1,9 @@
-/** Projects with a Vite config, for the tests of src/vite. They use the repository's Vite. */
-import { loadConfig, type ResolvedConfig } from '../src/config/config';
-import { withVite } from '../src/vite';
-import { type Container, containerOf } from '../src/vite/container';
-import type { Mode, ViteProject } from '../src/vite/types';
+/** Projects with a Vite config, for the tests of src/compile/vite. They use the repository's Vite. */
+import { withVite } from '../src/compile/vite';
+import { type Container, containerOf } from '../src/compile/vite/container';
+import type { Mode, ViteProject } from '../src/compile/vite/types';
+import { loadConfig } from '../src/server/config/config';
+import type { ResolvedConfig } from '../src/server/config/resolvedConfig';
 import { project } from './styleProject';
 
 export const SOROE_CONFIG =

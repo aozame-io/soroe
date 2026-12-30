@@ -4,7 +4,7 @@ import { createElement, useState } from 'react';
 import { screenCases } from '../../composeScreen';
 
 screenCases('React', {
-  renderer: () => import('../../../src/renderers/react'),
+  renderer: () => import('../../../src/story/renderers/react'),
   h: createElement as never,
   useState,
 });

@@ -1,12 +1,8 @@
 /** The devtools addon in the toolbar and the panel (happy-dom). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import type {
-  ManagerContext,
-  visiblePanels,
-  visibleTools,
-} from '../../../src/client/manager/registry';
 import type { API } from '../../../src/manager';
+import type { ManagerContext, visiblePanels, visibleTools } from '../../../src/ui/manager/registry';
 import { flush, setupDom } from '../../dom';
 
 setupDom('<div id="app"></div>');
@@ -51,9 +47,9 @@ const ctx = { storyId: 'a--b', viewMode: 'story', parameters: {} } as unknown as
 let registry: { visiblePanels: typeof visiblePanels; visibleTools: typeof visibleTools };
 
 beforeAll(async () => {
-  registry = await import('../../../src/client/manager/registry');
-  const { loadAddons } = await import('../../../src/client/manager/storybookApi');
-  await import('../../../src/addons/devtools/manager');
+  registry = await import('../../../src/ui/manager/registry');
+  const { loadAddons } = await import('../../../src/ui/manager/storybookApi');
+  await import('../../../src/ui/addons/devtools/manager');
   loadAddons(api);
 });
 

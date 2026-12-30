@@ -14,8 +14,8 @@ import {
   PullRequestList,
   type Artifact,
 } from '../../scripts/previews';
-import { read } from '../../src/model/read';
-import { ChangedStories } from '../../src/options/reviews';
+import { read } from '../../src/shared/model/read';
+import { ChangedStories } from '../../src/shared/options/reviews';
 
 const REPOSITORY = 'aozame-io/soroe';
 const SHA = 'a'.repeat(40);

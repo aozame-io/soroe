@@ -1,16 +1,20 @@
+/**
+ * How docgen picks the component a story file documents (Storybook's findMatchingComponent), and the
+ * type forms package declarations use (JSDoc tags mid-line, unions, indexed access, conditionals).
+ */
 import { describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-/**
- * How docgen picks the component a story file documents (Storybook's findMatchingComponent), and the
- * type forms package declarations use (JSDoc tags mid-line, unions, indexed access, conditionals).
- */
-import { jsDoc } from '../../src/docgen/jsDoc';
-import { describeType } from '../../src/docgen/source';
-import { mainComponent, readStory, storyComponents } from '../../src/docgen/storyComponents';
-import { propsOfType } from '../../src/docgen/types';
+import { jsDoc } from '../../src/compile/docgen/jsDoc';
+import {
+  mainComponent,
+  readStory,
+  storyComponents,
+} from '../../src/compile/docgen/storyComponents';
+import { propsOfType } from '../../src/compile/docgen/types';
+import { describeType } from '../../src/shared/docgen/source';
 
 describe('type reading', () => {
   test('JSDoc tags mid-line, outside code and inline tags', () => {

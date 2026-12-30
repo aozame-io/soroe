@@ -1,9 +1,9 @@
 /** What the Angular plugin tells dependency injection about a constructor. */
 import { describe, expect, test } from 'bun:test';
 
-import { importsOf } from '../../src/angular/ctorParameters';
-import { jitSource } from '../../src/angular/jit';
-import { blank } from '../../src/docgen/blank';
+import { importsOf } from '../../src/compile/angular/ctorParameters';
+import { jitSource } from '../../src/compile/angular/jit';
+import { blank } from '../../src/compile/docgen/blank';
 
 const imports = (src: string): Record<string, unknown> =>
   Object.fromEntries(importsOf(src, blank(src).code));

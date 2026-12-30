@@ -4,18 +4,18 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { encodeStories, STORIES_ENV } from '../../src/bundler/devBunfig';
 import { cli } from '../../src/cli';
+import { encodeStories, STORIES_ENV } from '../../src/compile/bundler/devBunfig';
 import {
   applyLogLevel,
   optionalValue,
   screenshotOptions,
   tlsOptions,
-} from '../../src/cli/cliOptions';
-import { loadConfig } from '../../src/config/config';
-import { previewOnlyUrl, withInitialPath } from '../../src/dev/cliUrls';
-import { startDevServer } from '../../src/dev/server';
-import { log, setLogLevel } from '../../src/log';
+} from '../../src/server/cli/cliOptions';
+import { loadConfig } from '../../src/server/config/config';
+import { previewOnlyUrl, withInitialPath } from '../../src/server/dev/cliUrls';
+import { startDevServer } from '../../src/server/dev/server';
+import { log, setLogLevel } from '../../src/shared/log';
 
 let dir: string;
 const out: string[] = [];

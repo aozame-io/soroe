@@ -204,7 +204,7 @@ describe('the dev server pushes changes', () => {
 
 describe('helpers', () => {
   test('inline Markdown keeps the rest as text', async () => {
-    const { InlineMarkdown } = await import('../../../src/client/manager/inlineMarkdown');
+    const { InlineMarkdown } = await import('../../../src/ui/manager/inlineMarkdown');
     const { jsx, render } = await import('#preact');
     const div = document.createElement('div');
     render(jsx(InlineMarkdown, { text: 'plain' }), div);
@@ -212,7 +212,7 @@ describe('helpers', () => {
   });
 
   test('how long ago', async () => {
-    const { ago } = await import('../../../src/client/manager/relativeTime');
+    const { ago } = await import('../../../src/ui/manager/relativeTime');
     const now = 10 * 86_400_000;
     expect(ago(undefined, now)).toBe('');
     expect(ago(now - 59_000, now)).toBe('just now');

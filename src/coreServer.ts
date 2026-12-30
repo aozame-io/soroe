@@ -11,8 +11,8 @@
  *     return channel;
  *   };
  */
-import { serverStatuses } from './status/serverChannel';
-import { createStatusStore } from './status/statusStore';
+import { serverStatuses } from './server/status/serverChannel';
+import { createStatusStore } from './shared/status/statusStore';
 
 const { fullStatusStore, getStatusStoreByTypeId } = createStatusStore(serverStatuses());
 
@@ -21,5 +21,10 @@ export const experimental_getStatusStore = getStatusStoreByTypeId;
 /** All statuses, any type id. */
 export const internal_fullStatusStore = fullStatusStore;
 
-export type { ServerChannel } from './status/serverChannel';
-export type { Status, StatusStoreByTypeId, StatusTypeId, StatusValue } from './status/statusStore';
+export type { ServerChannel } from './server/status/serverChannel';
+export type {
+  Status,
+  StatusStoreByTypeId,
+  StatusTypeId,
+  StatusValue,
+} from './shared/status/statusStore';

@@ -13,8 +13,8 @@ import { afterAll, expect } from 'bun:test';
 
 import { array, constantFrom, integer, oneof, record, subarray } from 'fast-check';
 
-import type { ToPreview } from '../../../src/client/channel';
-import type { Args, IndexEntry, RendererModule } from '../../../src/types';
+import type { ToPreview } from '../../../src/shared/channel/channel';
+import type { Args, IndexEntry, RendererModule } from '../../../src/shared/types';
 import { setupDom } from '../../dom';
 import { oracle } from '../oracle';
 
@@ -57,8 +57,8 @@ function expectedAfter(steps: Step[]): Args {
 
 /** The story inside `frame`: `load` opens it, as each load of the iframe does. */
 async function storyIn(frame: HTMLIFrameElement) {
-  const { createController } = await import('../../../src/client/preview/controller');
-  const { withFrameArgs } = await import('../../../src/client/preview/embedded/frameArgs');
+  const { createController } = await import('../../../src/ui/preview/controller');
+  const { withFrameArgs } = await import('../../../src/ui/preview/embedded/frameArgs');
   let seen: Args | undefined;
   const entry: IndexEntry = {
     id: 'a--one',

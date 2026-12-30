@@ -5,7 +5,7 @@
 import { defineDocs } from '@najimu/docs';
 
 import { soroeTokens } from '../examples/apps/shared/soroeTheme';
-import { LOGO_ICON, LOGO_MARK } from '../src/options/logo';
+import { LOGO_ICON, LOGO_MARK } from '../src/shared/options/logo';
 import { EXCLUDED } from './docs';
 import { CATALOG_DIR } from './gallery';
 import { ENGLISH, LOCALES, type Locale } from './locales';

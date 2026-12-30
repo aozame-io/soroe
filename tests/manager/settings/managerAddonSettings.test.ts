@@ -1,9 +1,9 @@
 /** What the themes and dark mode addons put on the Theme settings page. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { readStore } from '../../../src/addons/darkMode/shared';
-import { THEMES_EVENT } from '../../../src/addons/themes/shared';
-import { isRecord } from '../../../src/guards';
+import { isRecord } from '../../../src/shared/guards';
+import { readStore } from '../../../src/ui/addons/darkMode/shared';
+import { THEMES_EVENT } from '../../../src/ui/addons/themes/shared';
 import { deliver, flush, setupDom } from '../../dom';
 import { $, $$, type Boot, bootManager, entry, managerConfigScript } from '../../managerBoot';
 
@@ -47,8 +47,8 @@ const docsMode = (): unknown =>
 const storyMode = (): unknown => booted.api.getChannel().last('DARK_MODE')?.[0];
 
 beforeAll(async () => {
-  await import('../../../src/addons/themes/manager');
-  await import('../../../src/addons/darkMode/manager');
+  await import('../../../src/ui/addons/themes/manager');
+  await import('../../../src/ui/addons/darkMode/manager');
   booted = await bootManager({
     url: '/?path=/settings/theme',
     entries: [entry('Button', 'Primary'), entry('Card', 'Basic')],
@@ -73,7 +73,7 @@ test('themes: those the decorator announced', async () => {
 });
 
 test('themes: the choice comes back on the next visit, once the themes are known', async () => {
-  const { state } = await import('../../../src/client/manager/state');
+  const { state } = await import('../../../src/ui/manager/state');
   state.globals = {};
   await announce(['Other', 'Else'], 'Other');
   expect(booted.api.getGlobals()['theme']).toBeUndefined();

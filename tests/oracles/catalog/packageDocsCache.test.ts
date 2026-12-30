@@ -1,5 +1,5 @@
 /**
- * The docgen of package components that a build keeps on disk (src/docgen/packageCache.ts) is never
+ * The docgen of package components that a build keeps on disk (src/compile/docgen/packageCache.ts) is never
  * out of date: a build that finds a cache gives what a build without one would give.
  *
  *   edit a prop in Card.d.ts                → the new prop, not the kept one
@@ -25,9 +25,9 @@ import { join } from 'node:path';
 
 import { array, boolean, constantFrom, nat, oneof, record, type Arbitrary } from 'fast-check';
 
-import { resetCompileCache } from '../../../src/bundler/compileCache';
-import { openPackageDocs } from '../../../src/docgen/packageCache';
-import { forgetPackages } from '../../../src/docgen/packageMemos';
+import { resetCompileCache } from '../../../src/compile/bundler/compileCache';
+import { openPackageDocs } from '../../../src/compile/docgen/packageCache';
+import { forgetPackages } from '../../../src/compile/docgen/packageMemos';
 import { oracle } from '../oracle';
 
 type Step =

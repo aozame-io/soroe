@@ -3,8 +3,8 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { addonFiles, initAddon } from '../../src/cli/initAddon';
-import { resolveAddons } from '../../src/config/addonResolve';
+import { addonFiles, initAddon } from '../../src/server/cli/initAddon';
+import { resolveAddons } from '../../src/server/config/addonResolve';
 
 const SAMPLE = join(import.meta.dir, '../../examples/vanilla');
 

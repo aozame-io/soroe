@@ -3,8 +3,8 @@ import { describe, expect, test } from 'bun:test';
 
 import type { DeviceShape } from '#ui/devices';
 
-import { viewportSize } from '../../../src/client/addons';
-import { fitScale, viewportDevice } from '../../../src/client/manager/canvas/deviceFrame';
+import { viewportSize } from '../../../src/shared/viewport/options';
+import { fitScale, viewportDevice } from '../../../src/ui/manager/canvas/deviceFrame';
 import { DEVICE_VIEWPORTS } from '../../../src/viewport';
 
 const shapeOf = (value: string, isRotated = false, picked?: string): DeviceShape => {

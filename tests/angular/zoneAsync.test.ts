@@ -4,8 +4,8 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { lowerAsync } from '../../src/angular/zoneAsync';
-import angularPlugin from '../../src/plugins/angular';
+import { lowerAsync } from '../../src/compile/angular/zoneAsync';
+import angularPlugin from '../../src/compile/plugins/angular';
 
 const base = join(tmpdir(), `soroe-zone-async-${crypto.randomUUID()}`);
 afterAll(() => rm(base, { recursive: true, force: true }));

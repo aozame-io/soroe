@@ -5,9 +5,9 @@
 import { afterAll, beforeAll, describe, expect, mock, test } from 'bun:test';
 import { join } from 'node:path';
 
-import type { AstroElement as AstroElementClass } from '../../../src/frameworks/astro/element';
-import type { AstroStub } from '../../../src/frameworks/astro/key';
-import type { StoryContext } from '../../../src/types';
+import type { AstroElement as AstroElementClass } from '../../../src/compile/frameworks/astro/element';
+import type { AstroStub } from '../../../src/compile/frameworks/astro/key';
+import type { StoryContext } from '../../../src/shared/types';
 import { flush, setupDom, urlOf } from '../../dom';
 
 setupDom();
@@ -19,7 +19,7 @@ const ctx = (el: HTMLElement): StoryContext =>
 /** `element.ts` loaded under another name (`?query`), which Bun treats as a separate module. */
 type ElementModule = { AstroElement: typeof AstroElementClass };
 
-const ELEMENT = '../../../src/frameworks/astro/element.ts';
+const ELEMENT = '../../../src/compile/frameworks/astro/element.ts';
 const elementCopy = async (name: string): Promise<ElementModule> =>
   (await import(`${ELEMENT}?${name}`)) as ElementModule;
 
@@ -72,7 +72,7 @@ describe('<soroe-astro> under the dev server', () => {
   test('after a save of an .astro file the same request is made again', async () => {
     route = devServer;
     const { AstroElement } = await elementCopy('saved');
-    const { SAVES } = await import('../../../src/frameworks/astro/key');
+    const { SAVES } = await import('../../../src/compile/frameworks/astro/key');
     customElements.define('soroe-astro-saved', class extends AstroElement {});
     const el = document.createElement('soroe-astro-saved') as AstroElementClass;
     const card = stub('saved');
@@ -95,7 +95,7 @@ describe('<soroe-astro> under the dev server', () => {
   test('renders on demand, applies CSS once, reports errors', async () => {
     route = devServer;
     const { render, unmount, defaultRender, sourceSnippet } =
-      await import('../../../src/frameworks/astro/renderers/vanilla');
+      await import('../../../src/compile/frameworks/astro/renderers/vanilla');
     const el = document.createElement('div');
     document.body.append(el);
     await render(() => defaultRender?.(stub('src/Card.astro'), { title: 'Hi' }), el, ctx(el));
@@ -141,7 +141,7 @@ describe('<soroe-astro> in a static build', () => {
   test('only prerendered keys are shown; others explain why', async () => {
     // A second copy of the module: its manifest cache starts empty.
     const { AstroElement } = await elementCopy('static');
-    const { requestKey, toRequest } = await import('../../../src/frameworks/astro/key');
+    const { requestKey, toRequest } = await import('../../../src/compile/frameworks/astro/key');
     customElements.define('soroe-astro-static', AstroElement);
     const key = requestKey(toRequest('src/Card.astro', { title: 'Hi' }));
     route = (url) => {
@@ -179,7 +179,7 @@ describe('<soroe-astro> in a static build', () => {
 
   test('a story that threw while the build drew it shows that error', async () => {
     const { AstroElement } = await elementCopy('failed');
-    const { requestKey, toRequest } = await import('../../../src/frameworks/astro/key');
+    const { requestKey, toRequest } = await import('../../../src/compile/frameworks/astro/key');
     customElements.define('soroe-astro-failed', AstroElement);
     const key = requestKey(toRequest('src/Card.astro', {}));
     route = (url) => {
@@ -225,9 +225,9 @@ describe('<soroe-astro> in a static build', () => {
 
 describe('astro with framework islands', () => {
   test.each([
-    ['react', () => import('../../../src/frameworks/astro/renderers/react')],
-    ['preact', () => import('../../../src/frameworks/astro/renderers/preact')],
-    ['vue', () => import('../../../src/frameworks/astro/renderers/vue')],
+    ['react', () => import('../../../src/compile/frameworks/astro/renderers/react')],
+    ['preact', () => import('../../../src/compile/frameworks/astro/renderers/preact')],
+    ['vue', () => import('../../../src/compile/frameworks/astro/renderers/vue')],
   ] as const)('%s', async (_name, load) => {
     route = devServer;
     const renderer = await load();
@@ -246,7 +246,7 @@ describe('astro with framework islands', () => {
   });
 
   test('without an island renderer, only .astro components can be the component', async () => {
-    const { withAstro } = await import('../../../src/frameworks/astro/renderer');
+    const { withAstro } = await import('../../../src/compile/frameworks/astro/renderer');
     const bare = withAstro({ render: async () => undefined, unmount: () => undefined }, () => null);
     expect(() => bare.defaultRender?.(() => null, {})).toThrow('not an .astro component');
   });
@@ -256,12 +256,12 @@ describe('astro:assets', () => {
   test('getImage returns the source as-is', async () => {
     // The `.astro` part is rendered by the server; the browser test only needs a stand-in.
     await mock.module(
-      join(import.meta.dir, '../../../src/frameworks/astro/mocks/Image.astro'),
+      join(import.meta.dir, '../../../src/compile/frameworks/astro/mocks/Image.astro'),
       () => ({
         default: stub('Image.astro', 'Image'),
       }),
     );
-    const assets = await import('../../../src/frameworks/astro/mocks/assets');
+    const assets = await import('../../../src/compile/frameworks/astro/mocks/assets');
     expect(await assets.getImage({ src: '/a.png', width: 10 })).toMatchObject({
       src: '/a.png',
       attributes: { width: 10, height: undefined },

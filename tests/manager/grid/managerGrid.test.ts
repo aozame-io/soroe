@@ -1,7 +1,7 @@
 /** The grid page in the manager: its button, address, choices and the toolbar over it. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { isRecord } from '../../../src/guards';
+import { isRecord } from '../../../src/shared/guards';
 import { deliver, flush, setupDom } from '../../dom';
 import { $, $$, bootManager, type Boot, entry, managerConfigScript, path } from '../../managerBoot';
 
@@ -108,7 +108,7 @@ describe('the grid page', () => {
   });
 
   test('a cell in view is drawn without its interactions, and without the rulers', async () => {
-    const { postToGrid } = await import('../../../src/client/manager/canvas/grid');
+    const { postToGrid } = await import('../../../src/ui/manager/canvas/grid');
     const cell = $('.soroe-grid-picture');
     see([{ target: cell, isIntersecting: true }]);
     deliver({ type: 'previewReady', globalTypes: {}, initialGlobals: {} }, boot.preview.win);
@@ -207,7 +207,7 @@ describe('the grid page', () => {
     await searchFor('secondary');
     expect(rows()).toEqual(['*|Button|Forms']);
     expect($('.soroe-grid-name').getAttribute('href')).toBe('?path=/story/forms/button--secondary');
-    const { liveText } = await import('../../../src/client/manager/ui');
+    const { liveText } = await import('../../../src/ui/manager/ui');
     expect(liveText.textContent).toBe('1 result');
     await searchFor('');
     all('Expand all')?.click();
@@ -272,8 +272,8 @@ describe('the grid page', () => {
   });
 
   test('leaves the grid also when no story was shown before', async () => {
-    const { state } = await import('../../../src/client/manager/state');
-    const { backToStory } = await import('../../../src/client/manager/settings/backToStory');
+    const { state } = await import('../../../src/ui/manager/state');
+    const { backToStory } = await import('../../../src/ui/manager/settings/backToStory');
     const { selectedId } = state;
     state.selectedId = undefined;
     backToStory({} as never);
@@ -287,9 +287,9 @@ describe('the grid page', () => {
   });
 
   test('follows the filters of the sidebar', async () => {
-    const { state } = await import('../../../src/client/manager/state');
+    const { state } = await import('../../../src/ui/manager/state');
     state.tagFilters = { included: ['new'], excluded: [] };
-    const { renderGrid } = await import('../../../src/client/manager/canvas/grid');
+    const { renderGrid } = await import('../../../src/ui/manager/canvas/grid');
     renderGrid({} as never);
     await flush();
     expect(names()).toEqual(['Basic']);

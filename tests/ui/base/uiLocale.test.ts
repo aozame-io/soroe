@@ -1,9 +1,9 @@
 /** The language of the catalog UI: which one is picked, and the dictionaries. */
 import { describe, expect, test } from 'bun:test';
 
-import { pickLocale } from '../../../src/client/i18n';
-import { ja } from '../../../src/client/locales/ja';
-import { zhCn } from '../../../src/client/locales/zhCn';
+import { pickLocale } from '../../../src/ui/common/i18n';
+import { ja } from '../../../src/ui/locales/ja';
+import { zhCn } from '../../../src/ui/locales/zhCn';
 
 const placeholders = (text: string): string[] => (text.match(/\{\w+\}/gu) ?? []).toSorted();
 

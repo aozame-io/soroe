@@ -1,6 +1,6 @@
 import { afterAll, expect, test } from 'bun:test';
 
-import { createConsoleCapture } from '../../src/client/preview/consoleCapture';
+import { createConsoleCapture } from '../../src/ui/preview/consoleCapture';
 import { range } from '../range';
 
 const { warn, error } = console;

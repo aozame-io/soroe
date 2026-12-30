@@ -6,9 +6,9 @@ import {
   MINIMAL_VIEWPORTS,
   viewportDeviceName,
   viewportOptions,
-} from '../../src/client/addons';
-import { createDevice } from '../../src/client/preview/device';
-import { NAME_PREFIX, pageDevice } from '../../src/story/pageDevice';
+} from '../../src/shared/viewport/options';
+import { NAME_PREFIX, pageDevice } from '../../src/story/run/pageDevice';
+import { createDevice } from '../../src/ui/preview/device';
 import { DEVICE_VIEWPORTS, INITIAL_VIEWPORTS } from '../../src/viewport';
 import { setupDom } from '../dom';
 

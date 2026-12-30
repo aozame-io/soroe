@@ -1,7 +1,7 @@
 /** The shared status store (Storybook's `experimental_getStatusStore`), without any UI. */
 import { describe, expect, test } from 'bun:test';
 
-import { toStatuses } from '../../src/status/statusModel';
+import { toStatuses } from '../../src/shared/status/statusModel';
 import {
   createSharedStatuses,
   createStatusStore,
@@ -9,7 +9,7 @@ import {
   statusValueShortName,
   toStatusValue,
   type Status,
-} from '../../src/status/statusStore';
+} from '../../src/shared/status/statusStore';
 
 const status = (storyId: string, typeId: string, value: Status['value']): Status => ({
   storyId,

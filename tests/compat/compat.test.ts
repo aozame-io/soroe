@@ -5,9 +5,9 @@ import { join } from 'node:path';
 
 import { act, createElement, type ReactNode } from 'react';
 
-import { visiblePanels, visibleTools } from '../../src/client/manager/registry';
-import { lightModeGuard, storybookCompat } from '../../src/compat/plugin';
-import { convert, ensure, managerTheme, themes } from '../../src/compat/theming';
+import { lightModeGuard, storybookCompat } from '../../src/compile/compat/plugin';
+import { convert, ensure, managerTheme, themes } from '../../src/ui/compat/theming';
+import { visiblePanels, visibleTools } from '../../src/ui/manager/registry';
 import { setupDom } from '../dom';
 import { ctx, fake } from '../managerFake';
 
@@ -49,7 +49,7 @@ describe('import paths', () => {
     expect(res.success).toBe(true);
   });
   test("docs pages load React for the project's doc components only when it is installed", async () => {
-    const code = `import { renderMdxDocs } from ${JSON.stringify(join(root, 'src/client/preview/mdx/mdxDocs.ts'))}; console.log(renderMdxDocs);`;
+    const code = `import { renderMdxDocs } from ${JSON.stringify(join(root, 'src/ui/preview/mdx/mdxDocs.ts'))}; console.log(renderMdxDocs);`;
     const text = async (dir: string): Promise<string> => {
       const { outputs } = await bundle(code, storybookCompat(dir));
       const texts = await Promise.all(outputs.map((o) => o.text()));
@@ -61,12 +61,12 @@ describe('import paths', () => {
   });
 
   test('the bunfig plugin, csf and types-only modules', async () => {
-    const plugin = await import('../../src/compat/bunPlugin');
+    const plugin = await import('../../src/compile/compat/bunPlugin');
     expect(plugin.default.name).toBe('soroe-storybook-compat');
-    const csf = await import('../../src/compat/csf');
+    const csf = await import('../../src/ui/compat/csf');
     expect(csf.toId('A', 'B')).toBe('a--b');
     expect(csf.definePreviewAddon({})).toEqual({});
-    const empty = await import('../../src/compat/empty');
+    const empty = await import('../../src/ui/compat/empty');
     expect(empty.STORYBOOK_TYPES_ONLY).toBe(true);
   });
 
@@ -135,9 +135,10 @@ describe('React addons in the manager (happy-dom)', () => {
 
   test('render is a component; hooks follow the state; components and styled work', async () => {
     const { addons, types, useAddonState, useChannel, useGlobals, useParameter } =
-      await import('../../src/compat/managerApi');
-    const { IconButton, AddonPanel, Select, Badge } = await import('../../src/compat/components');
-    const { styled } = await import('../../src/compat/theming');
+      await import('../../src/ui/compat/managerApi');
+    const { IconButton, AddonPanel, Select, Badge } =
+      await import('../../src/ui/compat/components');
+    const { styled } = await import('../../src/ui/compat/theming');
 
     const Label = styled.span({ fontWeight: 700, padding: 4, '&:hover': { color: 'red' } });
     const pings: unknown[] = [];
@@ -232,12 +233,12 @@ describe('React addons in the manager (happy-dom)', () => {
   });
 
   test('the other hooks, shared state and pages', async () => {
-    const m = await import('../../src/compat/managerApi');
+    const m = await import('../../src/ui/compat/managerApi');
     // the manager UI modules look for their mount point
     if (document.querySelector('#app') === null)
       document.body.append(document.createElement('div'));
     document.body.lastElementChild?.setAttribute('id', 'app');
-    const { renderPage, isPage } = await import('../../src/client/manager/settings/pages');
+    const { renderPage, isPage } = await import('../../src/ui/manager/settings/pages');
     const seen: unknown[] = [];
     function Probe(): ReactNode {
       const state = m.useStorybookState();
@@ -259,7 +260,7 @@ describe('React addons in the manager (happy-dom)', () => {
       });
     });
     expect(isPage('/acme-page')).toBe(true);
-    const { state } = await import('../../src/client/manager/state');
+    const { state } = await import('../../src/ui/manager/state');
     state.page = '/acme-page';
     await step(renderPage);
     const button = document.querySelector<HTMLButtonElement>('.soroe-page button');

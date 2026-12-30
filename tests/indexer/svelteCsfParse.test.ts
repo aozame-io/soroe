@@ -2,11 +2,11 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { dedent } from '../../src/svelteCsf/ast';
-import { svelteIndexer } from '../../src/svelteCsf/indexer';
-import { storyNameToExportName } from '../../src/svelteCsf/names';
-import { parseSvelteStories, type SvelteStories } from '../../src/svelteCsf/parse';
-import { allTags } from '../../src/svelteCsf/story';
+import { dedent } from '../../src/compile/svelteCsf/ast';
+import { svelteIndexer } from '../../src/compile/svelteCsf/indexer';
+import { parseSvelteStories, type SvelteStories } from '../../src/compile/svelteCsf/parse';
+import { allTags } from '../../src/compile/svelteCsf/story';
+import { storyNameToExportName } from '../../src/story/svelteCsf/names';
 import { factory, file, parse } from '../svelteCsfFiles';
 
 const FIXTURES = join(import.meta.dir, '../fixtures/svelteCsf');

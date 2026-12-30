@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 
+import { buildStatic } from '../../../src/server/build/static';
 import {
   catalogFiles,
   HOW_TO_OPEN,
@@ -12,9 +13,8 @@ import {
   safePaths,
   writeCatalog,
   zipCatalog,
-} from '../../../src/addons/export/catalog';
-import { ADDON_NAME, fileName, FILES_FILE } from '../../../src/addons/export/shared';
-import { buildStatic } from '../../../src/build/static';
+} from '../../../src/ui/addons/export/catalog';
+import { ADDON_NAME, fileName, FILES_FILE } from '../../../src/ui/addons/export/shared';
 import { urlOf } from '../../dom';
 
 const BASE = 'https://example.test/catalog/';

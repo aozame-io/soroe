@@ -1,8 +1,8 @@
 /** A story of a docs page whose setup or render fails. */
 import { expect, spyOn, test } from 'bun:test';
 
-import { renderDocs } from '../../src/client/preview/docs';
-import type { CsfModule } from '../../src/story/compose';
+import type { CsfModule } from '../../src/story/run/compose';
+import { renderDocs } from '../../src/ui/preview/docs';
 import { cleanups, index, page, vanilla } from '../docsPage';
 
 async function docs(mod: CsfModule): Promise<HTMLElement> {

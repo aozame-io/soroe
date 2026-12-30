@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../../src/build/static';
+import { buildStatic } from '../../../src/server/build/static';
 import { themes, themeToCssVars } from '../../../src/theming';
 import { tokensOf } from '../readTokens';
 
@@ -32,7 +32,7 @@ class FakeFontFace {
 }
 
 test('both fonts are added once, by the full URL of the file', async () => {
-  const { addFonts } = await import('../../../src/client/fonts');
+  const { addFonts } = await import('../../../src/ui/common/fonts');
   Reflect.set(globalThis, 'FontFace', undefined);
   addFonts(); // no FontFace (a DOM made for tests): nothing happens
   Reflect.set(globalThis, 'FontFace', FakeFontFace);

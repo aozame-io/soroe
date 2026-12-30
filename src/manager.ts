@@ -18,21 +18,23 @@
  */
 export { h, toolSelect, toolSeparator, type SelectItem } from '#ui';
 // oxlint-disable-next-line typescript/no-deprecated -- 非推奨なのは toolButton の古い呼び方だけ。書き出しは使っているうちに入らない
-export { icon, toolButton, toolMenu, type IconName, type MenuItem } from './client/icons';
+export { icon, toolButton, toolMenu, type IconName, type MenuItem } from './ui/common/icons';
 export {
   addons,
   types,
-  type API,
   type Addon,
   type Addon_BaseType,
   type Addon_PageType,
   type AddonRenderOptions,
-  type AddonShortcut,
-  type Channel,
-  type Notification,
-  type RenderData,
-  type StoryData,
-} from './client/manager/storybookApi';
+} from './ui/manager/storybookApi';
+export type {
+  API,
+  AddonShortcut,
+  Channel,
+  Notification,
+  RenderData,
+  StoryData,
+} from './ui/manager/apiTypes';
 export {
   useAddonState,
   useArgs,
@@ -45,17 +47,17 @@ export {
   useStorybookApi,
   useStorybookState,
   type StorybookState,
-} from './client/manager/hooks';
+} from './ui/manager/hooks';
 export {
   setSearchSource as experimental_setSearchSource,
   type ManagerConfig,
-} from './client/manager/registry';
-export type { SearchFinding, SearchSource } from './client/manager/search/searchSource';
+} from './ui/manager/registry';
+export type { SearchFinding, SearchSource } from './ui/manager/search/searchSource';
 export {
   experimental_getStatusStore,
   experimental_useStatusStore,
   internal_fullStatusStore,
-} from './client/manager/statusApi';
+} from './ui/manager/statusApi';
 export {
   CHANGE_DETECTION_STATUS_TYPE_ID,
   REVIEW_STATUS_TYPE_ID,
@@ -66,6 +68,6 @@ export {
   type StatusStoreByTypeId,
   type StatusTypeId,
   type StatusValue,
-} from './status/statusStore';
-export type { SidebarItem, SidebarOptions } from './client/manager/sidebar/sidebarOptions';
-export { controlOrMetaKey, type KeyCollection } from './client/manager/settings/shortcut';
+} from './shared/status/statusStore';
+export type { SidebarItem, SidebarOptions } from './ui/manager/sidebar/sidebarOptions';
+export { controlOrMetaKey, type KeyCollection } from './ui/manager/settings/shortcut';

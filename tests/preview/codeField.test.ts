@@ -1,8 +1,8 @@
 /** The field for code: its two layers, its keys, and what assistive technology is told. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { codeField, type CodeFieldOptions } from '../../src/client/codeField';
-import { tokenize } from '../../src/client/highlight';
+import { codeField, type CodeFieldOptions } from '../../src/ui/common/codeField';
+import { tokenize } from '../../src/ui/common/highlight';
 import { setupDom } from '../dom';
 
 setupDom('');

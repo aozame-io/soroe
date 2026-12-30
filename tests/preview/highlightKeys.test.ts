@@ -1,9 +1,9 @@
 /** The highlight overlay from the keyboard: WCAG 2.1.1 (Keyboard) and 2.4.3 (Focus Order). */
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
 
-import { installHighlights } from '../../src/client/preview/highlights';
 import { HIGHLIGHT, RESET_HIGHLIGHT } from '../../src/highlightApi';
-import { dispatch } from '../../src/story/hub';
+import { dispatch } from '../../src/story/run/hub';
+import { installHighlights } from '../../src/ui/preview/highlights';
 import { setupDom } from '../dom';
 
 setupDom('<div id="storybook-root"><button id="b">B</button><p>P</p></div>');

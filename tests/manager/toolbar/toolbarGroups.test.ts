@@ -1,7 +1,7 @@
 /** The order of the tools at the start of the toolbar, and where the lines between two kinds stand. */
 import { expect, test } from 'bun:test';
 
-import { afterLine, byKind } from '../../../src/client/manager/toolbar/toolbarGroups';
+import { afterLine, byKind } from '../../../src/ui/manager/toolbar/toolbarGroups';
 
 const tools = (...ids: string[]): { id: string }[] => ids.map((id) => ({ id }));
 const ids = (list: readonly { id: string }[]): string[] => list.map(({ id }) => id);

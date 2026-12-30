@@ -22,7 +22,7 @@ const FAMILY = 'Noto Sans JP Variable';
 const TEXTS = [
   'docs/ja/**/*.md',
   'site/*.ts',
-  'src/client/locales/ja.ts',
+  'src/ui/locales/ja.ts',
   'examples/**/*.{ts,tsx,js,jsx,vue,svelte,astro,mdx,json,html}',
 ];
 

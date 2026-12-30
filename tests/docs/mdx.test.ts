@@ -3,12 +3,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { resolveAddons, type ResolvedAddon } from '../../src/config/addonResolve';
-import { loadConfig } from '../../src/config/config';
-import { buildIndex } from '../../src/indexer/indexer';
-import { analyzeMdx, compileMdx, mdxAddon } from '../../src/indexer/mdx';
-import { MDX_ADDON } from '../../src/indexer/mdxAddon';
-import { log } from '../../src/log';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { analyzeMdx, compileMdx, mdxAddon } from '../../src/compile/indexer/mdx';
+import { MDX_ADDON } from '../../src/compile/indexer/mdxAddon';
+import { resolveAddons, type ResolvedAddon } from '../../src/server/config/addonResolve';
+import { loadConfig } from '../../src/server/config/config';
+import { log } from '../../src/shared/log';
 
 const root = join(import.meta.dir, '../../examples/react');
 const page = join(root, 'docs/guide.mdx');
@@ -82,8 +82,8 @@ test('compiles with the addon to JS that imports the DOM JSX runtime by absolute
     const config = { ...(await loadConfig(root)), cacheDir };
     const out = await compileMdx(page, config);
     const code = await Bun.file(out).text();
-    expect(code).toContain('/src/client/mdx/jsx-runtime');
-    expect(code).toContain('/src/client/preview/mdx/blocks.ts');
+    expect(code).toContain('/src/ui/mdx/jsx-runtime');
+    expect(code).toContain('/src/ui/preview/mdx/blocks.ts');
     expect(code).toContain(join(root, 'src/components/Badge.stories'));
     expect(code).not.toContain('file://');
     expect(code).toContain('ステータスの見せ方');
@@ -193,9 +193,7 @@ test("pages written for Storybook import its doc blocks modules: they get soroe'
     const out = await compileMdx(file, { root: dir, cacheDir: join(dir, '.cache'), addons });
     const code = await Bun.file(out).text();
     expect(code).not.toContain('@storybook/');
-    expect(code.match(/\/src\/client\/preview\/mdx\/blocks\.ts/gu)?.length).toBeGreaterThanOrEqual(
-      2,
-    );
+    expect(code.match(/\/src\/ui\/preview\/mdx\/blocks\.ts/gu)?.length).toBeGreaterThanOrEqual(2);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

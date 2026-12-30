@@ -7,7 +7,7 @@
  * - 白: 青みの少ない白。設定で選ぶと `<html data-soroe-light="white">` になる
  *
  * 明るさの差は tests/ui/base/palette.test.ts が見る。同じ値が src/theming.ts（公開しているテーマ）と
- * src/request/reportStyle.ts にもあり、ずれると試験が落ちる。
+ * src/server/request/reportStyle.ts にもあり、ずれると試験が落ちる。
  *
  * `:where` は、選び方が増えても強さを Najimu の書き方とそろえるため（利用者の CSS が勝てる）。
  * `:root` だけだと、うしろにある分ダークの値にも勝ってしまうので、テーマの付いた `:root` には効かせない。

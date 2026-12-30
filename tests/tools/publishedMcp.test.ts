@@ -1,5 +1,5 @@
 /**
- * The MCP server of a built catalog (src/tools/published.ts): as the Cloudflare function that
+ * The MCP server of a built catalog (src/server/tools/published.ts): as the Cloudflare function that
  * `build --mcp cloudflare` writes. On this machine: ./mcpStdio.test.ts.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
@@ -7,12 +7,12 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../src/build/static';
-import { loadConfig } from '../../src/config/config';
-import { buildIndex } from '../../src/indexer/indexer';
-import { cloudflareWorker } from '../../src/tools/edge/cloudflare';
-import { mcpResponse } from '../../src/tools/mcp';
-import { toolSources } from '../../src/tools/sources';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { buildStatic } from '../../src/server/build/static';
+import { loadConfig } from '../../src/server/config/config';
+import { cloudflareWorker } from '../../src/server/tools/edge/cloudflare';
+import { mcpResponse } from '../../src/server/tools/mcp';
+import { toolSources } from '../../src/server/tools/sources';
 import { pick } from '../helpers';
 
 const fixture = join(import.meta.dir, '../fixtures/manifest');

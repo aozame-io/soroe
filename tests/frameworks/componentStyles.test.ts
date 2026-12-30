@@ -4,10 +4,10 @@ import { join, resolve } from 'node:path';
 
 import type { BunPlugin, OnLoadCallback, OnLoadResult, PluginBuilder } from 'bun';
 
-import { buildStatic } from '../../src/build/static';
-import sveltePlugin from '../../src/plugins/svelte';
-import vuePlugin from '../../src/plugins/vue';
-import { refreshStyles } from '../../src/styles/dev';
+import sveltePlugin from '../../src/compile/plugins/svelte';
+import vuePlugin from '../../src/compile/plugins/vue';
+import { refreshStyles } from '../../src/compile/styles/dev';
+import { buildStatic } from '../../src/server/build/static';
 import { project, removeProjects } from '../styleProject';
 
 afterAll(removeProjects);
@@ -26,7 +26,9 @@ async function component(
   framework: 'vue' | 'svelte',
   files: Record<string, string>,
 ): Promise<string> {
-  const plugin = JSON.stringify(resolve(import.meta.dir, `../../src/plugins/${framework}.ts`));
+  const plugin = JSON.stringify(
+    resolve(import.meta.dir, `../../src/compile/plugins/${framework}.ts`),
+  );
   const root = await project({
     ...SHARED,
     'bunfig.toml': `[serve.static]\nplugins = [${plugin}]\n`,

@@ -14,8 +14,8 @@ import { join, resolve } from 'node:path';
 import type { GenericSchema, InferOutput } from '#vendor/valibot.js';
 
 import { PREVIEWS_DIR } from '../site/meta';
-import { readBody, readJson } from '../src/model/read';
-import { ChangedStories } from '../src/options/reviews';
+import { readBody, readJson } from '../src/shared/model/read';
+import { ChangedStories } from '../src/shared/options/reviews';
 import {
   ArtifactList,
   artifactName,

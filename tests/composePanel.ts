@@ -3,11 +3,8 @@ import { beforeAll, beforeEach } from 'bun:test';
 
 import { readScreen } from '../packages/addon-compose/src/file';
 import type { Draft, Drawn, PartInfo } from '../packages/addon-compose/src/shared';
-import type {
-  ManagerContext,
-  visiblePanels as VisiblePanels,
-} from '../src/client/manager/registry';
 import type { API } from '../src/manager';
+import type { ManagerContext, visiblePanels as VisiblePanels } from '../src/ui/manager/registry';
 import { setupDom } from './dom';
 
 export const ID = 'soroe/compose/panel';
@@ -151,7 +148,7 @@ export const status = (): string => panel().querySelector('[role="status"]')?.te
 export function setupPanel(): void {
   setupDom();
   beforeAll(async () => {
-    ({ visiblePanels } = await import('../src/client/manager/registry'));
+    ({ visiblePanels } = await import('../src/ui/manager/registry'));
     const { register } = await import('../packages/addon-compose/src/manager');
     // The page of the test has no layout: the test says when the panel is in view
     Object.assign(globalThis, {

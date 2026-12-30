@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { setupDom } from '../dom';
 
 setupDom();
-const { showError, StoryNotFoundError } = await import('../../src/client/preview/dom');
+const { showError, StoryNotFoundError } = await import('../../src/ui/preview/dom');
 
 const PAGE = `<div id="error-display" role="alert" hidden><div id="error-art"></div><h1>Failed to render story</h1><p id="error-hint"></p><pre id="error-message"></pre><pre id="error-stack"></pre></div>`;
 

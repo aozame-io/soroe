@@ -9,7 +9,7 @@
  * 設定で、Soroe の中のエラーが使う側に出ていた。`.d.ts` なら、使う側の設定に関わらず型だけが渡る。
  *
  * **どう入れるか。** 動かすファイルは変えない。公開する package.json の exports に `types` を足すだけ
- * （`"./react": "./src/renderers/react.tsx"` → `{ "types": "./dts/src/renderers/react.d.ts", "default": 元のまま }`）。
+ * （`"./react": "./src/story/renderers/react.tsx"` → `{ "types": "./dts/src/story/renderers/react.d.ts", "default": 元のまま }`）。
  * リポジトリの package.json は `.ts` を指したままにする。書き換えるのは公開のとき（scripts/publishManifest.ts）。
  *
  * `.d.ts` は入口ごとに 1 つに束ねず、ソースと同じ並びのまま `dts/` に置く。入口は 80 以上あり、束ねると同じ型

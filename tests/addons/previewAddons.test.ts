@@ -4,9 +4,9 @@
  */
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
-import type { ToManager } from '../../src/client/channel';
-import type { CsfModule } from '../../src/story/compose';
-import type { IndexEntry } from '../../src/types';
+import type { ToManager } from '../../src/shared/channel/channel';
+import type { IndexEntry } from '../../src/shared/types';
+import type { CsfModule } from '../../src/story/run/compose';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from '../dom';
 
 setupDom(`<div id="storybook-root"></div><div id="docs-root" hidden></div>
@@ -76,11 +76,11 @@ beforeAll(async () => {
   const { emit } = await import('../../src/previewApi');
   // Emitted while modules load, before the canvas connected: sent once it does.
   emit('acme/early', 1);
-  const vanilla = await import('../../src/renderers/vanilla');
-  const { start } = await import('../../src/client/preview/runtime');
-  const measure = await import('../../src/addons/measure/preview');
-  const pseudo = await import('../../src/addons/pseudoStates/preview');
-  const links = await import('../../src/addons/links/preview');
+  const vanilla = await import('../../src/story/renderers/vanilla');
+  const { start } = await import('../../src/ui/preview/runtime');
+  const measure = await import('../../src/ui/addons/measure/preview');
+  const pseudo = await import('../../src/ui/addons/pseudoStates/preview');
+  const links = await import('../../src/ui/addons/links/preview');
   await start({
     renderer: vanilla,
     preview: { parameters: { docs: { theme: { base: 'dark' } } } },

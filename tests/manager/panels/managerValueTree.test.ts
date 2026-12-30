@@ -1,10 +1,10 @@
 /** The Actions tab's calls as trees: which levels are open at first, and opening by hand. */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import type { App } from '../../../src/client/manager/app';
-import type { childrenOf as ChildrenOf } from '../../../src/client/manager/panels/callText';
-import type { ActionsPanel as Panel } from '../../../src/client/manager/panels/panelViews';
-import type { state as State } from '../../../src/client/manager/state';
+import type { App } from '../../../src/ui/manager/app';
+import type { childrenOf as ChildrenOf } from '../../../src/ui/manager/panels/callText';
+import type { ActionsPanel as Panel } from '../../../src/ui/manager/panels/panelViews';
+import type { state as State } from '../../../src/ui/manager/state';
 import { setupDom, waitFor } from '../../dom';
 import { managerConfigScript } from '../../managerBoot';
 import { all, clear, draw } from '../../stage';
@@ -23,9 +23,9 @@ let ActionsPanel: typeof Panel;
 let childrenOf: typeof ChildrenOf;
 
 beforeAll(async () => {
-  ({ state } = await import('../../../src/client/manager/state'));
-  ({ ActionsPanel } = await import('../../../src/client/manager/panels/panelViews'));
-  ({ childrenOf } = await import('../../../src/client/manager/panels/callText'));
+  ({ state } = await import('../../../src/ui/manager/state'));
+  ({ ActionsPanel } = await import('../../../src/ui/manager/panels/panelViews'));
+  ({ childrenOf } = await import('../../../src/ui/manager/panels/callText'));
 });
 afterEach(() => {
   clear();

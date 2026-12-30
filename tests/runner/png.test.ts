@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 
-import { colourDelta, compareImages, isAntiAliased } from '../../src/visual/imageDiff';
-import { decodePng, encodePng } from '../../src/visual/png';
+import { colourDelta, compareImages, isAntiAliased } from '../../src/server/visual/imageDiff';
+import { decodePng, encodePng } from '../../src/server/visual/png';
 import { solid } from '../helpers';
 import { range } from '../range';
 

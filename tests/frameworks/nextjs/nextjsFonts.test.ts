@@ -7,15 +7,15 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../../../src/build/static';
-import { STORIES_ENV } from '../../../src/bundler/devBunfig';
+import { STORIES_ENV } from '../../../src/compile/bundler/devBunfig';
 import {
   familyOf,
   googleFontCalls,
   googleFontImports,
   stylesheetModule,
   stylesheetUrl,
-} from '../../../src/frameworks/nextjs/googleFonts';
+} from '../../../src/compile/frameworks/nextjs/googleFonts';
+import { buildStatic } from '../../../src/server/build/static';
 
 const MOCKS = 'NEXT_FONT_GOOGLE_MOCKED_RESPONSES';
 const LINKS = 'SOROE_GOOGLE_FONTS';
@@ -144,8 +144,9 @@ describe('fetching the CSS', () => {
 describe('a build', () => {
   const files = {
     'soroe.config.ts':
-      "import { nextjs } from '../../../src/frameworks/nextjs';\nexport default { ...nextjs({ root: import.meta.dir }) };",
-    'bunfig.toml': '[serve.static]\nplugins = ["../../../src/frameworks/nextjs/plugin.ts"]\n',
+      "import { nextjs } from '../../../src/compile/frameworks/nextjs';\nexport default { ...nextjs({ root: import.meta.dir }) };",
+    'bunfig.toml':
+      '[serve.static]\nplugins = ["../../../src/compile/frameworks/nextjs/plugin.ts"]\n',
     'css.js': `module.exports = { 'https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap': '@font-face{font-family:Inter;src:url(https://fonts.gstatic.com/inter.woff2)}' };`,
     'src/font.ts':
       "import { Inter } from 'next/font/google';\nexport const inter = Inter({ weight: '400' });\nconst weight = '700';\nexport const bold = Inter({ weight });",

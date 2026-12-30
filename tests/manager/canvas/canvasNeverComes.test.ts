@@ -1,7 +1,7 @@
 /** The page in the canvas does not start, and starts after all (happy-dom). */
 import { beforeAll, expect, spyOn, test } from 'bun:test';
 
-import { TELL_FAILURES } from '../../../src/build/iframe';
+import { TELL_FAILURES } from '../../../src/server/build/iframe';
 import { deliver, flush, setupDom } from '../../dom';
 import { $, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
 
@@ -91,7 +91,7 @@ test('trying again loads the page anew, and what fails then does not count once 
 });
 
 test('a list of stories that does not come is said over the canvas, with a way to try again', async () => {
-  const { loadFirstIndex } = await import('../../../src/client/manager/sidebar/loadIndex');
+  const { loadFirstIndex } = await import('../../../src/ui/manager/sidebar/loadIndex');
   const app = { renderSidebar: () => undefined };
   const told = spyOn(console, 'error').mockImplementation(() => undefined);
   const answer = new Error('./index.json answered 500');

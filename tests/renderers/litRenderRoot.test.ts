@@ -1,7 +1,7 @@
 /** Where the Lit renderer puts what a story returns: Storybook's three cases. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { StoryContext } from '../../src/types';
+import type { StoryContext } from '../../src/shared/types';
 import { setupDom } from '../dom';
 
 setupDom();
@@ -28,7 +28,7 @@ describe('lit renderer: the root of a story', () => {
   });
 
   test('a template goes into <div id="root-inner">; a string is HTML; a node is the only child', async () => {
-    const lit = await import('../../src/renderers/lit');
+    const lit = await import('../../src/story/renderers/lit');
     const { html } = await import('lit');
     const el = canvas();
     await lit.render(() => html`<p>one</p>`, el, ctx(el));
@@ -61,7 +61,7 @@ describe('lit renderer: the root of a story', () => {
   });
 
   test('the default render has no box, and keeps its element across args and kinds', async () => {
-    const lit = await import('../../src/renderers/lit');
+    const lit = await import('../../src/story/renderers/lit');
     const { html } = await import('lit');
     const el = canvas();
     await lit.render(() => lit.defaultRender('root-tag', { label: 'a' }), el, ctx(el));

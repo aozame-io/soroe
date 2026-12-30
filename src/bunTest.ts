@@ -16,19 +16,20 @@
 import { describe, test } from 'bun:test';
 import { relative } from 'node:path';
 
-import { addonPreviews } from './config/addonEntries';
-import { loadConfig, type ResolvedConfig } from './config/config';
-import { isRecord } from './guards';
-import { isDataFile, titleFor } from './indexer/storiesSpec';
-import { runtimeMockPlugin } from './mocking/modules';
-import type { CsfModule } from './story/compose';
+import { isDataFile, titleFor } from './compile/indexer/storiesSpec';
+import { runtimeMockPlugin } from './compile/mocking/modules';
+import { addonPreviews } from './server/config/addonEntries';
+import { loadConfig } from './server/config/config';
+import type { ResolvedConfig } from './server/config/resolvedConfig';
+import { isRecord } from './shared/guards';
+import type { Globals } from './shared/types';
+import type { CsfModule } from './story/run/compose';
 import {
   projectPreview,
   registerStoryTests,
   type StoryTestOptions,
   type TagFilter,
-} from './story/storyTest';
-import type { Globals } from './types';
+} from './story/run/storyTest';
 
 export type BunStoryTestOptions = {
   /** Folder with `soroe.config.*`. Default: the current directory. */

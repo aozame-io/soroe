@@ -42,7 +42,7 @@ beforeAll(async () => {
       }
     },
   });
-  const { shareScroll } = await import('../../src/client/preview/scroll');
+  const { shareScroll } = await import('../../src/ui/preview/scroll');
   shareScroll(manager.win);
 });
 

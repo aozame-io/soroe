@@ -3,18 +3,21 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { buildStatic } from '../../src/build/static';
-import { loadConfig } from '../../src/config/config';
-import { astro } from '../../src/frameworks/astro';
-import { isAstroStub, requestKey, stableJson, toRequest } from '../../src/frameworks/astro/key';
-import { astroId } from '../../src/frameworks/astro/plugin';
-import { astroHandler, usesAstro } from '../../src/frameworks/astro/server';
-import { parseEnv, publicEnv } from '../../src/frameworks/env';
-import { nextjs } from '../../src/frameworks/nextjs';
-import { googleFontsUrl } from '../../src/frameworks/nextjs/mocks/font';
-import { formatHref } from '../../src/frameworks/nextjs/mocks/state';
-import { localFontPaths } from '../../src/frameworks/nextjs/plugin';
-import { nuxt } from '../../src/frameworks/nuxt';
+import { astro } from '../../src/compile/frameworks/astro';
+import {
+  isAstroStub,
+  requestKey,
+  stableJson,
+  toRequest,
+} from '../../src/compile/frameworks/astro/key';
+import { astroId } from '../../src/compile/frameworks/astro/plugin';
+import { astroHandler, usesAstro } from '../../src/compile/frameworks/astro/server';
+import { parseEnv, publicEnv } from '../../src/compile/frameworks/env';
+import { nextjs } from '../../src/compile/frameworks/nextjs';
+import { googleFontsUrl } from '../../src/compile/frameworks/nextjs/mocks/font';
+import { formatHref } from '../../src/compile/frameworks/nextjs/mocks/state';
+import { localFontPaths } from '../../src/compile/frameworks/nextjs/plugin';
+import { nuxt } from '../../src/compile/frameworks/nuxt';
 import {
   buildTable,
   componentName,
@@ -22,8 +25,10 @@ import {
   injectIntoSfc,
   isAppModule,
   srcDirOf,
-} from '../../src/frameworks/nuxt/autoImports';
-import { sveltekit } from '../../src/frameworks/sveltekit';
+} from '../../src/compile/frameworks/nuxt/autoImports';
+import { sveltekit } from '../../src/compile/frameworks/sveltekit';
+import { buildStatic } from '../../src/server/build/static';
+import { loadConfig } from '../../src/server/config/config';
 import { entryIds, readJson } from '../helpers';
 
 const examples = join(import.meta.dir, '../../examples');
@@ -34,7 +39,7 @@ describe('presets', () => {
   test('nextjs: renderer, stories and NEXT_PUBLIC_* from .env', () => {
     const config = nextjs({ root: join(examples, 'nextjs') });
     expect(config.renderer).toBe(
-      resolve(import.meta.dir, '../../src/frameworks/nextjs/renderer.tsx'),
+      resolve(import.meta.dir, '../../src/compile/frameworks/nextjs/renderer.tsx'),
     );
     expect(config.define).toEqual({
       'process.env': '{}',
@@ -269,7 +274,7 @@ describe('sveltekit', () => {
       );
       await Bun.write(
         join(dir, 'bunfig.toml'),
-        '[serve.static]\nplugins = ["../../../src/frameworks/sveltekit/plugin.ts"]\n',
+        '[serve.static]\nplugins = ["../../../src/compile/frameworks/sveltekit/plugin.ts"]\n',
       );
       await Bun.write(join(dir, 'soroe.config.ts'), "export default { renderer: 'svelte' };\n");
       await expect(

@@ -10,10 +10,10 @@
  * Without a theme the UI follows the OS (`prefers-color-scheme`), like Storybook's "normal" theme.
  * The palettes are this project's own. Browser-safe and DOM-free.
  */
-import { themeSizeVars } from './client/themeSizes';
-import { isRecord } from './guards';
+import { isRecord } from './shared/guards';
+import { themeSizeVars } from './ui/common/themeSizes';
 
-export { themeSizeVars } from './client/themeSizes';
+export { themeSizeVars } from './ui/common/themeSizes';
 
 export type ColorMode = 'light' | 'dark';
 

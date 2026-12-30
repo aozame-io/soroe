@@ -7,10 +7,11 @@ import { describe, expect, mock, test } from 'bun:test';
 
 import { type AnyHandler, http, HttpResponse } from 'msw';
 
-import { prepareStory, runBeforeEach } from '../src/story/compose';
-import { definePreview } from '../src/story/csfFactories';
-import { createContext, withLoaders } from '../src/story/storyContext';
-import type { LoaderFunction, Preview } from '../src/types';
+import type { LoaderFunction, Preview } from '../src/shared/types';
+import { runBeforeEach } from '../src/story/run/beforeHooks';
+import { prepareStory } from '../src/story/run/compose';
+import { definePreview } from '../src/story/run/csfFactories';
+import { createContext, withLoaders } from '../src/story/run/storyContext';
 
 const ENDPOINT = 'http://api.test/user';
 type StartOptions = {
@@ -92,8 +93,8 @@ export async function testMswAddon(
   }));
 
   const bundled = {
-    csf3: await import('../src/addons/msw/csf3'),
-    preview: await import('../src/addons/msw/preview'),
+    csf3: await import('../src/ui/addons/msw/csf3'),
+    preview: await import('../src/ui/addons/msw/preview'),
   };
   const original = {
     csf3: await import('msw-storybook-addon/csf3'),
@@ -140,7 +141,7 @@ export async function testMswAddon(
   });
 
   test('addonMsw(setup) in definePreview uses the given instance', async () => {
-    const { default: addonMsw } = await import('../src/addons/msw/index');
+    const { default: addonMsw } = await import('../src/ui/addons/msw/index');
     shared.stop();
     const mine = await start([says('mine')]);
     const preview = definePreview({ addons: [addonMsw(() => mine as never)] }).composed;
@@ -149,7 +150,7 @@ export async function testMswAddon(
 
   test("unhandled requests are reported (MSW 2 and 3), except assets and the catalog's own", async () => {
     started.length = 0;
-    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const { defaultSetup } = await import('../src/ui/addons/msw/annotations');
     await defaultSetup();
     const [options] = started;
     const paths = ['api/user', 'iframe.html', 'Button.stories.tsx', 'logo.png'];
@@ -169,7 +170,7 @@ export async function testMswAddon(
   });
 
   test('the worker is the one next to the preview page (sub-paths), and at the root elsewhere', async () => {
-    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const { defaultSetup } = await import('../src/ui/addons/msw/annotations');
     const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
     started.length = 0;
     try {
@@ -193,7 +194,7 @@ export async function testMswAddon(
   });
 
   test('a page that got the worker of the page before it, which left, starts a new one', async () => {
-    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const { defaultSetup } = await import('../src/ui/addons/msw/annotations');
     const urls = (): (string | undefined)[] => started.map((o) => o.serviceWorker?.url);
     started.length = 0;
     await defaultSetup();
@@ -218,7 +219,7 @@ export async function testMswAddon(
   });
 
   test('a page takes the worker that another canvas has registered, whichever address it has', async () => {
-    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const { defaultSetup } = await import('../src/ui/addons/msw/annotations');
     const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
     const at = 'http://localhost:6006/ui';
     const startedAt = async (registered: string): Promise<(string | undefined)[]> => {
@@ -249,7 +250,7 @@ export async function testMswAddon(
   });
 
   test('a start that gets no answer is given up, and a worker at an unused address is started', async () => {
-    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const { defaultSetup } = await import('../src/ui/addons/msw/annotations');
     started.length = 0;
     unanswered = 2;
     serviceWorker.controller = null;
@@ -273,7 +274,7 @@ export async function testMswAddon(
   });
 
   test('two that start at once take turns', async () => {
-    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const { defaultSetup } = await import('../src/ui/addons/msw/annotations');
     started.length = 0;
     serviceWorker.controller = null;
     const { stop } = shared;

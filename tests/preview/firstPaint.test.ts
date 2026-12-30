@@ -1,7 +1,7 @@
-/** Light or dark before the script of the UI has run (src/build/managerHtml.ts). */
+/** Light or dark before the script of the UI has run (src/server/build/managerHtml.ts). */
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
-import { FIRST_PAINT } from '../../src/build/managerHtml';
+import { FIRST_PAINT } from '../../src/server/build/managerHtml';
 import { setupDom } from '../dom';
 
 setupDom();

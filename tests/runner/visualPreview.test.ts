@@ -1,5 +1,5 @@
 /**
- * The page side of the visual tests (src/client/preview/visual.ts), on a hand-made stand-in for the
+ * The page side of the visual tests (src/ui/preview/visual.ts), on a hand-made stand-in for the
  * few DOM pieces it touches: the root, its descendants' boxes, `<style>`, fonts and animation frames.
  * The real thing runs in Chrome in tests/runner/visualRunner.test.ts.
  */
@@ -118,7 +118,7 @@ const child = (rect: Box, decode?: () => Promise<void>): FakeElement => {
 };
 
 test('captures the content plus a margin, clamped to the root, in page coordinates', async () => {
-  const { prepareCapture } = await import('../../src/client/preview/visual');
+  const { prepareCapture } = await import('../../src/ui/preview/visual');
   root.children = [
     child(box(400, 300, 100, 40)),
     child(box(450, 350, 80, 20)),
@@ -135,7 +135,7 @@ test('captures the content plus a margin, clamped to the root, in page coordinat
 });
 
 test('content overflowing the root is kept; the margin is not added past the root', async () => {
-  const { prepareCapture } = await import('../../src/client/preview/visual');
+  const { prepareCapture } = await import('../../src/ui/preview/visual');
   root.rect = box(0, 0, 300, 100);
   root.children = [child(box(0, 0, 280, 90)), child(box(200, 50, 200, 120))];
   // left/top clamp to the root, right/bottom reach the overflowing popover without extra margin
@@ -150,7 +150,7 @@ test('content overflowing the root is kept; the margin is not added past the roo
 });
 
 test('content outside the root at the top or left is kept, unless it was moved off the page', async () => {
-  const { prepareCapture } = await import('../../src/client/preview/visual');
+  const { prepareCapture } = await import('../../src/ui/preview/visual');
   root.rect = box(50, 60, 300, 100);
   root.children = [child(box(60, 70, 100, 30)), child(box(20, 40, 200, 20))];
   expect(await prepareCapture()).toEqual({
@@ -173,7 +173,7 @@ test('content outside the root at the top or left is kept, unless it was moved o
 });
 
 test('what the story put beside its root (a dialog in <body>) is captured too', async () => {
-  const { prepareCapture } = await import('../../src/client/preview/visual');
+  const { prepareCapture } = await import('../../src/ui/preview/visual');
   root.rect = box(0, 0, 800, 20);
   root.children = [child(box(0, 0, 60, 20))];
   const dialog = child(box(300, 200, 300, 150));
@@ -195,7 +195,7 @@ test('what the story put beside its root (a dialog in <body>) is captured too', 
 });
 
 test('fullscreen stories capture the whole viewport, empty ones the root', async () => {
-  const { prepareCapture } = await import('../../src/client/preview/visual');
+  const { prepareCapture } = await import('../../src/ui/preview/visual');
   dataset['layout'] = 'fullscreen';
   root.children = [child(box(10, 10, 20, 20))];
   expect(await prepareCapture()).toEqual({
@@ -230,7 +230,7 @@ test('fullscreen stories capture the whole viewport, empty ones the root', async
 });
 
 test('freezes motion, paints masks, skips bad selectors, waits for images, cleans up', async () => {
-  const { endCapture, prepareCapture } = await import('../../src/client/preview/visual');
+  const { endCapture, prepareCapture } = await import('../../src/ui/preview/visual');
   const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
   let decoded = 0;
   root.children = [
@@ -261,7 +261,7 @@ test('freezes motion, paints masks, skips bad selectors, waits for images, clean
 });
 
 test('cropToViewport captures the viewport; ignored elements come back relative to the area', async () => {
-  const { prepareCapture } = await import('../../src/client/preview/visual');
+  const { prepareCapture } = await import('../../src/ui/preview/visual');
   const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
   root.children = [child(box(400, 300, 100, 40))];
   ignored.push(child(box(410, 305, 20, 10)), child(box(0, 0, 0, 0)));

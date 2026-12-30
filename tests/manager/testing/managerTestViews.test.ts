@@ -1,9 +1,9 @@
 /** What the test widget says in each state, its parts drawn alone (managerTestWidget has the whole). */
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
-import type { App } from '../../../src/client/manager/app';
-import type { TestScope } from '../../../src/client/manager/testing/testScope';
-import { INITIAL_STATE, type TestWidgetState } from '../../../src/status/testWidgetState';
+import { INITIAL_STATE, type TestWidgetState } from '../../../src/shared/status/testWidgetState';
+import type { App } from '../../../src/ui/manager/app';
+import type { TestScope } from '../../../src/ui/manager/testing/testScope';
 import { setupDom } from '../../dom';
 import { managerConfigScript } from '../../managerBoot';
 import { all, clear, draw, named, one } from '../../stage';
@@ -21,7 +21,7 @@ afterEach(clear);
 const titles = (): string[] => all('[title]').map((el) => el.title);
 
 test('the bar says what its buttons do now', async () => {
-  const { TestBar } = await import('../../../src/client/manager/testing/testBar');
+  const { TestBar } = await import('../../../src/ui/manager/testing/testBar');
   const bar = (running: boolean, collapsed: boolean, counts: Record<string, number>): void => {
     draw(TestBar, {
       app,
@@ -56,8 +56,8 @@ test('the bar says what its buttons do now', async () => {
 });
 
 test('the title, the time and the buttons of a run', async () => {
-  const { TestView } = await import('../../../src/client/manager/testing/testView');
-  const { onTestsMessage } = await import('../../../src/client/manager/testing/testState');
+  const { TestView } = await import('../../../src/ui/manager/testing/testView');
+  const { onTestsMessage } = await import('../../../src/ui/manager/testing/testState');
   const show = (state: Partial<TestWidgetState>, scope?: TestScope): void => {
     onTestsMessage({ ...INITIAL_STATE, ...state });
     draw(TestView, { app, scope });
@@ -95,7 +95,7 @@ test('the title, the time and the buttons of a run', async () => {
 });
 
 test('a crash is told once when its stack starts with the message', async () => {
-  const { TestError } = await import('../../../src/client/manager/testing/testError');
+  const { TestError } = await import('../../../src/ui/manager/testing/testError');
   const error = (message: string, stack?: string): string => {
     draw(TestError, {
       error: stack === undefined ? { message } : { message, stack },

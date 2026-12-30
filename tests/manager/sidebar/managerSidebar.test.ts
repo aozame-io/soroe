@@ -1,8 +1,8 @@
 /** What a click in the sidebar redraws: rows stay in place, and the keyboard focus stays on its row. */
 import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import { setConfig } from '../../../src/client/manager/registry';
-import type { API } from '../../../src/client/manager/storybookApi';
+import type { API } from '../../../src/ui/manager/apiTypes';
+import { setConfig } from '../../../src/ui/manager/registry';
 import { flush, setupDom } from '../../dom';
 import { $, $$, bootManager, entry, managerConfigScript } from '../../managerBoot';
 
@@ -135,7 +135,7 @@ describe('sidebar', () => {
 
   test('a new status shows in its row, which keeps the focus', async () => {
     const { experimental_getStatusStore: storeOf } =
-      await import('../../../src/client/manager/statusApi');
+      await import('../../../src/ui/manager/statusApi');
     const story = leaf('forms-button--secondary');
     const status = { typeId: 'acme/lint', title: 'Lint', description: '' };
     story.focus();

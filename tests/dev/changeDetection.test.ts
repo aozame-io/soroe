@@ -4,12 +4,16 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
-import { changeBaseline } from '../../src/dev/changeBaseline';
-import { changeDetection, scanChanges, type ChangesMessage } from '../../src/dev/changeDetection';
-import { startDevServer, type DevServer } from '../../src/dev/server';
-import { buildIndex } from '../../src/indexer/indexer';
-import type { StoryIndex } from '../../src/types';
+import { buildIndex } from '../../src/compile/indexer/indexer';
+import { loadConfig } from '../../src/server/config/config';
+import { changeBaseline } from '../../src/server/dev/changeBaseline';
+import {
+  changeDetection,
+  scanChanges,
+  type ChangesMessage,
+} from '../../src/server/dev/changeDetection';
+import { startDevServer, type DevServer } from '../../src/server/dev/server';
+import type { StoryIndex } from '../../src/shared/types';
 import { pick } from '../helpers';
 
 let dir: string;

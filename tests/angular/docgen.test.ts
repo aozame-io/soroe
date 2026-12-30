@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { angularDocgen, angularInfo } from '../../src/angular/docgen';
-import { angularClasses } from '../../src/angular/jit';
-import type { ArgType } from '../../src/types';
+import { angularDocgen, angularInfo } from '../../src/compile/angular/docgen';
+import { angularClasses } from '../../src/compile/angular/jit';
+import type { ArgType } from '../../src/shared/types';
 
 // Written before the tests are collected: the rows below are read while the file loads
 const dir = await mkdtemp(join(tmpdir(), 'soroe-angular-docgen-'));

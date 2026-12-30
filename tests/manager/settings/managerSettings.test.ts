@@ -1,7 +1,7 @@
 /** Settings pages, sidebar menu, F6 landmarks and "Open in editor" against a booted manager. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { API } from '../../../src/client/manager/storybookApi';
+import type { API } from '../../../src/ui/manager/apiTypes';
 import { flush, setupDom } from '../../dom';
 import { $, $$, bootManager, entry, key, managerConfigScript, path } from '../../managerBoot';
 
@@ -151,7 +151,7 @@ describe('settings pages', () => {
   });
 
   test('without shortcuts there is no shortcuts tab', async () => {
-    const { setConfig } = await import('../../../src/client/manager/registry');
+    const { setConfig } = await import('../../../src/ui/manager/registry');
     setConfig({ enableShortcuts: false });
     api?.changeSettingsTab('shortcuts');
     expect(path()).toBe('/story/button--primary');

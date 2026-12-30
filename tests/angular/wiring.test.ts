@@ -6,22 +6,22 @@ import { join, resolve } from 'node:path';
 
 import type { OnResolveCallback, PluginBuilder } from 'bun';
 
-import { setupSingleCopy } from '../../src/bundler/singleCopy';
-import { init } from '../../src/cli/init';
-import { reloadedFor } from '../../src/client/preview/storyUpdates';
-import { storybookCompat } from '../../src/compat/plugin';
-import { loadConfig } from '../../src/config/config';
-import { detectRenderer } from '../../src/config/detectRenderer';
-import { isBuiltinRenderer, resolveRenderer } from '../../src/frameworks/rendererPaths';
-import { angularPreset, frameworkRenderer } from '../../src/options/frameworkOptions';
-import { ownPath } from '../../src/ownPaths';
-import { decorateStory } from '../../src/story/compose';
-import type { StoryContext } from '../../src/types';
+import { setupSingleCopy } from '../../src/compile/bundler/singleCopy';
+import { storybookCompat } from '../../src/compile/compat/plugin';
+import { isBuiltinRenderer, resolveRenderer } from '../../src/compile/frameworks/rendererPaths';
+import { init } from '../../src/server/cli/init';
+import { loadConfig } from '../../src/server/config/config';
+import { detectRenderer } from '../../src/server/config/detectRenderer';
+import { angularPreset, frameworkRenderer } from '../../src/shared/options/frameworkOptions';
+import { ownPath } from '../../src/shared/ownPaths';
+import type { StoryContext } from '../../src/shared/types';
+import { decorateStory } from '../../src/story/run/compose';
+import { reloadedFor } from '../../src/ui/preview/storyUpdates';
 import { setupDom } from '../dom';
 import { angularWorkspace } from './project';
 
 const repo = resolve(import.meta.dir, '../..');
-const RENDERER = ownPath('#internal/renderers/angular');
+const RENDERER = ownPath('#internal/story/renderers/angular');
 
 describe('recognising an Angular project', () => {
   test('by its dependencies', async () => {
@@ -68,7 +68,7 @@ describe('recognising an Angular project', () => {
   });
 
   test('the preset is added for the Angular renderer only, with the project to read', () => {
-    const preset = ownPath('#internal/angular/preset');
+    const preset = ownPath('#internal/compile/angular/preset');
     expect(angularPreset('react', '/p', undefined)).toEqual([]);
     expect(angularPreset('angular', '/p', '@storybook/angular')).toEqual([
       { name: preset, options: { root: '/p', project: undefined } },

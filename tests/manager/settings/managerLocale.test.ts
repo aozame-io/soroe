@@ -9,7 +9,7 @@ setupDom(managerConfigScript());
 let booted: Boot;
 
 beforeAll(async () => {
-  const { addons } = await import('../../../src/client/manager/storybookApi');
+  const { addons } = await import('../../../src/ui/manager/storybookApi');
   addons.setConfig({ locale: 'ja' });
   booted = await bootManager({
     url: '/?path=/settings/language',
@@ -47,13 +47,13 @@ describe('manager in Japanese', () => {
     if (automatic === undefined || chinese === undefined) throw new Error('no radios');
     chinese.click();
     await flush();
-    const { uiLocale } = await import('../../../src/client/manager/settings/locale');
+    const { uiLocale } = await import('../../../src/ui/manager/settings/locale');
     expect(uiLocale()).toBe('zh-CN');
     automatic.click();
     await flush();
     expect(uiLocale()).toBe('ja');
     expect(reload).toHaveBeenCalledTimes(2);
-    const { store } = await import('../../../src/client/manager/state');
+    const { store } = await import('../../../src/ui/manager/state');
     expect(store.get('locale')).toBeNull();
   });
 
@@ -65,7 +65,7 @@ describe('manager in Japanese', () => {
       'zh-CN',
     ]);
     expect($$('[role="tabpanel"] [role="radiogroup"] input')).toHaveLength(4);
-    const { store } = await import('../../../src/client/manager/state');
+    const { store } = await import('../../../src/ui/manager/state');
     store.set('locale', 'en');
     $('[data-page="settings"] [role="tab"]').click();
     await flush();
@@ -87,7 +87,7 @@ describe('manager in Japanese', () => {
 
 describe('t', () => {
   test('fills the placeholders and places elements where the language wants them', async () => {
-    const { t, tNodes } = await import('../../../src/client/i18n');
+    const { t, tNodes } = await import('../../../src/ui/common/i18n');
     expect(t('Failed to open in editor — {error}', { error: 'x' })).toContain('x');
     const name = document.createElement('b');
     const nodes = tNodes('Reset {name}', { name });
@@ -95,7 +95,7 @@ describe('t', () => {
   });
 
   test('can change to another language', async () => {
-    const { currentLocale, setLocale, t } = await import('../../../src/client/i18n');
+    const { currentLocale, setLocale, t } = await import('../../../src/ui/common/i18n');
     await setLocale('zh-CN');
     expect([currentLocale(), t('Language')]).toEqual(['zh-CN', '语言']);
     await setLocale('en');

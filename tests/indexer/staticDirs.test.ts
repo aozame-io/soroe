@@ -10,7 +10,7 @@ import {
   resolveStaticDirs,
   staticFile,
   toStaticDirEntries,
-} from '../../src/config/staticDirs';
+} from '../../src/server/config/staticDirs';
 
 let root = '';
 

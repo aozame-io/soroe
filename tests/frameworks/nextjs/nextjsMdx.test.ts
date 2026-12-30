@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import nextPlugin from '../../../src/frameworks/nextjs/plugin';
+import nextPlugin from '../../../src/compile/frameworks/nextjs/plugin';
 
 const repo = resolve(import.meta.dir, '../../..');
 let dir = '';

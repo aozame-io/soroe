@@ -25,7 +25,7 @@ beforeEach(() => {
 async function open(html: string, words: string[], under = ''): Promise<string[]> {
   const root = document.querySelector('#docs-root');
   if (root === null) throw new Error('no page');
-  const { revealing } = await import('../../src/client/preview/reveal');
+  const { revealing } = await import('../../src/ui/preview/reveal');
   const select = revealing({
     select: async () => {
       root.innerHTML = html;

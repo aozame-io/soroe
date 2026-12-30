@@ -59,6 +59,6 @@ export const Bob: StoryObj<Args> = { args: { name: 'Bob' } };
 | `sourceSnippet(component, args, name)` | 否   | 在“代码”面板中针对当前 args 显示的标记                                                                                                                   |
 | `fastRefresh`                          | 否   | 如果该库自行应用 Bun 的 Fast Refresh 更新，则为 `true`（React 如此）                                                                                     |
 
-`src/renderers/` 中的内置渲染器是完整的示例。渲染器模块会打包到画布中，因此必须能在浏览器中运行。
+`src/story/renderers/` 中的内置渲染器是完整的示例。渲染器模块会打包到画布中，因此必须能在浏览器中运行。
 
-<!-- translated from: aa84da2eb249 -->
+<!-- translated from: ad8a8c93a6d7 -->

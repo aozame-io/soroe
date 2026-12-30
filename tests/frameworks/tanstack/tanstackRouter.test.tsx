@@ -20,25 +20,25 @@ import {
   useRouteContext,
   useRouter,
   useSearch,
-} from '../../../src/frameworks/tanstack/mocks/reactRouter';
+} from '../../../src/compile/frameworks/tanstack/mocks/reactRouter';
 import {
   duplicateRouteTree,
   findRootRoute,
   mountPathFor,
   originalRouteId,
   resolveStoryLeaf,
-} from '../../../src/frameworks/tanstack/routing/duplicateTree';
+} from '../../../src/compile/frameworks/tanstack/routing/duplicateTree';
 import {
   interpolateStoryPath,
   isPathlessFileRouteId,
   normalizeFileRoutePath,
-} from '../../../src/frameworks/tanstack/routing/pathUtils';
+} from '../../../src/compile/frameworks/tanstack/routing/pathUtils';
 import {
   isRoute,
   loadStoryRouter,
   routerParameters,
   startStoryRouter,
-} from '../../../src/frameworks/tanstack/routing/storyRouter';
+} from '../../../src/compile/frameworks/tanstack/routing/storyRouter';
 import { appTree, setupBrowser, show } from '../../tanstack';
 
 setupBrowser();

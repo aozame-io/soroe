@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import type { Decorator, HookContext, StoryContext } from '../../src/types';
+import type { Decorator, HookContext, StoryContext } from '../../src/shared/types';
 import { flush, setupDom } from '../dom';
 
 setupDom();
@@ -12,8 +12,8 @@ const { act, createElement: el } = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { default: i18next } = await import('i18next');
 const { useTranslation } = await import('react-i18next');
-const addon = await import('../../src/addons/reactI18next/index');
-const { runEffects, withHooks } = await import('../../src/story/previewHooks');
+const addon = await import('../../src/ui/addons/reactI18next/index');
+const { runEffects, withHooks } = await import('../../src/story/run/previewHooks');
 
 const i18n = i18next.createInstance();
 await i18n.init({
@@ -136,9 +136,9 @@ describe('react-i18next addon', () => {
   });
 
   test('the manager entry registers the Locale menu', async () => {
-    const { visibleTools } = await import('../../src/client/manager/registry');
-    const { loadAddons } = await import('../../src/client/manager/storybookApi');
-    await import('../../src/addons/reactI18next/manager');
+    const { visibleTools } = await import('../../src/ui/manager/registry');
+    const { loadAddons } = await import('../../src/ui/manager/storybookApi');
+    await import('../../src/ui/addons/reactI18next/manager');
     loadAddons({} as never);
     const ctx = { storyId: 'a--b', viewMode: 'story', parameters: {} } as never;
     expect(visibleTools(ctx, 'start').some((t) => t.id === 'soroe/i18n/tool')).toBe(true);

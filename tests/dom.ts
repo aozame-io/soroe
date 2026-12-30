@@ -1,5 +1,3 @@
-import { afterAll, beforeAll } from 'bun:test';
-
 /**
  * A browser-like global environment (happy-dom) for testing the client code (manager UI, preview
  * runtime, renderers) with `bun test`. Only the test files that call `setupDom()` get it, and it is
@@ -8,6 +6,8 @@ import { afterAll, beforeAll } from 'bun:test';
  * Modules that touch `document` when they are imported (the manager's `ui.ts`, `state.ts`, `main.ts`)
  * must be imported with `await import()` inside a test or `beforeAll`, after `setupDom()` has run.
  */
+import { afterAll, beforeAll } from 'bun:test';
+
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
 /** happy-dom's browser settings (`register()` takes them; happy-dom itself comes with the registrator). */

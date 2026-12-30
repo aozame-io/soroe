@@ -11,7 +11,7 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, record, type Arbitrary } from 'fast-check';
 
-import { withoutComments } from '../../../src/review/withoutComments';
+import { withoutComments } from '../../../src/server/review/withoutComments';
 import { oracle } from '../oracle';
 
 type Part = { text: string; left: string };

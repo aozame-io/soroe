@@ -1,7 +1,7 @@
-/** The card that a build draws for the link to a story (src/client/shareCard.tsx). */
+/** The card that a build draws for the link to a story (src/ui/common/shareCard.tsx). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import type { ShareCard } from '../../src/client/shareCard';
+import type { ShareCard } from '../../src/ui/common/shareCard';
 import { setupDom } from '../dom';
 
 setupDom('');
@@ -29,7 +29,7 @@ beforeAll(async () => {
     configurable: true,
     value: { ready: Promise.resolve(), add: () => undefined },
   });
-  await import('../../src/client/shareCard');
+  await import('../../src/ui/common/shareCard');
 });
 
 test('says which story it is, and in which catalog', async () => {

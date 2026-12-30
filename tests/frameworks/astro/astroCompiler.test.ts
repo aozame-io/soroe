@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'bun:test';
 
-import { astroCompiler } from '../../../src/frameworks/astro/compile';
+import { astroCompiler } from '../../../src/compile/frameworks/astro/compile';
 
 test('the installed compiler is used as it is', async () => {
   const compiler = await astroCompiler(() => import('@astrojs/compiler'));

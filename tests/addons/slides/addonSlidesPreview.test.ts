@@ -1,8 +1,8 @@
 /** @soroe/addon-slides in the canvas (happy-dom): which pages become decks, and when a deck is let go. */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import { runDocsHooks, runStoryHooks } from '../../../src/story/hub';
-import type { IndexEntry, StoryContext } from '../../../src/types';
+import type { IndexEntry, StoryContext } from '../../../src/shared/types';
+import { runDocsHooks, runStoryHooks } from '../../../src/story/run/hub';
 import { setupDom } from '../../dom';
 
 setupDom();

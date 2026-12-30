@@ -3,9 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { runSkills, skillsCommand } from '../../src/skills/cli';
-import { skillInputs, skillText } from '../../src/skills/content';
-import { AGENTS_SECTION, installSkills, withSection } from '../../src/skills/install';
+import { runSkills, skillsCommand } from '../../src/server/skills/cli';
+import { skillInputs, skillText } from '../../src/server/skills/content';
+import { AGENTS_SECTION, installSkills, withSection } from '../../src/server/skills/install';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-skills-'));
 afterAll(() => rm(work, { recursive: true, force: true }));

@@ -1,7 +1,7 @@
 /** Scrolling the frames of a comparison together: what the oracle (tests/oracles/catalog/compareScroll.test.ts) leaves out. */
 import { expect, test } from 'bun:test';
 
-import { scrollTogether } from '../../../src/client/manager/review/compareScroll';
+import { scrollTogether } from '../../../src/ui/manager/review/compareScroll';
 import { scrollPage } from '../../scrollPage';
 
 function settle(pages: ReturnType<typeof scrollPage>[]): void {

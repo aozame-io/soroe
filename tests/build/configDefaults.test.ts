@@ -7,9 +7,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
-import { toUserConfig } from '../../src/config/userConfig';
-import { toStoriesEntries } from '../../src/indexer/storiesSpec';
+import { toStoriesEntries } from '../../src/compile/indexer/storiesSpec';
+import { loadConfig } from '../../src/server/config/config';
+import { toUserConfig } from '../../src/server/config/userConfig';
 
 const made: string[] = [];
 afterAll(async () => {

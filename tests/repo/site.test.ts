@@ -17,7 +17,7 @@ import {
 import { translationOf } from '../../site/locales';
 import { DEMOS, FONT_CSS, REST_CSS, SITE } from '../../site/meta';
 import { isCurrent, stamp } from '../../site/translations';
-import { HELP } from '../../src/cli/cliOptions';
+import { HELP } from '../../src/server/cli/cliOptions';
 
 describe('sidebarFromReadme', () => {
   test('見出しごとにリンクを拾い、サイトに載せないページと外のリンクは落とす', () => {

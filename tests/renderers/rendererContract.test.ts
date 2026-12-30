@@ -1,7 +1,7 @@
 /* oxlint-disable import/no-namespace -- レンダラーのモジュールの形（export の名前と型）そのものを確かめる */
 /**
- * Every renderer is a module read by its export names (src/types.ts `RendererModule`). Nothing ties
- * a renderer's file to that type when it is loaded (src/story/storyRun.ts `toRenderer`), so a hook
+ * Every renderer is a module read by its export names (src/shared/types.ts `RendererModule`). Nothing ties
+ * a renderer's file to that type when it is loaded (src/story/run/storyRun.ts `toRenderer`), so a hook
  * under a name the preview does not read, or a hook that a metaframework's renderer forgot to pass
  * on, would be ignored without a word. The types are checked by `mise run typecheck`; the names by
  * reading the files, without running them (each framework wants the page to itself).
@@ -9,19 +9,19 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import type * as Next from '../../src/frameworks/nextjs/renderer';
-import type * as Nuxt from '../../src/frameworks/nuxt/renderer';
-import type * as SvelteKit from '../../src/frameworks/sveltekit/renderer';
-import type * as TanStack from '../../src/frameworks/tanstack/renderer';
-import type * as Angular from '../../src/renderers/angular';
-import type * as Hono from '../../src/renderers/hono';
-import type * as Lit from '../../src/renderers/lit';
-import type * as Preact from '../../src/renderers/preact';
-import type * as React from '../../src/renderers/react';
-import type * as Svelte from '../../src/renderers/svelte';
-import type * as Vanilla from '../../src/renderers/vanilla';
-import type * as Vue from '../../src/renderers/vue';
-import type { RendererModule } from '../../src/types';
+import type * as Next from '../../src/compile/frameworks/nextjs/renderer';
+import type * as Nuxt from '../../src/compile/frameworks/nuxt/renderer';
+import type * as SvelteKit from '../../src/compile/frameworks/sveltekit/renderer';
+import type * as TanStack from '../../src/compile/frameworks/tanstack/renderer';
+import type { RendererModule } from '../../src/shared/types';
+import type * as Angular from '../../src/story/renderers/angular';
+import type * as Hono from '../../src/story/renderers/hono';
+import type * as Lit from '../../src/story/renderers/lit';
+import type * as Preact from '../../src/story/renderers/preact';
+import type * as React from '../../src/story/renderers/react';
+import type * as Svelte from '../../src/story/renderers/svelte';
+import type * as Vanilla from '../../src/story/renderers/vanilla';
+import type * as Vue from '../../src/story/renderers/vue';
 
 type Conforms<T extends RendererModule> = T;
 /** The hooks of the contract that `Base` has and `Wrapper` does not pass on. */
@@ -69,10 +69,10 @@ export type Listed = None<Exclude<keyof RendererModule, (typeof CONTRACT)[number
 
 /** What a renderer's file exports besides the contract: its public API for stories and addons. */
 const EXTRAS: Record<string, string[]> = {
-  'renderers/vue.ts': ['setup', 'vueRenderer'],
-  'renderers/svelte.ts': ['defineMeta', 'definePreview'],
-  'renderers/lit.ts': ['spreadArgs'],
-  'renderers/angular.ts': [
+  'story/renderers/vue.ts': ['setup', 'vueRenderer'],
+  'story/renderers/svelte.ts': ['defineMeta', 'definePreview'],
+  'story/renderers/lit.ts': ['spreadArgs'],
+  'story/renderers/angular.ts': [
     'applicationConfig',
     'argsToTemplate',
     'componentWrapperDecorator',
@@ -83,14 +83,14 @@ const EXTRAS: Record<string, string[]> = {
 };
 
 const FILES = [
-  'renderers/react.tsx',
-  'renderers/preact.tsx',
-  'renderers/hono.tsx',
-  'renderers/vanilla.ts',
-  'renderers/vue.ts',
-  'renderers/svelte.ts',
-  'renderers/lit.ts',
-  'renderers/angular.ts',
+  'story/renderers/react.tsx',
+  'story/renderers/preact.tsx',
+  'story/renderers/hono.tsx',
+  'story/renderers/vanilla.ts',
+  'story/renderers/vue.ts',
+  'story/renderers/svelte.ts',
+  'story/renderers/lit.ts',
+  'story/renderers/angular.ts',
 ];
 
 test('a renderer exports the hooks of the contract and its listed extras, nothing under another name', async () => {

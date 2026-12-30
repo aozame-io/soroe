@@ -6,11 +6,11 @@ import { join } from 'node:path';
 
 import { parse } from '#vendor/valibot.js';
 
-import { buildStatic } from '../../src/build/static';
-import { ChangedStories } from '../../src/options/reviews';
-import { changedFiles } from '../../src/project/git';
-import { changedDocs } from '../../src/review/changedDocs';
-import type { StoryIndex } from '../../src/types';
+import { buildStatic } from '../../src/server/build/static';
+import { changedFiles } from '../../src/server/project/git';
+import { changedDocs } from '../../src/server/review/changedDocs';
+import { ChangedStories } from '../../src/shared/options/reviews';
+import type { StoryIndex } from '../../src/shared/types';
 
 /**
  * Card.stories → card.ts → card.module.css → tokens.css (`@import`) and base.module.css (`composes`)

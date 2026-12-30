@@ -4,11 +4,11 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import { combineTags, storyNameFromExport, toId } from '../../../src/csf/csf';
-import { sortEntries } from '../../../src/csf/storySort';
-import { titleOf } from '../../../src/indexer/csfIndexer';
-import { toTitleSpec } from '../../../src/indexer/storiesSpec';
-import type { IndexEntry } from '../../../src/types';
+import { titleOf } from '../../../src/compile/indexer/csfIndexer';
+import { toTitleSpec } from '../../../src/compile/indexer/storiesSpec';
+import { combineTags, storyNameFromExport, toId } from '../../../src/shared/csf/csf';
+import { sortEntries } from '../../../src/shared/csf/storySort';
+import type { IndexEntry } from '../../../src/shared/types';
 import type { Answers } from './storybookAnswers';
 
 const recorded: unknown = await Bun.file(new URL('storybookAnswers.json', import.meta.url)).json();

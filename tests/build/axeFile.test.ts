@@ -2,7 +2,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 
-import axeFilePlugin from '../../src/build/axeFilePlugin';
+import axeFilePlugin from '../../src/server/build/axeFilePlugin';
 import { setupDom } from '../dom';
 
 setupDom();

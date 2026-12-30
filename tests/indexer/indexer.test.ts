@@ -3,15 +3,15 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/config/config';
 import {
   analyzeCsf,
   buildIndex,
   extractStorySource,
   topLevelProps,
-} from '../../src/indexer/indexer';
-import { toTitleSpec } from '../../src/indexer/storiesSpec';
-import { docsStories } from '../../src/options/docsStories';
+} from '../../src/compile/indexer/indexer';
+import { toTitleSpec } from '../../src/compile/indexer/storiesSpec';
+import { loadConfig } from '../../src/server/config/config';
+import { docsStories } from '../../src/shared/options/docsStories';
 
 const csf = `
 import { Button } from './Button';

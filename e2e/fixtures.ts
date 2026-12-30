@@ -7,7 +7,7 @@
  */
 import { test as base, expect, type FrameLocator, type Locator, type Page } from '@playwright/test';
 
-import { isRecord } from '../src/guards';
+import { isRecord } from '../src/shared/guards';
 import { part } from './part';
 import { urlOf, type Catalog, type Mode } from './servers';
 

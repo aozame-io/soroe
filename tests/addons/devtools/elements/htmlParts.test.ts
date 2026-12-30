@@ -1,7 +1,7 @@
 /** Reading what is typed into a line of HTML, and whether a whole text is ready for the page. */
 import { expect, test } from 'bun:test';
 
-import { attributeIn, isWhole } from '../../../../src/addons/devtools/elements/htmlParts';
+import { attributeIn, isWhole } from '../../../../src/ui/addons/devtools/elements/htmlParts';
 
 test.each([
   ['title', { name: 'title', value: '' }],

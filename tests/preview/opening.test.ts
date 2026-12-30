@@ -1,10 +1,10 @@
 /** While the files of a docs page are on their way, the entry before stays on the page (happy-dom). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import type { ToManager } from '../../src/client/channel';
-import type { Controller } from '../../src/client/preview/controller';
-import type { CsfModule } from '../../src/story/compose';
-import type { IndexEntry, RendererModule } from '../../src/types';
+import type { ToManager } from '../../src/shared/channel/channel';
+import type { IndexEntry, RendererModule } from '../../src/shared/types';
+import type { CsfModule } from '../../src/story/run/compose';
+import type { Controller } from '../../src/ui/preview/controller';
 import { flush, setupDom } from '../dom';
 
 setupDom(
@@ -47,7 +47,7 @@ const root = (): string => document.querySelector('#storybook-root')?.textConten
 const docs = (): string => document.querySelector('#docs-root')?.textContent ?? '';
 
 beforeAll(async () => {
-  const { createController } = await import('../../src/client/preview/controller');
+  const { createController } = await import('../../src/ui/preview/controller');
   controller = createController({
     index: { v: 5, entries },
     renderer,

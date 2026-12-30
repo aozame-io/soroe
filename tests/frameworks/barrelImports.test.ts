@@ -3,7 +3,7 @@ import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { directImports } from '../../src/plugins/barrelImports';
+import { directImports } from '../../src/compile/plugins/barrelImports';
 
 const dir = await realpath(await mkdtemp(join(tmpdir(), 'soroe-barrel-')));
 afterAll(async () => rm(dir, { recursive: true, force: true }));

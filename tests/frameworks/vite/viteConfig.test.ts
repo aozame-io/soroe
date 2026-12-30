@@ -1,11 +1,11 @@
-/** What `soroe` takes from a project's Vite config (src/vite/project.ts). */
+/** What `soroe` takes from a project's Vite config (src/compile/vite/project.ts). */
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdir, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../../src/config/config';
-import { ownPath } from '../../../src/ownPaths';
-import { refreshVite, viteBundling, withVite } from '../../../src/vite';
+import { refreshVite, viteBundling, withVite } from '../../../src/compile/vite';
+import { loadConfig } from '../../../src/server/config/config';
+import { ownPath } from '../../../src/shared/ownPaths';
 import { outside, project, removeProjects } from '../../styleProject';
 import { openVite, readProject, SOROE_CONFIG } from '../../viteProjects';
 
@@ -223,7 +223,7 @@ describe('plugins', () => {
       ] };`,
     });
     const names = vite.plugins.map((p) => p['name']);
-    // React Router's own plugin makes way for Soroe's (src/vite/frameworks.ts), which runs first
+    // React Router's own plugin makes way for Soroe's (src/compile/vite/frameworks.ts), which runs first
     expect(names).toEqual(['soroe:react-router', 'mine', 'nested', 'later', 'vite:react-babel']);
   });
 
@@ -260,8 +260,8 @@ describe('plugins', () => {
   });
 
   test('.vue and .svelte files get soroe’s own loader, once', async () => {
-    const vue = ownPath('#internal/plugins/vue');
-    const svelte = ownPath('#internal/plugins/svelte');
+    const vue = ownPath('#internal/compile/plugins/vue');
+    const svelte = ownPath('#internal/compile/plugins/svelte');
     const both = await readProject({
       'vite.config.ts': named('vite:vue', 'vite-plugin-svelte:config'),
     });

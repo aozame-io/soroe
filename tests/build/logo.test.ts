@@ -1,7 +1,7 @@
 /** Soroe's own mark: the tab's icon and the sidebar show the same drawing, colors included. */
 import { expect, test } from 'bun:test';
 
-import { LOGO_ICON, LOGO_MARK } from '../../src/options/logo';
+import { LOGO_ICON, LOGO_MARK } from '../../src/shared/options/logo';
 
 const PREFIX = 'data:image/svg+xml,';
 

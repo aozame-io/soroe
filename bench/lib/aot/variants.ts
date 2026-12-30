@@ -9,7 +9,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // soroe finds its client sources / renderers via import.meta.dir (older commits) or
-// import.meta.resolve('#internal/...') (src/ownPaths.ts). Pin both to the source
+// import.meta.resolve('#internal/...') (src/shared/ownPaths.ts). Pin both to the source
 // file's real directory so a bundled or compiled CLI still finds them on disk.
 // package.json `imports`: "#internal/*": "./src/*" (older commits have none)
 const imports = (

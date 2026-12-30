@@ -1,11 +1,11 @@
 /** The export addon in the manager of a built catalog: the button, its list, and what each choice does (happy-dom). */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import { HOW_TO_OPEN } from '../../../src/addons/export/catalog';
-import { FILES_FILE, SAVE, SAVED } from '../../../src/addons/export/shared';
-import type { ManagerContext, visibleTools } from '../../../src/client/manager/registry';
 import { SET_GLOBALS } from '../../../src/coreEvents';
 import type { API } from '../../../src/manager';
+import { HOW_TO_OPEN } from '../../../src/ui/addons/export/catalog';
+import { FILES_FILE, SAVE, SAVED } from '../../../src/ui/addons/export/shared';
+import type { ManagerContext, visibleTools } from '../../../src/ui/manager/registry';
 import { flush, ORIGIN, setupDom, urlOf } from '../../dom';
 
 setupDom(
@@ -62,10 +62,10 @@ beforeAll(async () => {
     if (blob !== undefined) saved.push([e.target.download, blob.type, blob.size]);
   });
   HTMLCanvasElement.prototype.toDataURL = () => webp;
-  ({ visibleTools: tools } = await import('../../../src/client/manager/registry'));
-  ({ state } = await import('../../../src/client/manager/state'));
-  const { loadAddons } = await import('../../../src/client/manager/storybookApi');
-  await import('../../../src/addons/export/manager');
+  ({ visibleTools: tools } = await import('../../../src/ui/manager/registry'));
+  ({ state } = await import('../../../src/ui/manager/state'));
+  const { loadAddons } = await import('../../../src/ui/manager/storybookApi');
+  await import('../../../src/ui/addons/export/manager');
   loadAddons(api);
   await flush();
 });

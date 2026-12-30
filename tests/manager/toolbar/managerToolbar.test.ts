@@ -1,11 +1,11 @@
 /** The bar above the canvas drawn alone: which tools are there, how they look, what hides them. */
 import { afterEach, beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
-import type { App } from '../../../src/client/manager/app';
+import type { App } from '../../../src/ui/manager/app';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
-import type * as Registry from '../../../src/client/manager/registry';
-import type { state as State } from '../../../src/client/manager/state';
-import type { Toolbar as ToolbarType } from '../../../src/client/manager/toolbar/toolbar';
+import type * as Registry from '../../../src/ui/manager/registry';
+import type { state as State } from '../../../src/ui/manager/state';
+import type { Toolbar as ToolbarType } from '../../../src/ui/manager/toolbar/toolbar';
 import { setupDom } from '../../dom';
 import { entry, managerConfigScript } from '../../managerBoot';
 import { all, clear, draw, named, one } from '../../stage';
@@ -27,9 +27,9 @@ const names = (): string[] =>
 const starting = (name: string): HTMLElement => one(`[aria-label^="${name}"]`);
 
 beforeAll(async () => {
-  ({ state } = await import('../../../src/client/manager/state'));
-  registry = await import('../../../src/client/manager/registry');
-  ({ Toolbar } = await import('../../../src/client/manager/toolbar/toolbar'));
+  ({ state } = await import('../../../src/ui/manager/state'));
+  registry = await import('../../../src/ui/manager/registry');
+  ({ Toolbar } = await import('../../../src/ui/manager/toolbar/toolbar'));
 });
 beforeEach(() => {
   const story = entry('Button', 'One');
@@ -74,7 +74,7 @@ test('a docs page has the same tools; the panel is disabled', () => {
 });
 
 test('a docs page brings its render time; one that was left does not', async () => {
-  const { handlePreviewMessage } = await import('../../../src/client/manager/messages');
+  const { handlePreviewMessage } = await import('../../../src/ui/manager/messages');
   const docs = { ...entry('Button', 'Docs'), type: 'docs' as const };
   state.selectedId = docs.id;
   state.viewMode = 'docs';

@@ -1,7 +1,7 @@
 /** What an arg looks like in the source snippet, where JSON alone has no good answer. */
 import { expect, test } from 'bun:test';
 
-import { valueSource } from '../../src/renderers/valueSource';
+import { valueSource } from '../../src/story/renderers/valueSource';
 
 test('bytes are written as the code that makes them, those of a file only at the beginning', () => {
   expect(valueSource(new Uint8Array([137, 80, 78]))).toBe('new Uint8Array([137, 80, 78])');

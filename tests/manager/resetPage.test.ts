@@ -1,10 +1,10 @@
 /**
- * Putting the page back between the stories of `soroe test` (src/client/preview/recorder.ts), on
+ * Putting the page back between the stories of `soroe test` (src/ui/preview/recorder.ts), on
  * happy-dom. The real thing runs in Chrome in tests/runner/storyIsolation.test.ts.
  */
 import { expect, spyOn, test } from 'bun:test';
 
-import { keepPage } from '../../src/client/preview/recorder';
+import { keepPage } from '../../src/ui/preview/recorder';
 import { setupDom } from '../dom';
 
 setupDom('<div id="storybook-root"></div><div id="portal-root"></div>');

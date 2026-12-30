@@ -63,7 +63,7 @@ export default {
     },
     {
       // ページの土台だけの、ふつうの CSS。トークンの読み込み・リセットと、Storybook と同じ名前（sb-*・id）だけを書く
-      files: ['src/client/manager/styles.css', 'src/client/preview/styles.css'],
+      files: ['src/ui/manager/styles.css', 'src/ui/preview/styles.css'],
       rules: { 'soroe/modules-only': null },
     },
     {

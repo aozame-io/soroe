@@ -1,11 +1,11 @@
-/** What docgen reads from a custom element's class (src/docgen/{classSource,classMembers,customElement}.ts). */
+/** What docgen reads from a custom element's class (src/compile/docgen/{classSource,classMembers,customElement}.ts). */
 import { describe, expect, test } from 'bun:test';
 
-import { blank, blankTemplates, closing } from '../../src/docgen/blank';
-import { cemApiDescription } from '../../src/docgen/cemApi';
-import { cemArgTypes } from '../../src/docgen/cemArgTypes';
-import { elementDeclaration, registeredTags } from '../../src/docgen/customElement';
-import type { ArgTypes } from '../../src/types';
+import { blank, blankTemplates, closing } from '../../src/compile/docgen/blank';
+import { cemApiDescription } from '../../src/compile/docgen/cemApi';
+import { elementDeclaration, registeredTags } from '../../src/compile/docgen/customElement';
+import { cemArgTypes } from '../../src/shared/docgen/cemArgTypes';
+import type { ArgTypes } from '../../src/shared/types';
 
 /** The declaration of the only element in `src`. */
 function read(src: string): NonNullable<ReturnType<typeof elementDeclaration>> {

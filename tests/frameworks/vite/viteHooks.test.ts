@@ -1,9 +1,9 @@
-/** The hooks of a project's Vite plugins (src/vite/container.ts, context.ts, filter.ts). */
+/** The hooks of a project's Vite plugins (src/compile/vite/container.ts, context.ts, filter.ts). */
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { Container, scriptType } from '../../../src/vite/container';
-import { hookOf } from '../../../src/vite/filter';
+import { Container, scriptType } from '../../../src/compile/vite/container';
+import { hookOf } from '../../../src/compile/vite/filter';
 import { removeProjects } from '../../styleProject';
 import { openPlugins, openVite } from '../../viteProjects';
 

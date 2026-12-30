@@ -60,7 +60,7 @@ export const Bob: StoryObj<Args> = { args: { name: 'Bob' } };
 | `sourceSnippet(component, args, name)` | いいえ | 今の args に対してコードパネルに出すマークアップ                                                                                                                                                                                                |
 | `fastRefresh`                          | いいえ | ライブラリが Bun の Fast Refresh の更新を自分で適用するなら `true`（React が当てはまる）                                                                                                                                                        |
 
-`src/renderers/` にある組み込みのレンダラーが完全な例になります。レンダラーのモジュールはキャンバスにバンドルされるので、
+`src/story/renderers/` にある組み込みのレンダラーが完全な例になります。レンダラーのモジュールはキャンバスにバンドルされるので、
 ブラウザーで動く必要があります。
 
-<!-- translated from: aa84da2eb249 -->
+<!-- translated from: ad8a8c93a6d7 -->

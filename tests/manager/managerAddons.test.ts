@@ -6,8 +6,8 @@
  */
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
-import type { API } from '../../src/client/manager/storybookApi';
-import type { IndexEntry } from '../../src/types';
+import type { IndexEntry } from '../../src/shared/types';
+import type { API } from '../../src/ui/manager/apiTypes';
 import { deliver, fakeWindow, flush, pick, setupDom, toolSelectOf } from '../dom';
 
 setupDom(
@@ -76,10 +76,10 @@ beforeAll(async () => {
   history.replaceState(null, '', '/?path=/story/button--primary');
 
   // What the generated manager entry does: addons first, then the project's manager file, then boot.
-  await import('../../src/addons/measure/manager');
-  await import('../../src/addons/pseudoStates/manager');
-  await import('../../src/addons/themes/manager');
-  await import('../../src/addons/design/manager');
+  await import('../../src/ui/addons/measure/manager');
+  await import('../../src/ui/addons/pseudoStates/manager');
+  await import('../../src/ui/addons/themes/manager');
+  await import('../../src/ui/addons/design/manager');
   const { addons, h, types, useChannel, useStorybookState } = await import('../../src/manager');
   function AcmePage(): HTMLElement {
     pageRenders.push(useStorybookState().path);
@@ -129,7 +129,7 @@ beforeAll(async () => {
     toolbar: { zoom: { hidden: true } },
     selectedPanel: 'controls',
   });
-  const { boot } = await import('../../src/client/manager/main');
+  const { boot } = await import('../../src/ui/manager/main');
   await boot();
   await flush();
   fromPreview({ type: 'previewReady', globalTypes: {}, initialGlobals: { theme: 'light' } });

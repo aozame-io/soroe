@@ -1,10 +1,10 @@
-/** Whom the server of a built catalog (`soroe preview`) answers. The rules: src/request/hosts.ts. */
+/** Whom the server of a built catalog (`soroe preview`) answers. The rules: src/shared/request/hosts.ts. */
 import { expect, test } from 'bun:test';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { serveDir, serverUrl } from '../../src/build/serveStatic';
+import { serveDir, serverUrl } from '../../src/server/build/serveStatic';
 
 test('serveDir answers only its own names, and lets only their pages read the JSON', async () => {
   const root = join(tmpdir(), `soroe-serve-hosts-${process.pid}`);

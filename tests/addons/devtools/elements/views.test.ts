@@ -4,7 +4,7 @@ import { beforeAll, expect, test } from 'bun:test';
 import { manager, named, panel, press } from './panelStage';
 
 // After the page of panelStage.ts is there
-const load = async () => import('../../../../src/addons/devtools/elements/views');
+const load = async () => import('../../../../src/ui/addons/devtools/elements/views');
 let views: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => {
   views = await load();
@@ -56,7 +56,7 @@ test('the buttons choose the views, and the browser keeps the choice', async () 
   await press('HTML');
   expect(shown()).toEqual(['Active CSS', 'All CSS']);
   expect(named('HTML').getAttribute('aria-pressed')).toBe('false');
-  const { readKept } = await import('../../../../src/addons/devtools/elements/kept');
+  const { readKept } = await import('../../../../src/ui/addons/devtools/elements/kept');
   expect(readKept().panes).toEqual(['applied', 'rules']);
   await press('HTML');
   await press('All CSS');

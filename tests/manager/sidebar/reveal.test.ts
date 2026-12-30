@@ -14,7 +14,7 @@ let observed = 0;
 let scrolls = 0;
 
 beforeAll(async () => {
-  const { default: row } = await import('../../../src/client/manager/sidebar/tree.module.css');
+  const { default: row } = await import('../../../src/ui/manager/sidebar/tree.module.css');
   const selected = document.querySelector('#sel');
   selected?.classList.add(row['is-selected'] ?? '');
   if (selected !== null)
@@ -40,7 +40,7 @@ beforeAll(async () => {
 });
 
 async function reveal(firstPage: boolean): Promise<HTMLElement> {
-  const { revealSelected } = await import('../../../src/client/manager/sidebar/reveal');
+  const { revealSelected } = await import('../../../src/ui/manager/sidebar/reveal');
   const side = document.querySelector<HTMLElement>('#side');
   if (side === null) throw new Error('no sidebar');
   scrolls = 0;
@@ -80,7 +80,7 @@ test('the row is not brought back once the sidebar was scrolled without the whee
 });
 
 test('nothing is scrolled when the reader was faster than the first page', async () => {
-  const { revealSelected } = await import('../../../src/client/manager/sidebar/reveal');
+  const { revealSelected } = await import('../../../src/ui/manager/sidebar/reveal');
   const side = document.querySelector<HTMLElement>('#side');
   scrolls = 0;
   if (side !== null) revealSelected(side, true);
@@ -91,7 +91,7 @@ test('nothing is scrolled when the reader was faster than the first page', async
 });
 
 test('after a search the tree is where it was, or at what was chosen meanwhile', async () => {
-  const { keepPlace } = await import('../../../src/client/manager/sidebar/reveal');
+  const { keepPlace } = await import('../../../src/ui/manager/sidebar/reveal');
   const side = document.querySelector<HTMLElement>('#side');
   if (side === null) throw new Error('no sidebar');
   const draw = (): void => undefined;

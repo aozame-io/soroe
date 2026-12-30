@@ -2,8 +2,8 @@
 import { describe, expect, test } from 'bun:test';
 
 import { gotoStory, urlParam } from '../../bin/playwright';
-import { buildArgsParam } from '../../src/csf/urlArgs';
 import type { StoryPage } from '../../src/playwright';
+import { buildArgsParam } from '../../src/shared/csf/urlArgs';
 
 const INDEX = {
   v: 5,

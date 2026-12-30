@@ -1,9 +1,9 @@
 /** The places where Preact's drawing and an addon's nodes take turns, the brand and the toast. */
 import { beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 
-import type { Slot } from '../../src/client/manager/slot';
+import type { Slot } from '../../src/ui/manager/slot';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
-import type * as Ui from '../../src/client/manager/ui';
+import type * as Ui from '../../src/ui/manager/ui';
 import { jsx, useEffect, useState } from '../../vendor/preact';
 import { flush, setupDom, waitFor } from '../dom';
 import { managerConfigScript } from '../managerBoot';
@@ -29,10 +29,10 @@ function Counter({ name }: { name: string }) {
 const counter = (name: string) => jsx(Counter, { name });
 
 beforeAll(async () => {
-  ui = await import('../../src/client/manager/ui');
+  ui = await import('../../src/ui/manager/ui');
 });
 beforeEach(async () => {
-  const { slot } = await import('../../src/client/manager/slot');
+  const { slot } = await import('../../src/ui/manager/slot');
   box = document.createElement('div');
   box.append('before');
   document.body.append(box);

@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { startDevServer } from '../../../src/dev/server';
-import { LOCAL_ONLY } from '../../../src/request/hosts';
-import { devProxy, type ProxyRule } from '../../../src/vite/devProxy';
+import { devProxy, type ProxyRule } from '../../../src/compile/vite/devProxy';
+import { startDevServer } from '../../../src/server/dev/server';
+import { LOCAL_ONLY } from '../../../src/shared/request/hosts';
 import { removeProjects } from '../../styleProject';
 import { readProject, SOROE_CONFIG } from '../../viteProjects';
 

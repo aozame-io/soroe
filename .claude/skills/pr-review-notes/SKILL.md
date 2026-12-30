@@ -73,7 +73,7 @@ PR 全体の点は、項目の中で一番高い点（平均にすると、危�
 [
   {
     "title": "lcov.info の SF: を相対パスにする",
-    "files": ["src/coverage/report.ts", "tests/runner/coverageReport.test.ts"],
+    "files": ["src/server/coverage/report.ts", "tests/runner/coverageReport.test.ts"],
     "likelihood": "local",
     "checked": "both",
     "look": "フルパスを当てにしている道具が無いか"

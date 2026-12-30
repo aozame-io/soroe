@@ -1,9 +1,9 @@
 /** What a story still moves is waited for before it is checked. happy-dom has no animations: they are stood in for. */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 
-import { runAfterEach } from '../../src/story/afterEach';
-import { animationsEnded } from '../../src/story/animations';
-import { createContext, prepareStory } from '../../src/story/compose';
+import { runAfterEach } from '../../src/story/run/afterEach';
+import { animationsEnded } from '../../src/story/run/animations';
+import { createContext, prepareStory } from '../../src/story/run/compose';
 import { setupDom } from '../dom';
 
 setupDom();

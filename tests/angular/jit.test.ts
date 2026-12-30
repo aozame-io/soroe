@@ -1,8 +1,8 @@
 /** What the Angular plugin writes into a source file before Angular's JIT compiler reads it. */
 import { describe, expect, test } from 'bun:test';
 
-import { aliasOf, angularClasses, jitSource, signalCall } from '../../src/angular/jit';
-import { blank } from '../../src/docgen/blank';
+import { aliasOf, angularClasses, jitSource, signalCall } from '../../src/compile/angular/jit';
+import { blank } from '../../src/compile/docgen/blank';
 
 const component = (body: string, meta = `selector: 'app-x', template: ''`): string =>
   `import { Component, input } from '@angular/core';\n@Component({ ${meta} })\nexport class X {\n${body}\n}\n`;

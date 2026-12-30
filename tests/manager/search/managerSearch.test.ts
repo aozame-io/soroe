@@ -1,7 +1,7 @@
 /** The search window: names and the catalog's texts, which are loaded with the first search. */
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import type { SearchPart } from '../../../src/search/parts';
+import type { SearchPart } from '../../../src/shared/search/parts';
 import { flush, setupDom } from '../../dom';
 import {
   $,

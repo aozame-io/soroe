@@ -1,6 +1,7 @@
 /** One fake manager API per test process (the registry and the addon store are global, like in the UI). */
-import { dispatchEvent, listen, type ManagerContext } from '../src/client/manager/registry';
-import { loadAddons, type API, type Listener } from '../src/client/manager/storybookApi';
+import type { API, Listener } from '../src/ui/manager/apiTypes';
+import { dispatchEvent, listen, type ManagerContext } from '../src/ui/manager/registry';
+import { loadAddons } from '../src/ui/manager/storybookApi';
 
 export function ctx(over: Partial<ManagerContext> = {}): ManagerContext {
   return {

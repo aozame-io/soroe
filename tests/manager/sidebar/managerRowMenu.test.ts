@@ -1,8 +1,8 @@
 /** The sidebar's ⋯ menu and its error/warning bar, and the socket that shares events and statuses. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { API } from '../../../src/client/manager/storybookApi';
-import type { Status } from '../../../src/status/statusStore';
+import type { Status } from '../../../src/shared/status/statusStore';
+import type { API } from '../../../src/ui/manager/apiTypes';
 import { flush, setupDom } from '../../dom';
 import {
   $,
@@ -152,7 +152,7 @@ describe('error and warning bar', () => {
     const filters = (): string[] => $$('.soroe-test-bar [aria-pressed]').map((el) => el.id);
     expect(filters()).toEqual([]);
     const { experimental_getStatusStore: storeOf } =
-      await import('../../../src/client/manager/statusApi');
+      await import('../../../src/ui/manager/statusApi');
     storeOf('acme/lint').set([
       status('forms-button--primary', 'status-value:error'),
       status('card--basic', 'status-value:warning'),
@@ -183,7 +183,7 @@ describe('error and warning bar', () => {
 
   test('api.clearStatuses() does the same', async () => {
     const { experimental_getStatusStore: storeOf } =
-      await import('../../../src/client/manager/statusApi');
+      await import('../../../src/ui/manager/statusApi');
     storeOf('acme/lint').set([status('card--basic', 'status-value:error')]);
     api.clearStatuses();
     expect(types(storeOf('acme/lint').getAll())).toEqual([]);
@@ -194,7 +194,7 @@ describe('the dev server', () => {
   test('gets the events of addons and the statuses set here', async () => {
     sentToDevServer.length = 0;
     const { experimental_getStatusStore: storeOf } =
-      await import('../../../src/client/manager/statusApi');
+      await import('../../../src/ui/manager/statusApi');
     const set = status('card--basic', 'status-value:success');
     api.emit('acme/ping', 1);
     storeOf('acme/lint').set([set]);
@@ -208,7 +208,7 @@ describe('the dev server', () => {
   test('its events reach addons, and its statuses the store without an echo', async () => {
     sentToDevServer.length = 0;
     const { experimental_getStatusStore: storeOf } =
-      await import('../../../src/client/manager/statusApi');
+      await import('../../../src/ui/manager/statusApi');
     const got: unknown[] = [];
     api.on('acme/pong', (n) => {
       got.push(n);

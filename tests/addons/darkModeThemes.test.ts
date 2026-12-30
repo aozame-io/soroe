@@ -12,7 +12,7 @@ const ready = { type: 'previewReady', globalTypes: {}, initialGlobals: {} } as c
 let boot: Boot;
 beforeAll(async () => {
   localStorage.clear();
-  await import('../../src/addons/darkMode/manager');
+  await import('../../src/ui/addons/darkMode/manager');
   boot = await bootManager({
     url: '/?path=/settings/theme',
     entries: [entry('Welcome', 'Docs', { type: 'docs' })],
@@ -29,7 +29,7 @@ test('a page has the themes of the project before anything is drawn behind it', 
 test('a pair of themes in the config wins over them, in the mode of the addon', async () => {
   const { addons } = await import('../../src/manager');
   const { create } = await import('../../src/theming');
-  const { dispatchEvent } = await import('../../src/client/manager/registry');
+  const { dispatchEvent } = await import('../../src/ui/manager/registry');
   const light = create({ base: 'light', brandTitle: 'Pair' });
   const dark = create({ base: 'dark', brandTitle: 'Pair at night' });
   addons.setConfig({ theme: { light, dark } });

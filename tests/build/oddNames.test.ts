@@ -1,7 +1,7 @@
-/** Chunks and assets named after files with `#`, `?` or `%` are pointed at by their URL (src/build/oddNames.ts). */
+/** Chunks and assets named after files with `#`, `?` or `%` are pointed at by their URL (src/server/build/oddNames.ts). */
 import { expect, test } from 'bun:test';
 
-import { oddNames, withOddNames } from '../../src/build/oddNames';
+import { oddNames, withOddNames } from '../../src/server/build/oddNames';
 
 test('names without such characters need nothing', async () => {
   expect(oddNames(['assets/a b-1.js', "assets/it's & co-2.js"])).toBeUndefined();

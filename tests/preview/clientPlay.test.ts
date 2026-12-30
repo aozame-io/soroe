@@ -1,12 +1,12 @@
 /** The play function runner and the Interactions debugger session (pause, step, rewind), in happy-dom. */
 import { describe, expect, test } from 'bun:test';
 
-import { forwardShortcuts } from '../../src/client/preview/dom';
-import { playRunning } from '../../src/client/preview/play/going';
-import { runPlay } from '../../src/client/preview/play/run';
-import { createPlaySession } from '../../src/client/preview/play/session';
-import { interaction } from '../../src/testing/instrument';
-import type { PlayFunction, StoryContext } from '../../src/types';
+import type { PlayFunction, StoryContext } from '../../src/shared/types';
+import { interaction } from '../../src/story/testing/instrument';
+import { forwardShortcuts } from '../../src/ui/preview/dom';
+import { playRunning } from '../../src/ui/preview/play/going';
+import { runPlay } from '../../src/ui/preview/play/run';
+import { createPlaySession } from '../../src/ui/preview/play/session';
 import { flush, setupDom } from '../dom';
 
 setupDom();

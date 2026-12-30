@@ -9,7 +9,7 @@ import {
   isDeclarable,
   isDeclared,
   isStandalone,
-} from '../../src/angular/analyze';
+} from '../../src/story/angular/analyze';
 import {
   BrowserModule,
   ButtonComponent,

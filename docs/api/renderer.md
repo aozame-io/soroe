@@ -60,5 +60,5 @@ export const Bob: StoryObj<Args> = { args: { name: 'Bob' } };
 | `sourceSnippet(component, args, name)` | no       | Markup shown in the Code panel for the current args                                                                                                                                                      |
 | `fastRefresh`                          | no       | `true` if the library applies Bun's Fast Refresh updates itself (React does)                                                                                                                             |
 
-The built-in renderers in `src/renderers/` are complete examples. A renderer module is bundled into the
+The built-in renderers in `src/story/renderers/` are complete examples. A renderer module is bundled into the
 canvas, so it must run in the browser.

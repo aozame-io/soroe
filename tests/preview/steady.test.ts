@@ -1,7 +1,7 @@
 /** The canvas keeps the last story until the next one is drawn (happy-dom has no view transitions: a stand-in). */
 import { afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
 
-import type { Page, Steady } from '../../src/client/preview/steady';
+import type { Page, Steady } from '../../src/ui/preview/steady';
 import { setupDom } from '../dom';
 
 setupDom();
@@ -36,7 +36,7 @@ function install(isPainted = true): void {
 }
 
 beforeAll(async () => {
-  ({ steadyScreen, isSeen } = await import('../../src/client/preview/steady'));
+  ({ steadyScreen, isSeen } = await import('../../src/ui/preview/steady'));
 });
 
 /** The element of the frame around this page (happy-dom has no such property). */

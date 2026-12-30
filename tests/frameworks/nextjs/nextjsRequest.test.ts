@@ -7,23 +7,23 @@ import { describe, expect, test } from 'bun:test';
 import React from 'react';
 
 // oxlint-disable-next-line import/no-namespace -- next/cache のモックをモジュールの形のまま確かめる
-import * as cache from '../../../src/frameworks/nextjs/mocks/cache';
-import { marker } from '../../../src/frameworks/nextjs/mocks/empty';
-import Form from '../../../src/frameworks/nextjs/mocks/form';
+import * as cache from '../../../src/compile/frameworks/nextjs/mocks/cache';
+import { marker } from '../../../src/compile/frameworks/nextjs/mocks/empty';
+import Form from '../../../src/compile/frameworks/nextjs/mocks/form';
 import {
   cookies,
   draftMode,
   headers,
   resetHeaders,
-} from '../../../src/frameworks/nextjs/mocks/headers';
+} from '../../../src/compile/frameworks/nextjs/mocks/headers';
 import Link, {
   linkAction,
   normalizePath,
   useLinkStatus,
-} from '../../../src/frameworks/nextjs/mocks/link';
-import { getRouter } from '../../../src/frameworks/nextjs/mocks/navigation';
-import { getRouter as getPagesRouter } from '../../../src/frameworks/nextjs/mocks/router';
-import { formatHref, toQuery } from '../../../src/frameworks/nextjs/mocks/state';
+} from '../../../src/compile/frameworks/nextjs/mocks/link';
+import { getRouter } from '../../../src/compile/frameworks/nextjs/mocks/navigation';
+import { getRouter as getPagesRouter } from '../../../src/compile/frameworks/nextjs/mocks/router';
+import { formatHref, toQuery } from '../../../src/compile/frameworks/nextjs/mocks/state';
 import { flush } from '../../dom';
 import { actions, enter, show } from '../../nextjs';
 

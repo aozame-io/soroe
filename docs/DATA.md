@@ -28,14 +28,14 @@ type Message = InferOutput<typeof Message>;
 const message = readJson(Message, raw); // 合わなければ undefined
 ```
 
-- **読むのは `src/model/read.ts` から。** `readJson`（文字列）、`readBody`（リクエスト・レスポンス・ファイル）、`read`（もう値になっているもの） … **lint**
-- **文字列と数には、ブランドと最小・最大を付ける。** `src/model/text.ts` の `text`・`shownText`・`amount` で作る。
+- **読むのは `src/shared/model/read.ts` から。** `readJson`（文字列）、`readBody`（リクエスト・レスポンス・ファイル）、`read`（もう値になっているもの） … **lint**
+- **文字列と数には、ブランドと最小・最大を付ける。** `src/shared/model/text.ts` の `text`・`shownText`・`amount` で作る。
   Valibot の `string`・`number` は直に使わない … **lint**
 - **決まった値にブランドは付けない。** `literal`・`picklist` で書く … レビュー
 - **形がいくつかあるものは、目印（`type` など）で分ける。** `variant` で書き、読む側は目印で分ける。
   全部のキーを省略できる 1 つの形にしない … レビュー
 - 型はモデルから出す（`InferOutput`）。同じ形を手で書かない。確かめたあとに `isRecord` や `as` で見直さない … レビュー
-- いくつものモデルが使う名前（`StoryId` など）は `src/model/names.ts`、1 つだけが使う名前はそのモデルの横に置く … レビュー
+- いくつものモデルが使う名前（`StoryId` など）は `src/shared/model/names.ts`、1 つだけが使う名前はそのモデルの横に置く … レビュー
 
 ## 上限を超えたとき、合わないとき
 
@@ -55,7 +55,7 @@ Storybook から持ってきたカタログが、値 1 つのせいで開けな�
 ### 切った値・捨てた値は、必ず知らせる
 
 使う人が書いたもの（設定ファイルなど）を黙って切ったり捨てたりしない。`cutText`・`fieldsOf`・`itemsOf`・`listOf`・`tableOf` は、何をしたかを
-`src/model/notes.ts` に書き残す。読む側は `noting` で受け取り、**ファイルの名前を付けて** 警告に出す … レビュー
+`src/shared/model/notes.ts` に書き残す。読む側は `noting` で受け取り、**ファイルの名前を付けて** 警告に出す … レビュー
 
 ```text
 soroe.config.ts: title has 612 characters and was cut to 500
@@ -64,7 +64,7 @@ soroe.config.ts: refs.design.url was ignored: expected an address with https:// 
 
 - 設定ファイルは `loadConfig` が `notes` に集め、コマンドが 1 回だけ `tellNotes` で出す。設定は 1 つのコマンドで何度も読まれるので、
   `loadConfig` の中では出さない
-- ストーリーのファイルの題・名前・説明は、`buildIndex` が切って `notes` で返す（`src/indexer/shownTexts.ts`）。`index.json` を読む
+- ストーリーのファイルの題・名前・説明は、`buildIndex` が切って `notes` で返す（`src/compile/indexer/shownTexts.ts`）。`index.json` を読む
   ブラウザーの側でも同じ上限で切るが、そこで切ると直す人に届かない。id は切る前の題から作り、リンクを変えない
 - 値そのものは書かない。`env` などの秘密がログに残る。決まった言葉から選ぶ値（`logLevel` など）だけは、書いてよい
 - 一覧の中の `false`・`null`・`undefined` は `[条件 && 'x']` の書き方なので、何も言わずに飛ばす
@@ -80,7 +80,7 @@ soroe.config.ts: refs.design.url was ignored: expected an address with https:// 
 - 設定ファイルに書く関数・プラグイン・フレームワークの設定。モデルは形（関数か、配列か）までを見る
 
 使う人に見せる型（`package.json` の `exports` から読める型）には、ブランドも Valibot の型も出さない。手で書いたふつうの型にして、
-モデルの出力をそこへ渡す。モデルは、公開の型があるファイルとは別のファイルに書く（`src/status/statusStore.ts` と `statusModel.ts`）。
+モデルの出力をそこへ渡す。モデルは、公開の型があるファイルとは別のファイルに書く（`src/shared/status/statusStore.ts` と `statusModel.ts`）。
 混ざると `mise run test:types` が落ちる。ブランド付きの文字列は `string` としてそのまま渡せる。
 
 ## どこで読んでいるか
@@ -88,21 +88,21 @@ soroe.config.ts: refs.design.url was ignored: expected an address with https:// 
 JSON と TOML の読み取りには、`src/` にも `packages/` にも残っていない。**`oxlint-suppressions.json` に足さない。**
 lint が見つけるのは JSON と TOML の読み取りだけ。ブラウザーの側の入口は、次の所から読む … レビュー
 
-| 入口                                     | 読む所                                                               |
-| ---------------------------------------- | -------------------------------------------------------------------- |
-| アドレスの引数                           | `src/client/urlQuery.ts` の `managerQuery`・`previewQuery`           |
-| 画面とキャンバスのあいだの `postMessage` | `src/client/channel.ts` の `listenTo…`（モデルは `channelModel.ts`） |
-| 画面の設定（`localStorage`）             | `src/client/manager/store.ts` の `store`。項目ごとのモデルの表がある |
-| ほかの `localStorage`                    | `src/client/stored.ts` の `readStored`                               |
-| ページに書いてある設定                   | `src/client/manager/pageConfig.ts` の `pageConfig`                   |
-| 開発サーバーからのメッセージ             | `src/client/manager/serverMessages.ts`                               |
+| 入口                                     | 読む所                                                                       |
+| ---------------------------------------- | ---------------------------------------------------------------------------- |
+| アドレスの引数                           | `src/ui/common/urlQuery.ts` の `managerQuery`・`previewQuery`                |
+| 画面とキャンバスのあいだの `postMessage` | `src/shared/channel/channel.ts` の `listenTo…`（モデルは `channelModel.ts`） |
+| 画面の設定（`localStorage`）             | `src/ui/manager/store.ts` の `store`。項目ごとのモデルの表がある             |
+| ほかの `localStorage`                    | `src/ui/common/stored.ts` の `readStored`                                    |
+| ページに書いてある設定                   | `src/ui/manager/pageConfig.ts` の `pageConfig`                               |
+| 開発サーバーからのメッセージ             | `src/ui/manager/serverMessages.ts`                                           |
 
 メッセージは、捨てると相手が待ち続ける。id やイベントの名前が合わないものだけを捨て、おまけの項目は落として先へ進む。
 
-設定ファイル・CLI の引数・`.env` と環境変数は `src/options/configModels.ts`・`src/cli/cliValues.ts`・`src/frameworks/env.ts`。
-`package.json` は `src/bundler/packageJson.ts`（読む項目だけのモデルを `packageFile` に渡す）。Soroe が自分で書いて読み直すもの（コンパイルのキャッシュ、
+設定ファイル・CLI の引数・`.env` と環境変数は `src/shared/options/configModels.ts`・`src/server/cli/cliValues.ts`・`src/compile/frameworks/env.ts`。
+`package.json` は `src/compile/bundler/packageJson.ts`（読む項目だけのモデルを `packageFile` に渡す）。Soroe が自分で書いて読み直すもの（コンパイルのキャッシュ、
 別のプロセスへ渡す環境変数と引数）も、同じようにモデルで読む。キャッシュは、合わなければ作り直す。
-AI 向けの道具（`soroe tools`・`/mcp`）の引数は、`defineTool`（`src/tools/toolset.ts`）に渡す引数の `model`。
+AI 向けの道具（`soroe tools`・`/mcp`）の引数は、`defineTool`（`src/server/tools/toolset.ts`）に渡す引数の `model`。
 
 `packages/` のアドオンは Soroe の `src/` を読めないので、npm の `valibot` を自分の `dependencies` に入れ、モデルを `src/model/` に置く
 （`addon-baseline`・`addon-compose`・`addon-flow`・`addon-semantic-search`）。`text`・`amount` も、そこの `values.ts` に要る分だけ書く。`*.screen.json` と `*.flow.json` は

@@ -4,8 +4,8 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import { composeStory } from '../../src/story/portable';
-import type { Args, StoryContext } from '../../src/types';
+import type { Args, StoryContext } from '../../src/shared/types';
+import { composeStory } from '../../src/story/run/portable';
 import { setupDom } from '../dom';
 
 setupDom('<div id="storybook-root"></div>');

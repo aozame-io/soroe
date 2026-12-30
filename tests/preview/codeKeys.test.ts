@@ -1,7 +1,7 @@
 /** The keys of a code field. `|` is the caret in the drawn texts, and `«…»` a selection. */
 import { describe, expect, test } from 'bun:test';
 
-import { editFor } from '../../src/client/codeKeys';
+import { editFor } from '../../src/ui/common/codeKeys';
 
 /** Presses a key in a text drawn with its caret (`|`) or selection (`«…»`), and draws the outcome. */
 function press(key: string, drawn: string, shift = false): string | undefined {

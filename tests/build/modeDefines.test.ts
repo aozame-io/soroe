@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { modeDefines } from '../../src/build/modeDefines';
+import { modeDefines } from '../../src/server/build/modeDefines';
 
 test('a published Angular catalog is without the checks of development, as in Storybook', () => {
   const node = 'process.env.NODE_ENV';

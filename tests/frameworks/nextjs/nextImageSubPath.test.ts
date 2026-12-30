@@ -7,7 +7,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { ORIGIN, setupDom } from '../../dom';
 
 setupDom();
-const { getImageProps } = await import('../../../src/frameworks/nextjs/mocks/image');
+const { getImageProps } = await import('../../../src/compile/frameworks/nextjs/mocks/image');
 
 const at = (path: string): void => {
   history.replaceState(null, '', `${ORIGIN}${path}`);
