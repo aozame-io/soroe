@@ -1,4 +1,5 @@
-import { assert, find, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, userEvent, waitFor, within } from '@soroe/soroe/test';
 
 import { formatYen } from '~/utils/price';
 
@@ -24,16 +25,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   parameters: { nuxt: { fetch: { '/api/products': products } } },
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      assert(canvasElement.querySelectorAll('li').length === 2, '商品が 2 つ出ていない'),
-    );
-    find(canvasElement, 'button', HTMLButtonElement).click();
-    await waitFor(() =>
-      assert(
-        canvasElement.textContent.includes(`1 点 / ${formatYen(1800)}`),
-        'カートに入っていない',
-      ),
-    );
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getAllByRole('listitem')).toHaveLength(2));
+    const [add] = canvas.getAllByRole('button');
+    if (add) await userEvent.click(add);
+    await waitFor(() => expect(canvasElement).toHaveTextContent(`1 点 / ${formatYen(1800)}`));
   },
 };
 
@@ -42,8 +38,6 @@ export const Empty: Story = { parameters: { nuxt: { fetch: { '/api/products': []
 /** 応答を書かなかったときはエラーになる。 */
 export const NoMock: Story = {
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      assert(canvasElement.querySelector('[role="alert"]') !== null, 'エラーが出ていない'),
-    );
+    await expect(await within(canvasElement).findByRole('alert')).toBeVisible();
   },
 };

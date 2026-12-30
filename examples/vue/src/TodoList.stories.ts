@@ -1,4 +1,5 @@
-import { assert, find, fn, type, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn, userEvent, waitFor, within } from '@soroe/soroe/test';
 
 import TodoList from './TodoList.vue';
 
@@ -20,14 +21,12 @@ export const Full: Story = { args: { initial: ['Milk', 'Eggs'], limit: 2 } };
 
 export const AddsAnItem: Story = {
   play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
     await step('type and submit', async () => {
-      await type(find(canvasElement, 'input', HTMLInputElement), 'Bread');
-      find(canvasElement, 'button[type="submit"]').click();
+      await userEvent.type(canvas.getByRole('textbox'), 'Bread{Enter}');
     });
     await step('is listed', async () => {
-      await waitFor(() => {
-        assert(canvasElement.querySelectorAll('li').length === 2, 'expected 2 items');
-      });
+      await waitFor(() => expect(canvas.getAllByRole('listitem')).toHaveLength(2));
     });
   },
 };

@@ -1,8 +1,8 @@
 import type { A11yViolation } from '@soroe/addon-a11y';
-import { fn, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 // Reaches a declaration written by hand for a file that is not TypeScript (Story.svelte)
 import { defineMeta } from '@soroe/soroe/svelte';
-import { expect, within } from '@soroe/soroe/test';
+import { expect, fn, within } from '@soroe/soroe/test';
 
 type Args = { text: string; dismissible: boolean; onDismiss: () => void };
 

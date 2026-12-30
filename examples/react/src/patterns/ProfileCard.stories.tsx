@@ -1,4 +1,5 @@
-import { assert, find, mocked, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, mocked, userEvent, within } from '@soroe/soroe/test';
 import { delay, http, HttpResponse } from 'msw';
 
 import { track } from '../lib/analytics';
@@ -43,14 +44,13 @@ type Story = StoryObj<typeof meta>;
 /** Loads the profile and sends a `follow` event (see the Actions panel for the mocked request). */
 export const Default: Story = {
   play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
     await step('profile is loaded from the mocked API', async () => {
-      await waitFor(() => {
-        assert(find(canvasElement, 'h3').textContent === 'Aoki Sato', 'name is shown');
-      });
+      await expect(await canvas.findByRole('heading', { name: 'Aoki Sato' })).toBeVisible();
     });
-    await step('follow is tracked', () => {
-      find(canvasElement, 'button').click();
-      assert(mocked(track).mock.calls.length === 1, 'track() called once');
+    await step('follow is tracked', async () => {
+      await userEvent.click(canvas.getByRole('button'));
+      await expect(track).toHaveBeenCalledTimes(1);
     });
   },
 };
@@ -79,12 +79,8 @@ export const ServerError: Story = {
     },
   },
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
-      assert(
-        find(canvasElement, '[role="alert"]').textContent === 'Request failed: 500',
-        'error shown',
-      );
-    });
+    const alert = await within(canvasElement).findByRole('alert');
+    await expect(alert).toHaveTextContent('Request failed: 500');
   },
 };
 

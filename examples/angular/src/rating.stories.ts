@@ -1,6 +1,5 @@
-import { assert, find, waitFor } from '@soroe/soroe';
 import { argsToTemplate, type Meta, type StoryObj } from '@soroe/soroe/angular';
-import { expect, fn } from '@soroe/soroe/test';
+import { expect, fn, userEvent, within } from '@soroe/soroe/test';
 
 import { RatingComponent } from './rating.component';
 
@@ -35,13 +34,12 @@ export const WithTemplate: Story = {
 
 export const ClickRates: Story = {
   play: async ({ canvasElement, args, step }) => {
-    await step('click the 5th star', () => {
-      find(canvasElement, 'button[aria-label="5 of 5"]').click();
+    const canvas = within(canvasElement);
+    await step('click the 5th star', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: '5 of 5' }));
     });
     await step('shows 5 / 5 and emits', async () => {
-      await waitFor(() => {
-        assert(find(canvasElement, 'output').textContent === '5 / 5', 'expected 5 / 5');
-      });
+      await expect(await canvas.findByText('5 / 5')).toBeVisible();
       await expect(args.rate).toHaveBeenCalledWith(5);
     });
   },

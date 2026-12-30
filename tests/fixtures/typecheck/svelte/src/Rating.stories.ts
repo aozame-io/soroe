@@ -1,5 +1,6 @@
-import { fn, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { defineMeta } from '@soroe/soroe/svelte';
+import { fn } from '@soroe/soroe/test';
 
 import Rating from './Rating.svelte';
 

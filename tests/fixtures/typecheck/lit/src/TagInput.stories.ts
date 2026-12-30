@@ -1,4 +1,5 @@
-import { fn, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 import { html } from 'lit';
 
 import './TagInput';

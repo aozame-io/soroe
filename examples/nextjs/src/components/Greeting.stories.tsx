@@ -1,6 +1,6 @@
-import { assert, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { cookies } from '@soroe/soroe/nextjs/headers.mock';
-import { expect } from '@soroe/soroe/test';
+import { expect, waitFor } from '@soroe/soroe/test';
 
 import { Greeting } from './Greeting';
 
@@ -20,9 +20,7 @@ export const SignedIn: Story = {
     cookies().set('name', 'あおい');
   },
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      assert(canvasElement.textContent.includes('あおいさん'), 'cookie の名前が出ていない'),
-    );
+    await waitFor(() => expect(canvasElement).toHaveTextContent('あおいさん'));
     await expect(cookies().get).toHaveBeenCalledWith('name');
   },
 };
