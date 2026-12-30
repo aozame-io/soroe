@@ -12,7 +12,7 @@ import type { CsfModule } from '../../src/story/run/compose';
 import { Fragment, append, block, jsx, jsxs } from '../../src/ui/mdx/jsx-runtime';
 import { activeScope, showScope, withScope, type MdxScope } from '../../src/ui/mdx/scope';
 import { renderMdxDocs } from '../../src/ui/preview/mdx/mdxDocs';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

@@ -4,7 +4,7 @@
  */
 import { afterEach, expect, test } from 'bun:test';
 
-import { ORIGIN, setupDom } from '../../dom';
+import { ORIGIN, setupDom } from '../../support/dom';
 
 setupDom();
 const { getImageProps } = await import('../../../src/compile/frameworks/nextjs/mocks/image');

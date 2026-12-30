@@ -3,7 +3,7 @@ import { expect, spyOn, test } from 'bun:test';
 
 import type { IndexEntry } from '../../src/shared/types';
 import { showNavigator } from '../../src/ui/preview/navigator';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('<div id="storybook-root"></div>');
 

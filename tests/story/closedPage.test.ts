@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { iframeHtml, OPEN_CLOSED_PAGE, PAGE_DEVICE } from '../../src/server/build/iframe';
 import { openClosedPage } from '../../src/story/run/closedPage';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

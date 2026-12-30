@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import { LOGO_ICON } from '../../../src/shared/options/logo';
 import { showDotInTab, showLogoInTab } from '../../../src/ui/manager/sidebar/tabIcon';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom('');
 

@@ -10,7 +10,7 @@ import { prepareStory } from '../../src/story/run/compose';
 import { cleanupHooks, runEffects, withHooks } from '../../src/story/run/previewHooks';
 import type { DocsPage } from '../../src/ui/preview/docs';
 import { mountStories } from '../../src/ui/preview/docsMount';
-import { setupDom, waitFor } from '../dom';
+import { setupDom, waitFor } from '../support/dom';
 
 setupDom('<div id="a"></div><div id="b"></div>');
 

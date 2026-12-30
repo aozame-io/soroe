@@ -191,15 +191,19 @@ const BUDGETS = {
   },
 };
 
-/** 置いてはいけない場所。試験は、`src/` と同じ話題のフォルダに入れる（直下は、試験どうしで使う補助だけ） */
+/** 置いてはいけない場所 */
 const PLACES = [
   {
     files: ['src/{story,ui,compile,server}/*.{ts,tsx,css}'],
     why: '段の直下にはファイルを置かない（shared の types・guards・log・timeout・ownPaths だけは直下）。話題のフォルダ（表は docs/ARCHITECTURE.md）に入れる',
   },
   {
-    files: ['tests/*.test.{ts,tsx}'],
-    why: '試験は tests/ の直下に置かない。話題のフォルダ（tests/manager・tests/dev など。表は docs/ARCHITECTURE.md）に入れる',
+    files: ['tests/*'],
+    why: 'tests/ の直下にはファイルを置かない。試験は話題のフォルダ、試験どうしで使う補助は tests/support、mise から起こす確かめは tests/checks（表は docs/ARCHITECTURE.md）',
+  },
+  {
+    files: ['scripts/!(site|vendor).ts'],
+    why: 'scripts/ の直下には、ほかの commit の作業ツリーでも同じパスで起こす site.ts と vendor.ts だけを置く。ほかは話題のフォルダ（表は docs/ARCHITECTURE.md）に入れる',
   },
 ];
 
@@ -227,7 +231,7 @@ export default {
   coverage: {
     files: ['src/**/*.{ts,tsx}', 'bin/**/*.js', 'packages/*/src/**/*.{ts,tsx,js}'],
     // bun test では数えられないもの。
-    // - bin/cli.js: npm の入口。bun を探して src/cli.ts を起こすだけで、Node で動く（tests/install.ts が試す）
+    // - bin/cli.js: npm の入口。bun を探して src/cli.ts を起こすだけで、Node で動く（tests/checks/install.ts が試す）
     // - packages/addon-a11y/src/index.ts: runAxe（src/run.ts。数えている）を渡すだけの 1 行
     except: ['bin/cli.js', 'packages/addon-a11y/src/index.ts'],
   },

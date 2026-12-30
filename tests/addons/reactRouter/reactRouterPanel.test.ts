@@ -5,7 +5,7 @@ import { STORY_CHANGED } from '../../../src/coreEvents';
 import type { API } from '../../../src/manager';
 import { EVENTS, PANEL_ID } from '../../../src/ui/addons/reactRouter/constants';
 import type { ManagerContext } from '../../../src/ui/manager/registry';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 

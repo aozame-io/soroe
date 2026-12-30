@@ -12,7 +12,7 @@ import type { CsfModule } from '../../src/story/run/compose';
 import { themes } from '../../src/theming';
 import type { StoryResult } from '../../src/ui/preview/recorder';
 import type { Preview } from '../../src/ui/preview/runtime';
-import { deliver, flush, jsonFetch, setupDom, waitFor } from '../dom';
+import { deliver, flush, jsonFetch, setupDom, waitFor } from '../support/dom';
 
 // The Accessibility checks come from @soroe/addon-a11y, as when `addons` lists it
 await import('@soroe/addon-a11y/preview');

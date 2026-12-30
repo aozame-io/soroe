@@ -1,8 +1,8 @@
 /** Which tabs of the addon panel stay in the row when there is no room for all. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { setupDom } from '../../dom';
-import { managerConfigScript } from '../../managerBoot';
+import { setupDom } from '../../support/dom';
+import { managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript({ dev: false }));
 

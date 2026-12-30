@@ -30,11 +30,11 @@ on:
       - 'bench/lib/**'
       - 'bench/oss/**'
       - 'scripts/site.ts'
-      - 'scripts/docsTranslations.ts'
-      - 'scripts/siteChannels.ts'
-      - 'scripts/siteCatalogs.ts'
-      - 'scripts/worktrees.ts'
-      - 'scripts/pages.ts'
+      - 'scripts/docs/docsTranslations.ts'
+      - 'scripts/site/siteChannels.ts'
+      - 'scripts/site/siteCatalogs.ts'
+      - 'scripts/site/worktrees.ts'
+      - 'scripts/site/pages.ts'
       - 'bun.lock'
       - 'mise.toml'
       - 'sodatsu.config.ts'
@@ -177,7 +177,7 @@ jobs:
       - run: tar -cf "$RUNNER_TEMP/site-channels.tar" -C site/.out/channels .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          # 名前は scripts/previews.ts の CHANNELS と同じ。PR のプレビューだけを入れ替えるとき（publish-preview.yml）にも使う
+          # 名前は scripts/site/previews.ts の CHANNELS と同じ。PR のプレビューだけを入れ替えるとき（publish-preview.yml）にも使う
           name: site-channels
           path: ${{ runner.temp }}/site-channels.tar
           if-no-files-found: error

@@ -24,8 +24,8 @@ import Link, {
 import { getRouter } from '../../../src/compile/frameworks/nextjs/mocks/navigation';
 import { getRouter as getPagesRouter } from '../../../src/compile/frameworks/nextjs/mocks/router';
 import { formatHref, toQuery } from '../../../src/compile/frameworks/nextjs/mocks/state';
-import { flush } from '../../dom';
-import { actions, enter, show } from '../../nextjs';
+import { flush } from '../../support/dom';
+import { actions, enter, show } from '../../support/nextjs';
 
 describe('next/link and next/form', () => {
   test('link clicks call next/link::Link; forms go to the story router', async () => {

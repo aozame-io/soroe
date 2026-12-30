@@ -14,7 +14,7 @@ import { array, constantFrom, oneof, record, type Arbitrary } from 'fast-check';
 
 import { createEdits } from '../../../src/ui/addons/devtools/elements/edits';
 import { createLineEdits } from '../../../src/ui/addons/devtools/elements/lineEdits';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 import { oracle } from '../oracle';
 
 setupDom('<main></main>');

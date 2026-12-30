@@ -3,7 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { nameOf, watchActions } from '../../../packages/addon-flow/src/actions';
 import { lookOf } from '../../../packages/addon-flow/src/look';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 afterEach(() => {

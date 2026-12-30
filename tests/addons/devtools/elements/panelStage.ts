@@ -8,7 +8,7 @@ import type {
   visiblePanels,
   visibleTools,
 } from '../../../../src/ui/manager/registry';
-import { flush, setupDom } from '../../../dom';
+import { flush, setupDom } from '../../../support/dom';
 import { installCssom } from './cssom';
 
 setupDom('<div id="app"></div>');

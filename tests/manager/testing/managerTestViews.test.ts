@@ -4,9 +4,9 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { INITIAL_STATE, type TestWidgetState } from '../../../src/shared/status/testWidgetState';
 import type { App } from '../../../src/ui/manager/app';
 import type { TestScope } from '../../../src/ui/manager/testing/testScope';
-import { setupDom } from '../../dom';
-import { managerConfigScript } from '../../managerBoot';
-import { all, clear, draw, named, one } from '../../stage';
+import { setupDom } from '../../support/dom';
+import { managerConfigScript } from '../../support/managerBoot';
+import { all, clear, draw, named, one } from '../../support/stage';
 
 setupDom(managerConfigScript({ wsToken: 'secret', serverChannel: true }));
 

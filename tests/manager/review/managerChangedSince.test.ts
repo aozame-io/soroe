@@ -1,8 +1,8 @@
 /** The changes in a catalog with several points to compare with: they are those since the chosen one. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { flush, setupDom, waitFor } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript } from '../../managerBoot';
+import { flush, setupDom, waitFor } from '../../support/dom';
+import { $, $$, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({

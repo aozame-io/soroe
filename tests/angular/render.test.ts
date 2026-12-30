@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import type { Args, StoryContext } from '../../src/shared/types';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 import {
   ButtonComponent,
   LegacyComponent,

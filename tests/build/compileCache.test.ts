@@ -21,7 +21,7 @@ import { loadConfig } from '../../src/server/config/config';
 const repo = join(import.meta.dir, '../..');
 const dirs: string[] = [];
 afterAll(() => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))));
-// the other test files run without the cache (tests/noCompileCache.ts); this one turns it on
+// the other test files run without the cache (tests/support/noCompileCache.ts); this one turns it on
 beforeEach(() => {
   delete process.env['SOROE_COMPILE_CACHE'];
   resetCompileCache();

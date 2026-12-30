@@ -39,7 +39,7 @@ import {
   routerParameters,
   startStoryRouter,
 } from '../../../src/compile/frameworks/tanstack/routing/storyRouter';
-import { appTree, setupBrowser, show } from '../../tanstack';
+import { appTree, setupBrowser, show } from '../../support/tanstack';
 
 setupBrowser();
 

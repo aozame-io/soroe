@@ -1,4 +1,4 @@
-/** The shape of storybookAnswers.json, which `scripts/storybookAnswers.ts` writes. */
+/** The shape of storybookAnswers.json, which `scripts/storybook/storybookAnswers.ts` writes. */
 import type { StorySortOrder } from '../../../src/shared/csf/storySort';
 import type { StoriesEntry } from '../../../src/shared/options/define';
 

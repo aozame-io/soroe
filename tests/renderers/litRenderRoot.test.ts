@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import type { StoryContext } from '../../src/shared/types';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

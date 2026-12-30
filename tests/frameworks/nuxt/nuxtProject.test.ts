@@ -19,7 +19,7 @@ import { postcssPlugins } from '../../../src/compile/frameworks/nuxt/viteParts';
 import { findPostcssConfig, POSTCSS_CONFIG_ENV } from '../../../src/compile/styles/postcssConfig';
 import { findCss } from '../../../src/compile/styles/resolve';
 import { buildStatic } from '../../../src/server/build/static';
-import { standInProject } from '../../nuxtStandIn';
+import { standInProject } from '../../support/nuxtStandIn';
 
 const CONFIG = `
 export const config = {

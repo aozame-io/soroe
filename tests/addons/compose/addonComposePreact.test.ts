@@ -2,7 +2,7 @@
 import { h } from 'preact';
 import { useState } from 'preact/hooks';
 
-import { screenCases } from '../../composeScreen';
+import { screenCases } from '../../support/composeScreen';
 
 screenCases('Preact', {
   renderer: () => import('../../../src/story/renderers/preact'),

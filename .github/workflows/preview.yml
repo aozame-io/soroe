@@ -1,4 +1,4 @@
-# PR ごとに、その PR の Soroe でビルドしたショーケースを、変更前と見くらべられる形で作る（scripts/prPreview.ts）。
+# PR ごとに、その PR の Soroe でビルドしたショーケースを、変更前と見くらべられる形で作る（scripts/site/prPreview.ts）。
 # できたものは pages.yml が https://aozame-io.github.io/soroe/pr/<番号>/ に出し、リンクを PR にコメントする。
 #
 # PR のコードを動かすので、このワークフローは読む権限しか持たない。出すのは、終わったあとに main の側で動く publish-preview.yml。
@@ -19,8 +19,8 @@ on:
       - 'examples/apps/svelte/**'
       - 'scripts/vendor/**'
       - 'scripts/vendor.ts'
-      - 'scripts/prPreview.ts'
-      - 'scripts/worktrees.ts'
+      - 'scripts/site/prPreview.ts'
+      - 'scripts/site/worktrees.ts'
       - 'package.json'
       - 'bun.lock'
       - 'mise.toml'
@@ -63,7 +63,7 @@ jobs:
           PREVIEW_PR: ${{ github.event.pull_request.number }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          # 名前は scripts/previews.ts の artifactName と同じ
+          # 名前は scripts/site/previews.ts の artifactName と同じ
           name: pr-preview-${{ github.event.pull_request.number }}
           path: site/.out/preview
           if-no-files-found: error

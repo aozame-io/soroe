@@ -9,8 +9,8 @@ import { buildStatic } from '../../../src/server/build/static';
 import { startDevServer } from '../../../src/server/dev/server';
 import { log } from '../../../src/shared/log';
 import { LOCAL_ONLY } from '../../../src/shared/request/hosts';
-import { removeProjects } from '../../styleProject';
-import { readProject, SOROE_CONFIG } from '../../viteProjects';
+import { removeProjects } from '../../support/styleProject';
+import { readProject, SOROE_CONFIG } from '../../support/viteProjects';
 
 afterAll(removeProjects);
 

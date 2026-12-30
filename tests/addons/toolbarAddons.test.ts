@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
 import type { API } from '../../src/manager';
 import type { ManagerContext, visiblePanels, visibleTools } from '../../src/ui/manager/registry';
-import { flush, openList, setupDom, toolSelectOf, waitFor } from '../dom';
+import { flush, openList, setupDom, toolSelectOf, waitFor } from '../support/dom';
 
 setupDom('<div id="app"></div>');
 

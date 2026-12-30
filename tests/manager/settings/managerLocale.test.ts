@@ -1,8 +1,15 @@
 /** The manager booted in Japanese (`addons.setConfig({ locale })`), and its Language page. */
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
-import { deliver, flush, setupDom } from '../../dom';
-import { $, $$, type Boot, bootManager, entry, managerConfigScript } from '../../managerBoot';
+import { deliver, flush, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  type Boot,
+  bootManager,
+  entry,
+  managerConfigScript,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

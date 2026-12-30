@@ -10,7 +10,7 @@ linker = "hoisted"
 [test]
 # カバレッジは `mise run test:coverage` で出す。下限は行・関数とも 90%（**ファイルごと**に見る）。
 # ブラウザで動くところ（manager の画面・preview の実行時・レンダラー・play の道具）も
-# happy-dom の上で bun test から数える（tests/dom.ts）。外すのは試験と例だけ。
+# happy-dom の上で bun test から数える（tests/support/dom.ts）。外すのは試験と例だけ。
 # bun test は「読み込まれたファイル」しか数えないので、どの試験からも読まれていない src のファイルは
 # `dev-tools coverage`（npm の @aozame/dev-tools）が lcov と突き合わせて落とす（数えられていない＝ 0% と同じ扱い）。
 coverageThreshold = { lines = 0.9, functions = 0.9 }
@@ -32,5 +32,5 @@ coverageReporter = ["text", "lcov"]
 coverageDir = "coverage"
 # 試験はコンパイルのキャッシュ（node_modules/.cache/soroe/compile）を使わない。前の実行の結果で
 # コンパイラーの処理が飛ばされると、試験の中身とカバレッジが実行ごとに変わる（tests/build/compileCache.test.ts だけは使う）
-# CSS Modules のクラス名は、試験では `soroe-<名前>` に決める（tests/cssModules.ts）
-preload = ["./tests/noCompileCache.ts", "./tests/cssModules.ts"]
+# CSS Modules のクラス名は、試験では `soroe-<名前>` に決める（tests/support/cssModules.ts）
+preload = ["./tests/support/noCompileCache.ts", "./tests/support/cssModules.ts"]

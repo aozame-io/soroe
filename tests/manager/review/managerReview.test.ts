@@ -1,7 +1,7 @@
 /** The review page, the sidebar button and the bar over a story opened from the review. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { deliver, flush, setupDom } from '../../dom';
+import { deliver, flush, setupDom } from '../../support/dom';
 import {
   $,
   $$,
@@ -11,7 +11,7 @@ import {
   managerConfigScript,
   path,
   type Boot,
-} from '../../managerBoot';
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

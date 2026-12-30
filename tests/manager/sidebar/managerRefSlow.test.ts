@@ -1,8 +1,8 @@
 /** A composed catalog that does not answer: the reader's own stories must not wait for it. */
 import { expect, test } from 'bun:test';
 
-import { setupDom, waitFor } from '../../dom';
-import { $$, bootManager, entry, managerConfigScript, path } from '../../managerBoot';
+import { setupDom, waitFor } from '../../support/dom';
+import { $$, bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({ refs: [{ id: 'slow', title: 'Slow', url: 'https://slow.example' }] }),

@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import type { Rulers } from '#ui/rulers';
 
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom('<div id="a"></div><div id="b"></div><input id="field" />');
 

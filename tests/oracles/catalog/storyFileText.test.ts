@@ -9,7 +9,7 @@
  *   title: 'It\'s caf\u00e9'                 → It's café
  *
  * The expected answer is the model the file was written from. Storybook reads the file with a
- * parser, so it gives the same answers; `scripts/storybookAnswers.ts` is where its answers for
+ * parser, so it gives the same answers; `scripts/storybook/storybookAnswers.ts` is where its answers for
  * names and ids come from.
  *
  * Not covered: a lone `"` or `'` in JSX text with another quote after it on the same line (without

@@ -3,8 +3,8 @@ import { mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { publishManifest, type Json } from '../../scripts/publishManifest';
-import { changedFields, checkedPackages, tarballName } from '../../scripts/releaseTarballs';
+import { publishManifest, type Json } from '../../scripts/release/publishManifest';
+import { changedFields, checkedPackages, tarballName } from '../../scripts/release/releaseTarballs';
 
 const source: Json = {
   name: '@soroe/addon-a',

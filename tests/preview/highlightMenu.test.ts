@@ -11,7 +11,7 @@ import {
 } from '../../src/ui/preview/highlightBoxes';
 import { MENU_ID, renderMenu } from '../../src/ui/preview/highlightMenu';
 import { installHighlights } from '../../src/ui/preview/highlights';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('<div id="storybook-root"><button id="a">A</button><button id="b">B</button></div>');
 

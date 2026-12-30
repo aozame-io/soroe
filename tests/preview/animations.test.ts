@@ -4,7 +4,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { runAfterEach } from '../../src/story/run/afterEach';
 import { animationsEnded } from '../../src/story/run/animations';
 import { createContext, prepareStory } from '../../src/story/run/compose';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

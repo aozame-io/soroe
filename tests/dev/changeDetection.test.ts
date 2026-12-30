@@ -14,7 +14,7 @@ import {
 } from '../../src/server/dev/changeDetection';
 import { startDevServer, type DevServer } from '../../src/server/dev/server';
 import type { StoryIndex } from '../../src/shared/types';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 let dir: string;
 let srv: DevServer;

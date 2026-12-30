@@ -29,7 +29,7 @@ import {
 import { sveltekit } from '../../src/compile/frameworks/sveltekit';
 import { buildStatic } from '../../src/server/build/static';
 import { loadConfig } from '../../src/server/config/config';
-import { entryIds, readJson } from '../helpers';
+import { entryIds, readJson } from '../support/helpers';
 
 const examples = join(import.meta.dir, '../../examples');
 const outRoot = await mkdtemp(join(tmpdir(), 'soroe-meta-'));

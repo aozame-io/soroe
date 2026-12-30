@@ -13,7 +13,7 @@ import {
   DOCS_MANIFEST,
   MANIFEST_DEBUGGER,
 } from '../../src/shared/published/paths';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const fixture = join(import.meta.dir, '../fixtures/manifest');
 const outDir = join(tmpdir(), `soroe-manifest-${process.pid}`);

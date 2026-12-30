@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { PAGE_DEVICE } from '../../src/server/build/iframe';
 import type { DeviceName } from '../../src/shared/viewport/options';
 import { NAME_PREFIX, pageDevice, type PageDevice } from '../../src/story/run/pageDevice';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('', { device: { prefersColorScheme: 'light' } });
 

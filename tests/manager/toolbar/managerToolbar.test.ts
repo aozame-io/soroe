@@ -6,9 +6,9 @@ import type { App } from '../../../src/ui/manager/app';
 import type * as Registry from '../../../src/ui/manager/registry';
 import type { state as State } from '../../../src/ui/manager/state';
 import type { Toolbar as ToolbarType } from '../../../src/ui/manager/toolbar/toolbar';
-import { setupDom } from '../../dom';
-import { entry, managerConfigScript } from '../../managerBoot';
-import { all, clear, draw, named, one } from '../../stage';
+import { setupDom } from '../../support/dom';
+import { entry, managerConfigScript } from '../../support/managerBoot';
+import { all, clear, draw, named, one } from '../../support/stage';
 
 setupDom(managerConfigScript());
 

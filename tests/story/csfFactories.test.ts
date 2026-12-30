@@ -26,8 +26,8 @@ import { composeProjectAnnotations } from '../../src/story/run/projectAnnotation
 import { registerStoryTests, toPreview, type TestApi } from '../../src/story/run/storyTest';
 import type { SidebarProps } from '../../src/ui/manager/sidebar/sidebar';
 import { buildTree } from '../../src/ui/manager/sidebar/sidebarTree';
-import { setupDom } from '../dom';
-import { drawnSidebar } from '../drawnSidebar';
+import { setupDom } from '../support/dom';
+import { drawnSidebar } from '../support/drawnSidebar';
 
 setupDom();
 

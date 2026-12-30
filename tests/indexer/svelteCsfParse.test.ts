@@ -7,7 +7,7 @@ import { svelteIndexer } from '../../src/compile/svelteCsf/indexer';
 import { parseSvelteStories, type SvelteStories } from '../../src/compile/svelteCsf/parse';
 import { allTags } from '../../src/compile/svelteCsf/story';
 import { storyNameToExportName } from '../../src/story/svelteCsf/names';
-import { factory, file, parse } from '../svelteCsfFiles';
+import { factory, file, parse } from '../support/svelteCsfFiles';
 
 const FIXTURES = join(import.meta.dir, '../fixtures/svelteCsf');
 

@@ -13,7 +13,7 @@ import { expect } from 'bun:test';
 import { array, constantFrom, letrec, record, type Arbitrary } from 'fast-check';
 
 import { morphNodes } from '../../../src/ui/addons/devtools/elements/morph';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 import { oracle } from '../oracle';
 
 setupDom('<main></main>');

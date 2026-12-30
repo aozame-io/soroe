@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { IndexEntry } from '../../src/shared/types';
 import type { API } from '../../src/ui/manager/apiTypes';
-import { deliver, fakeWindow, flush, pick, setupDom, toolSelectOf } from '../dom';
+import { deliver, fakeWindow, flush, pick, setupDom, toolSelectOf } from '../support/dom';
 
 setupDom(
   `<div id="app"></div><script type="application/json" id="soroe-config">${JSON.stringify({ title: 'Addons', dev: false, version: '0.0.1', features: { outline: false } })}</script>`,

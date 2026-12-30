@@ -2,8 +2,15 @@
 import { beforeAll, expect, test } from 'bun:test';
 
 import { addPanel } from '../../../src/ui/manager/registry';
-import { deliver, flush, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, flush, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript({ features: { a11y: true } }));
 

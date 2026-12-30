@@ -18,7 +18,7 @@ import {
   isBar,
 } from '../../../src/ui/manager/grid/gridFit';
 import { centered } from '../../../src/ui/manager/grid/gridInk';
-import { entry } from '../../managerBoot';
+import { entry } from '../../support/managerBoot';
 
 const entries = [
   entry('Intro', 'One'),

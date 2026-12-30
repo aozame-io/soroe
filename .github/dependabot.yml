@@ -5,7 +5,7 @@
 # - マイナーとパッチは 1 本の PR にまとめる。メジャーはどの groups にも入らないので、1 つずつ別の PR になる
 # - Dependabot が見ないもの: mise.toml のツール（bun 本体・zizmor など）、rust-toolchain.toml、package.json の packageManager、
 #   ワークフローの mise-action に渡す mise の版、bench/ の依存（計測の条件を固定するため、ここに書いていない）。これらは手で上げる
-#   package.json の `npm:` の別名（msw2）と、使う側の検査で入れる typescript（tests/repo/compilers.ts）、公開に使う npm（scripts/releasePackages.ts）も見ない
+#   package.json の `npm:` の別名（msw2）と、使う側の検査で入れる typescript（tests/repo/compilers.ts）、公開に使う npm（scripts/release/releasePackages.ts）も見ない
 # - bun の PR は、そのまま入れない。Dependabot の中の bun はこのリポジトリのものより古く、bun.lock から `libc` と `hasInstallScript` を
 #   落とす（検査は緑のまま通る）。package.json の版だけを写して `bun install` し、lock を作り直した PR に替える
 # - `typescript` は依存に入れない。型検査と型の宣言は Bun がする。typescript を要る道具

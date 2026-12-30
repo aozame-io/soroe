@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { startDevServer, type DevServer } from '../../src/server/dev/server';
 import { isRecord } from '../../src/shared/guards';
-import { entryIds, fetchJson } from '../helpers';
+import { entryIds, fetchJson } from '../support/helpers';
 
 let dir: string;
 let srv: DevServer;

@@ -2,8 +2,15 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import type { Globals, GlobalType } from '../../../src/shared/types';
-import { deliver, flush, setupDom } from '../../dom';
-import { $, $$, type Boot, bootManager, entry, managerConfigScript } from '../../managerBoot';
+import { deliver, flush, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  type Boot,
+  bootManager,
+  entry,
+  managerConfigScript,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

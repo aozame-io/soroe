@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { packageDependencies, packageEntries } from '../../src/compile/bundler/packageJson';
 import { packageEntry } from '../../src/compile/bundler/singleCopy';
-import { project, removeProjects } from '../styleProject';
+import { project, removeProjects } from '../support/styleProject';
 
 afterAll(removeProjects);
 

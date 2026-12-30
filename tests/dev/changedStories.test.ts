@@ -8,7 +8,7 @@ import { cli } from '../../src/cli';
 import { buildIndex } from '../../src/compile/indexer/indexer';
 import { loadConfig } from '../../src/server/config/config';
 import { changedStories, onlyChanged } from '../../src/server/project/changedStories';
-import { warmChrome } from '../chrome';
+import { warmChrome } from '../support/chrome';
 
 warmChrome();
 

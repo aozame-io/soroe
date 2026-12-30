@@ -2,8 +2,16 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { customParams, layoutParams, previewSrc } from '../../src/ui/manager/urlParams';
-import { setupDom } from '../dom';
-import { $, bootManager, entry, key, managerConfigScript, path, type Boot } from '../managerBoot';
+import { setupDom } from '../support/dom';
+import {
+  $,
+  bootManager,
+  entry,
+  key,
+  managerConfigScript,
+  path,
+  type Boot,
+} from '../support/managerBoot';
 
 setupDom(managerConfigScript());
 

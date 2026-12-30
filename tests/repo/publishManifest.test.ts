@@ -9,7 +9,7 @@ import {
   publishManifest,
   publishManifestOf,
   withPublishManifest,
-} from '../../scripts/publishManifest';
+} from '../../scripts/release/publishManifest';
 
 const all = (): boolean => true;
 

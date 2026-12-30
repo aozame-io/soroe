@@ -4,7 +4,7 @@ import { beforeEach, expect, test } from 'bun:test';
 import type { PreviewApi } from '../../../src/previewApi';
 import { find, nameOf, selectorOf, textOf } from '../../../src/ui/addons/pinNotes/selector';
 import { PICK, PICKED, READY, SHOW, type Target } from '../../../src/ui/addons/pinNotes/shared';
-import { setupDom, waitFor } from '../../dom';
+import { setupDom, waitFor } from '../../support/dom';
 
 setupDom(
   '<div id="storybook-root"><button id="save" class="btn primary big wide">\n Save  it </button><p>Text</p></div>',

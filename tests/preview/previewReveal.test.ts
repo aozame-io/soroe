@@ -1,7 +1,7 @@
 /** Where a search result leads on a docs page. */
 import { beforeEach, expect, spyOn, test } from 'bun:test';
 
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('<div id="docs-root"></div>');
 

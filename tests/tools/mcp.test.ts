@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { startDevServer } from '../../src/server/dev/server';
 import { mcpResponse } from '../../src/server/tools/mcp';
 import type { Catalog } from '../../src/shared/published/load';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const catalog: Catalog = {
   components: [

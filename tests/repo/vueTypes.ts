@@ -1,5 +1,5 @@
 /**
- * Vue の `defineProps<T>()` が、パッケージの型を、使う側の `typescript` で読めるかを確かめる（tests/types.ts から起こす）。
+ * Vue の `defineProps<T>()` が、パッケージの型を、使う側の `typescript` で読めるかを確かめる（tests/checks/types.ts から起こす）。
  * 6 なら読める。7 には型を探す API が無いので、何を入れればよいかを言う。
  */
 import { mkdtemp, rm } from 'node:fs/promises';

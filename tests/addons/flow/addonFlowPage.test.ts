@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 import type { flowPage as FlowPage } from '../../../packages/addon-flow/src/page';
 import type { IndexEntry } from '../../../src/shared/types';
 import { hub } from '../../../src/story/run/hub';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 

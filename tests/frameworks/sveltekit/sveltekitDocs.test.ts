@@ -10,8 +10,8 @@ import type * as Preview from '../../../src/compile/frameworks/sveltekit/preview
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
 import type * as KitRenderer from '../../../src/compile/frameworks/sveltekit/renderer';
 import type { StoryContext } from '../../../src/shared/types';
-import { setupDom } from '../../dom';
-import { useSvelteClient } from '../../svelteClient';
+import { setupDom } from '../../support/dom';
+import { useSvelteClient } from '../../support/svelteClient';
 
 setupDom();
 

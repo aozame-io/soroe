@@ -1,8 +1,8 @@
 /** A catalog built with `--review`: what a branch changed, on the grid page and in the compare mode. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { flush, setupDom, waitFor } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, path } from '../../managerBoot';
+import { flush, setupDom, waitFor } from '../../support/dom';
+import { $, $$, bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({

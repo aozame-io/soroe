@@ -3,7 +3,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { findPostcssConfig, loadPostcssConfig } from '../../src/compile/styles/postcssConfig';
-import { BRAND, outside, project, removeProjects } from '../styleProject';
+import { BRAND, outside, project, removeProjects } from '../support/styleProject';
 
 afterAll(removeProjects);
 

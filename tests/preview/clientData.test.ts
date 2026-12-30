@@ -16,7 +16,7 @@ import { createActions } from '../../src/ui/preview/actions';
 import { mustFind } from '../../src/ui/preview/dom';
 import { createLoader, embeddedIndex, fetchIndex, shareIndex } from '../../src/ui/preview/loader';
 import { sourceFor } from '../../src/ui/preview/source';
-import { jsonFetch, ORIGIN, setupDom } from '../dom';
+import { jsonFetch, ORIGIN, setupDom } from '../support/dom';
 
 setupDom();
 

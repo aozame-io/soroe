@@ -1,7 +1,7 @@
 /** What the preview shows in place of a story: one that threw, and one that is not in the catalog. */
 import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
 
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 const { showError, StoryNotFoundError } = await import('../../src/ui/preview/dom');

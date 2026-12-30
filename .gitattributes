@@ -3,7 +3,7 @@
 
 *.png binary
 *.woff2 binary
-# 意味で探す検索のモデル（scripts/searchModel.ts）
+# 意味で探す検索のモデル（scripts/site/searchModel.ts）
 *.onnx binary
 packages/addon-semantic-search/model/*.bin binary
 packages/addon-semantic-search/model/words.txt -text linguist-generated

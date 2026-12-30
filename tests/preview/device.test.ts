@@ -10,7 +10,7 @@ import {
 import { NAME_PREFIX, pageDevice } from '../../src/story/run/pageDevice';
 import { createDevice } from '../../src/ui/preview/device';
 import { DEVICE_VIEWPORTS, INITIAL_VIEWPORTS } from '../../src/viewport';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

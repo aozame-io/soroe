@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import { dedent, highlightInto } from '../../src/ui/common/highlight';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('');
 

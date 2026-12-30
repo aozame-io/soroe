@@ -31,7 +31,7 @@
     "tests/fixtures/astro-project",
     // 本物の Vite で動かすプロジェクト（同じく自動インポートと、プラグインが作るモジュール）
     "tests/fixtures/vite-project",
-    // 使う側の tsconfig で検査するプロジェクト（tests/types.ts。型はフレームワークごとの設定で付く）
+    // 使う側の tsconfig で検査するプロジェクト（tests/checks/types.ts。型はフレームワークごとの設定で付く）
     "tests/fixtures/typecheck",
     // 計測スクリプト。依存（Storybook・Playwright など）は計測時に $WORK へ入れるので、ここでは型付きの lint が回せない。
     // 整形（oxfmt）はかける
@@ -146,9 +146,9 @@
       }
     },
     {
-      // リポジトリのスクリプト（scripts/*.ts は共通の決まりに入っている。mise のタスク・ワークフローから `bun <file>.ts` で起こす。シェルの代わり。CLAUDE.md）。
+      // リポジトリのスクリプト（mise のタスク・ワークフローから `bun <file>.ts` で起こす。シェルの代わり。CLAUDE.md）。
       // 端末で動く CLI と同じく、結果を標準出力に出し、終了コードで返してよい
-      "files": ["tests/install.ts", "tests/types.ts", "tests/budget.ts", "tests/split.ts"],
+      "files": ["scripts/*/*.ts", "tests/checks/*.ts"],
       "rules": {
         "no-console": "off",
         "unicorn/no-process-exit": "off"

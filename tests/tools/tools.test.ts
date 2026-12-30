@@ -12,7 +12,7 @@ import { Table } from '../../src/shared/model/lists';
 import { Word } from '../../src/shared/model/names';
 import { nearest } from '../../src/shared/model/text';
 import { type Component, loadCatalog } from '../../src/shared/published/load';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const fixture = join(import.meta.dir, '../fixtures/manifest');
 const work = await mkdtemp(join(tmpdir(), 'soroe-tools-'));

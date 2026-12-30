@@ -19,7 +19,7 @@ import { litSnippet } from '../../src/server/manifest/litSnippet';
 import { svelteSnippet } from '../../src/server/manifest/svelteSnippet';
 import { cemArgTypes } from '../../src/shared/docgen/cemArgTypes';
 import type { ArgTypes } from '../../src/shared/types';
-import { readJson } from '../helpers';
+import { readJson } from '../support/helpers';
 
 const FIXTURES = resolve(import.meta.dir, '../fixtures/storybook-docgen');
 

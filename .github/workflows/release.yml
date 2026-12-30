@@ -1,7 +1,7 @@
 # 版を上げて main に入れ、その commit の CI が通ったら、npm に公開して GitHub のリリースを作る。
 # 本体（@soroe/soroe）と packages/*（@soroe/*）は同じ版でそろえて毎回一緒に出す（変わっていないパッケージも）。
 # 版の元は本体の package.json の version。上げるときは `mise run release:version -- patch`。
-# 中身は scripts/release.ts（check / plan / approved / pack / publish / release）。
+# 中身は scripts/release/release.ts（check / plan / approved / pack / publish / release）。
 #
 # **CI を 2 回回さない。** main への push で動く CI（ci.yml）が通り終わったら、その commit を対象に動く（workflow_run）。
 # CI が落ちた・取り消された commit では動かない。公開するのは CI が通った commit そのもの（workflow_run.head_sha）で、
@@ -12,7 +12,7 @@
 #   1. version: 版がそろっているか、npm に出ている一番新しい版から数字を飛ばさずに 1 段だけ進んでいるか
 #      （0.0.1 の次に 0.0.3・0.2.0 などは落とす）、本体の版が npm にまだ無いかを見る。あれば何もせずに終わる。
 #      マージは止められないので、版がおかしければここで落として npm には何も出さない（publish の直前にも同じ確認をする）。
-#      正式版なら、その commit を main に入れた PR を人が承認した記録があるかも見る（scripts/releaseApproval.ts）
+#      正式版なら、その commit を main に入れた PR を人が承認した記録があるかも見る（scripts/release/releaseApproval.ts）
 #   2. pack: 依存を入れて、公開する tarball を全パッケージ分作る。依存とビルドのコードが動くので、公開の権限は渡さない
 #   3. publish: 環境 npm で、受け取った tarball を npm に公開する（Trusted Publishing。トークンを置かない）。
 #      依存を入れず、tarball の中身がソースと合うかを確かめてから出す。
@@ -91,10 +91,10 @@ jobs:
           ref: ${{ steps.sha.outputs.sha }}
           persist-credentials: false
       - &bun
-        name: bun（scripts/release.ts を動かすだけ。依存は入れない）
+        name: bun（scripts/release/release.ts を動かすだけ。依存は入れない）
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         env:
-          # mise.toml の postinstall（bun install など）を飛ばす。scripts/release.ts は依存を使わない
+          # mise.toml の postinstall（bun install など）を飛ばす。scripts/release/release.ts は依存を使わない
           SKIP_DEPS: '1'
         with:
           version: 2026.12.20
@@ -102,7 +102,7 @@ jobs:
           # 公開の流れではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
           cache: false
       - id: plan
-        run: bun scripts/release.ts plan
+        run: bun scripts/release/release.ts plan
       # pack が動くときは必ず見る。ここで落ちたら、後ろのジョブは走らず、npm には何も出ない
       - name: 正式版なら、人が承認したか
         if: steps.plan.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
@@ -110,7 +110,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_SHA: ${{ steps.sha.outputs.sha }}
-        run: bun scripts/release.ts approved
+        run: bun scripts/release/release.ts approved
 
   pack:
     name: 公開する tarball を作る
@@ -132,15 +132,15 @@ jobs:
         with:
           version: 2026.12.20
           # mise の postinstall が依存を入れ、同梱物（package.json の files にある生成物）を書き出す。
-          # Node はランナーのもの、npm は scripts/releasePackages.ts の版を npx で使う
+          # Node はランナーのもの、npm は scripts/release/releasePackages.ts の版を npx で使う
           install_args: bun
           # 公開の流れではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
           cache: false
       - name: tarball を作る
         run: |
           # ソースを出すパッケージ（本体とアドオン）に入れる型の宣言（dts/）。pack が package.json の exports に足す
-          bun scripts/declarations.ts
-          bun scripts/release.ts pack
+          bun scripts/release/declarations.ts
+          bun scripts/release/release.ts pack
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-tarballs
@@ -183,9 +183,9 @@ jobs:
           # 非公開リポジトリでは provenance を付けない（npm が受け付けない）
           REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
-          bun scripts/release.ts publish
+          bun scripts/release/release.ts publish
           # 古い版を指す dist-tag をこの版に寄せる（npm i @soroe/soroe@beta が、出た正式版より古い beta を入れないように）
-          bun scripts/release.ts retag
+          bun scripts/release/release.ts retag
 
   release:
     name: タグと GitHub のリリース
@@ -209,7 +209,7 @@ jobs:
           # タグを打つ commit（CI が通って公開したもの。workflow_run の GITHUB_SHA は main の先頭で、別の commit のことがある）
           RELEASE_SHA: ${{ needs.version.outputs.sha }}
         # 全パッケージが npm に出ていて、タグ・リリースがまだ無いときだけ作る
-        run: bun scripts/release.ts release
+        run: bun scripts/release/release.ts release
 
   site:
     name: サイトを出した版にそろえる

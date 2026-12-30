@@ -7,10 +7,10 @@ import type { OnLoadCallback, PluginBuilder } from 'bun';
 import { serveBunfig, VITE_ENV } from '../../../src/compile/bundler/devBunfig';
 import { refreshVite } from '../../../src/compile/vite';
 import servePlugin from '../../../src/compile/vite/servePlugin';
-import { warmChrome } from '../../chrome';
-import { openDev, shown } from '../../devPage';
-import { removeProjects } from '../../styleProject';
-import { readProject } from '../../viteProjects';
+import { warmChrome } from '../../support/chrome';
+import { openDev, shown } from '../../support/devPage';
+import { removeProjects } from '../../support/styleProject';
+import { readProject } from '../../support/viteProjects';
 
 warmChrome();
 afterAll(removeProjects);

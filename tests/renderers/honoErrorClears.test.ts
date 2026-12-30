@@ -7,7 +7,7 @@ import { expect, test } from 'bun:test';
 import { createElement } from 'hono/jsx/dom';
 
 import type { StoryContext } from '../../src/shared/types';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 const hono = await import('../../src/story/renderers/hono');

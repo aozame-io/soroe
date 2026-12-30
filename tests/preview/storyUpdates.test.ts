@@ -9,7 +9,7 @@ import { runTests } from '../../src/server/runner/runner';
 import { emit } from '../../src/story/run/hub';
 import type { Controller } from '../../src/ui/preview/controller';
 import { followStoryUpdates } from '../../src/ui/preview/storyUpdates';
-import { warmChrome } from '../chrome';
+import { warmChrome } from '../support/chrome';
 
 warmChrome();
 

@@ -15,7 +15,7 @@ import {
   setStyleAliases,
 } from '../../src/compile/styles/resolve';
 import { setSassOptions } from '../../src/compile/styles/sass';
-import { BRAND, outside, project, removeProjects } from '../styleProject';
+import { BRAND, outside, project, removeProjects } from '../support/styleProject';
 
 afterAll(removeProjects);
 

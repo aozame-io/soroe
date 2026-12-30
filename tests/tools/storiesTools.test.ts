@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { changedFiles } from '../../src/server/project/git';
 import { runTools } from '../../src/server/tools/cli';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 /**
  * A small project in a git repository:

@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { prune, readsBun, unclosed } from '../../scripts/declarationImports';
+import { prune, readsBun, unclosed } from '../../scripts/release/declarationImports';
 
 let dir = '';
 

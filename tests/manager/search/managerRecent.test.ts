@@ -3,7 +3,7 @@ import { beforeAll, expect, test } from 'bun:test';
 
 import type { StoryIndex } from '../../../src/shared/types';
 import { recentItems } from '../../../src/ui/manager/search/recent';
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   managerConfigScript,
   path,
   type Boot,
-} from '../../managerBoot';
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

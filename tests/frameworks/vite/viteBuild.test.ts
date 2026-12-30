@@ -7,8 +7,8 @@ import { vitePlugin } from '../../../src/compile/vite/plugin';
 import { answer, buildWorker } from '../../../src/compile/vite/workerBuild';
 import { buildStatic } from '../../../src/server/build/static';
 import { isRecord } from '../../../src/shared/guards';
-import { project, removeProjects } from '../../styleProject';
-import { openVite, SOROE_CONFIG } from '../../viteProjects';
+import { project, removeProjects } from '../../support/styleProject';
+import { openVite, SOROE_CONFIG } from '../../support/viteProjects';
 
 afterAll(removeProjects);
 

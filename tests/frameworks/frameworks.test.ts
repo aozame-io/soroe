@@ -9,7 +9,7 @@ import { bunfigPlugins } from '../../src/server/config/bunfigPlugins';
 import { loadConfig } from '../../src/server/config/config';
 import { sourceSnippet as preactSnippet } from '../../src/story/renderers/preact';
 import { sourceSnippet as vueSnippet } from '../../src/story/renderers/vue';
-import { entryIds, readJson } from '../helpers';
+import { entryIds, readJson } from '../support/helpers';
 
 const examples = join(import.meta.dir, '../../examples');
 const outRoot = await mkdtemp(join(tmpdir(), 'soroe-frameworks-'));

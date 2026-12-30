@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 
 import { createElement } from 'react';
 
-import { pick, setupDom } from '../dom';
+import { pick, setupDom } from '../support/dom';
 
 const flush = () => Bun.sleep(20);
 

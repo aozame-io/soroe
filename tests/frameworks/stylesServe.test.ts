@@ -7,7 +7,7 @@ import type { PluginBuilder } from 'bun';
 import { refreshStyles, serveStyle, styleModule } from '../../src/compile/styles/dev';
 import { setupStyles } from '../../src/compile/styles/plugin';
 import { buildStatic } from '../../src/server/build/static';
-import { BRAND, project, removeProjects } from '../styleProject';
+import { BRAND, project, removeProjects } from '../support/styleProject';
 
 afterAll(removeProjects);
 

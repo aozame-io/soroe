@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 import { LOGO_ICON } from '../../../src/shared/options/logo';
 import type { StatusValue } from '../../../src/shared/status/statusStore';
 import { INITIAL_STATE, type TestWidgetState } from '../../../src/shared/status/testWidgetState';
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 import {
   $,
   $$,
@@ -15,7 +15,7 @@ import {
   managerConfigScript,
   path,
   sentToDevServer,
-} from '../../managerBoot';
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript({ wsToken: 'secret', serverChannel: true, features: { a11y: true } }));
 

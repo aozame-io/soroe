@@ -10,8 +10,8 @@ import type * as State from '../../../src/compile/frameworks/sveltekit/mocks/sta
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
 import type * as Preview from '../../../src/compile/frameworks/sveltekit/preview';
 import { restoreAllMocks } from '../../../src/story/testing/spy';
-import { fakeWindow, flush, setupDom } from '../../dom';
-import { useSvelteClient } from '../../svelteClient';
+import { fakeWindow, flush, setupDom } from '../../support/dom';
+import { useSvelteClient } from '../../support/svelteClient';
 
 setupDom('', { navigation: { disableMainFrameNavigation: true } });
 

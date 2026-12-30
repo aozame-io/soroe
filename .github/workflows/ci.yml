@@ -96,7 +96,7 @@ jobs:
       - run: mise run test:install
       # 公開する形のパッケージを入れたふつうのプロジェクトで、使う側の tsc が通るか（Soroe のソースではなく型の宣言を読むか）
       - run: mise run test:types
-      # 配る大きさと、ビルドが読む量が上限（tests/budget.json）を超えていないか。増えたことに、増やした PR で気づくため
+      # 配る大きさと、ビルドが読む量が上限（tests/checks/budget.json）を超えていないか。増えたことに、増やした PR で気づくため
       - run: mise run test:budget
 
   test:
@@ -227,7 +227,7 @@ jobs:
         id: single
         if: github.event_name == 'pull_request' && steps.visual.outcome == 'failure'
         continue-on-error: true
-        run: bun scripts/visualPr.ts html visual-report "$RUNNER_TEMP/visual-report.html"
+        run: bun scripts/ci/visualPr.ts html visual-report "$RUNNER_TEMP/visual-report.html"
       - name: まとめた HTML を残す（zip にしない。PR のコメントから開く）
         id: report
         if: steps.single.outcome == 'success'
@@ -245,7 +245,7 @@ jobs:
         continue-on-error: true
         env:
           REPORT_URL: ${{ steps.report.outputs.artifact-url }}
-        run: bun scripts/visualPr.ts comment visual-report "$REPORT_URL"
+        run: bun scripts/ci/visualPr.ts comment visual-report "$REPORT_URL"
 
   # 見た目の差分を PR のコメントに書く（1 つの PR に 1 つ。push のたびに書き換える）。
   # PR に書く権限は、PR のコードも npm から入れたものも動かさないこのジョブだけが持つ（stories ジョブには渡さない）。
@@ -384,10 +384,10 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: bun（scripts/release.ts を動かすだけ。依存は入れない）
+      - name: bun（scripts/release/release.ts を動かすだけ。依存は入れない）
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         env:
-          # mise.toml の postinstall（bun install など）を飛ばす。scripts/release.ts は依存を使わない
+          # mise.toml の postinstall（bun install など）を飛ばす。scripts/release/release.ts は依存を使わない
           SKIP_DEPS: '1'
         with:
           version: 2026.12.20
@@ -419,7 +419,7 @@ jobs:
           fi
           # 版を飛ばしたり戻したりしていないか（決まりは docs/RELEASE.md）。落ちたらマージしない
           if [[ $head != "$base" ]]; then
-            bun scripts/release.ts step "$base"
+            bun scripts/release/release.ts step "$base"
           fi
           case $kind in
             release) echo "version: $base → $head（正式版。マージには承認が要る）" | tee -a "$GITHUB_STEP_SUMMARY" ;;

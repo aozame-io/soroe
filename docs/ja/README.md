@@ -161,7 +161,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 
 ページのコードサンプルはすべて、型チェック・ビルド・実行をしています（`mise run docs:check` と、Chrome で動かす
 `mise run test:docs`）。サンプルは [`_fixture/`](../_fixture/README.md) の小さなプロジェクトを土台にしています。
-書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
+書き方の決まりは `scripts/docs/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
 <!-- translated from: 8c793635ce75 -->

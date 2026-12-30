@@ -5,9 +5,9 @@ import type { App } from '../../../src/ui/manager/app';
 import type { childrenOf as ChildrenOf } from '../../../src/ui/manager/panels/callText';
 import type { ActionsPanel as Panel } from '../../../src/ui/manager/panels/panelViews';
 import type { state as State } from '../../../src/ui/manager/state';
-import { setupDom, waitFor } from '../../dom';
-import { managerConfigScript } from '../../managerBoot';
-import { all, clear, draw } from '../../stage';
+import { setupDom, waitFor } from '../../support/dom';
+import { managerConfigScript } from '../../support/managerBoot';
+import { all, clear, draw } from '../../support/stage';
 
 setupDom(managerConfigScript());
 

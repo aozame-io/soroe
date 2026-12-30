@@ -6,7 +6,7 @@ import type { API } from '../../../src/manager';
 import { HOW_TO_OPEN } from '../../../src/ui/addons/export/catalog';
 import { FILES_FILE, SAVE, SAVED } from '../../../src/ui/addons/export/shared';
 import type { ManagerContext, visibleTools } from '../../../src/ui/manager/registry';
-import { flush, ORIGIN, setupDom, urlOf } from '../../dom';
+import { flush, ORIGIN, setupDom, urlOf } from '../../support/dom';
 
 setupDom(
   '<div id="app"></div><script type="application/json" id="soroe-config">{"title":"Acme: UI","dev":false}</script>',

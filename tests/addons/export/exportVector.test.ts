@@ -1,11 +1,11 @@
 /**
  * The export addon's vector pictures: the SVG for a page whose boxes and
- * styles the test names (tests/exportPage.ts). The expected SVG is written by hand from the rules of CSS.
+ * styles the test names (tests/support/exportPage.ts). The expected SVG is written by hand from the rules of CSS.
  * e2e/addonExport.spec.ts draws real pages.
  */
 import { afterEach, expect, test } from 'bun:test';
 
-import { look, page, place, root, vector } from '../../exportPage';
+import { look, page, place, root, vector } from '../../support/exportPage';
 
 afterEach(() => {
   root().innerHTML = '';

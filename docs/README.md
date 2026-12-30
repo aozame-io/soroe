@@ -160,5 +160,5 @@ These pages are written in Japanese:
 
 Every code sample in these pages is type-checked, built and run (`mise run docs:check`, and
 `mise run test:docs` in Chrome). Samples are written on top of the small project in
-[`_fixture/`](./_fixture/README.md); see `scripts/docsSnippets.ts` for the conventions. The screenshots in
+[`_fixture/`](./_fixture/README.md); see `scripts/docs/docsSnippets.ts` for the conventions. The screenshots in
 `images/` are taken from the example catalog with `mise run docs:screenshots`.

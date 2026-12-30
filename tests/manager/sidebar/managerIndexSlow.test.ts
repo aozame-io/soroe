@@ -1,8 +1,8 @@
 /** The list of stories has not come yet: the sidebar must not say that there are none. */
 import { expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript } from '../../managerBoot';
+import { flush, setupDom } from '../../support/dom';
+import { $, $$, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript({}));
 

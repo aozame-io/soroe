@@ -8,7 +8,7 @@ import { startDevServer, type DevServer } from '../../../src/server/dev/server';
 import { createReviewStore } from '../../../src/server/review/store';
 import { runTools } from '../../../src/server/tools/cli';
 import { readReview, type NewReview } from '../../../src/shared/options/reviews';
-import { pick } from '../../helpers';
+import { pick } from '../../support/helpers';
 
 function review(title: string, storyIds: string[], changedFiles = ['src/Button.ts']): NewReview {
   const collections = [{ title: 'Buttons', rationale: 'The changed component.', storyIds }];

@@ -11,8 +11,8 @@ import { buildStatic } from '../../src/server/build/static';
 import { init } from '../../src/server/cli/init';
 import { loadConfig } from '../../src/server/config/config';
 import { log } from '../../src/shared/log';
-import { entryIds } from '../helpers';
-import { runAll, takeOff } from '../listeners';
+import { entryIds } from '../support/helpers';
+import { runAll, takeOff } from '../support/listeners';
 
 let dir: string;
 const out: string[] = [];

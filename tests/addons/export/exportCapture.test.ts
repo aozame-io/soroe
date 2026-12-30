@@ -1,13 +1,13 @@
 /**
  * The preview half of the export addon: which part of the page is saved, and the file each format gives
- * (tests/exportPage.ts stands in for the layout; Najimu makes the picture).
+ * (tests/support/exportPage.ts stands in for the layout; Najimu makes the picture).
  */
 import { afterEach, beforeAll, beforeEach, expect, mock, test } from 'bun:test';
 
 import type { PreviewApi } from '../../../src/previewApi';
 import { SAVE, SAVED } from '../../../src/ui/addons/export/shared';
-import { flush, waitFor } from '../../dom';
-import { find, look, page, place, root } from '../../exportPage';
+import { flush, waitFor } from '../../support/dom';
+import { find, look, page, place, root } from '../../support/exportPage';
 
 /** The pictures that Najimu was asked for. An SVG it draws itself; happy-dom paints no other. */
 const asked: unknown[][] = [];

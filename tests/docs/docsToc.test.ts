@@ -5,7 +5,7 @@ import { Fragment, jsx, jsxs } from '../../src/ui/mdx/jsx-runtime';
 import { renderDocs } from '../../src/ui/preview/docs';
 import { Canvas, Meta, Subheading } from '../../src/ui/preview/mdx/blocks';
 import { addTableOfContents, tocParameters } from '../../src/ui/preview/toc';
-import { cleanups, csf, index, mdx, page, vanilla } from '../docsPage';
+import { cleanups, csf, index, mdx, page, vanilla } from '../support/docsPage';
 
 describe('table of contents', () => {
   test('parameters.docs.toc: true, an object, or off', () => {

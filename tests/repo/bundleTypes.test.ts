@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { bundleTypes } from '../../scripts/bundleTypes';
+import { bundleTypes } from '../../scripts/vendor/bundleTypes';
 
 let dir = '';
 let entry = '';

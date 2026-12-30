@@ -15,7 +15,7 @@ import {
   zipCatalog,
 } from '../../../src/ui/addons/export/catalog';
 import { ADDON_NAME, fileName, FILES_FILE } from '../../../src/ui/addons/export/shared';
-import { urlOf } from '../../dom';
+import { urlOf } from '../../support/dom';
 
 const BASE = 'https://example.test/catalog/';
 const realFetch = globalThis.fetch;

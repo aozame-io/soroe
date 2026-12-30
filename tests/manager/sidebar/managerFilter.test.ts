@@ -1,8 +1,8 @@
 /** The filter box over the sidebar: components by their names, and nothing else. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, key, managerConfigScript } from '../../managerBoot';
+import { flush, setupDom } from '../../support/dom';
+import { $, $$, bootManager, entry, key, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

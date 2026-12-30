@@ -9,7 +9,7 @@ import preview from '../../src/ui/addons/rtl/preview';
 import { visibleTools, type ManagerContext } from '../../src/ui/manager/registry';
 import { loadAddons } from '../../src/ui/manager/storybookApi';
 import { INITIAL_VIEWPORTS, MINIMAL_VIEWPORTS } from '../../src/viewport';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

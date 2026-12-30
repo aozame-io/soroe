@@ -17,7 +17,7 @@ static builds and compared.
 Latest results: [RESULTS.md](RESULTS.md).
 
 The repositories and commits are in `sources.ts`. The [gallery](../../docs/gallery.md) of the website publishes some of
-these catalogs (`scripts/siteCatalogs.ts`), so a new commit there changes the site too.
+these catalogs (`scripts/site/siteCatalogs.ts`), so a new commit there changes the site too.
 
 ## Run
 

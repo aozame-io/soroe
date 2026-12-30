@@ -6,8 +6,17 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { IndexEntry } from '../../src/shared/types';
-import { deliver, fakeWindow, flush, openList, pick, setupDom, toolSelectOf, urlOf } from '../dom';
-import { range } from '../range';
+import {
+  deliver,
+  fakeWindow,
+  flush,
+  openList,
+  pick,
+  setupDom,
+  toolSelectOf,
+  urlOf,
+} from '../support/dom';
+import { range } from '../support/range';
 
 const REFS = [
   { id: 'design', title: 'Design', url: 'https://design.example', expanded: true },

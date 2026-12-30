@@ -1,8 +1,8 @@
 /** The themes given to the dark mode addon, on pages that show no story: in the whole manager. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { deliver, flush, setupDom } from '../dom';
-import { $, type Boot, bootManager, entry, managerConfigScript } from '../managerBoot';
+import { deliver, flush, setupDom } from '../support/dom';
+import { $, type Boot, bootManager, entry, managerConfigScript } from '../support/managerBoot';
 
 setupDom(managerConfigScript());
 
