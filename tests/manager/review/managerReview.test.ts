@@ -52,7 +52,7 @@ beforeAll(async () => {
   await flush();
 });
 
-const cards = (): HTMLElement[] => $$('.soroe-review-card');
+const cards = (): HTMLElement[] => $$('.soroe-review-grid > button');
 const bar = (): HTMLElement => $('.soroe-review-bar');
 
 describe('the review page', () => {
@@ -69,10 +69,12 @@ describe('the review page', () => {
       'Buttons',
       'Cards',
     ]);
-    expect($$('.soroe-review-cell > span').map((e) => e.textContent)).toEqual([
-      'Button / Primary',
-      'Button / Secondary',
-      'Card / Basic',
+    const wordsOf = (card: HTMLElement): (string | null)[] =>
+      Array.from(card.lastElementChild?.children ?? [], (line) => line.textContent);
+    expect(cards().map(wordsOf)).toEqual([
+      ['Button', 'Primary'],
+      ['Button', 'Secondary'],
+      ['Card', 'Basic'],
     ]);
     expect($('.soroe-review-entry').textContent).toBe('Review · 3');
     expect($('.soroe-review-footer').textContent).toContain('the 3 stories most relevant');
