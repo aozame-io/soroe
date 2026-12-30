@@ -52,6 +52,7 @@ beforeAll(async () => {
     at('src/Hello.stories.ts'),
     "export default {};\nexport const World = { render: () => 'hi' };\n",
   );
+  if (!noOpenssl) selfSigned('ca', 'ca');
 });
 
 afterAll(async () => {
@@ -67,7 +68,6 @@ test.skipIf(noOpenssl)('serves over TLS with a certificate that signs itself', a
 
 /** `<name>.pem` and `<name>.key` for `a.example`, signed by an authority of our own. */
 const signed = (name: string, days: string): void => {
-  selfSigned('ca', 'ca');
   const csr = ['-keyout', at(`${name}.key`), '-out', at(`${name}.csr`)];
   openssl('req', ...KEY, '-subj', '/CN=a.example', ...csr);
   const signer = ['-CA', at('ca.pem'), '-CAkey', at('ca.key'), '-set_serial', '1', '-days', days];
@@ -80,16 +80,31 @@ test.skipIf(noOpenssl)('a certificate for another name, from an unknown authorit
   expect(preview?.status).toBe(200);
 });
 
-test.skipIf(noOpenssl)('an expired certificate: the preview says what to do', async () => {
-  signed('old', '-1');
-  const tls = tlsOptions({ 'ssl-cert': at('old.pem'), 'ssl-key': at('old.key') });
-  const preview = await previewPage(() => ({}) as ResolvedConfig, tls);
+/** What the server of the certificate `given` makes of one on its port that shows `shown`. */
+async function ask(given: string, shown: string): Promise<Response> {
+  const files = (name: string) =>
+    tlsOptions({ 'ssl-cert': at(`${name}.pem`), 'ssl-key': at(`${name}.key`) });
+  const preview = await previewPage(() => ({}) as ResolvedConfig, files(given));
   using server = Bun.serve({
     port: 0,
     hostname: '127.0.0.1',
-    tls,
+    tls: files(shown),
     fetch: () => new Response(),
   });
-  const asked = preview.respond(new Request('https://127.0.0.1/iframe.html'), server as never);
-  await expect(asked).rejects.toThrow('The certificate of --ssl-cert has expired.');
+  return await preview.respond(new Request('https://127.0.0.1/iframe.html'), server as never);
+}
+
+test.skipIf(noOpenssl)('an expired certificate: the preview says what to do', async () => {
+  signed('old', '-1');
+  await expect(ask('old', 'old')).rejects.toThrow('The certificate of --ssl-cert has expired.');
+});
+
+test.skipIf(noOpenssl)('a file with the authority in it: only the certificate itself', async () => {
+  signed('chain', '30');
+  signed('stranger', '30');
+  const own = await Bun.file(at('chain.pem')).text();
+  await Bun.write(at('chain.pem'), own + (await Bun.file(at('ca.pem')).text()));
+  const answer = await ask('chain', 'chain');
+  expect(answer.status).toBe(200);
+  await expect(ask('chain', 'stranger')).rejects.toThrow();
 });
