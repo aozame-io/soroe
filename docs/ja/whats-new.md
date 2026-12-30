@@ -37,6 +37,11 @@ bun info @soroe/soroe dist-tags
 - **カタログにストーリーが 1 つも無いと、`soroe test` は失敗し、コード 1 で終了するようになりました。** これまでは、
   [`stories`](./writing-stories/index.md) の書き間違いが原因でも成功していました。更新したあとに CI が失敗したら、設定の `stories` を
   確かめてください。まだストーリーの無いパッケージでは `soroe test --passWithNoTests` を実行してください
+- **必須の props を渡し忘れたストーリーが、Storybook の型と同じように型エラーになりました。** 対象は、`satisfies Meta<…>` で書いた
+  meta の `StoryObj<typeof meta>` と、`meta.story()` です。ストーリーの動きは変わりません。更新したあとに `tsc` が失敗したら、その props を
+  ストーリーの `args` に書くか、すべてのストーリーに共通なら meta の `args` に書いてください。`render` が args を読まないストーリーには
+  `StoryObj<typeof Button>` を使えます（[TypeScript](./writing-stories/typescript.md#typing-csf-3-stories)）。Vue のプロジェクトでは、
+  `Meta<typeof Component>` の args を、これまで照合していなかった props と照合するようになりました
 
 次の機能を追加しました。
 
@@ -55,6 +60,8 @@ bun info @soroe/soroe dist-tags
 
 - 構文エラーのあるストーリーファイルが 1 つでもあると `soroe dev` が起動せず、どのファイルが原因かも表示しませんでした。
   今はほかのストーリーを表示し、サイドバーとターミナルにファイル名と行・列を表示します
+- 正しいストーリーが型エラーになることがありました。コンポーネントの props に無い args を足したとき（`Meta<ButtonProps & { note: string }>`）と、
+  クラスコンポーネントを使ったとき、Svelte で `Meta<typeof Component>` を使ったときです
 
 ## 0.1.1 {#011}
 
@@ -802,4 +809,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 79b3b6abe048 -->
+<!-- translated from: 86f4c21d88da -->

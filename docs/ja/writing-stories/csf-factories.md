@@ -51,6 +51,8 @@ export const Clicked = meta.story({
 });
 ```
 
+meta が渡していない必須の props は、ストーリーで渡します。上の例で meta に `label` が無ければ、`meta.story()` は型エラーになります。
+
 `meta.story()` には、`meta.story(() => <Button label="Hi" />)` のように render 関数だけを渡すこともできます。
 
 `.extend()` のマージのしかたは Storybook と同じです。args は浅く、parameters は深くマージし（配列は置き換え）、デコレーター・
@@ -141,4 +143,4 @@ test('a failure says so', async () => {
 ください。CSF 3 からの書き換えは機械的にできます。`satisfies Meta<…>` とデフォルトエクスポートを `preview.meta(…)` に、
 `export const X: Story = {…}` を `export const X = meta.story({…})` に置き換えます。
 
-<!-- translated from: d82cdfe80922 -->
+<!-- translated from: 7599fc9505e2 -->

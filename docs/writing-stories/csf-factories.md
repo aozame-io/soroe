@@ -52,6 +52,9 @@ export const Clicked = meta.story({
 });
 ```
 
+A story has to give the required props that the meta does not: without `label` in the meta above, `meta.story()` would be a
+type error.
+
 `meta.story()` also accepts a render function on its own: `meta.story(() => <Button label="Hi" />)`.
 
 `.extend()` merges like Storybook does: args shallowly, parameters deeply (arrays are replaced), and

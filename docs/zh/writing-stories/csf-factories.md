@@ -49,6 +49,8 @@ export const Clicked = meta.story({
 });
 ```
 
+meta 没有提供的必填 props 必须由故事提供：如果上例的 meta 中没有 `label`，`meta.story()` 就会出现类型错误。
+
 `meta.story()` 也可以只接受一个 render 函数：`meta.story(() => <Button label="Hi" />)`。
 
 `.extend()` 的合并方式与 Storybook 相同：args 浅合并，parameters 深合并（数组会被替换），装饰器、加载器、`beforeEach` 和标签则依次追加。
@@ -134,4 +136,4 @@ test('a failure says so', async () => {
 工厂写法的故事和 CSF 3 对象写法的故事可以共存于同一项目，但每个文件只用一种写法。从 CSF 3 迁移文件只需机械替换：把
 `satisfies Meta<…>` 和默认导出换成 `preview.meta(…)`，把每个 `export const X: Story = {…}` 换成 `export const X = meta.story({…})`。
 
-<!-- translated from: d82cdfe80922 -->
+<!-- translated from: 7599fc9505e2 -->
