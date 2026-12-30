@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@soroe/soroe)](https://www.npmjs.com/package/@soroe/soroe)
 [![license](https://img.shields.io/npm/l/@soroe/soroe)](LICENSE)
 
-**[Documentation](https://aozame-io.github.io/soroe/)** · **[Showcase](https://aozame-io.github.io/soroe/demo/showcase/)** · **[Live examples](https://aozame-io.github.io/soroe/examples)** · **[Video tour](https://aozame-io.github.io/soroe/main/get-started/video-tour)**
+**[Documentation](https://aozame-io.github.io/soroe/)** · **[Showcase](https://aozame-io.github.io/soroe/demo/showcase/)** · **[Live examples](https://aozame-io.github.io/soroe/examples)** · **[Video tour](https://aozame-io.github.io/soroe/get-started/video-tour)**
 
 A lightweight, fast UI component catalog that runs on Bun. Build, document and test components in
 isolation, with the stories you already write for Storybook.
@@ -55,9 +55,9 @@ bunx soroe test --visual   # also compare screenshots with the approved ones
 [Migrate from Storybook](docs/migration.md) the steps for an existing Storybook project.
 
 > [!NOTE]
-> Soroe is young and can change from one release to the next. This
-> documentation describes 0.1.0-rc.1, a pre-release: install `@soroe/soroe@rc` to use
-> everything in it. The commands above install 0.0.5. [What's new](docs/whats-new.md) lists what each adds.
+> Soroe is young: until 1.0, a new minor version such as 0.2.0 can change how something works. This
+> documentation describes 0.1.0, the version the commands above install. [What's new](docs/whats-new.md)
+> lists what it adds to 0.0.5.
 
 ## Write a story
 

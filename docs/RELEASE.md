@@ -54,22 +54,16 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 
 ## 版の上げ方
 
-一般公開（正式版の 0.1.0）までに出せるのは、0.0.x（とそのプレリリース）と、0.1.0 のプレリリース（0.1.0-alpha.1 など）だけ（理由は [PLAN.md](PLAN.md) の「バージョン」）。
-それ以外（正式版の 0.1.0 や 0.2.0-alpha.1 など）は `mise run check` と Release が止める。
+出せるのは、出ている版から 1 段だけ進んだ版（0.1.0 の次なら 0.1.1・0.2.0・1.0.0 と、そのプレリリースの `.1`）。それ以外は `mise run check` と Release が止める。
 
-0.1.0 のプレリリースを出したあとも、正式版の 0.0.x を出せる（0.1.0-alpha.3 のあとの 0.0.3 など）。このとき
+1.0 までは、使う側の書き直しが要る変更はマイナー（0.2.0 など）で、直しと足しただけの変更はパッチ（0.1.1 など）で出す。
 
-- npm の `latest` は 0.0.3 になり、`alpha` は 0.1.0-alpha.3 のまま。次の alpha は 0.1.0-alpha.4
-- サイトの `/` は 0.0.3、`/alpha/` は 0.1.0-alpha.3 になる
-- 中身は main そのまま。直前の alpha より後に main に入ったものも全部入る（0.0.2 に直しだけを足した版は作れない。要るならリリース用のブランチの仕組みから作る）
-- 0.0.3 のプレリリース（0.0.3-alpha.1 など）は出せない。`alpha` の dist-tag が 0.1.0-alpha.3 から戻ってしまうため
-
-一般公開を決めたら、`scripts/release.ts` の `PUBLIC_RELEASE` を `true` にする変更を版上げと同じ PR に入れる。
-0.0.x の GitHub リリースはプレリリースとして作る。
+正式版の中身は main そのまま。直前のプレリリースより後に main に入ったものも全部入る（前の正式版に直しだけを足した版は作れない。要るならリリース用のブランチの仕組みから作る）。
 
 ```sh
-mise run release:version -- patch   # 次の正式版（0.0.2 → 0.0.3。0.1.0-alpha.3 が出ていても同じ）。全パッケージの version・bun.lock・ESLint プラグインの meta を一緒に書き換える（タグは Actions が打つ）
-mise run release:version -- 0.0.3   # 版を指定するとき
+mise run release:version -- patch   # 次の正式版（0.1.0 → 0.1.1）。全パッケージの version・bun.lock・ESLint プラグインの meta を一緒に書き換える（タグは Actions が打つ）
+mise run release:version -- minor   # 次のマイナー（0.1.1 → 0.2.0）
+mise run release:version -- 0.1.1   # 版を指定するとき
 ```
 
 ### リリースの PR のマージ（正式版は人の承認が要る）
@@ -125,7 +119,7 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 mise run release:version -- alpha         # 0.1.0-alpha.1 → 0.1.0-alpha.2 …（間に 0.0.3 を出していても続きから。プレリリースがまだ無ければ 0.0.2 → 0.0.3-alpha.1）
 mise run release:version -- beta          # 0.1.0-alpha.2 → 0.1.0-beta.1
 mise run release:version -- rc            # 0.1.0-beta.1 → 0.1.0-rc.1
-mise run release:version -- patch         # 0.1.0-rc.1 → 0.1.0（正式版。一般公開までは、代わりに 0.0.x が 1 つ上がる）
+mise run release:version -- patch         # 0.1.0-rc.1 → 0.1.0（正式版）
 mise run release:version -- 0.1.0-alpha.1 # 0.0.2 から 0.1.0 のプレリリースを始めるときは版を指定する
 ```
 

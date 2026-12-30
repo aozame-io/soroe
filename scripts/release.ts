@@ -56,10 +56,10 @@ import {
 } from './releaseVersion';
 
 /**
- * 一般公開（0.1.0）をしたか。それまでは 0.0.x（とそのプレリリース）と 0.1.0 のプレリリースしか出させない（docs/PLAN.md の「バージョン」）。
- * 正式版の 0.1.0 を出すと決めたときに、ここを true にする PR を版上げと一緒に出す
+ * 一般公開（0.1.0）をしたか。false のあいだは 0.0.x（とそのプレリリース）と 0.1.0 のプレリリースしか出させない。
+ * 正式版の 0.1.0 を出す PR で true にした（docs/PLAN.md の「バージョン」）
  */
-const PUBLIC_RELEASE = false;
+const PUBLIC_RELEASE = true;
 
 process.chdir(resolve(import.meta.dir, '..'));
 

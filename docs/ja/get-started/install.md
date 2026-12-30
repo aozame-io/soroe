@@ -37,14 +37,13 @@ Next.js、Nuxt、SvelteKit、Astro のプロジェクト（依存パッケージ
 | [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX のページ](../writing-docs/mdx.md)                                           |
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | ストーリーファイルの [lint ルール](../configure/integration/eslint-plugin.md)    |
 
-必須なのは最初の 1 つだけです。どれも毎回同じバージョンでリリースされるので、バージョンを揃えてください。0.1.0 までは、
-どのリリースでも動作が変わる可能性があります。各リリースで追加された機能は [新着情報](../whats-new.md)に
+必須なのは最初の 1 つだけです。どれも毎回同じバージョンでリリースされるので、バージョンを揃えてください。1.0 までは、
+0.2.0 のようなマイナーバージョンで動作が変わることがあります。各リリースで増えた機能と変わった動作は[新着情報](../whats-new.md)に
 まとめています。
 
 ### プレリリース {#pre-releases}
 
-正式版になる前のバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。0.1.0-rc.1 も
-その 1 つで、「0.0.5 より後に追加」「0.1.0-alpha.8 より後に追加」「0.1.0-alpha.9 より後に追加」「0.1.0-beta.1 より後に追加」「0.1.0-beta.2 より後に追加」「0.1.0-beta.3 より後に追加」と書かれた機能が入っています。プレリリースはいつもあるとは限りません。
+正式版になる前のバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。プレリリースはいつもあるとは限りません。
 `bun info @soroe/soroe dist-tags` で今あるタグを確認できます。次の変更を早めに試すには、次のどれかを入れます。
 
 ```sh
@@ -101,4 +100,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: 152515514b65 -->
+<!-- translated from: 76c4bf397213 -->

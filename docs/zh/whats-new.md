@@ -1,10 +1,9 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-rc.1 包含以上全部功能，以及标有“0.1.0-beta.1 之后新增”“0.1.0-beta.2 之后新增”和“0.1.0-beta.3 之后新增”的功能，它是用 `@rc` 安装的预发布版本。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.5 之后新增”等、以 0.1.0 之前的版本标注的功能，都已包含在 0.1.0 中。普通安装得到的是 0.1.0：
 
 ```sh
-bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@rc     # 0.1.0-rc.1
+bun add -d @soroe/soroe
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -14,8 +13,32 @@ bunx soroe --version
 bun info @soroe/soroe dist-tags
 ```
 
-要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
+要阅读某个已发布版本的文档，请打开对应的标签：[0.1.0 的文档](https://github.com/aozame-io/soroe/tree/v0.1.0/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.1.0 {#010}
+
+从 0.1.0-alpha.8 到 [0.1.0-rc.1](#010-rc1) 的预发布版本中的全部新增内容（见下文列表），现已包含在默认版本中。自 0.0.5 以来的主要新增内容：
+
+- [比较模式](./sharing/compare.md)可以对照查看故事和文档页面更改前后的样子，列表中只有更改过的内容
+- [元素面板](./addons/bundled/devtools.md#change-styles-and-html)显示故事的 HTML 和 CSS，两者都可以当场修改
+- [“代码”标签页](./writing-docs/code-panel.md#editing-the-code)中的故事代码，以及控件中的 [`onClick` 等函数](./essentials/controls.md#writing-javascript-for-a-function)，都可以在浏览器中编辑
+- [搜索](./get-started/browse-stories.md#search-in-docs-and-descriptions)在单独的窗口中打开，并在旁边预览所选的结果
+- [列出所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)可以按名称筛选，也可以显示为列表
+- [导出](./addons/bundled/export.md)插件可以把故事或文档页面保存为 PNG、WebP、SVG 或 PDF，把目录保存为一个 ZIP 文件
+- 将[故事的链接](./sharing/links.md)粘贴到 Slack、Discord 或 X 时，会显示标题和图片
+- [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) 可以在你自己的 Playwright 测试中打开故事
+- [主题](./configure/theming.md#sizes)可以设置尺寸、图标，以及浅色和深色两个版本
+- 大型项目的 [Angular](./get-started/frameworks/angular.md) 目录现在可以构建，[Astro](./get-started/frameworks/astro.md#what-is-read-from-the-site) 会读取更多的网站设置
+
+从 0.0.5 更新时，以下行为会有变化：
+
+- [深色模式插件](./addons/bundled/dark-mode.md)的按钮只切换组件和文档页面。目录界面的浅色或深色在设置的[主题页面](./configure/features-and-behavior.md#theme)中选择。既没有使用 `stylePreview` 也没有使用 `useDarkMode()` 时，按钮仍像以前一样切换目录界面
+- 无论操作系统如何设置，`soroe test` 都以 `prefers-color-scheme: light` 截图，并等待动画结束。如果更新后视觉测试出现差异，请设置 [`prefersColorScheme`](./writing-tests/visual-testing.md)，或批准新的图片
+- `soroe test --coverage` 写入 `lcov.info` 的路径改为相对于项目的路径
+- `soroe preview` 只响应 `localhost`、地址、`--host` 指定的名称和[允许的主机](./api/main-config.md#security)。如果你用其他名称（例如 Docker Compose 的服务名）打开它，请把该名称加入 `core.allowedHosts`
+- 控件下方的“更新故事”和“创建新故事”，以及设计面板中将设计稿叠加到故事上的功能，已被移除
+- 目录中的文字、图标和按钮变大了，浅色背景改为偏冷的浅灰色。尺寸可以用[主题](./configure/theming.md#sizes)更改，背景可以在设置中更改
 
 ## 0.1.0-rc.1 {#010-rc1}
 
@@ -544,4 +567,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: fa67705b97ad -->
+<!-- translated from: 06ea8b4cd711 -->
