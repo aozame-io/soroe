@@ -190,15 +190,21 @@ test.describe('manager', () => {
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
     });
 
-    ['Settings', 'Tag filters'].forEach((name) => {
-      test(`closes what "${name}" opened when the canvas is pressed`, async ({ catalog }) => {
-        const button = catalog.page.getByRole('button', { name });
-        await button.click();
-        await expect(button).toHaveAttribute('aria-expanded', 'true');
-        // The press is an event of the canvas's document, which the manager does not see
-        await catalog.iframe().click();
-        await expect(button).toHaveAttribute('aria-expanded', 'false');
-      });
+    // The press is an event of the canvas's document, which the manager does not see
+    test('closes the settings menu when the canvas is pressed', async ({ catalog }) => {
+      const menu = catalog.page.getByRole('menu', { name: 'Settings' });
+      await catalog.settingsButton().click();
+      await expect(menu).toBeVisible();
+      await catalog.iframe().click();
+      await expect(menu).toBeHidden();
+    });
+
+    test('closes the tag filter when the canvas is pressed', async ({ catalog }) => {
+      const button = catalog.page.getByRole('button', { name: 'Tag filters' });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+      await catalog.iframe().click();
+      await expect(button).toHaveAttribute('aria-expanded', 'false');
     });
   });
 

@@ -1,14 +1,13 @@
-/** A button of the sidebar with a box that opens below it (./sidebarMenu.tsx, ./tagFilterPanel.tsx). */
+/** A button of the sidebar with a box that opens below it (./search/tagFilterPanel.tsx). */
 import { render, type ComponentChildren } from '#preact';
-import { menuAnchor, menuItemForKey } from '#ui';
+import { menuAnchor } from '#ui';
 
 /** What gets the focus in an open box. */
-const FIRST = ':is([role="menu"], [role="dialog"]) :is(button, input, a)';
+const FIRST = '[role="dialog"] :is(button, input, a)';
 
 /**
  * `view` draws the button and the box, open or not. A click elsewhere, Escape and leaving it with Tab
- * close the box. Returns the
- * element for the page, and what draws it again.
+ * close the box. Returns the element for the page, and what draws it again.
  */
 export function popup(
   className: string | undefined,
@@ -26,17 +25,8 @@ export function popup(
     else if (hadFocus) el.querySelector('button')?.focus();
   };
   el.addEventListener('keydown', (e) => {
-    if (!open) return;
-    const menu = el.querySelector('[role="menu"]');
-    const item = menu === null ? undefined : menuItemForKey(menu, e);
-    if (e.key === 'Escape') setOpen(false);
-    else if (item === undefined) {
-      // Tab leaves a menu from its button on
-      if (e.key === 'Tab' && menu !== null) setOpen(false);
-      return;
-    } else {
-      item.focus();
-    }
+    if (!open || e.key !== 'Escape') return;
+    setOpen(false);
     e.preventDefault();
     e.stopPropagation();
   });

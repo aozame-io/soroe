@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as TagFilter from '../../../src/ui/manager/search/tagFilter';
 import { flush, setupDom } from '../../support/dom';
-import { $, $$, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
+import { $, $$, bootManager, entry, key, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(
   managerConfigScript({
@@ -143,6 +143,19 @@ describe('sidebar', () => {
     expect($('.soroe-filter-panel').hidden).toBe(false);
     globalThis.dispatchEvent(new Event('blur'));
     expect($('.soroe-filter-panel').hidden).toBe(true);
+  });
+
+  test('the panel takes the focus, and gives it back on Escape or lets it go', () => {
+    const panel = $('.soroe-filter-panel');
+    button().click();
+    expect(panel.contains(document.activeElement)).toBe(true);
+    key('Escape', {}, document.activeElement as HTMLElement);
+    expect(document.activeElement).toBe(button());
+    expect(panel.hidden).toBe(true);
+    button().click();
+    $('.soroe-search').focus();
+    expect(panel.hidden).toBe(true);
+    $('.soroe-search').blur();
   });
 
   test('a tags= URL wins over the default selection (back / forward too)', async () => {

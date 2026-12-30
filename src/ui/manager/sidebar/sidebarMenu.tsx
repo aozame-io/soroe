@@ -4,13 +4,12 @@
  * The menu next to the brand, as Storybook's: the settings pages, the layout toggles, moving
  * between stories, and addon shortcuts registered with `showInMenu`.
  */
-import { type ComponentProps, Fragment } from '#preact';
+import { type ComponentProps, Fragment, useState } from '#preact';
 import { LanguageIcon, PaletteIcon, SettingsIcon } from '#ui/icons';
-import { MenuBody, MenuItem, MenuSeparator, Tool } from '#ui/jsx';
+import { Menu, MenuItem, MenuSeparator } from '#ui/jsx';
 
 import { t } from '../../common/i18n';
 import type { App } from '../app';
-import { Icon } from '../icon';
 import { isNarrow } from '../narrow';
 import { toggleLargePanel } from '../panels/panelResizer';
 import { isPanelLarge } from '../panels/panelSize';
@@ -21,8 +20,6 @@ import { keysLabel, shortcutLabel, type ShortcutAction } from '../settings/short
 import { state } from '../state';
 import { closeNarrowSidebar } from './narrowSidebar';
 import { isNavWide, toggleWideNav } from './sidebarResizer';
-
-import s from './sidebarMenu.module.css';
 
 type Item = {
   title: string;
@@ -80,40 +77,34 @@ function items(app: App): Item[][] {
   ];
 }
 
-type SidebarMenuProps = { app: App; open: boolean; setOpen: (open: boolean) => void };
-
 /** The button and the menu it opens. */
-export function SidebarMenu({ app, open, setOpen }: SidebarMenuProps) {
-  const groups = open ? items(app).filter((group) => group.length > 0) : [];
+export function SidebarMenu({ app }: { app: App }) {
+  // What is checked may have changed since the menu was drawn: it is drawn again when it opens
+  const [, draw] = useState({});
+  const groups = (): Item[][] => items(app).filter((group) => group.length > 0);
   return (
-    <>
-      <Tool
-        title={t('Settings')}
-        aria-label={t('Settings')}
-        aria-haspopup="menu"
-        aria-expanded={open ? 'true' : 'false'}
-        onClick={() => setOpen(!open)}
-      >
-        <Icon name={SettingsIcon} size="l" />
-      </Tool>
-      <MenuBody className={s['sidebar-menu']} hidden={!open}>
-        {groups.map((group, i) => (
+    <Menu label={t('Settings')} icon={<SettingsIcon />} align="end" onToggle={() => draw({})}>
+      {() =>
+        groups().map((group, i) => (
           <Fragment key={group[0]?.title}>
             {i > 0 ? <MenuSeparator /> : null}
             {group.map(({ run, inSidebar = false, ...item }) => (
               <MenuItem
                 key={item.title}
                 {...item}
+                closesMenu
+                // After the menu gave the focus back to its button: a page takes it from there
                 onClick={() => {
-                  setOpen(false);
-                  run();
-                  if (!inSidebar) closeNarrowSidebar(app);
+                  setTimeout(() => {
+                    run();
+                    if (!inSidebar) closeNarrowSidebar(app);
+                  });
                 }}
               />
             ))}
           </Fragment>
-        ))}
-      </MenuBody>
-    </>
+        ))
+      }
+    </Menu>
   );
 }

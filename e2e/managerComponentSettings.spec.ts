@@ -7,7 +7,7 @@ test.describe('settings of the components', () => {
   test('should change the language of the components, not of the UI', async ({ catalog }) => {
     const { page } = catalog;
     await catalog.open('react', STORY);
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await catalog.settingsButton().click();
     await page.getByRole('menuitem', { name: 'Language' }).click();
     const components = page.getByRole('radiogroup', { name: 'Language of the components' });
     await expect(components.getByRole('radio', { name: 'English' })).toBeChecked();
@@ -28,7 +28,7 @@ test.describe('settings of the components', () => {
   test('should change the theme of the UI and of the components apart', async ({ catalog }) => {
     const { page } = catalog;
     await catalog.open('react', STORY);
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await catalog.settingsButton().click();
     await page.getByRole('menuitem', { name: 'Theme' }).click();
     const ui = page.getByRole('radiogroup', { name: 'Theme of the catalog UI' });
     const components = page.getByRole('radiogroup', { name: 'Theme of the components' });

@@ -19,6 +19,7 @@ export {
   Kbd,
   Link,
   LogList,
+  Menu,
   MenuBody,
   MenuItem,
   MenuSeparator,

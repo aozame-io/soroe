@@ -140,6 +140,11 @@ export class CatalogPage {
     });
   }
 
+  /** サイドバーの設定のメニューを開くボタン。`<summary>` なので、役割では探せない。 */
+  settingsButton(): Locator {
+    return this.page.locator(`${part('sidebar-menu')} summary`); // 名前は画面の言語で変わる
+  }
+
   /** 入りきらない道具が入っている「…」のボタン。 */
   moreTools(): Locator {
     return this.toolbar().locator('[data-more-tools]'); // 名前は画面の言語で変わる

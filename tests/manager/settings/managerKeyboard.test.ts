@@ -156,6 +156,7 @@ describe('panel handle', () => {
   test('the menu does the same without a drag', async () => {
     const pick = async (title: string): Promise<void> => {
       $('.soroe-sidebar [aria-haspopup="menu"]').click();
+      await flush();
       $$('.soroe-sidebar-menu [role^="menuitem"]')
         .find((item) => item.textContent.startsWith(title))
         ?.click();
@@ -178,7 +179,9 @@ describe('panel handle', () => {
 describe('popups', () => {
   test('a menu takes the focus and gives it back', async () => {
     const button = $('.soroe-sidebar [aria-haspopup="menu"]');
+    const isOpen = (): boolean => button.closest('details')?.open === true;
     button.click();
+    await flush();
     expect(focused().textContent).toStartWith('About soroe');
     await press('End');
     expect(focused().textContent).toStartWith('Collapse all');
@@ -186,14 +189,16 @@ describe('popups', () => {
     expect(focused().textContent).toStartWith('About soroe');
     await press('Escape');
     expect(document.activeElement).toBe(button);
-    expect(expanded(button)).toBe('false');
+    expect(isOpen()).toBe(false);
     button.click();
+    await flush();
     await press('Tab');
     expect(document.activeElement).toBe(button);
-    expect(expanded(button)).toBe('false');
+    expect(isOpen()).toBe(false);
     button.click();
+    await flush();
     $('.soroe-search').focus();
-    expect(expanded(button)).toBe('false');
+    expect(isOpen()).toBe(false);
     $('.soroe-search').blur();
   });
 

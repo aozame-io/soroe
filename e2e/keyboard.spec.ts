@@ -63,7 +63,7 @@ test.describe('keyboard', () => {
   }) => {
     const { page } = catalog;
     await catalog.open('react', STORY);
-    const button = page.getByRole('button', { name: 'Settings' });
+    const button = catalog.settingsButton();
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menuitem', { name: 'About soroe' })).toBeFocused();

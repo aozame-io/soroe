@@ -76,7 +76,7 @@ test('the sidebar menu shows the shortcuts beside the items, unless they are off
   const parts = async (): Promise<string[]> => {
     button.click();
     await flush();
-    const children = [...$('.soroe-sidebar-menu').children];
+    const children = [...$('.soroe-sidebar-menu [role="menu"]').children];
     button.click();
     await flush();
     return children.map((el) => (el.matches('hr') ? '-' : el.textContent));

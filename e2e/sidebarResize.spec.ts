@@ -201,8 +201,8 @@ test.describe('sidebar scrolling', () => {
     const { page } = catalog;
     await page.setViewportSize({ width: 1280, height: 320 });
     await page.goto(`${urlOf('react', catalog.mode)}/?path=/story/components-button--primary`);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const last = page.locator(part('sidebar-menu')).getByRole('menuitem').last();
+    await catalog.settingsButton().click();
+    const last = page.getByRole('menu', { name: 'Settings' }).getByRole('menuitem').last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 1 });
   });

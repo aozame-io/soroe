@@ -176,10 +176,11 @@ describe('settings pages', () => {
 
 describe('sidebar menu', () => {
   const toggle = (): HTMLElement => $('.soroe-sidebar-head [aria-label="Settings"]');
-  const open = (): void => {
+  const open = async (): Promise<void> => {
     toggle().click();
+    await flush();
   };
-  const isOpen = (): boolean => toggle().getAttribute('aria-expanded') === 'true';
+  const isOpen = (): boolean => toggle().closest('details')?.open === true;
   const item = (title: string): HTMLElement => {
     const found = $$('.soroe-sidebar-menu .soroe-menu-item').find((b) =>
       b.textContent.startsWith(title),
@@ -187,19 +188,26 @@ describe('sidebar menu', () => {
     if (found === undefined) throw new Error(`no item ${title}`);
     return found;
   };
+  const choose = async (title: string): Promise<void> => {
+    if (!isOpen()) await open();
+    item(title).click();
+    await flush();
+  };
 
-  test('the Language and Theme entries open their pages', () => {
-    ['Language', 'Theme'].forEach((title) => {
-      open();
-      item(title).click();
+  test('the Language and Theme entries open their pages', async () => {
+    const show = async (title: string): Promise<void> => {
+      await choose(title);
       expect(path()).toBe(`/settings/${title.toLowerCase()}`);
       expect($('.soroe-settings h1').textContent).toBe(title);
-    });
+      expect(document.activeElement).toBe($('.soroe-page'));
+    };
+    await show('Language');
+    await show('Theme');
     api?.closeSettings();
   });
 
-  test('settings pages, layout toggles, navigation and addon shortcuts', () => {
-    open();
+  test('settings pages, layout toggles, navigation and addon shortcuts', async () => {
+    await open();
     const titles = $$('.soroe-sidebar-menu .soroe-menu-title').map((t) => t.textContent);
     expect(titles.join(' | ')).toBe(
       'About soroe | Keyboard shortcuts | Language | Theme | Show sidebar | Show toolbar | Show addons panel | ' +
@@ -207,32 +215,29 @@ describe('sidebar menu', () => {
         'Collapse all | Say hi',
     );
     expect(item('Show toolbar').getAttribute('aria-checked')).toBe('true');
-    item('Show toolbar').click();
+    await choose('Show toolbar');
     expect(app().classList.contains('no-toolbar')).toBe(true);
     expect(isOpen()).toBe(false);
-    open();
+    await open();
     expect(item('Show toolbar').getAttribute('aria-checked')).toBe('false');
-    item('Show toolbar').click();
-    open();
-    item('Next story').click();
+    await choose('Show toolbar');
+    await choose('Next story');
     expect(path()).toBe('/story/button--secondary');
-    open();
-    item('Keyboard shortcuts').click();
+    await choose('Keyboard shortcuts');
     expect(path()).toBe('/settings/shortcuts');
-    open();
-    item('About').click();
+    await choose('About');
     expect(path()).toBe('/settings/about');
     key('Escape');
-    open();
-    open();
+    await open();
+    await open();
     expect(isOpen()).toBe(false);
-    open();
+    await open();
     toggle().dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(isOpen()).toBe(true);
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(isOpen()).toBe(false);
     // A press in the canvas is an event of its own document: here, the window loses the focus
-    open();
+    await open();
     globalThis.dispatchEvent(new Event('blur'));
     expect(isOpen()).toBe(false);
   });

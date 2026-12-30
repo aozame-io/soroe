@@ -194,6 +194,7 @@ test('the menu of the sidebar closes it, unless what it does shows in the sideba
     [...document.querySelectorAll<HTMLElement>('.soroe-sidebar [role^="menuitem"]')]
       .find((item) => item.textContent.includes(name))
       ?.click();
+    await flush();
   };
   await pick('Collapse all');
   expect(isHidden()).toBe(false);
