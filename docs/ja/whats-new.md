@@ -34,6 +34,10 @@ bun info @soroe/soroe dist-tags
   | `assert`        | `expect`                                                           |
   | `sleep`         | `waitFor`（必要な間だけ待ちます）                                  |
 
+- 公開したカタログで、ストーリーを表示するまでに読み込む量が減りました。`@soroe/soroe/test` から `fn` などのスパイだけをインポートしている
+  ストーリーファイルは、Testing Library と `expect` を読み込まなくなり、gzip で約 120 KB 減ります。ほかのものも使うストーリーファイルでは
+  約 10 KB 減ります
+
 ## 0.1.1 {#011}
 
 0.1.0 から、次の機能を追加しました。
@@ -780,4 +784,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: ab6414cc9b21 -->
+<!-- translated from: 0d320f36b436 -->

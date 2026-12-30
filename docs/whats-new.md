@@ -34,6 +34,9 @@ In the source, but not on npm yet.
   | `assert`        | `expect`                                                         |
   | `sleep`         | `waitFor`, which waits only as long as needed                    |
 
+- A published catalog loads less before a story shows. A story file that imports only `fn` and other spies from `@soroe/soroe/test` no
+  longer loads Testing Library and `expect` with them, about 120 KB of gzip. Story files that use more of it load about 10 KB less
+
 ## 0.1.1
 
 Added since 0.1.0:

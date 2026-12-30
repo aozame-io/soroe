@@ -33,6 +33,9 @@ bun info @soroe/soroe dist-tags
   | `assert`        | `expect`                                   |
   | `sleep`         | `waitFor`（只等待所需的时间）              |
 
+- 已发布的目录在显示故事之前加载的内容更少。如果故事文件只从 `@soroe/soroe/test` 导入 `fn` 等 spy，就不再一并加载 Testing Library 和
+  `expect`，gzip 后约减少 120 KB。使用其他功能的故事文件约减少 10 KB
+
 ## 0.1.1 {#011}
 
 自 0.1.0 以来新增：
@@ -605,4 +608,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: ab6414cc9b21 -->
+<!-- translated from: 0d320f36b436 -->
