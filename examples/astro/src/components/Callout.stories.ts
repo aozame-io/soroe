@@ -1,4 +1,5 @@
-import { assert, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, waitFor } from '@soroe/soroe/test';
 
 import Callout from './Callout.astro';
 
@@ -23,9 +24,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Info: Story = {
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      assert(canvasElement.textContent.includes('12 月 24 日'), 'スロットが出ていない'),
-    );
+    await waitFor(() => expect(canvasElement).toHaveTextContent('12 月 24 日'));
   },
 };
 

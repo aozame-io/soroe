@@ -1,4 +1,5 @@
-import { assert, fn, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn, waitFor } from '@soroe/soroe/test';
 import { html } from 'lit';
 
 import './TagInput';
@@ -51,17 +52,14 @@ export const InACard: Story = {
 export const EnterAddsATag: Story = {
   play: async ({ canvasElement, step }) => {
     const el = canvasElement.querySelector('tag-input');
-    assert(el !== null, 'tag-input is rendered');
-    const input = el.shadowRoot?.querySelector('input');
-    assert(input !== null && input !== undefined, 'input is rendered');
+    const input = el?.shadowRoot?.querySelector('input');
+    if (!el || !input) throw new Error('tag-input is not rendered');
     await step('type and press Enter', () => {
       input.value = 'vite';
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     });
     await step('has 3 tags', async () => {
-      await waitFor(() => {
-        assert(el.tags.length === 3, 'expected 3 tags');
-      });
+      await waitFor(() => expect(el.tags).toHaveLength(3));
     });
   },
 };

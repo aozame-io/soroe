@@ -1,4 +1,5 @@
-import { assert, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, waitFor } from '@soroe/soroe/test';
 
 import PostFooter from './PostFooter.astro';
 
@@ -17,8 +18,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      assert(canvasElement.textContent.includes('いいね 12'), 'アイランドの HTML が出ていない'),
-    );
+    await waitFor(() => expect(canvasElement).toHaveTextContent('いいね 12'));
   },
 };

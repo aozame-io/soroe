@@ -1,4 +1,5 @@
-import { assert, find, fn, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn, userEvent, within } from '@soroe/soroe/test';
 
 import { Stepper } from './Stepper';
 
@@ -30,14 +31,13 @@ export const Form: Story = {
 
 export const ClickIncrements: Story = {
   play: async ({ canvasElement, step, args }) => {
-    await step('click +', () => {
-      find(canvasElement, 'button[aria-label="increase"]').click();
+    const canvas = within(canvasElement);
+    await step('click +', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'increase' }));
     });
     await step('shows 1', async () => {
-      await waitFor(() => {
-        assert(find(canvasElement, 'output').textContent === '1', 'expected 1');
-      });
-      assert(args.onChange !== undefined, 'onChange is set');
+      await expect(await canvas.findByText('1')).toBeVisible();
+      await expect(args.onChange).toHaveBeenCalledWith(1);
     });
   },
 };

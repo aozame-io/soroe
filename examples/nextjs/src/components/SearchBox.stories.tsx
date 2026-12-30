@@ -1,5 +1,6 @@
-import { assert, find, type, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { getRouter } from '@soroe/soroe/nextjs/navigation.mock';
+import { expect, userEvent, waitFor, within } from '@soroe/soroe/test';
 
 import { SearchBox } from './SearchBox';
 
@@ -21,13 +22,9 @@ export const WithQuery: Story = {
 
 export const Submit: Story = {
   play: async ({ canvasElement }) => {
-    await type(find(canvasElement, 'input', HTMLInputElement), 'tote');
-    find(canvasElement, 'button', HTMLButtonElement).click();
-    await waitFor(() =>
-      assert(
-        getRouter().push.mock.calls.at(-1)?.[0] === '/products?q=tote',
-        'router.push に検索語が渡っていない',
-      ),
-    );
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole('textbox'), 'tote');
+    await userEvent.click(canvas.getByRole('button'));
+    await waitFor(() => expect(getRouter().push).toHaveBeenLastCalledWith('/products?q=tote'));
   },
 };

@@ -1,5 +1,5 @@
-import { fn, type Meta, type StoryObj } from '@soroe/soroe';
-import { expect, userEvent, within } from '@soroe/soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn, userEvent, within } from '@soroe/soroe/test';
 import { h } from 'vue';
 
 import AppButton from './AppButton.vue';

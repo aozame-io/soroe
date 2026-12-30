@@ -1,5 +1,6 @@
-import { assert, find, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { getRouter } from '@soroe/soroe/nuxt/app';
+import { expect, userEvent, within } from '@soroe/soroe/test';
 import { h } from 'vue';
 
 import { NuxtLink } from '#components';
@@ -23,9 +24,9 @@ export const Default: Story = {};
 export const Active: Story = { parameters: { nuxt: { route: { path: '/products/7' } } } };
 
 export const ClickName: Story = {
-  play: ({ canvasElement }) => {
-    find(canvasElement, 'a', HTMLAnchorElement).click();
-    assert(getRouter().push.mock.calls[0]?.[0] === '/products/7', 'router.push が呼ばれていない');
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('link'));
+    await expect(getRouter().push.mock.calls[0]?.[0]).toBe('/products/7');
   },
 };
 
@@ -38,7 +39,8 @@ export const WithBackLink: Story = {
 /** デコレーターのテンプレートに書いた `<story />` の所に、ストーリーが描かれる。 */
 export const Framed: Story = {
   decorators: [() => ({ template: '<div data-frame style="padding: 12px"><story /></div>' })],
-  play: ({ canvasElement }) => {
-    assert(canvasElement.querySelector('[data-frame] a') !== null, '枠の中にカードが無い');
+  play: async ({ canvasElement }) => {
+    // 枠の中にカードがある
+    await expect(canvasElement.querySelector('[data-frame] a')).toBeVisible();
   },
 };

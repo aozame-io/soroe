@@ -1,4 +1,5 @@
-import { assert, find, fn, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn, userEvent, waitFor, within } from '@soroe/soroe/test';
 
 import { LikeButton } from './LikeButton';
 
@@ -16,8 +17,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvasElement }) => {
-    find(canvasElement, 'button', HTMLButtonElement).click();
-    await waitFor(() => assert(canvasElement.textContent.includes('いいね 4'), '数が増えていない'));
-    assert(onLike.mock.calls[0]?.[0] === 4, 'onLike(4) が呼ばれていない');
+    await userEvent.click(within(canvasElement).getByRole('button'));
+    await waitFor(() => expect(canvasElement).toHaveTextContent('いいね 4'));
+    await expect(onLike).toHaveBeenCalledWith(4);
   },
 };

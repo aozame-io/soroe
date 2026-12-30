@@ -1,4 +1,5 @@
-import { assert, find, fn, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn, userEvent, waitFor, within } from '@soroe/soroe/test';
 
 import { Toggle } from './Toggle';
 
@@ -30,14 +31,12 @@ export const Group: Story = {
 
 export const ClickToggles: Story = {
   play: async ({ canvasElement, step }) => {
-    const button = find(canvasElement, 'button');
-    await step('click', () => {
-      button.click();
+    const button = within(canvasElement).getByRole('switch');
+    await step('click', async () => {
+      await userEvent.click(button);
     });
     await step('is on', async () => {
-      await waitFor(() => {
-        assert(button.getAttribute('aria-checked') === 'true', 'expected aria-checked=true');
-      });
+      await waitFor(() => expect(button).toBeChecked());
     });
   },
 };

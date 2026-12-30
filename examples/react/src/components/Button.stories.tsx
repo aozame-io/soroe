@@ -1,5 +1,6 @@
-import { fn, type Meta, type StoryObj } from '@soroe/soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { linkTo } from '@soroe/soroe/addons/links';
+import { fn } from '@soroe/soroe/test';
 
 import { Button } from './Button';
 

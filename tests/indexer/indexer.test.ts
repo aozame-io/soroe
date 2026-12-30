@@ -15,7 +15,7 @@ import { docsStories } from '../../src/shared/options/docsStories';
 
 const csf = `
 import { Button } from './Button';
-import { fn } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 
 const meta = {
   title: 'Inputs/Button',
