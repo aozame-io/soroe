@@ -3,7 +3,7 @@
  * Read as `#preact`, also by the JSX of the files that name it as their import source. The Preact of
  * a user's project is another copy, and stays apart.
  */
-export { Component, createContext, createElement, render } from 'preact';
+export { Component, createContext, createElement, options, render } from 'preact';
 export {
   useContext,
   useEffect,

@@ -93,12 +93,9 @@ export function SidebarMenu({ app }: { app: App }) {
                 key={item.title}
                 {...item}
                 closesMenu
-                // After the menu gave the focus back to its button: a page takes it from there
                 onClick={() => {
-                  setTimeout(() => {
-                    run();
-                    if (!inSidebar) closeNarrowSidebar(app);
-                  });
+                  run();
+                  if (!inSidebar) closeNarrowSidebar(app);
                 }}
               />
             ))}
