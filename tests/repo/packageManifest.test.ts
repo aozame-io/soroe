@@ -40,6 +40,13 @@ describe('published package', () => {
     expect(Object.values(pkg.peerDependenciesMeta).every((meta) => meta.optional)).toBe(true);
   });
 
+  test('TanStack Start is an optional peer without a range: npm would look up Vite and Vitest for it in every project', async () => {
+    const { default: pkg } = await import('../../package.json');
+    expect(pkg.peerDependencies).not.toHaveProperty(['@tanstack/react-start']);
+    // pnpm and Bun put it next to Soroe because of this line
+    expect(pkg.peerDependenciesMeta).toHaveProperty(['@tanstack/react-start', 'optional'], true);
+  });
+
   test('installs no dependencies: the libraries it runs are bundled into vendor/ (scripts/vendor.ts)', () => {
     const pkg: unknown = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg).not.toHaveProperty('dependencies');

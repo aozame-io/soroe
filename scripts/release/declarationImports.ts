@@ -37,7 +37,10 @@ const insideSpecifiers = (text: string): string[] => allSpecifiers(text).filter(
 function devOnly(text: string, published: Json): string[] {
   const names = (key: string): string[] =>
     isRecord(published[key]) ? Object.keys(published[key]) : [];
-  const given = new Set([...names('dependencies'), ...names('peerDependencies')]);
+  // 範囲を書かない任意の peer は peerDependenciesMeta にだけある（@tanstack/react-start）
+  const given = new Set(
+    ['dependencies', 'peerDependencies', 'peerDependenciesMeta'].flatMap((key) => names(key)),
+  );
   const missing = names('devDependencies').filter((name) => !given.has(name));
   return allSpecifiers(text).filter((specifier) =>
     missing.some((name) => specifier === name || specifier.startsWith(`${name}/`)),

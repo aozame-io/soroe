@@ -128,7 +128,9 @@ describe('宣言が宣言だけを読む', () => {
         name: 'made-up',
         exports: { '.': './src/index.ts' },
         peerDependencies: { react: '>=18' },
-        devDependencies: { react: '19.0.0', valibot: '1.0.0' },
+        // 範囲の無い任意の peer も、使う側に入っている
+        peerDependenciesMeta: { react: { optional: true }, vue: { optional: true } },
+        devDependencies: { react: '19.0.0', vue: '3.5.0', valibot: '1.0.0' },
       }),
     );
     await rm(join(dir, 'dts/src'), { recursive: true });
@@ -136,6 +138,7 @@ describe('宣言が宣言だけを読む', () => {
       'dts/src/index.d.ts',
       [
         "import type { ReactNode } from 'react';",
+        "import type { App } from 'vue';",
         "import type { BunPlugin } from 'bun';",
         "export declare const model: import('valibot').Schema<import('valibot').Brand>;",
         '',
