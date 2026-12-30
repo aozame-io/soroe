@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-beta.4 包含以上全部功能，以及标有“0.1.0-beta.1 之后新增”“0.1.0-beta.2 之后新增”和“0.1.0-beta.3 之后新增”的功能，它是用 `@beta` 安装的预发布版本。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9 或更高版本，标有“0.1.0-alpha.9 之后新增”的章节需要 0.1.0-alpha.10 或更高版本。0.1.0-rc.1 包含以上全部功能，以及标有“0.1.0-beta.1 之后新增”“0.1.0-beta.2 之后新增”和“0.1.0-beta.3 之后新增”的功能，它是用 `@rc` 安装的预发布版本。普通安装得到的是 0.0.5：
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
+bun add -d @soroe/soroe@rc     # 0.1.0-rc.1
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -17,11 +17,9 @@ bun info @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-beta.4 之后 {#after-010-beta4}
+## 0.1.0-rc.1 {#010-rc1}
 
-已在源代码中，但尚未发布到 npm。
-
-新增：
+自 0.1.0-beta.4 以来新增：
 
 - devtools 插件的[元素面板](./addons/bundled/devtools.md#inspect)可以任意组合显示 HTML、已生效的 CSS 表格和规则，并排或上下排列。HTML 可以直接在行内编辑。指针旁的说明可以延迟显示，也可以不显示。在控件中更改的设置会与其他更改一起列出
 - [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) 的 `table` 可以传入 `compact: true`，让行高更低
@@ -29,9 +27,12 @@ bun info @soroe/soroe dist-tags
 变更：
 
 - `soroe preview` 现在只响应 `localhost`、地址、传给 `--host` 的名称和[允许的主机](./api/main-config.md#security)，也只有这些页面能读取它的 `index.json` 和清单。以前你打开的任何网站都能读取。如果通过其他名称打开（例如 Docker Compose 的服务名或反向代理），请把该名称传给 `--host`，或添加到 `core.allowedHosts`
+- 文档网站改用与目录相同的组件和颜色
 
 修复：
 
+- 在[控件](./essentials/controls.md)中，没有值的颜色以前看起来是黑色，现在显示为棋盘格
+- 关闭搜索窗口后立即按 `⌘ K` / `Ctrl K`，以前不会再次打开窗口
 - devtools 插件的[检查](./addons/bundled/devtools.md#inspect)现在会在你上次选择的位置打开面板。以前开启时面板会移到右侧，关闭时又会移回故事下方
 - 在 Firefox 中打开[并排显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)时，画面可能停止更新，点击后看起来没有任何反应。此问题已修复
 - [MCP 服务器](./ai/mcp.md)现在会拒绝包含超过 20 条消息的请求。以前一个请求就能长时间占用服务器
@@ -543,4 +544,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: e10902e19385 -->
+<!-- translated from: fa67705b97ad -->

@@ -5,11 +5,11 @@
 「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
 「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 以降が、
 「0.1.0-alpha.9 より後に追加」の節には 0.1.0-alpha.10 以降が必要です。
-0.1.0-beta.4 には、そのすべてと、「0.1.0-beta.1 より後に追加」「0.1.0-beta.2 より後に追加」「0.1.0-beta.3 より後に追加」の節の機能が入っています。`@beta` で入れるプレリリースです。普通に入れると 0.0.5 になります。
+0.1.0-rc.1 には、そのすべてと、「0.1.0-beta.1 より後に追加」「0.1.0-beta.2 より後に追加」「0.1.0-beta.3 より後に追加」の節の機能が入っています。`@rc` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
+bun add -d @soroe/soroe@rc     # 0.1.0-rc.1
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -22,14 +22,12 @@ bun info @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-beta.4 より後 {#after-010-beta4}
+## 0.1.0-rc.1 {#010-rc1}
 
-ソースには入っていますが、npm にはまだありません。
-
-次の機能を加えました。
+0.1.0-beta.4 から、次の機能を追加しました。
 
 - devtools アドオンの[要素パネル](./addons/bundled/devtools.md#inspect)で、HTML、効いている CSS の表、すべての CSS のルールを自由に
-  組み合わせて、横にも縦にも並べられます。 HTML は行の中で直接書き換えられます。ポインターの横に出る説明は、出すタイミングを選べ、出さないこともできます。コントロールで
+  組み合わせて、横にも縦にも並べられます。HTML は行の中で直接書き換えられます。ポインターの横に出る説明は、出すタイミングを選べ、出さないこともできます。コントロールで
   変えた設定も、ほかの変更と一緒に一覧に出ます
 - [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) の `table` に `compact: true` を渡すと、行の高さが低くなります
 
@@ -39,13 +37,16 @@ bun info @soroe/soroe dist-tags
   限りました。`index.json` やマニフェストを読めるのも、これらのページだけです。以前は、開いているどの Web サイトからも読めました。
   Docker Compose のサービス名やリバースプロキシなど、ほかの名前で開いている場合は、その名前を `--host` に渡すか
   `core.allowedHosts` に足してください
+- ドキュメントのサイトを、カタログと同じ部品と色で作り直しました
 
 次の不具合を直しました。
 
-- devtools アドオンの[検査](./addons/bundled/devtools.md#inspect)が、パネルを最後に選んだ場所で開くようになりました。以前は、オンにするとパネルが
-  右に移り、オフにすると下に戻っていました
+- [コントロール](./essentials/controls.md)で、値の無い色が黒に見えていた。いまは市松模様で表示する
+- 検索のウィンドウを閉じた直後に `⌘ K`（`Ctrl K`）を押しても、ウィンドウが開かなかった
+- devtools アドオンの[検査](./addons/bundled/devtools.md#inspect)が、パネルを最後に選んだ場所で開かなかった。オンにするとパネルが
+  右に移り、オフにすると下に戻っていた
 - Firefox で[すべてのコンポーネントが並ぶページ](./get-started/browse-stories.md#see-components-side-by-side)を開くと、画面の表示が止まり、
-  クリックしても何も変わらなくなることがある不具合を直しました
+  クリックしても何も変わらなくなることがあった
 - [MCP サーバー](./ai/mcp.md)は、20 件を超えるメッセージをまとめたリクエストを拒否するようになりました。以前は
   1 つのリクエストだけで、サーバーに長い処理をさせられました
 
@@ -710,4 +711,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: e10902e19385 -->
+<!-- translated from: fa67705b97ad -->

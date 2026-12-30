@@ -3,11 +3,11 @@
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
 "Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later,
-"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-beta.4 has all of it, and what is marked with "Added after 0.1.0-beta.1", "Added after 0.1.0-beta.2" and "Added after 0.1.0-beta.3". It is a pre-release that you install as `@beta`. A plain install gives you 0.0.5:
+"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-rc.1 has all of it, and what is marked with "Added after 0.1.0-beta.1", "Added after 0.1.0-beta.2" and "Added after 0.1.0-beta.3". It is a pre-release that you install as `@rc`. A plain install gives you 0.0.5:
 
 ```sh
 bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@beta   # 0.1.0-beta.4
+bun add -d @soroe/soroe@rc     # 0.1.0-rc.1
 ```
 
 To see which version you have, and which ones npm has:
@@ -20,11 +20,9 @@ bun info @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-beta.4
+## 0.1.0-rc.1
 
-In the source, but not on npm yet.
-
-Added:
+Added since 0.1.0-beta.4:
 
 - The [Elements panel](./addons/bundled/devtools.md#inspect) of the devtools addon shows the HTML, a table of the CSS
   that applies, and the rules, in any combination, side by side or above each other. The HTML is written right in its lines.
@@ -37,9 +35,12 @@ Changed:
   [allowed hosts](./api/main-config.md#security), and only pages of those can read its `index.json` and manifests. Any website
   you had open could read them before. If you open it under another name, such as a Docker Compose service or a reverse proxy,
   pass that name to `--host` or add it to `core.allowedHosts`
+- The documentation site is made of the same components as the catalog, and has its colors
 
 Fixed:
 
+- In [Controls](./essentials/controls.md), a color without a value looked black. It now has a checkerboard
+- Pressing `⌘ K` / `Ctrl K` right after closing the search did not open it again
 - [Inspect](./addons/bundled/devtools.md#inspect) of the devtools addon opens its panel where you last had it. It used to move the panel to the
   right, and back below the story when it was turned off
 - The page with every component [side by side](./get-started/browse-stories.md#see-components-side-by-side) could freeze in Firefox:
