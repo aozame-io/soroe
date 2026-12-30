@@ -11,6 +11,7 @@
  *                                             （数字が飛んだら落とす。決まりは releaseVersion.ts の allowedNext）
  *   bun scripts/release.ts step-main          origin/main の版と比べて step する（lint:deps。origin/main が無いか npm を読めなければ飛ばす）
  *   bun scripts/release.ts plan               本体の版が npm にまだ無いかを見る（GITHUB_OUTPUT に publish・version・url）
+ *   bun scripts/release.ts approved           これから正式版を出すなら、その PR を人が承認したか確かめる（gh を使う）
  *   bun scripts/release.ts pack               公開する tarball を全パッケージ分、release-tarballs/ に作る（先に scripts/declarations.ts）
  *   bun scripts/release.ts publish            pack が作った tarball のうち、まだ出ていないものを npm に出す。本体が先
  *   bun scripts/release.ts retag              出した版より古い版を指す dist-tag を、その版に寄せる（決まりは releaseVersion.ts の tagsToMove）
@@ -37,10 +38,12 @@ import {
   publishedVersions,
   registryStatus,
   syncSourceVersion,
+  unpublished,
   unregistered,
   versioned,
   waitForRegistry,
 } from './releasePackages';
+import { approved } from './releaseRecords';
 import { checkedPackages, TARBALLS } from './releaseTarballs';
 import {
   allowedBeforePublic,
@@ -170,18 +173,14 @@ async function appendEnvFile(variable: string, text: string): Promise<void> {
 async function plan(): Promise<boolean> {
   if (!(await check()) || !(await stepPublished())) return false;
   const { name, version } = await manifest('.');
-  const status = await registryStatus('.');
-  if (status !== 200 && status !== 404) {
-    annotate(`npm のレジストリから想定外の応答（${String(status)}）`);
-    return false;
-  }
-  const unpublished = status === 404;
+  const missing = await unpublished(['.']);
+  const isNew = missing.length > 0;
   // url: GitHub の環境（npm）に出す URL。公開した版の本体の npm のページ
   await appendEnvFile(
     'GITHUB_OUTPUT',
-    `publish=${String(unpublished)}\nversion=${version}\nurl=https://www.npmjs.com/package/${name}/v/${version}\n`,
+    `publish=${String(isNew)}\nversion=${version}\nurl=https://www.npmjs.com/package/${name}/v/${version}\n`,
   );
-  const line = `${name}@${version}: npm に未公開 = ${String(unpublished)}`;
+  const line = `${name}@${version}: npm に未公開 = ${String(isNew)}`;
   console.log(line);
   await appendEnvFile('GITHUB_STEP_SUMMARY', `${line}\n`);
   return true;
@@ -271,13 +270,14 @@ async function createRelease(): Promise<boolean> {
 }
 
 const USAGE =
-  '使い方: bun scripts/release.ts version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | step <前の版> | plan | pack | publish | retag | release';
+  '使い方: bun scripts/release.ts version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | step <前の版> | plan | approved | pack | publish | retag | release';
 
 const commands: Record<string, ((arg: string | undefined) => Promise<boolean>) | undefined> = {
   check,
   step,
   'step-main': stepMain,
   plan,
+  approved,
   pack: packAll,
   publish: publishAll,
   retag,
