@@ -31,12 +31,20 @@ Added:
   The description at the pointer can wait, or stay away. What you change in Controls is listed with the other changes
 - `table` of [`@soroe/soroe/ui`](./addons/addons-api.md#building-ui) takes `compact: true`, which makes its rows lower
 
+Changed:
+
+- `soroe preview` answers only to `localhost`, addresses, the `--host` name and the
+  [allowed hosts](./api/main-config.md#security), and only pages of those can read its `index.json` and manifests. Any website
+  you had open could read them before. If you open it under another name, such as a Docker Compose service or a reverse proxy,
+  pass that name to `--host` or add it to `core.allowedHosts`
+
 Fixed:
 
 - [Inspect](./addons/bundled/devtools.md#inspect) of the devtools addon opens its panel where you last had it. It used to move the panel to the
   right, and back below the story when it was turned off
 - The page with every component [side by side](./get-started/browse-stories.md#see-components-side-by-side) could freeze in Firefox:
   nothing on it was painted again, so clicks seemed to do nothing
+- The [MCP server](./ai/mcp.md) refuses a request that holds more than 20 messages. One request could keep it busy for long
 
 ## 0.1.0-beta.4
 

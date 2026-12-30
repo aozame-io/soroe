@@ -199,6 +199,15 @@ async function answer(o: McpOptions, msg: Rpc, sources: Served): Promise<unknown
 const json = (body: unknown, status = 200): Response =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
+/** How many messages one request may hold: each is answered, so an endless batch is endless work. */
+const MAX_BATCH = 20;
+const TOO_MANY = {
+  jsonrpc: '2.0',
+  id: null,
+  error: { code: -32_600, message: `Too many messages in one batch: at most ${MAX_BATCH}` },
+};
+const isTooMany = (body: Body): boolean => Array.isArray(body) && body.length > MAX_BATCH;
+
 /** Answers one JSON-RPC message or a batch of them; nothing for notifications alone. */
 async function answerBody(o: McpOptions, body: Body, sources: Served): Promise<unknown> {
   if (!Array.isArray(body)) return answer(o, body, sources);
@@ -234,12 +243,14 @@ export function mcpHandler(o: McpOptions): McpHandler {
         return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
       const body = await readBody(Body, req);
       if (body === undefined) return json(PARSE_ERROR, 400);
+      if (isTooMany(body)) return json(TOO_MANY, 400);
       const reply = await answerBody(o, body, sources);
       return reply === undefined ? new Response(null, { status: 202 }) : json(reply);
     },
     message(line, sources) {
       const body = readJson(Body, line);
-      return body === undefined ? Promise.resolve(PARSE_ERROR) : answerBody(o, body, sources);
+      if (body === undefined) return Promise.resolve(PARSE_ERROR);
+      return isTooMany(body) ? Promise.resolve(TOO_MANY) : answerBody(o, body, sources);
     },
   };
 }
