@@ -21,6 +21,8 @@ export async function frameworkPlugins(
   }
   if (config.tanstack === true) {
     const { tanstackPlugins } = await import('../frameworks/tanstack/vitePlugins');
+    const { warnOldStart } = await import('../frameworks/tanstack/startVersion');
+    warnOldStart(root);
     plugins.push(...tanstackPlugins(vite));
   }
   return plugins;

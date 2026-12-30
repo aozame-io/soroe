@@ -160,7 +160,6 @@
     "react-dom": ">=18",
     "react-router": ">=7.0.2",
     "@tanstack/react-router": ">=1.168.10",
-    "@tanstack/react-start": ">=1.167.16",
     "i18next": ">=27.0.1",
     "react-i18next": ">=18",
     "msw": ">=2.8",

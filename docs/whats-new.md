@@ -36,6 +36,10 @@ In the source, but not on npm yet.
 
 - A published catalog loads less before a story shows. A story file that imports only `fn` and other spies from `@soroe/soroe/test` no
   longer loads Testing Library and `expect` with them, about 120 KB of gzip. Story files that use more of it load about 10 KB less
+- `npm install` takes less time in a project that has MSW 2 and no Vite: about 8 seconds instead of 12, measured without a cache.
+  npm no longer looks up the packages of TanStack Start there
+- npm no longer refuses a [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) older than 1.167.16. `soroe dev`,
+  `soroe build` and `soroe test` warn about it instead
 
 ## 0.1.1
 
