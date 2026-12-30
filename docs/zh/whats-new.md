@@ -47,6 +47,8 @@ bun info @soroe/soroe dist-tags
 
 变更：
 
+- 已发布的目录在显示故事之前加载的内容更少。如果故事文件只从 `@soroe/soroe/test` 导入 `fn` 等 spy，就不再一并加载 Testing Library 和
+  `expect`，gzip 后约减少 120 KB。使用其他功能的故事文件约减少 10 KB
 - 在既没有 Vite 也没有 MSW 3 的项目中，`npm install` 更快了。无缓存时实测，只有 React 的项目从约 10 秒减少到约 6 秒，使用 MSW 2 的项目从约 12 秒减少到约
   8 秒。npm 不再为此查询 TanStack Start 和 MSW 的各个包
 - 对于早于 1.167.16 的 [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) 和早于 2.8 的
@@ -632,4 +634,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 86f4c21d88da -->
+<!-- translated from: 27e44f97d4c1 -->

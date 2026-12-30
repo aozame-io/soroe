@@ -139,10 +139,13 @@ function installed(name: string, root: string): boolean {
   }
 }
 
+/** The name a build knows the plugin by (src/compile/plugins/projectPlugins.ts). */
+export const COMPAT_PLUGIN = 'soroe-storybook-compat';
+
 /** `react` and `react-dom` (and their subpaths) from `root`, so addons and the stand-ins share them. */
 export function storybookCompat(root: string): BunPlugin {
   return {
-    name: 'soroe-storybook-compat',
+    name: COMPAT_PLUGIN,
     setup(build) {
       build.onResolve({ filter: FILTER }, (args) => ({
         path: ownPath(STORYBOOK_MODULES[args.path] ?? '#internal/ui/compat/empty'),

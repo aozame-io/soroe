@@ -10,6 +10,7 @@
 import {
   type Constructable,
   isMockFunction,
+  type MaybeMocked,
   type Mock as VitestMock,
   type MockInstance,
   type Procedure,
@@ -130,6 +131,12 @@ function registeredSpyOn(...args: unknown[]): MockInstance {
 }
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 型は Vitest の spyOn のまま（中身は登録を足しただけ）
 export const spyOn = registeredSpyOn as typeof vitestSpyOn;
+
+/** Type helper, as in `storybook/test` (`mocked(fn).mockReturnValue(...)`). */
+export function mocked<T>(item: T): MaybeMocked<T> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- storybook/test と同じく型だけの道具
+  return item as MaybeMocked<T>;
+}
 
 /** Since Vitest 4 `mockReset()` forgets the name; the spies of args are named after their arg. */
 function keepingName(mock: MockInstance, reset: () => void): void {

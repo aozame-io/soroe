@@ -50,6 +50,9 @@ bun info @soroe/soroe dist-tags
 
 次の動作が変わりました。
 
+- 公開したカタログで、ストーリーを表示するまでに読み込む量が減りました。`@soroe/soroe/test` から `fn` などのスパイだけをインポートしている
+  ストーリーファイルは、Testing Library と `expect` を読み込まなくなり、gzip で約 120 KB 減ります。ほかのものも使うストーリーファイルでは
+  約 10 KB 減ります
 - Vite も MSW 3 も無いプロジェクトで、`npm install` が速くなりました。キャッシュなしの計測では、React だけのプロジェクトで約 10 秒が約 6 秒に、
   MSW 2 があるプロジェクトで約 12 秒が約 8 秒になりました。npm が TanStack Start と MSW のパッケージの情報を取りに行かなくなったためです
 - 1.167.16 より古い [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) や、2.8 より古い
@@ -809,4 +812,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 86f4c21d88da -->
+<!-- translated from: 27e44f97d4c1 -->

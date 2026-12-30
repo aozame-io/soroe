@@ -33,6 +33,7 @@ import type { BunPlugin } from 'bun';
 
 import { bundleTypes } from './vendor/bundleTypes';
 import { PALETTE, SIZES, vendorNajimu } from './vendor/najimu';
+import { oneAriaQuery } from './vendor/oneAriaQuery';
 
 const OUT = 'vendor';
 const ENTRY = 'scripts/vendor/testing.ts';
@@ -55,6 +56,7 @@ async function stamp(): Promise<string> {
     'scripts/vendor.ts',
     'scripts/vendor/bundleTypes.ts',
     'scripts/vendor/najimu.ts',
+    'scripts/vendor/oneAriaQuery.ts',
     PALETTE,
     SIZES,
     ...parts.map((name) => `scripts/vendor/ui/${name}`),
@@ -236,7 +238,7 @@ async function write(): Promise<void> {
   const started = performance.now();
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
-  const testing = await bundle([ENTRY, SPY_ENTRY]);
+  const testing = await bundle([ENTRY, SPY_ENTRY], { plugins: [oneAriaQuery] });
   const markdown = await bundle([MARKDOWN_ENTRY], { minify: true });
   const postcss = await bundle([POSTCSS_ENTRY], { target: 'bun', plugins: [withoutDefaults] });
   const preact = await bundle([PREACT_ENTRY]);
