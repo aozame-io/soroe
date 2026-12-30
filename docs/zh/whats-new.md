@@ -16,6 +16,23 @@ bun info @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.1.1 的文档](https://github.com/aozame-io/soroe/tree/v0.1.1/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.1 之后 {#after-011}
+
+已在源代码中，但尚未发布到 npm。
+
+- **如果你的故事直接从 `@soroe/soroe` 导入测试辅助函数，就需要修改。** 这些旧的辅助函数已被移除。请改为从
+  [`@soroe/soroe/test`](./writing-tests/interaction-testing.md) 导入：
+
+  | 之前            | 现在                                       |
+  | --------------- | ------------------------------------------ |
+  | `fn`、`waitFor` | 名称相同                                   |
+  | `mocked`        | 名称相同。传入未被模拟的函数时不再抛出错误 |
+  | `isMock`        | `isMockFunction`                           |
+  | `find`          | `within(canvasElement).getByRole()` 等查询 |
+  | `type`          | `userEvent.type()`                         |
+  | `assert`        | `expect`                                   |
+  | `sleep`         | `waitFor`（只等待所需的时间）              |
+
 ## 0.1.1 {#011}
 
 自 0.1.0 以来新增：
@@ -588,4 +605,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 113d662649b8 -->
+<!-- translated from: f472f13c4942 -->

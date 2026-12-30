@@ -35,7 +35,4 @@
 | `@soroe/soroe/addons/*`                                | 同梱のアドオン                                                                                    | 各アドオンのパッケージ                |
 | `@soroe/soroe/storybook-compat`                        | Storybook のアドオンのプレビュー側コードのための Bun プラグイン                                   | —                                     |
 
-`@soroe/soroe` 自体がエクスポートする `fn`、`find`、`type`、`waitFor`、`assert`、`sleep` は、互換のために残している古い
-ヘルパーです。新しいコードでは、`storybook/test` を使うのと同じように `@soroe/soroe/test` のものを使ってください。
-
-<!-- translated from: f1e4182851c6 -->
+<!-- translated from: 639133e75c2d -->

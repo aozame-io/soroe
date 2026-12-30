@@ -13,7 +13,7 @@ import {
   viewportOptions,
   viewportSize,
 } from '../../src/shared/viewport/options';
-import { sleep, waitFor } from '../../src/story/testing/testing';
+import { interaction } from '../../src/story/testing/instrument';
 import { expect as sbExpect } from '../../src/test';
 import { matchShortcut, shortcutLabel } from '../../src/ui/manager/settings/shortcuts';
 import { runPlay } from '../../src/ui/preview/play/run';
@@ -165,10 +165,10 @@ describe('interactions debugger', () => {
   const context = {} as unknown as StoryContext;
   const play: PlayFunction = async ({ step }) => {
     await step('first', async () => {
-      await sleep(0);
+      await sbExpect(1).toBe(1);
     });
     await step('second', async () => {
-      await waitFor(() => true);
+      await sbExpect(2).toBe(2);
     });
   };
 
@@ -181,9 +181,9 @@ describe('interactions debugger', () => {
     expect(last?.status).toBe('passed');
     expect(last?.steps.map((s) => [s.label, s.depth])).toEqual([
       ['first', 0],
-      ['sleep(0)', 1],
+      ['expect(1).toBe(1)', 1],
       ['second', 0],
-      ['waitFor()', 1],
+      ['expect(2).toBe(2)', 1],
     ]);
   });
 
@@ -247,16 +247,17 @@ describe('interactions debugger', () => {
     ]);
   });
 
-  test('a matcher inside waitFor is not a pause point', async () => {
+  test('a matcher inside a helper that retries (waitFor) is not a pause point', async () => {
     const reports: Report[] = [];
     let calls = 0;
     const retryPlay: PlayFunction = async () => {
-      await waitFor(() => {
+      const check = (): boolean => {
         calls += 1;
-        // oxlint-disable-next-line typescript/no-floating-promises -- 止まらない所なので同期で終わる（止まると Promise が返り waitFor が通ってしまう）
+        // oxlint-disable-next-line typescript/no-floating-promises -- 止まらない所なので同期で終わる（止まると Promise が返り 1 回目で通ってしまう）
         sbExpect(calls).toBeGreaterThan(1);
         return true;
-      });
+      };
+      await interaction('retried()', () => Promise.resolve().then(check).catch(check));
     };
     const run = runPlay(
       retryPlay,

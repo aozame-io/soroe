@@ -17,6 +17,23 @@ bun info @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.1.1](https://github.com/aozame-io/soroe/tree/v0.1.1/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.1
+
+In the source, but not on npm yet.
+
+- **You need to change your stories if they import test helpers from `@soroe/soroe` itself.** Those older helpers are gone. Import
+  these from [`@soroe/soroe/test`](./writing-tests/interaction-testing.md) instead:
+
+  | Before          | Now                                                              |
+  | --------------- | ---------------------------------------------------------------- |
+  | `fn`, `waitFor` | The same names                                                   |
+  | `mocked`        | The same name. It no longer throws for a function without a mock |
+  | `isMock`        | `isMockFunction`                                                 |
+  | `find`          | `within(canvasElement).getByRole()` and the other queries        |
+  | `type`          | `userEvent.type()`                                               |
+  | `assert`        | `expect`                                                         |
+  | `sleep`         | `waitFor`, which waits only as long as needed                    |
+
 ## 0.1.1
 
 Added since 0.1.0:

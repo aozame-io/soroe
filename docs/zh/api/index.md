@@ -35,7 +35,4 @@
 | `@soroe/soroe/addons/*`                                | 自带插件                                                                                          | 各插件包                              |
 | `@soroe/soroe/storybook-compat`                        | 用于 Storybook 插件预览代码的 Bun 插件                                                            | —                                     |
 
-`@soroe/soroe` 本身导出的 `fn`、`find`、`type`、`waitFor`、`assert` 和 `sleep` 是为兼容而保留的旧辅助函数。在新代码中，请像使用 `storybook/test` 一样，使用
-`@soroe/soroe/test` 中的函数。
-
-<!-- translated from: f1e4182851c6 -->
+<!-- translated from: 639133e75c2d -->

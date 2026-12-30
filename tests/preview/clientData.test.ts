@@ -11,7 +11,7 @@ import {
   unmount as vanillaUnmount,
 } from '../../src/story/renderers/vanilla';
 import { prepareStory } from '../../src/story/run/compose';
-import { fn } from '../../src/story/testing/fn';
+import { fn } from '../../src/story/testing/spy';
 import { createActions } from '../../src/ui/preview/actions';
 import { mustFind } from '../../src/ui/preview/dom';
 import { createLoader, embeddedIndex, fetchIndex, shareIndex } from '../../src/ui/preview/loader';

@@ -20,9 +20,7 @@ import {
   toRenderer,
   type TestApi,
 } from '../../src/story/run/storyTest';
-import { fn, isMock } from '../../src/story/testing/fn';
-import { spyOn } from '../../src/story/testing/spy';
-import { assert } from '../../src/story/testing/testing';
+import { fn, isMockFunction, spyOn } from '../../src/story/testing/spy';
 
 // Rendering stories needs a DOM. happy-dom replaces globals such as fetch and Response,
 // so it is registered only while this file runs.
@@ -97,11 +95,11 @@ describe('registerStoryTests', () => {
     WithPlay: {
       play: async ({ canvasElement, args, step }: PlayContext) => {
         await step('has text', () => {
-          assert(canvasElement.textContent === 'hi', 'text');
+          expect(canvasElement.textContent).toBe('hi');
         });
         const { onToggle } = args;
         // action args without a value get a spy
-        assert(isMock(onToggle), 'onToggle is a spy');
+        if (!isMockFunction(onToggle)) throw new Error('onToggle is not a spy');
         onToggle();
       },
     },

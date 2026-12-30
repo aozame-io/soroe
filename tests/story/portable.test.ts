@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as ButtonStories from '../../examples/react/src/components/Button.stories';
 import { defaultRender } from '../../src/story/renderers/react';
 import { composeStories, composeStory } from '../../src/story/run/portable';
-import { isMock } from '../../src/story/testing/fn';
+import { isMockFunction } from '../../src/story/testing/spy';
 
 const { Primary, Danger, AllVariants } = composeStories(ButtonStories, { defaultRender });
 
@@ -26,7 +26,7 @@ test('composed stories render with merged args', () => {
 
 test('fn() spies record calls', () => {
   const { onClick }: Record<string, unknown> = Primary.args;
-  if (!isMock(onClick)) throw new Error('onClick is not a fn() spy');
+  if (!isMockFunction(onClick)) throw new Error('onClick is not a fn() spy');
   onClick('x');
   expect(onClick.mock.calls).toEqual([['x']]);
 });

@@ -18,6 +18,23 @@ bun info @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.1.1 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.1.1/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.1 より後 {#after-011}
+
+ソースには入っていますが、npm にはまだありません。
+
+- **`@soroe/soroe` から直接テスト用のヘルパーをインポートしているストーリーは、書き直しが必要です。** この古いヘルパーはなくなりました。代わりに、
+  次のものを [`@soroe/soroe/test`](./writing-tests/interaction-testing.md) からインポートしてください。
+
+  | これまで        | これから                                                           |
+  | --------------- | ------------------------------------------------------------------ |
+  | `fn`、`waitFor` | 同じ名前                                                           |
+  | `mocked`        | 同じ名前。モックではない関数を渡しても、エラーを投げなくなりました |
+  | `isMock`        | `isMockFunction`                                                   |
+  | `find`          | `within(canvasElement).getByRole()` などのクエリ                   |
+  | `type`          | `userEvent.type()`                                                 |
+  | `assert`        | `expect`                                                           |
+  | `sleep`         | `waitFor`（必要な間だけ待ちます）                                  |
+
 ## 0.1.1 {#011}
 
 0.1.0 から、次の機能を追加しました。
@@ -764,4 +781,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 113d662649b8 -->
+<!-- translated from: f472f13c4942 -->

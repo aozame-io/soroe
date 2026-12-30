@@ -83,7 +83,7 @@ describe('snippets', () => {
   });
 
   test('mocks go by their name', async () => {
-    const { fn } = await import('../../src/story/testing/fn');
+    const { fn } = await import('../../src/story/testing/spy');
     const nameless = Object.defineProperty(() => 1, 'name', { value: '' });
     expect(svelteCsfSnippet('{f(args.a, args.b)}', { a: fn(), b: nameless })).toBe(
       '{f(fn(), () => {})}',

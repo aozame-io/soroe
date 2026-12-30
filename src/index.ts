@@ -18,7 +18,6 @@ export type { Viewport, VisualMode, VisualSettings } from './server/visual/visua
 export { isVisualTest } from './story/testing/isVisualTest';
 export type { StorySort, StorySortOrder } from './shared/csf/storySort';
 export type { CompareConfig, RefConfig } from './shared/options/refs';
-export { fn, isMock, mocked, type Mock, type MockResult } from './story/testing/fn';
 export { sb } from './story/run/sb';
 export {
   composeStory,
@@ -32,7 +31,6 @@ export {
   setCustomElementsManifest,
 } from './shared/docgen/runtimeManifest';
 export { sanitize, toId, storyNameFromExport } from './shared/csf/csf';
-export { assert, find, sleep, type, waitFor, type WaitForOptions } from './story/testing/testing';
 export { definePreviewAddon } from './story/run/addon';
 export {
   definePreview,

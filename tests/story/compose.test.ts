@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { inferControls } from '../../src/shared/csf/argTypes';
 import type { Decorator } from '../../src/shared/types';
 import { decorateStory, prepareStory } from '../../src/story/run/compose';
-import { fn } from '../../src/story/testing/fn';
+import { fn } from '../../src/story/testing/spy';
 import { context, pick } from '../support/helpers';
 
 const wrapped = (wrap: string, inner: unknown): { wrap: string; inner: unknown } => ({

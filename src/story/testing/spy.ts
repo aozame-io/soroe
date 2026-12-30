@@ -1,5 +1,5 @@
 /**
- * The spies of `soroe` and `@soroe/soroe/test`, as in Storybook's `storybook/test`
+ * The spies of `@soroe/soroe/test`, as in Storybook's `storybook/test`
  * (core/src/test/spy.ts): Vitest's mocks, kept in a registry of our own.
  *
  * @vitest/spy stopped tracking `fn()` mocks for `restoreAllMocks()` in Vitest 4, so the helpers

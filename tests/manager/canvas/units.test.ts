@@ -8,8 +8,7 @@ import {
 import { sourceSnippet as vanillaSnippet } from '../../../src/story/renderers/vanilla';
 import { createContext, prepareStory, withLoaders } from '../../../src/story/run/compose';
 import { composeStory, setProjectAnnotations } from '../../../src/story/run/portable';
-import { fn, isMock } from '../../../src/story/testing/fn';
-import { assert, sleep, waitFor } from '../../../src/story/testing/testing';
+import { fn, isMockFunction } from '../../../src/story/testing/spy';
 import { pick } from '../../support/helpers';
 
 const placeholder = {} as HTMLElement;
@@ -25,8 +24,8 @@ describe('fn()', () => {
     expect(spy.mock.calls).toEqual([[2], [-1]]);
     expect(spy.mock.results.map((r) => r.type)).toEqual(['return', 'throw']);
     expect(spy.getMockName()).toBe('double');
-    expect(isMock(spy)).toBe(true);
-    expect(isMock(() => 1)).toBe(false);
+    expect(isMockFunction(spy)).toBe(true);
+    expect(isMockFunction(() => 1)).toBe(false);
   });
 
   test('mockClear and mockImplementation', () => {
@@ -121,27 +120,5 @@ describe('source snippets', () => {
       '<my-el label="a&quot;b" on n="2"></my-el>',
     );
     expect(vanillaSnippet(Button, {})).toBeUndefined();
-  });
-});
-
-describe('play helpers', () => {
-  test('waitFor retries until the assertion holds', async () => {
-    let n = 0;
-    const value = await waitFor(
-      () => {
-        n += 1;
-        assert(n >= 3, 'not yet');
-        return n;
-      },
-      { interval: 1 },
-    );
-    expect(value).toBe(3);
-  });
-
-  test('waitFor rethrows after the timeout', async () => {
-    await sleep(0);
-    await expect(
-      waitFor(() => assert(false, 'never'), { timeout: 10, interval: 2 }),
-    ).rejects.toThrow('never');
   });
 });
