@@ -41,6 +41,12 @@ bun info @soroe/soroe dist-tags
 - [配置](./api/main-config.md)中有 Soroe 没有的选项时会发出警告，例如 ``titel is not an option: did you mean `title`?``
 - `stories` 中的某个 glob 没有匹配到文件时，`soroe dev`、`build` 和 `test` 会发出警告
 
+变更：
+
+- 在使用 MSW 2 且没有 Vite 的项目中，`npm install` 更快了：无缓存时实测从约 12 秒减少到约 8 秒。npm 不再为此查询 TanStack Start 的各个包
+- 对于早于 1.167.16 的 [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start)，npm 不再拒绝安装，改由 `soroe dev`、
+  `soroe build` 和 `soroe test` 发出警告
+
 修复：
 
 - 只要有一个故事文件存在语法错误，`soroe dev` 就无法启动，也不说明是哪个文件。现在会照常显示其他故事，并在侧边栏和终端中指出
@@ -618,4 +624,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 5031038c474c -->
+<!-- translated from: eb14e34feba4 -->

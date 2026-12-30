@@ -43,6 +43,13 @@ Added:
 - A [config](./api/main-config.md) with an option Soroe does not have is told: ``titel is not an option: did you mean `title`?``
 - A glob of `stories` that matches no file is told by `soroe dev`, `build` and `test`
 
+Changed:
+
+- `npm install` takes less time in a project that has MSW 2 and no Vite: about 8 seconds instead of 12, measured without a cache.
+  npm no longer looks up the packages of TanStack Start there
+- npm no longer refuses a [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) older than 1.167.16. `soroe dev`,
+  `soroe build` and `soroe test` warn about it instead
+
 Fixed:
 
 - One story file with a syntax error stopped `soroe dev` from starting, without naming the file. The other stories now show, and the
