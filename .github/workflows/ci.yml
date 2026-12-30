@@ -1,7 +1,7 @@
 # すべての PR と main への push で検査を回す。main への push で通ったら、Release（release.yml）がそれを受けて動く。
 #
 # **Actions の分数を節約する作り。** 分数はジョブごとに 1 分単位で切り上げて数えるので、
-# ジョブは「検査とビルド」「テスト」「ストーリー」「E2E」「Safari のエンジンの E2E」にまとめ、並列に走らせる。
+# ジョブは「検査とビルド」「テスト」「ストーリー」「E2E」「Safari のエンジンと Firefox の E2E」にまとめ、並列に走らせる。
 #   - 同じ PR に続けて push したら、古いほうの実行は捨てる（concurrency）
 #   - 文書（docs/ と .md）だけの変更は、main への push では回さない（PR では回す。必須チェックのため）
 # ジョブを足すときは、既存のジョブに段を足せないか先に考える（1 本増えるごとに毎回 1 分以上かかる）。
@@ -326,10 +326,12 @@ jobs:
             test-results/
           retention-days: 7
 
-  # Safari のエンジンでは、差が出やすい試験（e2e/webkitPicks.ts の一覧）だけ。全部は Chromium で回す（上の e2e）。
-  # 版を上げるときは、Safari のエンジンでも全部回す。同じジョブなので、落ちればマージできない
+  # Safari のエンジンでは、差が出やすい試験（e2e/enginePicks.ts の一覧）だけ。全部は Chromium で回す（上の e2e）。
+  # 版を上げるときは、Safari のエンジンでも全部回す。同じジョブなので、落ちればマージできない。
+  # 続けて Firefox でも、Firefox でだけ落ちたことのある試験だけを回す（Firefox での全部は、毎日の extended.yml）。
+  # 上の e2e より短いジョブなので、別のジョブにせずここに足すと、PR の待ち時間もランナーの数も増えない
   e2e-webkit:
-    name: 画面の E2E（Safari のエンジン）
+    name: 画面の E2E（Safari のエンジンと Firefox）
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -356,6 +358,12 @@ jobs:
         run: mise run "$TASK"
         env:
           TASK: ${{ steps.needed.outputs.version == 'same' && 'test:e2e:webkit:picked' || 'test:e2e:webkit' }}
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        uses: $/.github/actions/e2e-browser
+        with:
+          browser: firefox
+      - if: ${{ steps.needed.outputs.run == 'true' }}
+        run: mise run test:e2e:firefox:picked
       - *e2e-report
 
   # ここから下は PR だけ。main への push では飛ばす（Release は main の CI の結果を合図に動くので、そこに条件を足さない）。

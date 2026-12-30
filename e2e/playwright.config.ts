@@ -6,7 +6,8 @@
  * - ブラウザは Chromium。`E2E_BROWSER=webkit`（`mise run test:e2e:webkit`）で Safari のエンジン（WebKit）に、
  *   `E2E_BROWSER=firefox`（`mise run test:e2e:firefox`）で Firefox に替わる。
  * - PR の CI は Chromium で全部回し、WebKit ではエンジンで差が出やすい試験だけを回す（`E2E_PICKED=true`。
- *   `mise run test:e2e:webkit:picked`。一覧は webkitPicks.ts）。WebKit での全部は、版を上げる PR で回す。
+ *   `mise run test:e2e:webkit:picked` と `test:e2e:firefox:picked`。一覧は enginePicks.ts）。WebKit での全部は、版を上げる PR で、
+ *   Firefox での全部は、毎日の実行（.github/workflows/extended.yml）で回す。
  * - 人が画面を見るための回は `E2E_WATCH`。`headed`（`mise run test:e2e:watch`）は 1 手ごとに `E2E_SLOW_MO` ミリ秒
  *   待ちながら進み、`ui`（`mise run test:e2e:ui`）は Playwright の UI モードで選んで回し、`record`
  *   （`mise run test:e2e:record`）は全部を録画して 1 枚のページにまとめる（recording.ts）。同じ試験を 2 度見せない
@@ -16,9 +17,9 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
+import { firefoxPicked, webkitPicked } from './enginePicks';
 import type { CatalogOptions } from './fixtures';
 import { CATALOGS, commandOf, SERVERS, urlOf, type Catalog, type Mode } from './servers';
-import { webkitPicked } from './webkitPicks';
 
 const ci = process.env['CI'] !== undefined;
 const watch = process.env['E2E_WATCH'];
@@ -62,7 +63,7 @@ function catalogsOf(mode: Mode): Catalog[] {
 export default defineConfig<CatalogOptions>({
   testDir: '.',
   testMatch: '**/*.spec.ts',
-  ...(process.env['E2E_PICKED'] === 'true' ? { grep: webkitPicked } : {}),
+  ...(process.env['E2E_PICKED'] === 'true' ? { grep: firefox ? firefoxPicked : webkitPicked } : {}),
   // ゆっくり進める回は、待つ時間のぶんで時間切れにしない
   timeout: slowMo > 0 ? 300_000 : 30_000,
   expect: { timeout: 5000 },

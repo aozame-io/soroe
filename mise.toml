@@ -569,7 +569,7 @@ env = { E2E_BROWSER = "webkit" }
 run = "bunx --bun playwright test -c e2e"
 
 [tasks."test:e2e:webkit:picked"]
-description = "test:e2e:webkit のうち、エンジンで差が出やすい試験（e2e/webkitPicks.ts の一覧）だけを回す。CI がふだん回すのはこれ。版を上げる PR では全部を回す"
+description = "test:e2e:webkit のうち、エンジンで差が出やすい試験（e2e/enginePicks.ts の一覧）だけを回す。CI がふだん回すのはこれ。版を上げる PR では全部を回す"
 depends = ["setup"]
 env = { E2E_BROWSER = "webkit", E2E_PICKED = "true" }
 run = "bunx --bun playwright test -c e2e"
@@ -580,9 +580,15 @@ depends = ["setup"]
 run = "bunx --bun playwright install webkit"
 
 [tasks."test:e2e:firefox"]
-description = "E2E を Firefox で回す。ビルドの全部と、dev にしか無いもの（HMR など）。PR の CI では回さず、毎日の実行（.github/workflows/extended.yml）が回す"
+description = "E2E を Firefox で回す。ビルドの全部と、dev にしか無いもの（HMR など）。毎日の実行（.github/workflows/extended.yml）が回し、PR の CI では test:e2e:firefox:picked だけを回す"
 depends = ["setup", "test:e2e:firefox:install"]
 env = { E2E_BROWSER = "firefox" }
+run = "bunx --bun playwright test -c e2e"
+
+[tasks."test:e2e:firefox:picked"]
+description = "test:e2e:firefox のうち、Firefox でだけ落ちたことのある試験（e2e/enginePicks.ts の一覧）だけを回す。PR の CI が回すのはこれ"
+depends = ["setup"]
+env = { E2E_BROWSER = "firefox", E2E_PICKED = "true", E2E_MODE = "build" }
 run = "bunx --bun playwright test -c e2e"
 
 [tasks."test:e2e:firefox:install"]
