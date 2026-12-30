@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-semantic-search",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0",
   "//private": "まだ npm に出していない。名前を作って信頼を設定したら private を外す（docs/RELEASE.md の「パッケージを足すとき」）",
   "private": true,
   "description": "Finds components, stories and docs pages of a Soroe catalog by meaning, with a small model that runs in the browser",

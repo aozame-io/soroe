@@ -1,13 +1,10 @@
 # What's new
 
-These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
-these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
-"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later,
-"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9 or later, and "Added after 0.1.0-alpha.9" needs 0.1.0-alpha.10 or later. 0.1.0-rc.1 has all of it, and what is marked with "Added after 0.1.0-beta.1", "Added after 0.1.0-beta.2" and "Added after 0.1.0-beta.3". It is a pre-release that you install as `@rc`. A plain install gives you 0.0.5:
+These pages describe the current source, which can be ahead of the versions on npm. 0.1.0 has everything that these pages
+mark with "Added after" an earlier version. A plain install gives you 0.1.0:
 
 ```sh
-bun add -d @soroe/soroe        # 0.0.5
-bun add -d @soroe/soroe@rc     # 0.1.0-rc.1
+bun add -d @soroe/soroe
 ```
 
 To see which version you have, and which ones npm has:
@@ -17,8 +14,40 @@ bunx soroe --version
 bun info @soroe/soroe dist-tags
 ```
 
-To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
+To read the documentation of a released version, open its tag: [docs for 0.1.0](https://github.com/aozame-io/soroe/tree/v0.1.0/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## 0.1.0
+
+Everything that came in the pre-releases from 0.1.0-alpha.8 to [0.1.0-rc.1](#010-rc1), listed below, is now in the default
+version. The largest additions since 0.0.5:
+
+- [Compare mode](./sharing/compare.md) shows stories and docs pages before and after a change, with only what changed in the list
+- The [Elements panel](./addons/bundled/devtools.md#change-styles-and-html) shows the HTML and the CSS of a story. You can change both there
+- The code of a story in the [Code tab](./writing-docs/code-panel.md#editing-the-code), and
+  [functions such as `onClick`](./essentials/controls.md#writing-javascript-for-a-function) in Controls, can be edited in the browser
+- [Search](./get-started/browse-stories.md#search-in-docs-and-descriptions) has a window of its own, with a preview of the chosen result
+- The [page with all components](./get-started/browse-stories.md#see-components-side-by-side) can be filtered, and shown as a list
+- [Export](./addons/bundled/export.md) saves a story or a docs page as a PNG, WebP, SVG or PDF, and a catalog as one ZIP archive
+- [Links to stories](./sharing/links.md) show a title and a picture in Slack, Discord and X
+- [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) opens a story in your own Playwright tests
+- [Themes](./configure/theming.md#sizes) can set the sizes, the icons, and a light and a dark version
+- [Angular](./get-started/frameworks/angular.md) catalogs of large projects build, and
+  [Astro](./get-started/frameworks/astro.md#what-is-read-from-the-site) reads more of the site
+
+When you update from 0.0.5, these work differently:
+
+- The button of the [dark-mode addon](./addons/bundled/dark-mode.md) switches only your components and docs pages. The catalog around them has
+  its own choice on the [Theme page of the settings](./configure/features-and-behavior.md#theme). Where neither `stylePreview` nor
+  `useDarkMode()` is used, the button switches the catalog as before
+- `soroe test` takes its pictures with `prefers-color-scheme: light`, whatever your OS uses, and waits until animations have ended. If
+  a visual test differs after the update, set [`prefersColorScheme`](./writing-tests/visual-testing.md) or approve the new picture
+- `soroe test --coverage` writes paths relative to the project into `lcov.info`
+- `soroe preview` answers only to `localhost`, addresses, the `--host` name and the [allowed hosts](./api/main-config.md#security). If you
+  open it under another name, such as a Docker Compose service, add that name to `core.allowedHosts`
+- "Update story" and "Create new story" under the controls are gone, and so is laying a design over the story in the Design panel
+- Text, icons and buttons of the catalog are larger, and its light background is a cool gray. A
+  [theme](./configure/theming.md#sizes) and the settings can change both
 
 ## 0.1.0-rc.1
 
