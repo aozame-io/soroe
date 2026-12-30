@@ -1,7 +1,8 @@
 /** The Interactions debugger's session: the current run plus what earlier runs left. */
 import type { PlayStep, ToManager, ToPreview } from '../../../shared/channel/channel';
 import type { Args, Parameters, PlayFunction } from '../../../shared/types';
-import { ensureTestApi, loadedTestApi } from '../../../story/testing/instrument';
+import { ensureTestApi } from '../../../story/testing/instrument';
+import { resetMocks } from '../../../story/testing/resetMocks';
 import { interactionsSettled } from './going';
 import { pending, type PlayInput, type PlayRun, runPlay } from './run';
 
@@ -19,8 +20,8 @@ export function createPlaySession() {
      * a play function, and resets spies per `parameters.test` (restoreMocks by default).
      */
     async prepare(parameters: Parameters, args: Args, hasPlay: boolean): Promise<void> {
-      const api = hasPlay ? await ensureTestApi() : loadedTestApi();
-      api?.resetMocks(parameters, args);
+      if (hasPlay) await ensureTestApi();
+      resetMocks(parameters, args);
     },
     /** The story is shown without its play function: "forward" and "to the end" start it. */
     hold(id: string, post: (msg: ToManager) => void): void {

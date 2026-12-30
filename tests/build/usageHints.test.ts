@@ -3,14 +3,13 @@ import { describe, expect, test } from 'bun:test';
 
 import { HELP } from '../../src/server/cli/cliOptions';
 import {
-  closest,
   COMMAND_HINTS,
-  editDistance,
   OPTION_HINTS,
   refusedOption,
   unknownCommand,
   unknownOption,
 } from '../../src/server/cli/usageHints';
+import { closest, editDistance } from '../../src/shared/options/closestName';
 
 describe('editDistance', () => {
   test.each([

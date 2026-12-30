@@ -34,11 +34,36 @@ In the source, but not on npm yet.
   | `assert`        | `expect`                                                         |
   | `sleep`         | `waitFor`, which waits only as long as needed                    |
 
+- **`soroe test` now fails when the catalog has no stories**, with exit code 1. It used to succeed, also when a typo in
+  [`stories`](./writing-stories/index.md) was the reason. If your CI fails after the update, check `stories` in the config. If the
+  package really has no stories yet, run `soroe test --passWithNoTests`
+- **The type check now reports a story that leaves out a required prop**, as Storybook's types do. It concerns
+  `StoryObj<typeof meta>` of a meta written with `satisfies Meta<…>`, and `meta.story()`. Stories run as before. If `tsc` fails
+  after the update, give the prop in the `args` of the story, or in the meta for all its stories. For a story whose `render` does
+  not read the args, use `StoryObj<typeof Button>` ([TypeScript](./writing-stories/typescript.md#typing-csf-3-stories)). With
+  `Meta<typeof Component>` in a Vue project, args are now checked against the props, which they were not
+
+Added:
+
+- A [config](./api/main-config.md) with an option Soroe does not have is told: ``titel is not an option: did you mean `title`?``
+- A glob of `stories` that matches no file is told by `soroe dev`, `build` and `test`
+
+Changed:
+
+- A published catalog loads less before a story shows. A story file that imports only `fn` and other spies from `@soroe/soroe/test` no
+  longer loads Testing Library and `expect` with them, about 120 KB of gzip. Story files that use more of it load about 10 KB less
 - `npm install` takes less time in a project that has neither Vite nor MSW 3: about 6 seconds instead of 10 with React alone, and 8
   instead of 12 with MSW 2, measured without a cache. npm no longer looks up the packages of TanStack Start and MSW there
 - npm no longer refuses a [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) older than 1.167.16 or an
   [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) older than 2.8. `soroe dev`, `soroe build` and
   `soroe test` warn about it instead when the project uses them in its catalog
+
+Fixed:
+
+- One story file with a syntax error stopped `soroe dev` from starting, without naming the file. The other stories now show, and the
+  sidebar and the terminal name the file, the line and the column
+- Correct stories were type errors: with args besides the component's props (`Meta<ButtonProps & { note: string }>`), for class
+  components, and with `Meta<typeof Component>` in Svelte
 
 ## 0.1.1
 

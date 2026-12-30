@@ -7,6 +7,7 @@
 import type { BoundFunctions, queries, UserEvent } from '#vendor/testing.js';
 
 import type { ControlConfig, ControlType } from './csf/controlTypes';
+import type { ArgsFrom, RequiredOf, StoryArgs } from './csf/inferArgs';
 
 export type Args = Record<string, any>;
 export type Globals = Record<string, any>;
@@ -15,6 +16,7 @@ export type Parameters = Record<string, any>;
 export type UnknownArgs = Record<string, unknown>;
 
 export type { ControlConfig, ControlType } from './csf/controlTypes';
+export type { ComponentProps } from './csf/inferArgs';
 
 export type ArgType = {
   name?: string;
@@ -149,15 +151,9 @@ export type Annotations<TArgs = Args> = {
   globals?: Globals;
 };
 
-export type ComponentProps<C> = C extends (props: infer P, ...rest: any[]) => any
-  ? P
-  : C extends new (props: infer P, ...rest: any[]) => any
-    ? P
-    : Args;
-
 export type Meta<TCmpOrArgs = Args> = {
   /** Default `play` for every story of the file that has none. */
-  play?: PlayFunction<MetaArgs<TCmpOrArgs>>;
+  play?: PlayFunction<ArgsFrom<TCmpOrArgs>>;
   /** Sidebar path, e.g. `"Inputs/Button"`. Defaults to the file path. */
   title?: string;
   component?: TCmpOrArgs extends Args ? unknown : TCmpOrArgs;
@@ -166,29 +162,19 @@ export type Meta<TCmpOrArgs = Args> = {
   id?: string;
   includeStories?: string[] | RegExp;
   excludeStories?: string[] | RegExp;
-} & Annotations<MetaArgs<TCmpOrArgs>>;
-
-type MetaArgs<T> = T extends (...args: any[]) => any
-  ? ComponentProps<T>
-  : T extends Args
-    ? T
-    : Args;
+} & Annotations<ArgsFrom<TCmpOrArgs>>;
 
 export type StoryAnnotations<TArgs = Args> = {
   name?: string;
   play?: PlayFunction<TArgs>;
 } & Annotations<TArgs>;
 
-/** CSF3 story object. `StoryObj<typeof meta>` or `StoryObj<typeof Button>`. */
-export type StoryObj<T = Args> = StoryAnnotations<
-  T extends { component?: infer C; args?: infer _A }
-    ? C extends (...a: any[]) => any
-      ? ComponentProps<C>
-      : T extends Meta<infer A>
-        ? MetaArgs<A>
-        : Args
-    : MetaArgs<T>
->;
+/**
+ * CSF3 story object. `StoryObj<typeof meta>`, with `satisfies Meta<…>` on the meta, asks for the
+ * required args the meta does not give. `StoryObj<typeof Button>` and `StoryObj<Args>` leave every
+ * arg optional.
+ */
+export type StoryObj<T = Args> = StoryAnnotations<StoryArgs<T>> & RequiredOf<T>;
 
 /** CSF2 style story function (still supported). */
 export type Story<TArgs = Args> = StoryFn<TArgs> & StoryAnnotations<TArgs>;

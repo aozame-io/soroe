@@ -28,6 +28,13 @@ export const Primary: Story = { args: { primary: true } };
 export const Wrong: Story = { args: { size: 'huge' } };
 ```
 
+When neither the meta nor the story gives a required prop, the story is a type error. Give the prop in the `args` of the meta
+when every story needs it. A story whose `render` does not read the args needs none either: type that one as
+`StoryObj<typeof Button>`, which leaves every arg optional.
+
+Args that are not props go into the type of the meta: `satisfies Meta<ButtonProps & { note: string }>`. The stories take
+them too.
+
 `Meta<typeof Button>` with a type annotation (`const meta: Meta<typeof Button> = …`) also works, but
 loses the knowledge of which args the meta provides.
 

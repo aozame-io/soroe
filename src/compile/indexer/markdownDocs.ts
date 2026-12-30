@@ -1,28 +1,44 @@
 /** Story-file discovery and standalone Markdown docs pages (`*.docs.md`, `docs/**\/*.md`). */
-import { relative } from 'node:path';
+import { basename, relative } from 'node:path';
 
 import type { ResolvedConfig } from '../../server/config/resolvedConfig';
 import { combineTags, DEFAULT_TAGS, toId } from '../../shared/csf/csf';
 import type { IndexEntry } from '../../shared/types';
 import { isMdx } from './mdx';
-import { importPathOf, prefixedTitle, titleFor } from './storiesSpec';
+import { importPathOf, isDefaultGlob, prefixedTitle, titleFor } from './storiesSpec';
 
+/** The files of each glob of `stories`, by path. */
+export const storyFilesByGlob = (
+  config: Pick<ResolvedConfig, 'root' | 'stories'>,
+): Promise<string[][]> =>
+  Promise.all(
+    config.stories.map(async (pattern) => {
+      const files = await Array.fromAsync(
+        new Bun.Glob(pattern).scan({ cwd: config.root, absolute: true, onlyFiles: true }),
+      );
+      return files.filter((f) => !f.includes('/node_modules/')).toSorted();
+    }),
+  );
+
+/** Like Storybook's file order: pattern by pattern, each pattern's files by path. */
 export async function findStoryFiles(
   config: Pick<ResolvedConfig, 'root' | 'stories'>,
 ): Promise<string[]> {
-  const perPattern = await Promise.all(
-    config.stories.map((pattern) =>
-      Array.fromAsync(
-        new Bun.Glob(pattern).scan({ cwd: config.root, absolute: true, onlyFiles: true }),
-      ),
-    ),
-  );
-  // Like Storybook's file order: pattern by pattern, each pattern's files by path
-  return [
-    ...new Set(
-      perPattern.flatMap((files) => files.filter((f) => !f.includes('/node_modules/')).toSorted()),
-    ),
-  ];
+  const perPattern = await storyFilesByGlob(config);
+  return [...new Set(perPattern.flat())];
+}
+
+/** What to tell of globs that match no file: most likely a typo, or a folder that was moved. */
+export function emptyGlobNotes(
+  { stories, configFile }: Pick<ResolvedConfig, 'stories' | 'configFile'>,
+  byGlob: readonly (readonly string[])[],
+): string[] {
+  const empty = stories.filter((_, i) => byGlob[i]?.length === 0);
+  // Few projects have both default folders
+  if (stories.every(isDefaultGlob))
+    return empty.length < stories.length ? [] : [`no story files found (${stories.join(', ')})`];
+  const from = configFile === undefined ? '' : `${basename(configFile)}: `;
+  return empty.map((glob) => `${from}stories: no file matches "${glob}"`);
 }
 
 /** Render Markdown with Bun's built-in (native) parser. Raw `<script>` etc. are neutralised by the GFM tag filter. */

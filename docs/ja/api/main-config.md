@@ -66,6 +66,9 @@ export default defineConfig({
 項目・理由を警告に出します（例: `soroe.config.ts: port was ignored: 70000 is more than 65535`）。タイトルは 500 文字までです。
 それより長いタイトルは切り詰め、これも警告に出します（例: `soroe.config.ts: title has 612 characters and was cut to 500`）。
 
+Soroe に無いオプションも警告に出し、近い名前があれば一緒に示します
+（例: ``soroe.config.ts: titel is not an option: did you mean `title`?``）。Storybook だけにあるオプション（下の表）は警告に出しません。
+
 ## セキュリティ {#security}
 
 Storybook と同じく、開発サーバーをフレームに表示できるのは、自分のページと `localhost` のページだけです。ユーザーが開いた Web サイトが、
@@ -173,4 +176,4 @@ export default labelsPlugin;
 **未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 08fb93902e60 -->
+<!-- translated from: 7fa4c3a7acf4 -->
