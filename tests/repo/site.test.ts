@@ -1,11 +1,11 @@
-/** ドキュメントサイト（site/）が docs/ をどう読み替えるか。サイト全体のビルドは `mise run site:build`（CI の check） */
+/** ドキュメントサイト（site/）の目次・訳・チャンネル・書体。サイト全体のビルドは `mise run site:build`（CI の check） */
 import { describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { channelEnv, channels, currentChannel } from '../../site/channels';
-import { deadAnchors, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../../site/docs';
+import { channelEnv, channels } from '../../site/channels';
+import { sidebarFromReadme } from '../../site/docs';
 import { OPEN_SOURCE, SAMPLES, THEMED } from '../../site/gallery';
 import {
   codePoints,
@@ -15,8 +15,9 @@ import {
   writeJapaneseFont,
 } from '../../site/japaneseFont';
 import { translationOf } from '../../site/locales';
-import { DEMOS, FONT_CSS, REST_CSS } from '../../site/meta';
+import { DEMOS, FONT_CSS, REST_CSS, SITE } from '../../site/meta';
 import { isCurrent, stamp } from '../../site/translations';
+import { HELP } from '../../src/cli/cliOptions';
 
 describe('sidebarFromReadme', () => {
   test('見出しごとにリンクを拾い、サイトに載せないページと外のリンクは落とす', () => {
@@ -32,7 +33,6 @@ describe('sidebarFromReadme', () => {
     expect(sidebarFromReadme(readme)).toEqual([
       {
         text: 'Start',
-        collapsed: false,
         items: [
           { text: 'Frameworks', link: '/start/index.md' },
           { text: 'React', link: '/start/react.md' },
@@ -48,7 +48,6 @@ describe('sidebarFromReadme', () => {
     expect(sidebarFromReadme(readme, 'ja')).toEqual([
       {
         text: 'はじめに',
-        collapsed: false,
         items: [{ text: 'インストール', link: '/ja/get-started/install.md' }],
       },
     ]);
@@ -71,89 +70,10 @@ describe('訳のページ', () => {
     expect(isCurrent('# FAQ!\n', again)).toBe(true);
     expect(again.match(/translated from/gu)).toHaveLength(1);
   });
-
-  test.each([
-    ['日本語の', '続き', '日本語の続き'],
-    ['文が終わる。', 'CSF', '文が終わる。CSF'],
-    ['日本語の', 'args', '日本語の\nargs'],
-    ['two', 'words', 'two\nwords'],
-  ])('折り返しは、日本語・中国語の字のあいだと全角の約物の隣だけ消す: %s / %s', (a, b, joined) => {
-    const tokens = [
-      { type: 'text', content: a },
-      { type: 'strong_close', content: '' },
-      { type: 'softbreak', content: '' },
-      { type: 'text', content: b },
-    ];
-    joinCjkLines(tokens);
-    expect(
-      tokens.map(({ type, content }) => (type === 'softbreak' ? '\n' : content)).join(''),
-    ).toBe(joined);
-  });
 });
 
-describe('siteHref', () => {
-  test.each([
-    ['faq.md', './api/cli.md#flags'],
-    ['faq.md', '#install'],
-    ['faq.md', 'https://bun.sh'],
-    ['faq.md', '/api/'],
-  ])('サイトの中と外のサイトへのリンクは触らない: %s → %s', (page, href) => {
-    expect(siteHref(page, href)).toBeUndefined();
-  });
-
-  test.each([
-    [
-      'faq.md',
-      '../README.md#speed',
-      'https://github.com/aozame-io/soroe/blob/main/README.md#speed',
-    ],
-    [
-      'get-started/frameworks/nuxt.md',
-      '../../../examples/nuxt',
-      'https://github.com/aozame-io/soroe/blob/main/examples/nuxt',
-    ],
-    ['faq.md', './PLAN.md', 'https://github.com/aozame-io/soroe/blob/main/docs/PLAN.md'],
-    ['examples.md', 'https://aozame-io.github.io/soroe/demo/vue/', '/demo/vue/'],
-  ])('%s の %s は %s へ', (page, href, to) => {
-    expect(siteHref(page, href)).toBe(to);
-  });
-});
-
-describe('見出しへのリンク', () => {
-  test.each([
-    ["Your project's Nuxt", 'your-projects-nuxt'],
-    ['next.config', 'nextconfig'],
-    ['Bundler plugins (bunfig.toml)', 'bundler-plugins-bunfigtoml'],
-    ['Vue, Svelte and MDX: the compile cache', 'vue-svelte-and-mdx-the-compile-cache'],
-    ['A & B', 'a--b'],
-  ])('id は GitHub と同じ: %s → %s', (heading, id) => {
-    expect(slugify(heading)).toBe(id);
-  });
-
-  test('行き先の見出しが無いリンクだけを挙げる', () => {
-    const pages = new Map([
-      [
-        'faq.html',
-        '<h2 id="a"><a href="#a"></a><a href="./api/cli#b"></a><a href="/soroe/api/#c"></a><a href="./api/cli.html#x"></a><a href="https://bun.sh/#y"></a>',
-      ],
-      ['api/cli.html', '<h2 id="b"><a href="../faq#z"></a>'],
-      ['api/index.html', '<h2 id="c">'],
-    ]);
-    expect(deadAnchors(pages, '/soroe/')).toEqual([
-      'faq.html の ./api/cli.html#x の行き先が無い',
-      'api/cli.html の ../faq#z の行き先が無い',
-    ]);
-  });
-
-  test('チャンネルのビルドでは、そのチャンネルの base から探す', () => {
-    const pages = new Map([
-      ['faq.html', '<a href="/soroe/main/api/cli#b"></a><a href="/soroe/main/api/cli#c"></a>'],
-      ['api/cli.html', '<h2 id="b">'],
-    ]);
-    expect(deadAnchors(pages, '/soroe/main/')).toEqual([
-      'faq.html の /soroe/main/api/cli#c の行き先が無い',
-    ]);
-  });
+test('CLI のヘルプは、サイトの llms.txt を案内する', () => {
+  expect(HELP).toContain(`${SITE}llms.txt`);
 });
 
 describe('channels', () => {
@@ -190,45 +110,36 @@ describe('channels', () => {
   });
 });
 
-describe('currentChannel', () => {
-  const at = (versions: string[], path: string) => {
+describe('channelEnv', () => {
+  const at = (versions: string[], path: string): Record<string, string> => {
     const all = channels(versions);
     const channel = all.find((c) => c.path === path);
     if (channel === undefined) throw new Error(`no channel: ${path}`);
-    return currentChannel(channelEnv(channel, all));
+    return channelEnv(channel, all);
   };
-
-  test('正式版には断り書きが無く、切り替えに全チャンネルが並ぶ', () => {
-    const root = at(['0.1.0', '0.2.0-alpha.0'], '');
-    expect(root).toMatchObject({ path: '', label: 'v0.1.0', notice: undefined });
-    expect(root.menu.map(({ text, link }) => [text, link])).toEqual([
-      ['v0.1.0', 'https://aozame-io.github.io/soroe/'],
-      ['v0.2.0-alpha.0', 'https://aozame-io.github.io/soroe/alpha/'],
-      ['main (unreleased)', 'https://aozame-io.github.io/soroe/main/'],
-    ]);
+  const entry = (text: string, path = '') => ({
+    text,
+    link: `https://aozame-io.github.io/soroe/${path}`,
+    target: '_self',
   });
 
-  test('プレリリースは入れ方を、main は出した版への行き先を断る', () => {
-    expect(at(['0.1.0-alpha.2'], '').notice).toEqual({
-      kind: 'prerelease',
-      version: '0.1.0-alpha.2',
-      tag: 'alpha',
+  test('置く所と版を渡し、切り替えに全チャンネルを並べる', () => {
+    expect(at(['0.1.0', '0.2.0-alpha.0'], 'alpha/')).toEqual({
+      SITE_PATH: 'alpha/',
+      SITE_VERSION: '0.2.0-alpha.0',
+      SITE_MENU: JSON.stringify([
+        entry('v0.1.0'),
+        entry('v0.2.0-alpha.0', 'alpha/'),
+        entry('main (unreleased)', 'main/'),
+      ]),
     });
-    // 直下と同じ版の /alpha/ は、切り替えに並べない
-    expect(at(['0.1.0-alpha.2'], '').menu).toHaveLength(2);
-    expect(at(['0.1.0'], 'main/').notice).toEqual({
-      kind: 'unreleased',
-      released: 'https://aozame-io.github.io/soroe/',
-    });
-    expect(at([], '').notice).toEqual({ kind: 'unreleased' });
   });
 
-  test('環境変数が無い手元のビルドは、断り書きの無い直下', () => {
-    expect(currentChannel({})).toMatchObject({
-      path: '',
-      label: 'main',
-      menu: [],
-      notice: undefined,
+  test('main の版は空にし、直下と同じ版のチャンネルは切り替えに並べない', () => {
+    expect(at(['0.1.0-alpha.2'], 'main/')).toEqual({
+      SITE_PATH: 'main/',
+      SITE_VERSION: '',
+      SITE_MENU: JSON.stringify([entry('v0.1.0-alpha.2'), entry('main (unreleased)', 'main/')]),
     });
   });
 });

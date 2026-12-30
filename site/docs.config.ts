@@ -1,22 +1,18 @@
 /**
- * Najimu の仕組み（@najimu/docs）で作るガイドの設定。ページは docs/ の Markdown をそのまま使う。
- * いまの公開中のガイドは VitePress（.vitepress/）のほう。こちらは切り替えの準備で、`mise run guide:build` で作る。
+ * ドキュメントサイトの設定。Najimu の仕組み（@najimu/docs）で、docs/ の Markdown をそのまま表示する
+ * （`mise run site:build`）。
  */
 import { defineDocs } from '@najimu/docs';
 
 import { soroeTokens } from '../examples/apps/shared/soroeTheme';
 import { LOGO_ICON, LOGO_MARK } from '../src/options/logo';
 import { EXCLUDED } from './docs';
-import { LANGUAGE_KEY } from './firstLanguage';
 import { CATALOG_DIR } from './gallery';
 import { ENGLISH, LOCALES, type Locale } from './locales';
 import { DEMO_DIR, FONT_CSS, NAJIMU, REPO, SHARE_IMAGE, SITE } from './meta';
 import { isCurrent } from './translations';
 
-const FOOTER =
-  'Released under the MIT License. Not affiliated with or endorsed by Storybook or Bun.';
-
-type Words = Pick<Locale, 'label' | 'lang' | 'description' | 'nav' | 'channel'> &
+type Words = Pick<Locale, 'label' | 'lang' | 'description' | 'nav' | 'channel' | 'footer'> &
   Partial<Pick<Locale, 'outdated'>>;
 const LANGUAGES: Record<string, Words> = { en: ENGLISH, ...LOCALES };
 
@@ -83,23 +79,21 @@ export default defineDocs({
       link: each((_, code) => (code === 'en' ? NAJIMU : `${NAJIMU}${code}/`)),
     },
   ],
-  footer: { en: FOOTER, ...footers() },
+  footer: each(({ footer }) => footer),
   styles: ['./site/guide/parts.css', './site/guide/guide.css'],
   head: ({ base }) => [
-    // 日本語の書体。guide/build.ts がビルドの最後に作る（guide:dev には無く、端末のフォントになる）
+    // 日本語の書体。guide/build.ts がビルドの最後に作る（site:dev には無く、端末のフォントになる）
     `<link rel="stylesheet" href="${base}${FONT_CSS}">`,
   ],
   pages: { index: './site/guide/Home.tsx' },
   blocks: { CatalogGallery: './site/guide/Gallery.tsx' },
   wide: ['gallery.md'],
   isOutdated: (original, translated) => !isCurrent(original, translated),
-  out: 'site/.guide/dist',
-  // 明暗は、同じドメインの Najimu のガイドと分ける
-  storage: { language: LANGUAGE_KEY, theme: 'soroe-site-theme', layout: 'soroe-site-layout' },
+  out: 'site/.out/dist',
+  // 同じドメインの Najimu のガイドと分ける。言語は、前のガイドで選んだものを引き継ぐ
+  storage: {
+    language: 'soroe-site-language',
+    theme: 'soroe-site-theme',
+    layout: 'soroe-site-layout',
+  },
 });
-
-function footers(): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(LOCALES).map(([code, { theme }]) => [code, theme.footer?.message ?? FOOTER]),
-  );
-}

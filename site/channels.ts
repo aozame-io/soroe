@@ -53,7 +53,7 @@ export function retiredChannels(versions: string[]): string[] {
 
 const label = ({ version }: Channel): string => (version === undefined ? 'main' : `v${version}`);
 
-/** ビルドに渡す環境変数。どの版のビルドもこれを読む（currentChannel） */
+/** ビルドに渡す環境変数。どの版のビルドもこれを読む（いまの main は @najimu/docs、0.1.0-beta.4 までは、そのタグの site/channels.ts） */
 export const channelEnv = (channel: Channel, all: Channel[]): Record<string, string> => ({
   SITE_PATH: channel.path,
   SITE_VERSION: channel.version ?? '',
@@ -68,38 +68,3 @@ export const channelEnv = (channel: Channel, all: Channel[]): Record<string, str
       })),
   ),
 });
-
-/** ページの上に出す断り書き。文は site/locales.ts の `channel` */
-type Notice =
-  | { kind: 'prerelease'; version: string; tag: string }
-  /** `released` は出した版の URL。まだ何も載せていなければ無い */
-  | { kind: 'unreleased'; released?: string };
-
-type CurrentChannel = Channel & {
-  label: string;
-  /** 版の切り替えに並べるもの。手元のビルドでは空 */
-  menu: { text: string; link: string; target: string }[];
-  /** 正式版と手元のビルドには無い */
-  notice: Notice | undefined;
-};
-
-function noticeOf({ path, version }: Channel): Notice | undefined {
-  if (version === undefined) {
-    return path === '' ? { kind: 'unreleased' } : { kind: 'unreleased', released: SITE };
-  }
-  const tag = channelOf(version);
-  return tag === undefined ? undefined : { kind: 'prerelease', version, tag };
-}
-
-/** いまビルドしているチャンネル。環境変数が無ければ（手元・CI の site:build）、断り書きの無い直下として作る */
-export function currentChannel(env: Record<string, string | undefined>): CurrentChannel {
-  const { SITE_PATH: path = '', SITE_VERSION: given, SITE_MENU: menu = '[]' } = env;
-  const channel = { path, version: given === '' ? undefined : given };
-  return {
-    ...channel,
-    label: label(channel),
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- channelEnv が書いたもの
-    menu: JSON.parse(menu) as CurrentChannel['menu'],
-    notice: given === undefined ? undefined : noticeOf(channel),
-  };
-}

@@ -94,7 +94,7 @@ const SHOTS: Shot[] = [
   ...OPEN_SOURCE.map(({ id, shot }) => ({
     name: `gallery/${id}`,
     query: `${shot}&panel=false`,
-    built: `site/.vitepress/${CATALOG_DIR}/${id}`,
+    built: `site/.out/${CATALOG_DIR}/${id}`,
   })),
 ];
 

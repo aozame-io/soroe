@@ -1,6 +1,6 @@
 /**
  * サイトのギャラリーに載せる、公開プロジェクトのカタログ（site/gallery.ts の OPEN_SOURCE）を
- * site/.vitepress/catalogs/<id>/ に作る（`mise run site:catalogs`）。
+ * site/.out/catalogs/<id>/ に作る（`mise run site:catalogs`）。
  *
  * - コミットと lockfile は固定（bench/oss/）。依存の install スクリプトは動かさない
  * - 非公式のビルドだと分かるように、カタログの名前に unofficial build と付け、検索には出さない
@@ -18,7 +18,7 @@ import { CATALOG_DIR, OPEN_SOURCE, type OpenSourceCatalog } from '../site/galler
 import { REPO } from '../site/meta';
 
 const root = resolve(import.meta.dir, '..');
-const out = join(root, 'site/.vitepress', CATALOG_DIR);
+const out = join(root, 'site/.out', CATALOG_DIR);
 
 /** 表記を付ければ再配布してよいライセンス。ほかのものが入ったら、読んでから足す */
 const ALLOWED = new Set([

@@ -14,8 +14,7 @@
     "e2e/.hmr",
     "e2e/.compose",
     "e2e/.out",
-    "site/.vitepress/cache",
-    "site/.vitepress/dist",
+    "site/.out",
     "test-results",
     "playwright-report",
     // msw の生成物（npx msw init）。手で直さない

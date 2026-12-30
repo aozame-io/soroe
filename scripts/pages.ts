@@ -1,6 +1,6 @@
 /**
  * GitHub Pages に出すものをそろえる（.github/workflows/pages.yml）。サイトの全チャンネルと、開いている PR のプレビューを
- * site/.vitepress/pages に置き、PR に書くコメントを GITHUB_OUTPUT の `comments` に出す。
+ * site/.out/pages に置き、PR に書くコメントを GITHUB_OUTPUT の `comments` に出す。
  *
  * Pages は 1 回のデプロイで全体が入れ替わる。サイトとプレビューのどちらが新しくなっても、もう片方は前に作ったもの
  * （artifact）を使って全部をそろえる。サイトが取れなければ落ちて、公開中のものが残る。**プレビューのせいでは落ちない。**
@@ -32,7 +32,7 @@ import {
 } from './previews';
 
 const root = resolve(import.meta.dir, '..');
-const out = join(root, 'site/.vitepress/pages');
+const out = join(root, 'site/.out/pages');
 /** プレビューを広げておく所。大きさを見てから、入る分だけを out に移す */
 const staged = `${out}-previews`;
 

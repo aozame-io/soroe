@@ -1,5 +1,5 @@
 /**
- * 公開するサイトの全チャンネル（site/channels.ts）を site/.vitepress/channels に作る（`mise run site:channels`）。
+ * 公開するサイトの全チャンネル（site/channels.ts）を site/.out/channels に作る（`mise run site:channels`）。
  * GitHub Pages は 1 回のデプロイでサイト全体を置き換えるので、毎回全部をそろえる。
  *
  * 版のチャンネルは、そのタグの作業ツリーを別に作り、そのタグの scripts/site.ts でビルドする
@@ -14,10 +14,15 @@ import { forwardMoved, forwardRetired } from '../site/moved';
 import { withTrees } from './worktrees';
 
 const root = resolve(import.meta.dir, '..');
-const out = join(root, 'site/.vitepress/channels');
-const DIST = 'site/.vitepress/dist';
+const out = join(root, 'site/.out/channels');
 
 const git = Bun.$.cwd(root);
+
+/** そのソースの scripts/site.ts がサイトを置く所。0.1.0-beta.4 までのタグは VitePress で作る */
+const distOf = async (dir: string): Promise<string> =>
+  (await Bun.file(join(dir, 'site/.vitepress/config.ts')).exists())
+    ? 'site/.vitepress/dist'
+    : 'site/.out/dist';
 
 /** この仕組みでビルドできる版。タグ v<版> から */
 async function buildableVersions(): Promise<string[]> {
@@ -35,7 +40,7 @@ async function buildableVersions(): Promise<string[]> {
 }
 
 // ギャラリーのカタログは版に分けず、サイトの直下に 1 つだけ置く。無いままだと、一覧のリンクが切れたサイトを出してしまう
-const catalogs = join(root, 'site/.vitepress', CATALOG_DIR);
+const catalogs = join(root, 'site/.out', CATALOG_DIR);
 const built = await Promise.all(
   OPEN_SOURCE.map(({ id }) => Bun.file(join(catalogs, id, 'index.html')).exists()),
 );
@@ -54,7 +59,7 @@ await withTrees(async ({ at, env }) => {
     console.log(`\n■ /${channel.path} ← ${channel.version ?? 'main'}`);
     const dir = channel.version === undefined ? root : await at(`v${channel.version}`);
     await Bun.$`bun scripts/site.ts`.cwd(dir).env({ ...env, ...channelEnv(channel, plan) });
-    await cp(join(dir, DIST), join(out, channel.path), { recursive: true });
+    await cp(join(dir, await distOf(dir)), join(out, channel.path), { recursive: true });
   }
   const paths = plan.map(({ path }) => path);
   const retired = retiredChannels(versions);

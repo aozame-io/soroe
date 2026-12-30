@@ -1,4 +1,4 @@
-/** サイトに載せる例のカタログ（site/meta.ts の DEMOS）を、サイトの `demo/` に作る。scripts/site.ts と guide.ts が呼ぶ。 */
+/** サイトに載せる例のカタログ（site/meta.ts の DEMOS）を、サイトの `demo/` に作る。scripts/site.ts が呼ぶ。 */
 import { cp, exists } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -26,7 +26,7 @@ export async function buildDemos(root: string, dist: string, channel: string): P
     /* oxlint-enable no-await-in-loop */
   }
   // ギャラリーの公開プロジェクトのカタログ。公開するときは siteChannels.ts がサイトの直下に 1 つだけ置くので、手元で見るときだけ入れる
-  const catalogs = join(root, 'site/.vitepress', CATALOG_DIR);
+  const catalogs = join(root, 'site/.out', CATALOG_DIR);
   if (process.env['SITE_VERSION'] === undefined && (await exists(catalogs))) {
     await cp(catalogs, join(dist, CATALOG_DIR), { recursive: true });
   }

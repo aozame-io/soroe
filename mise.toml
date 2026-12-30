@@ -420,49 +420,34 @@ depends = ["setup", "e2e:chromium"]
 run = "bun scripts/demoGuide.ts"
 
 [tasks."site:dev"]
-description = "ドキュメントサイト（site/。docs/ を VitePress で表示）を開く。例のカタログは入らない"
-depends = ["setup"]
-run = "bunx --bun vitepress dev site"
-
-[tasks."site:build"]
-description = "ドキュメントサイトと、載せる例のカタログ（site/meta.ts の DEMOS）を site/.vitepress/dist にビルドする。切れたリンクと、目次に無いページ、訳と原文の食い違いで落ちる"
-depends = ["setup"]
-run = "bun scripts/site.ts"
-
-[tasks."guide:dev"]
-description = "Najimu で作り直しているガイド（site/docs.config.ts）を開く。公開しているのは、まだ site:dev のほう"
+description = "ドキュメントサイト（site/docs.config.ts。docs/ を @najimu/docs で表示）を開く。例のカタログは入らない"
 depends = ["setup"]
 run = "bunx --bun najimu-docs dev --config site/docs.config.ts"
 
-[tasks."guide:build"]
-description = "Najimu で作り直しているガイドと、載せる例のカタログを site/.guide/dist にビルドする。切れたリンクと、目次に無いページ、訳と原文の食い違いで落ちる。`-- --no-demos` で例のカタログを省く"
+[tasks."site:build"]
+description = "ドキュメントサイトと、載せる例のカタログ（site/meta.ts の DEMOS）を site/.out/dist にビルドする。切れたリンクと、目次に無いページ、訳と原文の食い違いで落ちる。`-- --no-demos` で例のカタログを省く"
 depends = ["setup"]
-run = "bun scripts/guide.ts"
-
-[tasks."guide:preview"]
-description = "ビルド済みのガイドを配信する（http://localhost:4173/soroe/）"
-depends = ["setup"]
-run = "bunx --bun najimu-docs preview --config site/docs.config.ts"
+run = "bun scripts/site.ts"
 
 [tasks."site:catalogs"]
-description = "サイトのギャラリーに載せる公開プロジェクトのカタログ（site/gallery.ts）を site/.vitepress/catalogs にビルドする。ネットワークを使う"
+description = "サイトのギャラリーに載せる公開プロジェクトのカタログ（site/gallery.ts）を site/.out/catalogs にビルドする。ネットワークを使う"
 depends = ["setup"]
 run = "bun scripts/siteCatalogs.ts"
 
 [tasks."site:channels"]
-description = "公開するサイトの全チャンネル（npm に出した正式版・プレリリースと main。site/channels.ts）を site/.vitepress/channels にビルドする"
+description = "公開するサイトの全チャンネル（npm に出した正式版・プレリリースと main。site/channels.ts）を site/.out/channels にビルドする"
 depends = ["setup"]
 run = "bun scripts/siteChannels.ts"
 
 [tasks."site:pr"]
-description = "いまのブランチの Soroe でビルドしたショーケースを、分かれる前のものと見くらべられる形で site/.vitepress/preview に作る（PR のプレビュー。<サイト>/pr/<番号>/ に出る）。`-- <比べるブランチ>`（既定は origin/main）"
+description = "いまのブランチの Soroe でビルドしたショーケースを、分かれる前のものと見くらべられる形で site/.out/preview に作る（PR のプレビュー。<サイト>/pr/<番号>/ に出る）。`-- <比べるブランチ>`（既定は origin/main）"
 depends = ["setup"]
 run = "bun scripts/prPreview.ts"
 
 [tasks."site:preview"]
 description = "ビルド済みのサイトを配信する（http://localhost:4173/soroe/）"
 depends = ["setup"]
-run = "bunx --bun vitepress preview site"
+run = "bunx --bun najimu-docs preview --config site/docs.config.ts"
 
 [tasks."test:docs"]
 description = "docs/ のコードサンプルを型チェック・ビルドし、ヘッドレス Chrome で全ストーリーの描画・play・a11y と、単体テストのサンプル（bun test）まで回す"
