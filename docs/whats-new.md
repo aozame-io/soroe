@@ -34,6 +34,11 @@ In the source, but not on npm yet.
   | `assert`        | `expect`                                                         |
   | `sleep`         | `waitFor`, which waits only as long as needed                    |
 
+- `npm install` takes less time in a project that has MSW 2 and no Vite: about 8 seconds instead of 12, measured without a cache.
+  npm no longer looks up the packages of TanStack Start there
+- npm no longer refuses a [TanStack Start](./get-started/frameworks/tanstack-react.md#tanstack-start) older than 1.167.16. `soroe dev`,
+  `soroe build` and `soroe test` warn about it instead
+
 ## 0.1.1
 
 Added since 0.1.0:
