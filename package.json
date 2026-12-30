@@ -132,7 +132,8 @@
     "#ui/*": "./vendor/ui/*.js",
     "#ui/*.css": "./vendor/ui/*.css",
     "#ui/*.woff2": "./vendor/ui/fonts/*.woff2",
-    "#vendor/*": "./vendor/*"
+    "#vendor/*": "./vendor/*",
+    "#vendorFile/*": "./vendor/*"
   },
   "files": [
     "bin",

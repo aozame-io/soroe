@@ -1,5 +1,6 @@
 /** TSX written in the Code tab → what it exports, in the browser. */
 import { t } from '../../common/i18n';
+import { loadSucrase } from '../libraries';
 
 /** What was written cannot be compiled. The message is for the reader. */
 export class WrittenCodeError extends Error {
@@ -91,7 +92,7 @@ export async function evaluate(
   names: Map<string, unknown>,
   { before = '', after = '', tsx }: Options,
 ): Promise<Record<string, unknown>> {
-  const { transform } = await import('#vendor/sucrase.js');
+  const { transform } = await loadSucrase();
   const compile = (text: string): string =>
     transform(text, {
       transforms: ['typescript', 'imports', ...(tsx ? (['jsx'] as const) : [])],

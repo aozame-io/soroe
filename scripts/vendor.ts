@@ -237,7 +237,7 @@ async function write(): Promise<void> {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   const testing = await bundle([ENTRY, SPY_ENTRY]);
-  const markdown = await bundle([MARKDOWN_ENTRY]);
+  const markdown = await bundle([MARKDOWN_ENTRY], { minify: true });
   const postcss = await bundle([POSTCSS_ENTRY], { target: 'bun', plugins: [withoutDefaults] });
   const preact = await bundle([PREACT_ENTRY]);
   const valibot = await bundle([VALIBOT_ENTRY]);

@@ -7,6 +7,7 @@ import { activeScope } from '../../mdx/scope';
 import { slugHeadings, type Slugger } from '../../mdx/slugs';
 import { copyButton } from '../docsParts';
 import { toError } from '../dom';
+import { loadMarkdown } from '../libraries';
 
 import s from '../docs.module.css';
 
@@ -49,7 +50,7 @@ const NOT_A_STRING = `The Markdown block only accepts children as a single strin
 
 async function renderMarkdown(target: HTMLElement, text: string, slugger: Slugger): Promise<void> {
   try {
-    const { Marked } = await import('#vendor/markdown.js');
+    const { Marked } = await loadMarkdown();
     // Markdown written by the project itself, as in an MDX page (Storybook renders its HTML too)
     target.innerHTML = await new Marked({ gfm: true }).parse(dedent(text));
     target.querySelectorAll<HTMLElement>('pre > code').forEach((code) => {
