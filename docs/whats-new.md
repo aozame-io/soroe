@@ -23,6 +23,8 @@ In the source, but not on npm yet.
 
 - `soroe dev --https` loads the preview only through the certificate you gave with `--ssl-cert`. If that certificate has expired, the
   preview no longer opens, and an error tells you to make a new one
+- Stories show in a [sandboxed iframe](./sharing/embed.md#in-a-sandboxed-iframe) without `allow-same-origin`, where the browser gives
+  a page no storage. With the MSW addon every story failed there
 
 ## 0.1.0
 

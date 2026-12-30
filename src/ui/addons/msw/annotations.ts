@@ -30,14 +30,15 @@ const startOptions = {
   },
 };
 
+const isPreviewPage = (): boolean =>
+  typeof location !== 'undefined' && /\/iframe(?:\.html)?$/u.test(location.pathname);
+
 /**
  * MSW looks for the worker at the root of the site. The catalog can be hosted in a sub-path, so on its
  * preview page the worker is the one next to that page. Other pages (Vitest's browser mode) keep the root.
  */
 const workerUrl = (): string =>
-  typeof location !== 'undefined' && /\/iframe(?:\.html)?$/u.test(location.pathname)
-    ? './mockServiceWorker.js'
-    : '/mockServiceWorker.js';
+  isPreviewPage() ? './mockServiceWorker.js' : '/mockServiceWorker.js';
 
 /** MSW waits a second for a worker that has just been registered: one that answers does so by then. */
 const ANSWER_MS = 2000;
@@ -89,8 +90,14 @@ export const defaultSetup: SetupFunction = async () => {
   const url = workerUrl();
   const start = (address: string): Promise<unknown> =>
     worker.start({ ...startOptions, serviceWorker: { url: address } });
+  // Such as a sandboxed frame (src/story/run/closedPage.ts). MSW then answers from inside of the page
   if (!('serviceWorker' in navigator)) {
     await start(url);
+    // Unit tests have none either, and intercept `fetch` on purpose
+    if (isPreviewPage())
+      console.warn(
+        'This page can have no service worker: MSW answers only `fetch` and `XMLHttpRequest`. Images and style sheets, and code that has kept `fetch` in a variable before the first story, reach the real network.',
+      );
     return worker;
   }
   keepRegistered();
