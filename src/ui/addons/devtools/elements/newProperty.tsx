@@ -35,8 +35,8 @@ export function NewProperty({
   const [value, setValue] = useState('');
   const nameField = useRef<HTMLInputElement>(null);
   const valueField = useRef<HTMLInputElement>(null);
-  /** On to the next line: leaving the field does not end the adding. */
-  const goesOnRef = useRef(false);
+  /** Enter and Esc have said what becomes of it: leaving the field then says nothing. */
+  const saidRef = useRef(false);
   useLayoutEffect(() => nameField.current?.focus(), []);
   const isKnown = prop.startsWith('--') || propertyNames().includes(prop);
   const add = (): boolean => {
@@ -78,16 +78,19 @@ export function NewProperty({
           field={valueField}
           onInput={setValue}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') done();
+            if (e.key === 'Escape') {
+              saidRef.current = true;
+              done();
+            }
             if (e.key !== 'Enter' || !add()) return;
             setProp('');
             setValue('');
-            goesOnRef.current = true;
+            saidRef.current = true;
             nameField.current?.focus();
           }}
           onBlur={() => {
-            if (!goesOnRef.current && add()) done();
-            goesOnRef.current = false;
+            if (!saidRef.current && add()) done();
+            saidRef.current = false;
           }}
         />,
       )}

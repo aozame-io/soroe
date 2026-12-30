@@ -120,6 +120,9 @@ test('code with an error says where, and leaves the last one that worked', async
   expect(checked()).toStartWith('Line 2, column ');
   await controller.editCode(ID, '<Button label={ />');
   expect(checked()).toStartWith('Line 1, column 18');
+  // Something is missing at the end: what is put around the code is no place of it
+  await controller.editCode(ID, '<Button\n  label="x" ');
+  expect(checked()).toStartWith('Line 2, column 12: ');
   await controller.editCode(ID, 'export default 1');
   expect(checked()).toBeDefined();
   expect(html()).toContain('good');
@@ -143,6 +146,13 @@ test('an error in the own code of a story is told where it is, not where its fun
   },
 };`;
   expect(await place(inner)).toBe('Line 5, column 13');
+});
+
+test('an emptied field draws nothing, and is no error', async () => {
+  await controller.select(ID, 'story');
+  await controller.editCode(ID, '  \n');
+  expect(checked()).toBeUndefined();
+  expect(html()).toBe('');
 });
 
 test('without code the story is as its file has it', async () => {

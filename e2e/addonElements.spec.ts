@@ -73,6 +73,10 @@ test.describe('addon-devtools elements', () => {
     await catalog.page.keyboard.type('3px');
     await catalog.page.keyboard.press('Enter');
     await expect(button(catalog)).toHaveCSS('letter-spacing', '3px');
+    // On to the next one, which is dropped
+    await catalog.page.keyboard.type('opacity');
+    await catalog.page.keyboard.press('Enter');
+    await catalog.page.keyboard.type('0.5');
     await catalog.page.keyboard.press('Escape');
     await expect(catalog.tool('Editing: 2 changes')).toBeVisible();
 
@@ -148,6 +152,10 @@ test.describe('addon-devtools elements', () => {
     await field(catalog, 'Attribute').pressSequentially('title="Hello"');
     await field(catalog, 'Attribute').press('Enter');
     await expect(button(catalog)).toHaveAttribute('title', 'Hello');
+    // The keys go on from the line
+    await catalog.page.keyboard.press('Enter');
+    await expect(field(catalog, 'Attribute')).toHaveValue('type');
+    await field(catalog, 'Attribute').press('Escape');
     await press(catalog, 'Clear');
     await expect(button(catalog)).not.toHaveAttribute('title');
   });

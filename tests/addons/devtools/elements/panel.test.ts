@@ -150,6 +150,9 @@ test('says that something is changed, and shows what', async () => {
   expect(copied).toContain('+   color: red;');
   manager.sent = [];
   await press('Undo the change of HTML');
+  // One is left: still the changes
+  await show({ edits: [STYLE_EDIT] });
+  expect(panel().querySelectorAll('pre')).toHaveLength(1);
   await press('Clear');
   expect(actions()).toEqual([{ type: 'undo', edit: 'edit-2' }, { type: 'clear' }]);
   await press('Back to the element');
@@ -160,7 +163,10 @@ test('says that something is changed, and shows what', async () => {
 
 test('counts what was changed in Controls too, and puts it back', async () => {
   manager.args = { label: 'Buy', onClick: { __fn: 'onClick' }, tags: ['a'] };
+  const before = manager.refreshed;
   await tell('storyArgsUpdated');
+  // The tab and the toolbar have another number to show
+  expect(manager.refreshed).toBe(before + 1);
   expect(titleNow()).toBe('Elements (2)');
   await show({ edits: [STYLE_EDIT] });
   expect(titleNow()).toBe('Elements (3)');

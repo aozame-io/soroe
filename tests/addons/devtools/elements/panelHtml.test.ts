@@ -96,6 +96,35 @@ test('the keys open a line, too, and a press in the field is not a choice', asyn
   await key(field('Attribute'), 'Escape');
 });
 
+test('only a part of a line, or the keys on the chosen one, start the writing', async () => {
+  const row = (at: number): HTMLElement => {
+    const found = line(at).closest<HTMLElement>('[role="treeitem"]');
+    if (found === null) throw new Error('no row');
+    return found;
+  };
+  // Beside the parts a press chooses, and Enter does on a line that is not chosen
+  line(0).click();
+  await flush();
+  await key(row(2), 'Enter');
+  expect(() => named('Attribute')).toThrow();
+  expect(() => named('class')).toThrow();
+  await key(row(0), 'Enter');
+  expect(field('Attribute').value).toBe('class');
+  // Done with the keys: they go on from the line. Left with the pointer: they are where that went
+  await key(field('Attribute'), 'Enter');
+  expect(document.activeElement).toBe(row(0));
+  await pressPart(0, 'name class');
+  field('Attribute').blur();
+  await flush();
+  expect(document.activeElement).not.toBe(row(0));
+  actions();
+  // Twice on a part is still that part, not the whole
+  line(2)
+    .querySelector('[data-part="text"]')
+    ?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  expect(writes()).toEqual([]);
+});
+
 test('a text whose line breaks count is written as a whole', async () => {
   const pre = { id: 'n9', title: '<pre>', tag: 'pre', text: 'a b', fixed: true };
   await show({ nodes: [{ ...pre, attrs: [] }], expanded: [] });
@@ -176,4 +205,17 @@ test('the box goes with its element', async () => {
   await open();
   await tell('storyChanged');
   expect(document.querySelector('textarea')).toBeNull();
+
+  const chosen = (node: string) => ({ node, name: 'b', size: '', variables: [], rules: [] });
+  await show({ selected: chosen('n1') });
+  await open();
+  // The canvas tells more of the same element: what is being typed stays
+  await show({ selected: chosen('n1') });
+  expect(document.querySelector('textarea')).not.toBeNull();
+  await show({ selected: chosen('n3') });
+  expect(document.querySelector('textarea')).toBeNull();
+  // The HTML can come before the word that its element is the chosen one
+  await open();
+  await show({ selected: chosen('n1') });
+  expect(document.querySelector('textarea')).not.toBeNull();
 });

@@ -24,6 +24,10 @@ bun info @soroe/soroe dist-tags
 
 - `soroe dev --https` は `--ssl-cert` で渡した証明書を確かめてから、プレビューを読み込みます。証明書の期限が切れているとプレビューは開かず、
   新しく作り直すように伝えるエラーが出ます
+- 不具合の修正: [コードタブ](./writing-docs/code-panel.md#editing-the-code)で書きかけのコードがエラーになったとき、入力したコードの中の
+  位置を示すようになりました。コードを空にしたときはエラーを出さず、何も表示しません。
+  [要素パネル](./addons/bundled/devtools.md#change-styles-and-html)でプロパティを追加しているときに <kbd>Esc</kbd> を押しても、
+  そのプロパティは追加されなくなりました。HTML の選んだ行では <kbd>Enter</kbd> でも書き始められます
 
 ## 0.1.0 {#010}
 
@@ -745,4 +749,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 774ac3e7ddd7 -->
+<!-- translated from: 1f073b29f9e7 -->
