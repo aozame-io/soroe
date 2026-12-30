@@ -14,6 +14,12 @@ declare module '*.woff2' {
   export default url;
 }
 
+// vendor/ のライブラリを、束ねずにファイルのまま使うときの URL（`with { type: 'file' }`。bun test ではファイルのパス）
+declare module '#vendorFile/*' {
+  const url: string;
+  export default url;
+}
+
 // 型が付いていないパッケージ（site/japaneseFont.ts が使う分だけ）
 declare module 'subset-font' {
   export default function subsetFont(
