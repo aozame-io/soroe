@@ -146,6 +146,9 @@ describe('lit renderer', () => {
   test('default render checks the tag; source snippets', async () => {
     const lit = await import('../../src/renderers/lit');
     expect(() => lit.defaultRender('Nope', {})).toThrow('custom element tag name');
+    expect(() => lit.defaultRender('nope', {})).toThrow('custom element tag name');
+    expect(() => lit.defaultRender('a--b.c_d-!', {})).toThrow('custom element tag name');
+    expect(() => lit.defaultRender('a.b_c--d-', {})).not.toThrow();
     expect(() => lit.defaultRender(() => null, {})).toThrow('custom element tag name');
     expect(
       lit.sourceSnippet('count-tag', {

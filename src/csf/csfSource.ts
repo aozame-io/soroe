@@ -51,7 +51,9 @@ export const classesAndEnums = (code: string): Set<string> =>
       : [],
   );
 
-const REGEXP_LITERAL = /^\/(?<body>(?:\\.|\[(?:\\.|[^\]])*\]|[^/\\\n])+)\/(?<flags>[dgimsuvy]*)$/u;
+/** Each character fits one branch only: with two, a long literal would take exponential time. */
+const REGEXP_LITERAL =
+  /^\/(?<body>(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n[])+)\/(?<flags>[dgimsuvy]*)$/u;
 
 /**
  * `includeStories` / `excludeStories` of the meta: a string array or a RegExp literal, the two forms

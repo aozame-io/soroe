@@ -17,6 +17,13 @@ bun info @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.1.0](https://github.com/aozame-io/soroe/tree/v0.1.0/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0
+
+In the source, but not on npm yet.
+
+- `soroe dev --https` loads the preview only through the certificate you gave with `--ssl-cert`. If that certificate has expired, the
+  preview no longer opens, and an error tells you to make a new one
+
 ## 0.1.0
 
 Everything that came in the pre-releases from 0.1.0-alpha.8 to [0.1.0-rc.1](#010-rc1), listed below, is now in the default

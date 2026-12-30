@@ -171,7 +171,7 @@ function componentName(c: unknown): string | undefined {
   if (given !== undefined) return given;
   // Compiled components are named after their file (`Button.svelte` -> `Button`)
   const { name } = c;
-  return name === '' ? undefined : name.replaceAll(/^\$+|\$+$/gu, '');
+  return name === '' ? undefined : (/[^$](?:.*[^$])?/su.exec(name)?.[0] ?? '');
 }
 
 export function sourceSnippet(

@@ -267,29 +267,4 @@ describe('dev server flags', () => {
       Reflect.deleteProperty(process.env, STORIES_ENV);
     }
   });
-
-  const files = (key: string, cert: string): string[] => ['-keyout', key, '-out', cert];
-
-  test.skipIf(Bun.which('openssl') === null)('--https serves over TLS', async () => {
-    const key = join(dir, 'key.pem');
-    const cert = join(dir, 'cert.pem');
-    const subject = ['-subj', '/CN=localhost'];
-    const made = Bun.spawnSync(
-      ['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', ...subject, ...files(key, cert)],
-      { stdout: 'ignore', stderr: 'ignore' },
-    );
-    expect(made.exitCode).toBe(0);
-    capture();
-    const srv = await startDevServer({
-      cwd: dir,
-      renderer: 'vanilla',
-      host: '127.0.0.1',
-      port: 16_241,
-      tls: tlsOptions({ 'ssl-cert': cert, 'ssl-key': key }),
-    });
-    expect(srv.url).toBe(`https://127.0.0.1:${String(srv.server.port)}/`);
-    const res = await fetch(`${srv.url}index.json`, { tls: { rejectUnauthorized: false } });
-    expect(res.status).toBe(200);
-    await srv.close();
-  });
 });

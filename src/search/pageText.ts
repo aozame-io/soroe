@@ -14,6 +14,12 @@ const CODE_BLOCK =
   /^(?<indent>[ \t]*)(?<fence>`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\k<fence>[`~]*[ \t]*$|$(?![\s\S]))/gmu;
 const CODE_SPAN = /(?<ticks>`+)(?!`)[^\n]*?[^`\n]\k<ticks>(?!`)/gu;
 
+/** Without what matches, also where taking a match out leaves another (`<scr<b>ipt>`). */
+export function removeAll(text: string, pattern: RegExp): string {
+  const less = text.replaceAll(pattern, '');
+  return less === text ? text : removeAll(less, pattern);
+}
+
 const squeeze = (text: string): string => compose(text.replaceAll(/\s+/gu, ' ').trim());
 
 /** Tags inside a line: without them the words around stay together (`<b>色</b>の`). */
@@ -62,12 +68,14 @@ const cell = (text: string): string => `${text} `;
 export function pageSections(source: string, mdx: boolean): PageSection[] {
   const kept: string[] = [];
   const keep = (code: string): string => `\u{E002}${String(kept.push(code) - 1)}\u{E003}`;
-  let s = source
+  const prose = source
     .replace(FRONT_MATTER, '')
     .replaceAll(CODE_BLOCK, keep)
-    .replaceAll(CODE_SPAN, keep)
-    .replaceAll(/<!--[\s\S]*?-->/gu, '')
-    .replaceAll(/<(?<tag>script|style)\b[\s\S]*?<\/\k<tag>>/gu, '');
+    .replaceAll(CODE_SPAN, keep);
+  let s = removeAll(
+    removeAll(prose, /<!--[\s\S]*?-->/gu),
+    /<(?<tag>script|style)\b[\s\S]*?<\/\k<tag>>/gu,
+  );
   if (mdx) s = withoutJs(s);
   s = withoutTags(s).replaceAll(CODE, (_m, i: string) => kept[Number(i)] ?? '');
   const text = Bun.markdown.render(s, {

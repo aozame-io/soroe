@@ -28,8 +28,8 @@ function sanitizeUncached(input: string): string {
     .toLowerCase()
     .replaceAll(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/gu, '-')
     .replaceAll(/-+/gu, '-')
-    .replace(/^-+/u, '')
-    .replace(/-+$/u, '');
+    .replace(/^-/u, '')
+    .replace(/-$/u, '');
 }
 
 function sanitizeSafe(input: string, part: 'kind' | 'name'): string {

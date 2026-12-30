@@ -291,7 +291,7 @@ describe('sidecar modules', () => {
     expect(importer(story, story)).toContain('registerDocgen(m, d.default)');
     expect(importer(join(root, 'src/Plain.stories.ts'), 'p')).toBe('() => import("p")');
     const off = await docgenImporter({ ...config, docgen: false }, files(), false);
-    expect(off(story, story)).toBe(`() => import(${JSON.stringify(story)})`);
+    expect(off(story, 'b')).toBe('() => import("b")');
     const vue = await docgenImporter({ ...config, renderer: 'vue' }, files(), false);
     expect(vue(story, story)).not.toContain('registerDocgen');
     expect(DOCGEN_IMPORT).toContain('docgen/registry');

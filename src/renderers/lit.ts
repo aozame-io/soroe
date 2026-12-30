@@ -204,7 +204,7 @@ export function unmount(el: HTMLElement): void {
 }
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
-  if (typeof component !== 'string' || !/^[a-z][\w.-]*-[\w.-]*$/u.test(component))
+  if (typeof component !== 'string' || !/^[a-z][\w.]*-[\w.-]*$/u.test(component))
     throw new TypeError('lit renderer: `component` must be a custom element tag name (my-element)');
   const tag = unsafeStatic(component);
   const rules = Object.entries(args).flatMap(([k, v]) => {
