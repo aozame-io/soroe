@@ -4,8 +4,8 @@ import { describe, expect, test } from 'bun:test';
 import type { CsfModule } from '../../src/story/run/compose';
 import { Fragment, jsx, jsxs } from '../../src/ui/mdx/jsx-runtime';
 import { Canvas, Controls, Meta, Source } from '../../src/ui/preview/mdx/blocks';
-import { csf, mdx } from '../docsPage';
-import { flush } from '../dom';
+import { csf, mdx } from '../support/docsPage';
+import { flush } from '../support/dom';
 
 const pageOf = (mod: CsfModule, children: () => unknown[]): Promise<HTMLElement> =>
   mdx(() => jsxs(Fragment, { children: [jsx(Meta, { of: mod }), ...children()] }), { mod });

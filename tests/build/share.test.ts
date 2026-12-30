@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { buildStatic } from '../../src/server/build/static';
 import { writeSharePictures } from '../../src/server/runner/sharePictures';
 import { toShare } from '../../src/shared/options/share';
-import { warmChrome } from '../chrome';
+import { warmChrome } from '../support/chrome';
 
 warmChrome();
 

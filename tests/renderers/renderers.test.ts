@@ -9,7 +9,7 @@ import {
 } from '../../src/story/renderers/vanilla';
 import { find, type } from '../../src/story/testing/testing';
 import { argsTable, markdownish, rendered } from '../../src/ui/preview/docsParts';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 
 setupDom();
 

@@ -11,8 +11,8 @@ import type { App } from '../../../src/ui/manager/app';
 import type { state as State } from '../../../src/ui/manager/state';
 // oxlint-disable-next-line import/no-namespace -- bootManager の後に import() するモジュールの型
 import type * as Results from '../../../src/ui/manager/testing/testResults';
-import { setupDom } from '../../dom';
-import { bootManager, devMessage, entry, managerConfigScript } from '../../managerBoot';
+import { setupDom } from '../../support/dom';
+import { bootManager, devMessage, entry, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript({ wsToken: 'secret', serverChannel: true }));
 

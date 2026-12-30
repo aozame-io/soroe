@@ -1,7 +1,7 @@
 /** The canvas half of the Elements panel: changing styles and HTML, and taking it back (happy-dom). */
 import { expect, test } from 'bun:test';
 
-import { flush } from '../../../dom';
+import { flush } from '../../../support/dom';
 import { css, sheetOf, useSheets } from './cssom';
 import {
   act,

@@ -13,7 +13,7 @@ import { buildStatic } from '../../src/server/build/static';
 import { previewMcp } from '../../src/server/tools/previewMcp';
 import { publishedMcp } from '../../src/server/tools/published';
 import { runMcp } from '../../src/server/tools/stdio';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const fixture = join(import.meta.dir, '../fixtures/manifest');
 const outDir = join(tmpdir(), `soroe-mcp-stdio-${process.pid}`);

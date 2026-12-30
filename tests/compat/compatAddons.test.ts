@@ -8,7 +8,7 @@ import { act, createElement, type ReactElement, type ReactNode } from 'react';
 
 import { storybookCompat } from '../../src/compile/compat/plugin';
 import type { Theme } from '../../src/ui/compat/theming';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 test('@storybook/icons is found through storybook when the addon does not depend on it', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'soroe-icons-'));

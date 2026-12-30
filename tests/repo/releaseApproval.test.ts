@@ -1,6 +1,6 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
 
-import { approvedPull, mayPublish, type Records } from '../../scripts/releaseApproval';
+import { approvedPull, mayPublish, type Records } from '../../scripts/release/releaseApproval';
 
 const pull = {
   number: 7,

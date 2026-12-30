@@ -22,7 +22,7 @@ import {
 } from '../../src/ui/manager/registry';
 import { matchShortcut, shortcutLabel } from '../../src/ui/manager/settings/shortcut';
 import { setPageHandler } from '../../src/ui/manager/storybookApi';
-import { ctx, fake } from '../managerFake';
+import { ctx, fake } from '../support/managerFake';
 
 /** Labels and the main modifier follow the OS that runs the tests. */
 const mac = process.platform === 'darwin';

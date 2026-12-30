@@ -9,7 +9,7 @@ import { mcpEndpoint, refusal } from '../../src/server/request/mcpHttp';
 import { mcpResponse } from '../../src/server/tools/mcp';
 import type { Ref } from '../../src/shared/options/refs';
 import type { Catalog } from '../../src/shared/published/load';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const local: Catalog = {
   components: [

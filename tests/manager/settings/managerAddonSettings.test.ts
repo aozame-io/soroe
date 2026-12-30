@@ -4,8 +4,15 @@ import { beforeAll, expect, test } from 'bun:test';
 import { isRecord } from '../../../src/shared/guards';
 import { readStore } from '../../../src/ui/addons/darkMode/shared';
 import { THEMES_EVENT } from '../../../src/ui/addons/themes/shared';
-import { deliver, flush, setupDom } from '../../dom';
-import { $, $$, type Boot, bootManager, entry, managerConfigScript } from '../../managerBoot';
+import { deliver, flush, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  type Boot,
+  bootManager,
+  entry,
+  managerConfigScript,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

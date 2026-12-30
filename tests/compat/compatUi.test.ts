@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 
 import { createElement } from 'react';
 
-import { pick, setupDom, waitFor } from '../dom';
+import { pick, setupDom, waitFor } from '../support/dom';
 
 describe('storybook/internal/components and storybook/theming stand-ins (happy-dom)', () => {
   // Registered before setupDom's own afterAll, so it runs first: React finishes its scheduled

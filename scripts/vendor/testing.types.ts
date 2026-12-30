@@ -1,6 +1,6 @@
 /**
  * Entry of vendor/testing.d.ts: the types of vendor/testing.js (scripts/vendor/testing.ts), with
- * every type of the bundled libraries inlined (scripts/bundleTypes.ts), so users type-check
+ * every type of the bundled libraries inlined (scripts/vendor/bundleTypes.ts), so users type-check
  * `@soroe/soroe/test` without installing them.
  */
 import type { MatchersObject } from '@vitest/expect';

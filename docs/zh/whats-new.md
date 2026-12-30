@@ -21,7 +21,9 @@ bun info @soroe/soroe dist-tags
 已在源代码中，但尚未发布到 npm。
 
 - `soroe dev --https` 只通过你用 `--ssl-cert` 提供的证书加载预览。如果该证书已过期，预览将不再打开，并会显示错误，提示你重新生成证书
-- 修复：在[代码标签页](./writing-docs/code-panel.md#editing-the-code)中，未写完的代码报错时会指出你所写代码中的位置；清空代码后不再报错，而是什么也不显示。在[元素面板](./addons/bundled/devtools.md#change-styles-and-html)中，添加属性时按 <kbd>Esc</kbd> 不再添加该属性；在 HTML 的所选行上按 <kbd>Enter</kbd> 即可开始输入
+- 在 `sandbox` 不含 `allow-same-origin` 的[沙盒 iframe](./sharing/embed.md#in-a-sandboxed-iframe) 中，浏览器不提供存储，故事现在也能显示。
+  以前，使用 MSW 插件的目录在这里的所有故事都会出错
+- 修复：在[代码标签页](./writing-docs/code-panel.md#editing-the-code)中，未写完的代码报错时会指出你所写代码中的位置；清空代码后不再报错，而是什么也不显示。在[元素面板](./addons/bundled/devtools.md#change-styles-and-html)中，添加属性时按 <kbd>Esc</kbd> 不再添加该属性；在 HTML 的所选行上按 <kbd>Enter</kbd> 即可开始输入。按下工具栏菜单的按钮时，即使工具栏恰好更新，菜单也会保持打开
 
 ## 0.1.0 {#010}
 
@@ -574,4 +576,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1f073b29f9e7 -->
+<!-- translated from: 7bb86bb3bea4 -->

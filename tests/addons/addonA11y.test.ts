@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { a11yMode, checkA11y } from '../../src/story/run/a11y';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

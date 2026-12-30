@@ -2,8 +2,8 @@
 import { beforeAll, expect, spyOn, test } from 'bun:test';
 
 import { TELL_FAILURES } from '../../../src/server/build/iframe';
-import { deliver, flush, setupDom } from '../../dom';
-import { $, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, flush, setupDom } from '../../support/dom';
+import { $, bootManager, entry, managerConfigScript, type Boot } from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

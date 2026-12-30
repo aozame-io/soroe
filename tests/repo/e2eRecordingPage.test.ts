@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { type Clip, play, recordingPage } from '../../e2e/recordingPage';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 const clip = (title: string, failed = false): Clip => ({
   group: 'manager（dev）',
@@ -14,7 +14,7 @@ const clip = (title: string, failed = false): Clip => ({
 function open(clips: Clip[]): void {
   const page = recordingPage(clips);
   document.body.innerHTML = page.slice(page.indexOf('<main>'), page.indexOf('<script>'));
-  const script = /<script>(.*?)<\/script>/su.exec(page)?.[1] ?? '';
+  const script = /<script>(.*?)<\/script\b[^>]*>/isu.exec(page)?.[1] ?? '';
   const written = script.slice(script.lastIndexOf(')([') + 2, script.lastIndexOf(');'));
   expect(JSON.parse(written)).toEqual(clips);
   play(clips);

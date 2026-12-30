@@ -1,5 +1,5 @@
 # 画面の E2E のブラウザー（Playwright のもの）と、それが要る OS のライブラリを入れる。mise のあとに使う。
-# どちらもキャッシュし、2 回目からは外に取りに行かない（ライブラリの入れ方は scripts/e2eLibraries.ts）。
+# どちらもキャッシュし、2 回目からは外に取りに行かない（ライブラリの入れ方は scripts/ci/e2eLibraries.ts）。
 name: E2E のブラウザー
 description: Playwright のブラウザーと OS のライブラリを、キャッシュから（無ければ取ってきて）入れる
 inputs:
@@ -37,6 +37,6 @@ runs:
         restore-keys: e2e-libraries-${{ inputs.browser }}-${{ steps.key.outputs.playwright }}-
     - name: OS のライブラリを入れる
       shell: bash
-      run: bunx --bun --no-install dev-tools retry 180 3 bun scripts/e2eLibraries.ts "$BROWSER" ~/.cache/e2e-libraries
+      run: bunx --bun --no-install dev-tools retry 180 3 bun scripts/ci/e2eLibraries.ts "$BROWSER" ~/.cache/e2e-libraries
       env:
         BROWSER: ${{ inputs.browser }}

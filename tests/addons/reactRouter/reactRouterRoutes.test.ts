@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import type { StoryContext } from '../../../src/shared/types';
 import { EVENTS } from '../../../src/ui/addons/reactRouter/constants';
 import type { RouterRoute } from '../../../src/ui/addons/reactRouter/types';
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 
 setupDom();
 

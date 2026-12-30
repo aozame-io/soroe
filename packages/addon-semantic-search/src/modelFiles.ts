@@ -1,4 +1,4 @@
-/** Reads the committed model (scripts/searchModel.ts makes it). Used by builds and tests. */
+/** Reads the committed model (scripts/site/searchModel.ts makes it). Used by builds and tests. */
 import { join } from 'node:path';
 
 import type { ModelFiles } from './encoder';

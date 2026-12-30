@@ -2,13 +2,28 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { isRecord } from '../../../src/shared/guards';
-import { deliver, flush, setupDom } from '../../dom';
-import { $, $$, bootManager, type Boot, entry, managerConfigScript, path } from '../../managerBoot';
+import { deliver, flush, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  type Boot,
+  entry,
+  managerConfigScript,
+  path,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 
 type Seen = { target: Element; isIntersecting: boolean };
 let see: (entries: Seen[]) => void = () => undefined;
+
+const gridButton = (): HTMLElement | undefined =>
+  $$('.soroe-sidebar button').find((b) => b.getAttribute('aria-label')?.includes('grid') === true);
+const clickGrid = async (): Promise<void> => {
+  gridButton()?.click();
+  await flush();
+};
 
 let boot: Boot;
 beforeAll(async () => {
@@ -248,26 +263,17 @@ describe('the grid page', () => {
     await flush();
     expect([isOpen(), path()]).toEqual([false, '/story/pages/home--basic']);
     expect($$('.soroe-grid')).toHaveLength(0);
-    const open = $$('.soroe-sidebar button').find(
-      (b) => b.getAttribute('aria-label')?.includes('grid') === true,
-    );
-    open?.click();
-    await flush();
+    await clickGrid();
     expect([isOpen(), path()]).toEqual([true, '/grid/']);
-    expect(open?.getAttribute('aria-pressed')).toBe('true');
+    expect(gridButton()?.getAttribute('aria-pressed')).toBe('true');
     expect(page.scrollTop).toBe(120);
   });
 
   test('the button leads back to the story when the grid is open', async () => {
-    const button = $$('.soroe-sidebar button').find(
-      (b) => b.getAttribute('aria-label')?.includes('grid') === true,
-    );
-    button?.click();
-    await flush();
+    await clickGrid();
     expect([isOpen(), path()]).toEqual([false, '/story/pages/home--basic']);
-    expect(button?.getAttribute('aria-pressed')).toBe('false');
-    button?.click();
-    await flush();
+    expect(gridButton()?.getAttribute('aria-pressed')).toBe('false');
+    await clickGrid();
     expect([isOpen(), path()]).toEqual([true, '/grid/']);
   });
 
@@ -279,10 +285,7 @@ describe('the grid page', () => {
     backToStory({} as never);
     expect([isOpen(), path()]).toEqual([false, null]);
     state.selectedId = selectedId;
-    $$('.soroe-sidebar button')
-      .find((b) => b.getAttribute('aria-label')?.includes('grid') === true)
-      ?.click();
-    await flush();
+    await clickGrid();
     expect(isOpen()).toBe(true);
   });
 

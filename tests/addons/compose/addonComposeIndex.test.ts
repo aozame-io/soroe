@@ -12,7 +12,7 @@ import {
 import { buildIndex } from '../../../src/compile/indexer/indexer';
 import type { ServerChannel } from '../../../src/coreServer';
 import { loadConfig } from '../../../src/server/config/config';
-import { flush } from '../../dom';
+import { flush } from '../../support/dom';
 
 const roots: string[] = [];
 afterAll(async () => {

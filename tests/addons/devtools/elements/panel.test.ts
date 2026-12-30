@@ -1,7 +1,7 @@
 /** The Elements panel in the manager: where it opens, what it sends, and what it shows (happy-dom). */
 import { expect, test } from 'bun:test';
 
-import { flush } from '../../../dom';
+import { flush } from '../../../support/dom';
 import {
   actions,
   editsTool,

@@ -7,7 +7,7 @@ import { forwardShortcuts } from '../../src/ui/preview/dom';
 import { playRunning } from '../../src/ui/preview/play/going';
 import { runPlay } from '../../src/ui/preview/play/run';
 import { createPlaySession } from '../../src/ui/preview/play/session';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom } from '../support/dom';
 
 setupDom();
 

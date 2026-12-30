@@ -2,8 +2,8 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
 import type { Bar, BarProps } from '../../../../src/ui/addons/devtools/elements/bar';
-import { flush, setupDom } from '../../../dom';
-import { all, clear, draw, one } from '../../../stage';
+import { flush, setupDom } from '../../../support/dom';
+import { all, clear, draw, one } from '../../../support/stage';
 
 setupDom('<div id="app"></div>');
 

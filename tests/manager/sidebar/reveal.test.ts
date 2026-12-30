@@ -5,7 +5,7 @@
  */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 
 setupDom('<nav id="side"><ul><li><a id="sel">Story</a></li></ul></nav>');
 

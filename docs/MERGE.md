@@ -56,7 +56,7 @@ npm への公開の手順は [RELEASE.md](RELEASE.md)、レビューの手引き
 
 - 試験を飛ばす・消す・期待値を実装に合わせて書き換える（`test.skip`・`test.todo`・落ちた入力を狭める）
 - `dev-tools.config.ts` の `known`・`over` に足す
-- `tests/budget.json` の上限を上げる（何が増えたかを書く）
+- `tests/checks/budget.json` の上限を上げる（何が増えたかを書く）
 - `dev-tools.config.ts` の `coverage.except`、bunfig.toml のカバレッジの除外に足す
 - `oxlint-suppressions.json`（前からあるループの数）を増やす
 - `oxlint-suppressions.json` の `outside-data/read-with-model`（外から来るデータの読み方。[DATA.md](DATA.md)）を増やす
@@ -96,7 +96,7 @@ npm への公開の手順は [RELEASE.md](RELEASE.md)、レビューの手引き
 次の変更は、基準を満たしていても、あおきの言葉があるまで入れない。
 
 - パッケージが npm に出るようになる変更（`private` を外す、`publishConfig.directory` を足す）
-- `scripts/release.ts` の `PUBLIC_RELEASE` を true にする変更
+- `scripts/release/release.ts` の `PUBLIC_RELEASE` を true にする変更
 - ライセンス・製品の名前・パッケージの名前を変える変更
 - ワークフローの権限（`permissions`）を広げる、シークレットを新しく読む、外から来た PR でコードを動かす変更
 - この文書と CLAUDE.md の、決まりそのものを緩める変更

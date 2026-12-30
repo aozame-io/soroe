@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import type { AstroElement as AstroElementClass } from '../../../src/compile/frameworks/astro/element';
 import type { AstroStub } from '../../../src/compile/frameworks/astro/key';
 import type { StoryContext } from '../../../src/shared/types';
-import { flush, setupDom, urlOf } from '../../dom';
+import { flush, setupDom, urlOf } from '../../support/dom';
 
 setupDom();
 

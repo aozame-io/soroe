@@ -10,10 +10,22 @@ let pressed: Node | undefined;
 /** The node that each place gets once the press is over. */
 const waiting = new Map<Element, Node>();
 
+/** The press opened or closed a menu, and the new node was made before: it is as the press left the old one. */
+function takeOver(old: Node | null, node: Node): void {
+  if (!(old instanceof HTMLDetailsElement) || !(node instanceof HTMLDetailsElement)) return;
+  node.open = old.open;
+  if (old.querySelector(':scope > summary') === document.activeElement)
+    queueMicrotask(() => {
+      node.querySelector<HTMLElement>(':scope > summary')?.focus({ preventScroll: true });
+    });
+}
+
 function release(): void {
   pressed = undefined;
   waiting.forEach((node, place) => {
-    if (place.firstChild !== node) place.replaceChildren(node);
+    if (place.firstChild === node) return;
+    takeOver(place.firstChild, node);
+    place.replaceChildren(node);
   });
   waiting.clear();
 }

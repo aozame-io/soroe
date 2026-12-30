@@ -12,7 +12,7 @@ import { readNotes } from '../../src/ui/addons/pinNotes/notes';
 import { readScroll } from '../../src/ui/common/scroll';
 import { managerQuery, previewQuery } from '../../src/ui/common/urlQuery';
 import { store } from '../../src/ui/manager/store';
-import { ORIGIN, setupDom } from '../dom';
+import { ORIGIN, setupDom } from '../support/dom';
 
 setupDom();
 

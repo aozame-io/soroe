@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test } from 'bun:test';
 import { checkStory } from '../../../packages/addon-baseline/src/checkStory';
 import { createLookup } from '../../../packages/addon-baseline/src/lookup';
 import type { BaselineManifest, Entry } from '../../../packages/addon-baseline/src/shared';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom('<div id="storybook-root"></div>');
 

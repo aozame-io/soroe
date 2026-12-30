@@ -12,7 +12,7 @@ import { expect } from 'bun:test';
 import { constant, constantFrom, nat, option, record, array, type Arbitrary } from 'fast-check';
 
 import { find, selectorOf } from '../../../src/ui/addons/pinNotes/selector';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 import { oracle } from '../oracle';
 
 setupDom('<div id="storybook-root"></div>');

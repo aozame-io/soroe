@@ -1,8 +1,16 @@
 /** `features: { controls: false, … }` in the config leaves the built-in panels and tools out. */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { deliver, flush, setupDom } from '../dom';
-import { $, $$, bootManager, entry, key, managerConfigScript, type Boot } from '../managerBoot';
+import { deliver, flush, setupDom } from '../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  key,
+  managerConfigScript,
+  type Boot,
+} from '../support/managerBoot';
 
 const NAMES = [
   'controls',

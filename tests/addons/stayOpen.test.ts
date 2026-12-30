@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import { createStayOpen } from '../../src/ui/addons/stayOpen';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

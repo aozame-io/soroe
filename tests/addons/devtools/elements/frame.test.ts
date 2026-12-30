@@ -1,7 +1,7 @@
 /** The line around the chosen element on the canvas: where it lies, and that only one is left (happy-dom). */
 import { expect, test } from 'bun:test';
 
-import { setupDom, waitFor } from '../../../dom';
+import { setupDom, waitFor } from '../../../support/dom';
 
 setupDom('<div id="storybook-root"><p>a</p><p>b</p></div>');
 

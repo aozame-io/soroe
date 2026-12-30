@@ -10,7 +10,7 @@ import type {
 } from '../../../packages/addon-baseline/src/shared';
 import type { StoryContext } from '../../../src/shared/types';
 import type { dispatch as Dispatch, runStoryHooks as RunHooks } from '../../../src/story/run/hub';
-import { flush, ORIGIN, setupDom, urlOf, waitFor } from '../../dom';
+import { flush, ORIGIN, setupDom, urlOf, waitFor } from '../../support/dom';
 
 setupDom('<div id="storybook-root"></div><div id="error-display"><blink></blink></div>');
 

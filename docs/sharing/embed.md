@@ -48,6 +48,30 @@ after the listener is there, or the first message can be missed.
 
 Any page that embeds the story gets these numbers, and nothing else of the story.
 
+## In a sandboxed iframe
+
+_Added after 0.1.0._
+
+Stories also show in an iframe whose `sandbox` leaves out `allow-same-origin`, where the browser gives a page no
+storage, no cookies and no service workers:
+
+```html
+<iframe
+  sandbox="allow-scripts allow-forms"
+  src="https://ui.example.com/iframe.html?id=components-button--primary&viewMode=story&embed=true"
+  title="Button, primary"
+></iframe>
+```
+
+- The host of the catalog must send `Access-Control-Allow-Origin: *`, or the browser refuses its scripts. GitHub Pages
+  does. `soroe dev` and `soroe preview` do not
+- `localStorage` and `sessionStorage` keep what a story saves only until the iframe is loaded again. The console says so
+  when something is saved. `document.cookie` stays empty
+- [Mocked requests](../writing-stories/mocking-data-and-modules/mocking-network-requests.md#without-a-service-worker) are
+  answered inside the page
+- IndexedDB and the Cache API are not replaced: a component that uses them has to handle the error
+- This is for single stories and docs pages. The full catalog (`index.html`) does not work in such an iframe
+
 ## Embedding the catalog with a reduced UI
 
 To embed the full catalog but hide parts of its interface, open `index.html` with these query

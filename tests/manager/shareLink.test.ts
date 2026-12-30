@@ -5,7 +5,7 @@ import { beforeAll, beforeEach, expect, test } from 'bun:test';
 import type * as ShareLinkModule from '../../src/ui/manager/shareLink';
 // oxlint-disable-next-line import/no-namespace -- 同上
 import type * as StateModule from '../../src/ui/manager/state';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 const BASE = 'https://ui.example.com/';
 setupDom(

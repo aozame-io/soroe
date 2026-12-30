@@ -1,7 +1,7 @@
 /** The canvas half of the Elements panel: a text or an attribute that is written in its line (happy-dom). */
 import { expect, test } from 'bun:test';
 
-import { flush } from '../../../dom';
+import { flush } from '../../../support/dom';
 import { act, draw, el, HTML, nodeOf, rootOf, select, stage, WAIT } from './stage';
 
 test('a text and an attribute are written on the nodes that are there', async () => {

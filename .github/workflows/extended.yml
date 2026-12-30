@@ -17,13 +17,13 @@ on:
   pull_request:
     paths:
       - '.github/workflows/extended.yml'
-      - 'tests/devIdle.ts'
-      - 'tests/installAll.ts'
+      - 'tests/checks/devIdle.ts'
+      - 'tests/checks/installAll.ts'
       - 'bench/oss/budget.*'
       - 'bench/oss/setup.ts'
       - 'e2e/playwright.config.ts'
       - '.github/actions/e2e-browser/**'
-      - 'scripts/e2eLibraries.ts'
+      - 'scripts/ci/e2eLibraries.ts'
 
 permissions:
   contents: read

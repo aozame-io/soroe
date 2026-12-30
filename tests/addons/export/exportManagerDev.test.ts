@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 
 import type { API } from '../../../src/manager';
 import type { ManagerContext } from '../../../src/ui/manager/registry';
-import { flush, setupDom, urlOf } from '../../dom';
+import { flush, setupDom, urlOf } from '../../support/dom';
 
 setupDom(
   '<div id="app"></div><script type="application/json" id="soroe-config">{"title":"Acme","dev":true}</script>',

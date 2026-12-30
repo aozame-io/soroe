@@ -1,4 +1,4 @@
-/** The one-file visual report and the pull request comment that CI makes from visual-report/ (scripts/visualPr.ts). */
+/** The one-file visual report and the pull request comment that CI makes from visual-report/ (scripts/ci/visualPr.ts). */
 import { afterAll, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -11,7 +11,7 @@ import {
   needLook,
   readReports,
   writeSingleFile,
-} from '../../scripts/visualPr';
+} from '../../scripts/ci/visualPr';
 import type { VisualResult } from '../../src/server/visual/visual';
 import { writeReport } from '../../src/server/visual/visualReport';
 

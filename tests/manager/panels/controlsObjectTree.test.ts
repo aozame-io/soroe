@@ -11,7 +11,7 @@ import {
   setAt,
   textOf,
 } from '../../../src/ui/controls/objectPaths';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 

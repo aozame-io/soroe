@@ -5,7 +5,7 @@
 import { expect, spyOn, test } from 'bun:test';
 
 import { keepPage } from '../../src/ui/preview/recorder';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom('<div id="storybook-root"></div><div id="portal-root"></div>');
 

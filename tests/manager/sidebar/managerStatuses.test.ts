@@ -9,8 +9,15 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import type * as Manager from '../../../src/manager';
 import type { Status } from '../../../src/shared/status/statusStore';
 import type { API } from '../../../src/ui/manager/apiTypes';
-import { deliver, flush, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, flush, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

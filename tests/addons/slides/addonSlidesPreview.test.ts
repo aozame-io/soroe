@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { IndexEntry, StoryContext } from '../../../src/shared/types';
 import { runDocsHooks, runStoryHooks } from '../../../src/story/run/hub';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 

@@ -2,8 +2,8 @@
 import { beforeAll, expect, test } from 'bun:test';
 
 import type { nameRows } from '../../../src/ui/manager/search/searchRows';
-import { setupDom } from '../../dom';
-import { entry, managerConfigScript } from '../../managerBoot';
+import { setupDom } from '../../support/dom';
+import { entry, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

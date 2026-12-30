@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 
 import type { Status } from '../../../src/shared/status/statusStore';
 import type { API } from '../../../src/ui/manager/apiTypes';
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 import {
   $,
   $$,
@@ -15,7 +15,7 @@ import {
   managerConfigScript,
   path,
   sentToDevServer,
-} from '../../managerBoot';
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript({ wsToken: 'secret', serverChannel: true }));
 

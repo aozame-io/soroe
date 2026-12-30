@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import type { findBun } from '../../bin/findBun';
 import { locateBun } from '../../bin/locateBun';
-import { outside, removeProjects } from '../styleProject';
+import { outside, removeProjects } from '../support/styleProject';
 
 afterEach(removeProjects);
 

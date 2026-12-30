@@ -12,7 +12,7 @@ import {
   setupWidget,
   waitFor,
   widget,
-} from '../testWidgetRuns';
+} from '../support/testWidgetRuns';
 
 setupWidget();
 

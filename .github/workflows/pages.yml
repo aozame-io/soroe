@@ -1,4 +1,4 @@
-# サイトと、開いている PR のプレビューをそろえて GitHub Pages に出す（scripts/pages.ts）。
+# サイトと、開いている PR のプレビューをそろえて GitHub Pages に出す（scripts/site/pages.ts）。
 # site.yml（サイトを作り直したとき）と publish-preview.yml（PR のデモができたとき）が呼ぶ。
 #
 # Pages は 1 回のデプロイで全体が入れ替わるので、どちらから呼ばれても全部をそろえる。2 つが同時に出すと古いほうが勝つことが
@@ -43,7 +43,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - id: assemble
-        run: bun scripts/pages.ts
+        run: bun scripts/site/pages.ts
         env:
           GH_TOKEN: ${{ github.token }}
           SITE_RUN: ${{ inputs.site_run }}

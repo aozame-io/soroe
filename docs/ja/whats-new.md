@@ -24,10 +24,13 @@ bun info @soroe/soroe dist-tags
 
 - `soroe dev --https` は `--ssl-cert` で渡した証明書を確かめてから、プレビューを読み込みます。証明書の期限が切れているとプレビューは開かず、
   新しく作り直すように伝えるエラーが出ます
+- ブラウザーが保存領域を使わせない [sandbox 付きの iframe](./sharing/embed.md#in-a-sandboxed-iframe)（`allow-same-origin` が無いもの）でも、
+  ストーリーを表示できます。以前は、MSW アドオンを使うカタログのすべてのストーリーがエラーになりました
 - 不具合の修正: [コードタブ](./writing-docs/code-panel.md#editing-the-code)で書きかけのコードがエラーになったとき、入力したコードの中の
   位置を示すようになりました。コードを空にしたときはエラーを出さず、何も表示しません。
   [要素パネル](./addons/bundled/devtools.md#change-styles-and-html)でプロパティを追加しているときに <kbd>Esc</kbd> を押しても、
-  そのプロパティは追加されなくなりました。HTML の選んだ行では <kbd>Enter</kbd> でも書き始められます
+  そのプロパティは追加されなくなりました。HTML の選んだ行では <kbd>Enter</kbd> でも書き始められます。ツールバーの
+  メニューは、ボタンを押している間にツールバーの表示が変わっても、閉じずに開いたままになります
 
 ## 0.1.0 {#010}
 
@@ -749,4 +752,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 1f073b29f9e7 -->
+<!-- translated from: 7bb86bb3bea4 -->

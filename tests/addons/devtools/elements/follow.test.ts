@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { followPage } from '../../../../src/ui/addons/devtools/elements/follow';
-import { flush, setupDom } from '../../../dom';
+import { flush, setupDom } from '../../../support/dom';
 
 setupDom('<div id="storybook-root"><p id="p">x</p></div>');
 

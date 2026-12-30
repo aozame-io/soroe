@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import { devProxy, type ProxyRule } from '../../../src/compile/vite/devProxy';
 import { startDevServer } from '../../../src/server/dev/server';
 import { LOCAL_ONLY } from '../../../src/shared/request/hosts';
-import { removeProjects } from '../../styleProject';
-import { readProject, SOROE_CONFIG } from '../../viteProjects';
+import { removeProjects } from '../../support/styleProject';
+import { readProject, SOROE_CONFIG } from '../../support/viteProjects';
 
 /** The headers of the upgrades the other server got, by path. */
 const seen = new Map<string, Headers>();

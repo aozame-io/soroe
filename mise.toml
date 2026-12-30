@@ -63,9 +63,9 @@ depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/react"
 
 [tasks.declarations]
-description = "公開物に入れる型の宣言（.d.ts）を、本体と packages/* の dts/ に作る。使う側の tsc に、Soroe のソースではなくこれを読ませる（scripts/declarations.ts）"
+description = "公開物に入れる型の宣言（.d.ts）を、本体と packages/* の dts/ に作る。使う側の tsc に、Soroe のソースではなくこれを読ませる（scripts/release/declarations.ts）"
 depends = ["setup"]
-run = "bun scripts/declarations.ts"
+run = "bun scripts/release/declarations.ts"
 
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
@@ -196,7 +196,7 @@ run = "bunx --bun markdownlint-cli2"
 [tasks."lint:ja"]
 description = "docs/ja の文章のうち、必ず直すもの（文末のコロン・表記のゆれ・表示されない太字）を yomiyasu で調べる（python3 が要る）。ほかの見直し候補は docs:ja"
 depends = ["setup"]
-run = "bun scripts/japaneseDocs.ts --lint"
+run = "bun scripts/docs/japaneseDocs.ts --lint"
 
 [tasks."lint:files"]
 description = "TOML（tombi）とシェル（shellcheck）の検査。Bun の lint が読まないファイル"
@@ -230,8 +230,8 @@ depends = ["setup"]
 run = [
   "bunx syncpack lint",
   "bun dedupe --check",
-  "bun scripts/release.ts check",
-  "bun scripts/release.ts step-main",
+  "bun scripts/release/release.ts check",
+  "bun scripts/release/release.ts step-main",
 ]
 
 [tasks."lint:actions"]
@@ -327,34 +327,34 @@ run = [
 ]
 
 [tasks."test:manifest-mcp"]
-description = "Storybook の MCP ライブラリ（@storybook/mcp、版は scripts/manifestMcp.ts に固定）で、例のカタログのマニフェストが全部読めるか、`soroe tools docs …` の出力がそのライブラリと 1 文字まで同じかを確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+description = "Storybook の MCP ライブラリ（@storybook/mcp、版は scripts/storybook/manifestMcp.ts に固定）で、例のカタログのマニフェストが全部読めるか、`soroe tools docs …` の出力がそのライブラリと 1 文字まで同じかを確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]
-run = "bun scripts/manifestMcp.ts"
+run = "bun scripts/storybook/manifestMcp.ts"
 
 [tasks."test:nuxt"]
-description = "本物の Nuxt（4 と 3。版は scripts/nuxtProject.ts に固定）を一時フォルダに入れ、nuxt.config・レイヤー・モジュール・自動インポートがストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+description = "本物の Nuxt（4 と 3。版は scripts/projects/nuxtProject.ts に固定）を一時フォルダに入れ、nuxt.config・レイヤー・モジュール・自動インポートがストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]
-run = "bun scripts/nuxtProject.ts"
+run = "bun scripts/projects/nuxtProject.ts"
 
 [tasks."test:next"]
-description = "本物の Next.js（版は scripts/appProject.ts に固定）を一時フォルダーに入れ、実プロジェクトらしい設定（@next/mdx と next-intl で包んだ async の next.config・tsconfig の別名・PostCSS の Tailwind・Sass・Styled JSX・フォント・画像・サーバーコンポーネント・サーバーアクション・部品が import する .mdx）がストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+description = "本物の Next.js（版は scripts/projects/appProject.ts に固定）を一時フォルダーに入れ、実プロジェクトらしい設定（@next/mdx と next-intl で包んだ async の next.config・tsconfig の別名・PostCSS の Tailwind・Sass・Styled JSX・フォント・画像・サーバーコンポーネント・サーバーアクション・部品が import する .mdx）がストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]
-run = "bun scripts/appProject.ts next"
+run = "bun scripts/projects/appProject.ts next"
 
 [tasks."test:kit"]
-description = "本物の SvelteKit（版は scripts/appProject.ts に固定）を一時フォルダーに入れ、実プロジェクトらしい設定（vitePreprocess・runes・snippet・scss・vite.config の css と define・Tailwind の Vite プラグイン・kit.alias・$env・$app のモック・*.stories.svelte）がストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+description = "本物の SvelteKit（版は scripts/projects/appProject.ts に固定）を一時フォルダーに入れ、実プロジェクトらしい設定（vitePreprocess・runes・snippet・scss・vite.config の css と define・Tailwind の Vite プラグイン・kit.alias・$env・$app のモック・*.stories.svelte）がストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]
-run = "bun scripts/appProject.ts sveltekit"
+run = "bun scripts/projects/appProject.ts sveltekit"
 
 [tasks."test:astro"]
-description = "本物の Astro（版は scripts/appProject.ts に固定）を一時フォルダーに入れ、実プロジェクトらしい設定（1 つの .astro に React・Vue・Svelte の島、名前つきスロット、scss と define:vars、astro.config の vite にある Tailwind のプラグインと define、グローバル CSS、tsconfig の別名、astro:assets・astro:transitions・astro:components、Astro.self）がストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+description = "本物の Astro（版は scripts/projects/appProject.ts に固定）を一時フォルダーに入れ、実プロジェクトらしい設定（1 つの .astro に React・Vue・Svelte の島、名前つきスロット、scss と define:vars、astro.config の vite にある Tailwind のプラグインと define、グローバル CSS、tsconfig の別名、astro:assets・astro:transitions・astro:components、Astro.self）がストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]
-run = "bun scripts/appProject.ts astro"
+run = "bun scripts/projects/appProject.ts astro"
 
 [tasks."test:vite"]
-description = "本物の Vite（8・6・5）と Vitest（版は scripts/viteProject.ts に固定）を一時フォルダーに入れ、vite.config.ts の別名・プラグイン・define・.env・CSS の設定がストーリーに効くかを Chrome で、同じストーリーが Node の Vitest で通るかを確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+description = "本物の Vite（8・6・5）と Vitest（版は scripts/projects/viteProject.ts に固定）を一時フォルダーに入れ、vite.config.ts の別名・プラグイン・define・.env・CSS の設定がストーリーに効くかを Chrome で、同じストーリーが Node の Vitest で通るかを確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]
-run = "bun scripts/viteProject.ts"
+run = "bun scripts/projects/viteProject.ts"
 
 [tasks."test:apps"]
 description = "実アプリ風のカタログ（ショップ管理画面。7 フレームワークで同じ 10 部品・45 ストーリー・play 15 本・msw）を、キャッシュ無しの初回ビルドから全ストーリー描画・play・a11y まで確かめる"
@@ -385,39 +385,39 @@ run = [
 ]
 
 [tasks."docs:check"]
-description = "docs/ のコードサンプルを型チェックし、ページごとのプロジェクトとしてビルドする（scripts/docsSnippets.ts）"
+description = "docs/ のコードサンプルを型チェックし、ページごとのプロジェクトとしてビルドする（scripts/docs/docsSnippets.ts）"
 depends = ["setup"]
-run = "bun scripts/docsSnippets.ts"
+run = "bun scripts/docs/docsSnippets.ts"
 
 [tasks."docs:translated"]
 description = "docs/ の訳（docs/ja・docs/zh）のうち、まだ無いものと古くなったものを並べる。訳し直したら `mise run docs:translated -- docs/ja/faq.md` で今の原文に合わせた印を付ける（docs/_translations.md）"
 depends = ["setup"]
-run = "bun scripts/docsTranslations.ts"
+run = "bun scripts/docs/docsTranslations.ts"
 
 [tasks."docs:ja"]
 description = "main から変えた docs/ja のページを yomiyasu（.claude/skills/yomiyasu）の検査にかけ、読みにくい所と、意味が変わったかもしれない所を並べる（python3 が要る。決まりは docs/_translations.md）。ページを名指しするなら `mise run docs:ja -- docs/ja/faq.md`"
 depends = ["setup"]
-run = "bun scripts/japaneseDocs.ts"
+run = "bun scripts/docs/japaneseDocs.ts"
 
 [tasks."docs:screenshots"]
-description = "README と docs/ の画面と動画（docs/images/）を撮り直す（scripts/screenshots.ts。UI の見た目を変えたら回してコミットする。機能の画面は 3 つの言語で撮る。動画には ffmpeg が要る）。`-- features`・`-- videos`・画像の名前で絞れる"
+description = "README と docs/ の画面と動画（docs/images/）を撮り直す（scripts/media/screenshots.ts。UI の見た目を変えたら回してコミットする。機能の画面は 3 つの言語で撮る。動画には ffmpeg が要る）。`-- features`・`-- videos`・画像の名前で絞れる"
 depends = ["setup", "e2e:chromium"]
-run = "bun scripts/screenshots.ts"
+run = "bun scripts/media/screenshots.ts"
 
 [tasks.demo]
 description = "機能を、マウスと字幕つきで順に見せるデモ。Chrome の窓が開いて動く（試験ではない）。言語は窓の右下でも選べる。はじめに（軽さと速さ）、基本の使い方、使う場面の順に見せる。`-- intro`・`-- basics`・`-- designer`（デザインを確認する人）・`-- reviewer`（レビューする人）・`-- developer`（実装する人）で場面を、`-- controls draw` で章を選び、`-- --list` で一覧、`-- --locale en` で言語、`-- --speed 1` で速さを変える（既定は 0.7。大きいほど速い）。日本語は字幕を声で読み上げる（初めに声のモデル 約 10 MB を取る。`-- --voice yamato` で声を変え、`-- --voice none` で消す）"
 depends = ["setup", "e2e:chromium"]
-run = "bun scripts/demo.ts"
+run = "bun scripts/media/demo.ts"
 
 [tasks."demo:record"]
 description = "同じデモを、説明用の動画（demo-videos/<言語>/ の MP4）にする。窓は開かない。日本語には読み上げの声も入る。選び方は demo と同じ"
 depends = ["setup", "e2e:chromium"]
-run = "bun scripts/demo.ts --record"
+run = "bun scripts/media/demo.ts --record"
 
 [tasks."docs:demo"]
 description = "ガイドの「動画で見る」のページに載せるデモの動画（docs/images/demo/ と、訳の docs/images/<言語>/demo/）を撮り直す。デモの台本か画面を変えたら回してコミットする。`-- controls` のように章で絞れる"
 depends = ["setup", "e2e:chromium"]
-run = "bun scripts/demoGuide.ts"
+run = "bun scripts/media/demoGuide.ts"
 
 [tasks."site:dev"]
 description = "ドキュメントサイト（site/docs.config.ts。docs/ を @najimu/docs で表示）を開く。例のカタログは入らない"
@@ -432,17 +432,17 @@ run = "bun scripts/site.ts"
 [tasks."site:catalogs"]
 description = "サイトのギャラリーに載せる公開プロジェクトのカタログ（site/gallery.ts）を site/.out/catalogs にビルドする。ネットワークを使う"
 depends = ["setup"]
-run = "bun scripts/siteCatalogs.ts"
+run = "bun scripts/site/siteCatalogs.ts"
 
 [tasks."site:channels"]
 description = "公開するサイトの全チャンネル（npm に出した正式版・プレリリースと main。site/channels.ts）を site/.out/channels にビルドする"
 depends = ["setup"]
-run = "bun scripts/siteChannels.ts"
+run = "bun scripts/site/siteChannels.ts"
 
 [tasks."site:pr"]
 description = "いまのブランチの Soroe でビルドしたショーケースを、分かれる前のものと見くらべられる形で site/.out/preview に作る（PR のプレビュー。<サイト>/pr/<番号>/ に出る）。`-- <比べるブランチ>`（既定は origin/main）"
 depends = ["setup"]
-run = "bun scripts/prPreview.ts"
+run = "bun scripts/site/prPreview.ts"
 
 [tasks."site:preview"]
 description = "ビルド済みのサイトを配信する（http://localhost:4173/soroe/）"
@@ -452,7 +452,7 @@ run = "bunx --bun najimu-docs preview --config site/docs.config.ts"
 [tasks."test:docs"]
 description = "docs/ のコードサンプルを型チェック・ビルドし、ヘッドレス Chrome で全ストーリーの描画・play・a11y と、単体テストのサンプル（bun test）まで回す"
 depends = ["setup"]
-run = "bun scripts/docsSnippets.ts --test"
+run = "bun scripts/docs/docsSnippets.ts --test"
 
 [tasks."test:visual"]
 description = "例のカタログの全ストーリーを撮り、手元の基準画像（examples/*/__visual__/）と比べる。最初の 1 回は基準を作る"
@@ -479,36 +479,36 @@ run = [
 [tasks."test:visual:base"]
 description = "PR の base の作業ツリー（引数）で撮った画像を基準に、いまの見た目と比べる（CI）。レポートは visual-report/"
 depends = ["setup"]
-run = "bun scripts/visualAgainstBase.ts"
+run = "bun scripts/ci/visualAgainstBase.ts"
 
 [tasks."pr:risk"]
 description = "PR の変更ごとの「見る重さ」の点（0〜1）を、項目を書いた .json から表にする（.claude/skills/pr-review-notes）。引数: <.json> [比べる相手。既定は origin/main]"
 depends = ["setup"]
-run = "bun scripts/prRisk.ts"
+run = "bun scripts/ci/prRisk.ts"
 
 [tasks."test:install"]
 description = "公開するのと同じ形の tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる。パソコンに入っている Node と npm を使う"
 depends = ["setup"]
 # 版を指定して試すなら `mise run test:install -- pnpm@12.31.0`。既定の顔ぶれはスクリプトの先頭
-run = "bun tests/install.ts"
+run = "bun tests/checks/install.ts"
 
 [tasks."test:os"]
 description = "小さいプロジェクトで init・index・build・dev・test を順に起こし、いまの OS で一通り動くか確かめる（Windows と macOS のランナーが毎日回す。.github/workflows/os.yml）"
 depends = ["setup"]
 # 段を選ぶなら `mise run test:os -- init build`
-run = "bun tests/osSmoke.ts"
+run = "bun tests/checks/osSmoke.ts"
 
 [tasks."test:types"]
 description = "公開するのと同じ形の tarball を、フレームワークごとのふつうの tsconfig のプロジェクト（tests/fixtures/typecheck）に入れ、tsc が通るか、Soroe のソースではなく型の宣言だけを読むかを確かめる"
 depends = ["setup"]
 # 1 つだけ試すなら `mise run test:types -- react`
-run = "bun tests/types.ts"
+run = "bun tests/checks/types.ts"
 
 [tasks."test:budget"]
-description = "配る大きさ（tarball ごとのファイルの数・大きさ）と、ビルドが読むモジュール・書き出すファイルの量を、上限（tests/budget.json）と比べる。増えたことに、増やした PR で気づくため"
+description = "配る大きさ（tarball ごとのファイルの数・大きさ）と、ビルドが読むモジュール・書き出すファイルの量を、上限（tests/checks/budget.json）と比べる。増えたことに、増やした PR で気づくため"
 depends = ["setup"]
 # 要る増加で上限を上げるなら `mise run test:budget -- --update`（理由を PR に書く）
-run = "bun tests/budget.ts"
+run = "bun tests/checks/budget.ts"
 
 [tasks."test:e2e"]
 description = "ツール自体の画面の E2E（Playwright）。例のカタログを dev とビルドの両方で立てて回す"
@@ -608,21 +608,21 @@ depends = ["setup"]
 run = "bun e2e/screenReader/install.ts"
 
 [tasks."test:install:all"]
-description = "公開するパッケージを全部いっしょに npm で入れ、アドオン・ESLint のプラグインを 1 つのプロジェクトで動かす（tests/installAll.ts）。毎日の実行が回す"
+description = "公開するパッケージを全部いっしょに npm で入れ、アドオン・ESLint のプラグインを 1 つのプロジェクトで動かす（tests/checks/installAll.ts）。毎日の実行が回す"
 depends = ["setup"]
-run = "bun tests/installAll.ts"
+run = "bun tests/checks/installAll.ts"
 
 [tasks."test:idle"]
-description = "dev サーバーを開いたまま置いたあとを確かめる（tests/devIdle.ts）。何百回もの保存でメモリとファイルが増えないか、置いたあと・閉じたあと・起こし直したあとの保存が画面に届くか。置く時間は IDLE_MINUTES（既定 1 分）"
+description = "dev サーバーを開いたまま置いたあとを確かめる（tests/checks/devIdle.ts）。何百回もの保存でメモリとファイルが増えないか、置いたあと・閉じたあと・起こし直したあとの保存が画面に届くか。置く時間は IDLE_MINUTES（既定 1 分）"
 depends = ["setup", "e2e:chromium"]
 # 段を選ぶなら `mise run test:idle -- saves restart`
-run = "bun tests/devIdle.ts"
+run = "bun tests/checks/devIdle.ts"
 
 [tasks."test:releases"]
-description = "npm に出した版で作ったカタログを、いまの Soroe の比較（compare）で開いて確かめる（tests/releases.ts）。昔のカタログが読めるか、args・globals・スクロールが揃うか、逆向きも読めるか"
+description = "npm に出した版で作ったカタログを、いまの Soroe の比較（compare）で開いて確かめる（tests/checks/releases.ts）。昔のカタログが読めるか、args・globals・スクロールが揃うか、逆向きも読めるか"
 depends = ["setup", "e2e:chromium"]
 # 版は npm の一覧から選ぶ。決めた版だけなら `mise run test:releases -- 0.0.3 0.0.4`
-run = "bun tests/releases.ts"
+run = "bun tests/checks/releases.ts"
 
 [tasks."test:oss"]
 description = "実物の OSS のカタログ（Ark UI・Radix・Spectrum Web Components）が、Soroe でビルドでき、ストーリーが揃い、時間の上限（bench/oss/budget.json）に収まるか。先に bench/oss の setup.ts が要る。毎日の実行が回す"
@@ -633,7 +633,7 @@ run = "bun bench/oss/budget.ts"
 [tasks."release:version"]
 description = "本体と packages/* の version を一緒に上げる（引数は patch・beta・rc・x.y.z など）。main に入れると Release ワークフローが npm に出す（docs/RELEASE.md）"
 depends = ["setup"]
-run = "bun scripts/release.ts version"
+run = "bun scripts/release/release.ts version"
 
 # --- 依存・シークレット --------------------------------------------------------
 
@@ -666,7 +666,7 @@ run = "gitleaks git -v --redact --no-banner --config .gitleaks.toml"
 [tasks."update:bun-dist"]
 description = "bin/bunDist.json（初回に取ってくる bun の版と sha512）を mise.toml の bun の版で作り直す。bun を上げたら回す"
 depends = ["setup"]
-run = "bun scripts/bunDist.ts"
+run = "bun scripts/release/bunDist.ts"
 
 [tasks."update:deps"]
 description = "npm の依存をまとめて上げる（対話式）。上げたら bun.lock も一緒にコミットする"

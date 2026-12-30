@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import type { ArgType, ArgTypes } from '../../src/shared/types';
 import { argTypesFor, setCompodocJson } from '../../src/story/angular/compodoc';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

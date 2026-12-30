@@ -4,8 +4,8 @@ import { describe, expect, mock, test } from 'bun:test';
 import { watchConsole } from '../../../src/ui/addons/devtools/console';
 import { type ConsoleMessage, renderingOf } from '../../../src/ui/addons/devtools/shared';
 import { formatMessage } from '../../../src/ui/common/consoleText';
-import { flush, setupDom } from '../../dom';
-import { range } from '../../range';
+import { flush, setupDom } from '../../support/dom';
+import { range } from '../../support/range';
 
 setupDom('<div id="storybook-root"></div>');
 

@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import type { Declaration } from '../../../../src/ui/addons/devtools/shared';
-import { flush } from '../../../dom';
+import { flush } from '../../../support/dom';
 import { css, sheetOf, useSheets } from './cssom';
 import { act, el, everyNode, HTML, nodeOf, rootOf, select, stage, view, WAIT } from './stage';
 

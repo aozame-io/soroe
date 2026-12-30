@@ -9,7 +9,7 @@ import { loadConfig } from '../../src/server/config/config';
 import { runTools } from '../../src/server/tools/cli';
 import { mcpResponse } from '../../src/server/tools/mcp';
 import { toolSources } from '../../src/server/tools/sources';
-import { pick } from '../helpers';
+import { pick } from '../support/helpers';
 
 const root = await mkdtemp(join(tmpdir(), 'soroe-preview-'));
 await Bun.write(join(root, 'soroe.config.js'), "export default { renderer: 'vanilla' };\n");

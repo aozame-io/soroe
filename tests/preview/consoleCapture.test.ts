@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'bun:test';
 
 import { createConsoleCapture } from '../../src/ui/preview/consoleCapture';
-import { range } from '../range';
+import { range } from '../support/range';
 
 const { warn, error } = console;
 const limit = Error.stackTraceLimit;

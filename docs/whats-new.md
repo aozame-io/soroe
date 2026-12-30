@@ -23,10 +23,13 @@ In the source, but not on npm yet.
 
 - `soroe dev --https` loads the preview only through the certificate you gave with `--ssl-cert`. If that certificate has expired, the
   preview no longer opens, and an error tells you to make a new one
+- Stories show in a [sandboxed iframe](./sharing/embed.md#in-a-sandboxed-iframe) without `allow-same-origin`, where the browser gives
+  a page no storage. With the MSW addon every story failed there
 - Fixes: in the [Code tab](./writing-docs/code-panel.md#editing-the-code), the error for unfinished code gives a place in your code,
   and emptied code draws nothing instead of an error. In the
   [Elements panel](./addons/bundled/devtools.md#change-styles-and-html), <kbd>Esc</kbd> while you add a property no longer adds it, and
-  <kbd>Enter</kbd> in the chosen line of the HTML starts writing
+  <kbd>Enter</kbd> in the chosen line of the HTML starts writing. A
+  menu of the toolbar stays open when the toolbar changes while you press its button
 
 ## 0.1.0
 

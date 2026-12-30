@@ -1,7 +1,7 @@
 # リリース（npm への公開）
 
 本体（`@soroe/soroe`。コマンド名は `soroe`）と `packages/*`（`@soroe/*`）は **同じ版でそろえて、毎回一緒に出す**（変わっていないパッケージも新しい版で出る）。
-版の元は本体の `package.json` の `version`。版を上げて main に入れると、まず main への push の CI（`ci.yml`）が回り、それが通ったら GitHub Actions の Release（`.github/workflows/release.yml`。中身は `scripts/release.ts`）が、CI が通ったその commit について
+版の元は本体の `package.json` の `version`。版を上げて main に入れると、まず main への push の CI（`ci.yml`）が回り、それが通ったら GitHub Actions の Release（`.github/workflows/release.yml`。中身は `scripts/release/release.ts`）が、CI が通ったその commit について
 
 1. 全パッケージの版がそろっていることと、本体の版が npm にまだ無いことを確かめ
 2. 公開する tarball を全パッケージ分作り（依存を入れてビルドするジョブ。公開の権限は持たない）
@@ -22,7 +22,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
-- **版の数字が飛んだり戻ったりしても落ちる**。正式版とプレリリースは別々に進み、それぞれ 1 段だけ進んだ版しか通さない（決まりは `scripts/releaseVersion.ts` の `allowedNext`）
+- **版の数字が飛んだり戻ったりしても落ちる**。正式版とプレリリースは別々に進み、それぞれ 1 段だけ進んだ版しか通さない（決まりは `scripts/release/releaseVersion.ts` の `allowedNext`）
   - 正式版は、出ているどの正式版よりも新しいこと。プレリリースは、出ているどの版よりも新しいこと。どちらも dist-tag が古い版に戻らないようにするため
   - そのうえで、すぐ下の版から 1 段だけ進んでいること。0.0.2 の次は 0.0.3 か 0.0.3-alpha.1 / -beta.1 / -rc.1 で、0.0.4 や 0.0.3-beta.2 は落ちる。0.0.3-beta.1 の次は -beta.2・-rc.1・0.0.3
   - 例: 0.0.2 と 0.1.0-alpha.3 が出ていれば、次に出せるのは 0.0.3・0.1.0-alpha.4・0.1.0-beta.1・0.1.0-rc.1
@@ -32,7 +32,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
 - `private: true` のパッケージは出さない（`mise run release:version` は、出さないパッケージの `version` も本体と一緒に上げる）
 - 画面の部品（Najimu）は `vendor/ui/` に束ねて、`@soroe/soroe` の中に入れる。使う人の手元に `@najimu/*` は入らない
-- ソースを出すパッケージ（本体とアドオン）には、型の宣言（`.d.ts`）も入れる。動かすのは `.ts` のままで、公開する package.json の `exports` に `types` だけを足す。使う側の `tsc` が Soroe のソースを使う側の tsconfig で検査して、Soroe の中のエラーを出さないようにするため。宣言は `mise run declarations` が各パッケージの `dts/`（コミットしない）に作り、公開のときに `scripts/publishManifest.ts` が package.json を書き換える。リポジトリの package.json は `.ts` を指したままにする。公開する形を使う側の `tsc` で確かめるのは `mise run test:types`。入口（`exports`）の型からたどれない宣言は配らない（実装が使うだけのファイルの分。小さいファイルの数が、npm で入れる時間とディスクを増やすため）。配る大きさの上限は `mise run test:budget`（tests/budget.json）が見る
+- ソースを出すパッケージ（本体とアドオン）には、型の宣言（`.d.ts`）も入れる。動かすのは `.ts` のままで、公開する package.json の `exports` に `types` だけを足す。使う側の `tsc` が Soroe のソースを使う側の tsconfig で検査して、Soroe の中のエラーを出さないようにするため。宣言は `mise run declarations` が各パッケージの `dts/`（コミットしない）に作り、公開のときに `scripts/release/publishManifest.ts` が package.json を書き換える。リポジトリの package.json は `.ts` を指したままにする。公開する形を使う側の `tsc` で確かめるのは `mise run test:types`。入口（`exports`）の型からたどれない宣言は配らない（実装が使うだけのファイルの分。小さいファイルの数が、npm で入れる時間とディスクを増やすため）。配る大きさの上限は `mise run test:budget`（tests/checks/budget.json）が見る
 - 名前がまだ npm に無いパッケージが 1 つでもあれば、版を上げる PR の検査と Release が落ちて、どのパッケージも出さない（下の「パッケージを足すとき」）
 
 ## サイトの版
@@ -86,7 +86,7 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 
 承認待ちの仕組みには、環境の Required reviewers とルールセットの設定が要る。保護の無い環境では承認なしで通ってしまうので、「リリースの承認」ジョブは、リポジトリの変数 `RELEASE_APPROVAL` が `true` のときだけ動く（`true` でないあいだ、正式版の PR は「マージしてよいか」が落ちる）。
 
-出す側でも見る。Release は、正式版を npm に出す前に、その commit を main に入れた PR に承認の記録があるかを確かめ、無ければ何も出さずに落ちる（`scripts/releaseApproval.ts`）。上の設定が外れていても、承認なしの正式版は出ない。プレリリースでは、記録を読んだ結果をログに出すだけで、落とさない。
+出す側でも見る。Release は、正式版を npm に出す前に、その commit を main に入れた PR に承認の記録があるかを確かめ、無ければ何も出さずに落ちる（`scripts/release/releaseApproval.ts`）。上の設定が外れていても、承認なしの正式版は出ない。プレリリースでは、記録を読んだ結果をログに出すだけで、落とさない。
 
 設定の手順:
 
@@ -140,8 +140,8 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 
 - 公開の権限（`id-token: write`）を持つのは `publish` ジョブだけで、そこでは `bun install` もビルドもしない。依存に悪いコードが混ざっても、npm に公開する権限までは取られないようにするため。生成するものを足すときは `pack` ジョブに足す
 - 公開するジョブは GitHub ホストのランナー（`ubuntu-24.04`）で動かす。npm の Trusted Publishing はそれ以外のランナーに対応していない
-- npm CLI 11.5.1 以上・Node 22.14 以上が要る（dist-tag を寄せるには npm 11.21.0 以上）。今使っている npm 12 は Node 22.22.2 以上・24.15 以上・26 以上のどれかで動く。Node はランナーに入っているもの、npm は `scripts/releasePackages.ts` に書いた版を npx で使う
-- provenance（どのコミット・どのワークフローから作ったかの署名）は **リポジトリが公開のときだけ** 付く。npm は非公開リポジトリからの provenance を受け付けない（付けると公開ごと落ちる）ので、`scripts/release.ts` がリポジトリの公開・非公開を見て切り替える。`package.json` の `repository` がこのリポジトリと一致している必要がある
+- npm CLI 11.5.1 以上・Node 22.14 以上が要る（dist-tag を寄せるには npm 11.21.0 以上）。今使っている npm 12 は Node 22.22.2 以上・24.15 以上・26 以上のどれかで動く。Node はランナーに入っているもの、npm は `scripts/release/releasePackages.ts` に書いた版を npx で使う
+- provenance（どのコミット・どのワークフローから作ったかの署名）は **リポジトリが公開のときだけ** 付く。npm は非公開リポジトリからの provenance を受け付けない（付けると公開ごと落ちる）ので、`scripts/release/release.ts` がリポジトリの公開・非公開を見て切り替える。`package.json` の `repository` がこのリポジトリと一致している必要がある
 
 ### パッケージを足すとき
 

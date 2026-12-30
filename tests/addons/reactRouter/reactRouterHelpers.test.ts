@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import type { StoryContext } from '../../../src/shared/types';
 import { getHumanReadableBody } from '../../../src/ui/addons/reactRouter/utils/getHumanReadableBody';
-import { flush, setupDom } from '../../dom';
+import { flush, setupDom } from '../../support/dom';
 
 setupDom();
 

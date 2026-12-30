@@ -22,10 +22,10 @@ import {
   status,
   tellShown,
   type,
-} from '../../composePanel';
-import { flush, waitFor } from '../../dom';
-import { layOut, point } from '../../dragPage';
-import { range } from '../../range';
+} from '../../support/composePanel';
+import { flush, waitFor } from '../../support/dom';
+import { layOut, point } from '../../support/dragPage';
+import { range } from '../../support/range';
 
 setupPanel();
 

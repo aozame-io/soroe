@@ -3,7 +3,7 @@ import { afterAll, expect, test } from 'bun:test';
 
 import { createElement } from 'react';
 
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 afterAll(async () => {
   await Bun.sleep(100);

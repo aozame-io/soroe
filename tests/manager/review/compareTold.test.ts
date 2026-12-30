@@ -2,8 +2,8 @@
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { Shown } from '../../../src/ui/manager/review/compareTold';
-import { setupDom } from '../../dom';
-import { managerConfigScript } from '../../managerBoot';
+import { setupDom } from '../../support/dom';
+import { managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

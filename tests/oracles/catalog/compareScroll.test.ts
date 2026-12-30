@@ -20,7 +20,7 @@ import { expect } from 'bun:test';
 import { array, constantFrom, integer, record, tuple, type Arbitrary } from 'fast-check';
 
 import { scrollTogether } from '../../../src/ui/manager/review/compareScroll';
-import { scrollPage as page } from '../../scrollPage';
+import { scrollPage as page } from '../../support/scrollPage';
 import { oracle } from '../oracle';
 
 type Step =

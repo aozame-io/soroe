@@ -10,7 +10,7 @@ import {
   specificityOf,
   splitOutside,
 } from '../../../../src/ui/addons/devtools/elements/specificity';
-import { setupDom } from '../../../dom';
+import { setupDom } from '../../../support/dom';
 import { css, installCssom, type Sheet, sheetOf } from './cssom';
 
 setupDom('<main id="m"><p id="p" class="a b">x</p></main>');

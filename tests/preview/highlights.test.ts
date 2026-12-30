@@ -19,7 +19,7 @@ import {
 } from '../../src/ui/preview/highlightBoxes';
 import { installHighlights } from '../../src/ui/preview/highlights';
 import { applyVision } from '../../src/ui/preview/vision';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom(
   '<div id="storybook-root"><button class="a">A</button><button class="b" id="b">B</button><p class="a">P</p></div><div class="portal a">portal</div><div class="soroe-error a">own</div>',

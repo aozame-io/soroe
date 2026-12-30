@@ -1,8 +1,8 @@
 /** The browser zoom of the devtools addon: the preview's page gets narrower, a device keeps its size. */
 import { expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../dom';
-import { $, bootManager, entry, managerConfigScript } from '../../managerBoot';
+import { flush, setupDom } from '../../support/dom';
+import { $, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

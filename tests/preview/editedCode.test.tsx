@@ -8,7 +8,7 @@ import type { IndexEntry, RendererModule } from '../../src/shared/types';
 import { STORY_SCOPES, STORY_SOURCES } from '../../src/story/run/hookNames';
 import type { Controller } from '../../src/ui/preview/controller';
 import { isEditable } from '../../src/ui/preview/edited/story';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom(
   '<div id="storybook-root"></div><div id="docs-root" hidden></div><div id="error-display" hidden><h1></h1><p id="error-hint"></p><pre id="error-message"></pre><pre id="error-stack"></pre></div>',

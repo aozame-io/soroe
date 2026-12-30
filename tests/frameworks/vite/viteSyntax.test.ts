@@ -8,8 +8,8 @@ import { build } from 'vite';
 import { directAliases } from '../../../src/compile/vite/aliasImports';
 import { plainSyntax } from '../../../src/compile/vite/syntax';
 import { isRecord } from '../../../src/shared/guards';
-import { removeProjects } from '../../styleProject';
-import { type Opened, openVite } from '../../viteProjects';
+import { removeProjects } from '../../support/styleProject';
+import { type Opened, openVite } from '../../support/viteProjects';
 
 let opened: Opened;
 beforeAll(async () => {

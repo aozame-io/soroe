@@ -1,7 +1,7 @@
 /** Writing styles in the Elements panel (happy-dom). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { flush } from '../../../dom';
+import { flush } from '../../../support/dom';
 import { actions, field, key, named, panel, press, show, type } from './panelStage';
 
 beforeAll(async () => {

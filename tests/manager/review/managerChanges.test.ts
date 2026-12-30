@@ -1,8 +1,15 @@
 /** Change detection in the sidebar: the dev server's statuses, the rows' icons and the switch. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../dom';
-import { $, $$, bootManager, devMessage, entry, managerConfigScript } from '../../managerBoot';
+import { flush, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  devMessage,
+  entry,
+  managerConfigScript,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

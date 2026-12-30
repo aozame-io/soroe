@@ -4,7 +4,7 @@ import { describe, expect, spyOn, test } from 'bun:test';
 import { mergeArgs } from '../../src/shared/csf/urlArgs';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as StateModule from '../../src/ui/manager/state';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 // A broken config script: the manager falls back to its defaults.
 setupDom('<script type="application/json" id="soroe-config">{ not json</script>');

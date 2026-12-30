@@ -2,7 +2,18 @@
 import { expect, test } from 'bun:test';
 
 import { CLOSE } from '../../../src/ui/addons/draw/shared';
-import { all, drag, host, only, paths, point, press, sent, shapes, take } from '../../drawPreview';
+import {
+  all,
+  drag,
+  host,
+  only,
+  paths,
+  point,
+  press,
+  sent,
+  shapes,
+  take,
+} from '../../support/drawPreview';
 
 test('the events do not reach the story, but those of a play function do', () => {
   const seen: string[] = [];

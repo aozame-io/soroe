@@ -21,7 +21,7 @@ import {
   violation,
   waitFor,
   widget,
-} from '../testWidgetRuns';
+} from '../support/testWidgetRuns';
 
 setupWidget();
 const { config } = project;

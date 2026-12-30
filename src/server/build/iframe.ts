@@ -1,6 +1,7 @@
 /** The preview page (`iframe.html`): its template and the finishing touches of the static build. */
 import { isRecord } from '../../shared/guards';
 import { ownPath } from '../../shared/ownPaths';
+import { openClosedPage } from '../../story/run/closedPage';
 import { NAME_PREFIX, pageDevice } from '../../story/run/pageDevice';
 
 /** Bun output path (`./assets/x.js`) -> URL path without leading slash (`assets/x.js`). */
@@ -25,6 +26,9 @@ export const TELL_FAILURES = `(() => {
 /** Before every module of the page: one can look at `navigator` when it is loaded, and never again. */
 export const PAGE_DEVICE = `globalThis.soroePageDevice = (${pageDevice.toString()})(${JSON.stringify(NAME_PREFIX)})`;
 
+/** Before every other script, the project's `previewHead` too: any of them can read `localStorage`. */
+export const OPEN_CLOSED_PAGE = `(${openClosedPage.toString()})()`;
+
 /** The tokens, then what uses them. Not scheme.css: the page is the project's, its color scheme too. */
 export const PREVIEW_STYLES = [
   ownPath('#ui/tokens.css'),
@@ -45,6 +49,7 @@ export function iframeHtml(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preview</title>
 <script>${TELL_FAILURES}</script>
+<script>${OPEN_CLOSED_PAGE}</script>
 <script>${PAGE_DEVICE}</script>
 ${styles.map((path) => `<link rel="stylesheet" href="${path}">`).join('\n')}
 ${head}

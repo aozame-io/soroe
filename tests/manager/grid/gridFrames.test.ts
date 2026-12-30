@@ -7,7 +7,7 @@ import type {
   GridFrames,
 } from '../../../src/ui/manager/grid/gridFrames';
 import type { inkOf as InkOf } from '../../../src/ui/manager/grid/gridInk';
-import { fakeWindow, flush, deliver, setupDom } from '../../dom';
+import { fakeWindow, flush, deliver, setupDom } from '../../support/dom';
 
 setupDom();
 

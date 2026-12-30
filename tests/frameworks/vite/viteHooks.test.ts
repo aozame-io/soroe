@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import { Container, scriptType } from '../../../src/compile/vite/container';
 import { hookOf } from '../../../src/compile/vite/filter';
-import { removeProjects } from '../../styleProject';
-import { openPlugins, openVite } from '../../viteProjects';
+import { removeProjects } from '../../support/styleProject';
+import { openPlugins, openVite } from '../../support/viteProjects';
 
 afterAll(removeProjects);
 

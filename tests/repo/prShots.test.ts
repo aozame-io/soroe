@@ -1,11 +1,11 @@
-/** Screenshots of a pull request as one page (scripts/prShots.ts). */
+/** Screenshots of a pull request as one page (scripts/ci/prShots.ts). */
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { commentBody, main, MARKER, pageHtml, type Taken } from '../../scripts/prShots';
-import { parseRecipe } from '../../scripts/prShotsRecipe';
+import { commentBody, main, MARKER, pageHtml, type Taken } from '../../scripts/ci/prShots';
+import { parseRecipe } from '../../scripts/ci/prShotsRecipe';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-pr-shots-test-'));
 afterAll(() => rm(work, { recursive: true, force: true }));

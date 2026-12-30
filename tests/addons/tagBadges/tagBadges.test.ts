@@ -25,7 +25,7 @@ import {
 } from '../../../src/ui/manager/registry';
 import { buildTree } from '../../../src/ui/manager/sidebar/sidebarTree';
 import { loadAddons } from '../../../src/ui/manager/storybookApi';
-import { drawnSidebar } from '../../drawnSidebar';
+import { drawnSidebar } from '../../support/drawnSidebar';
 
 beforeAll(() => {
   GlobalRegistrator.register({ url: 'http://localhost:6006/' });

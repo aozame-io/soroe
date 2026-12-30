@@ -3,7 +3,7 @@
 import { afterAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import { h, toolButton, toolMenu } from '../../src/manager';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

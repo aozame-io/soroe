@@ -1,6 +1,6 @@
 /**
  * Soroe gives the ids, names, titles and order that Storybook's own functions gave for the same
- * inputs (recorded by scripts/storybookAnswers.ts), so links and settings carry over.
+ * inputs (recorded by scripts/storybook/storybookAnswers.ts), so links and settings carry over.
  */
 import { describe, expect, test } from 'bun:test';
 

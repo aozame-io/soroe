@@ -1,7 +1,7 @@
 /** What is kept of the canvas for the first paint of the next visit (src/ui/manager/canvas/firstCanvas.ts). */
 import { afterEach, beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom('<div id="app"></div>');
 

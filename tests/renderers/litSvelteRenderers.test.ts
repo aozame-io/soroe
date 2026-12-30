@@ -2,8 +2,8 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import type { Args, StoryContext } from '../../src/shared/types';
-import { flush, setupDom } from '../dom';
-import { useSvelteClient } from '../svelteClient';
+import { flush, setupDom } from '../support/dom';
+import { useSvelteClient } from '../support/svelteClient';
 
 setupDom();
 

@@ -7,7 +7,7 @@ import type { API } from '../../../src/manager';
 import type { PreviewApi } from '../../../src/previewApi';
 import { LOOKUP, PICKED, POINT, VARIABLES } from '../../../src/ui/addons/colorPicker/shared';
 import type { ManagerContext } from '../../../src/ui/manager/registry';
-import { flush, setupDom, waitFor } from '../../dom';
+import { flush, setupDom, waitFor } from '../../support/dom';
 
 setupDom('<div id="app"></div><div id="storybook-root"><p id="p">Text</p></div>');
 

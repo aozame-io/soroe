@@ -42,7 +42,7 @@ import {
   undo,
 } from '../../../packages/addon-compose/src/state';
 import type { ScreenNode } from '../../../packages/addon-compose/src/tree';
-import { range } from '../../range';
+import { range } from '../../support/range';
 import { oracle } from '../oracle';
 
 const AUTHORITY = 'docs/writing-stories/compose-screens.md at 8c2b5452 ("The file", "Steps back")';

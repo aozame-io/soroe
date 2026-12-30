@@ -22,8 +22,8 @@ import { isReactRouter } from '../../../src/compile/vite/frameworks';
 import { vitePlugin } from '../../../src/compile/vite/plugin';
 import { isRecord } from '../../../src/shared/guards';
 import { log } from '../../../src/shared/log';
-import { project, removeProjects } from '../../styleProject';
-import { openVite } from '../../viteProjects';
+import { project, removeProjects } from '../../support/styleProject';
+import { openVite } from '../../support/viteProjects';
 
 afterAll(removeProjects);
 

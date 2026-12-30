@@ -1,8 +1,8 @@
 /** What the Elements panel shows of its three views, and how they lie (happy-dom). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { flush } from '../../../dom';
-import { all, clear, draw } from '../../../stage';
+import { flush } from '../../../support/dom';
+import { all, clear, draw } from '../../../support/stage';
 import { manager, named, panel, press } from './panelStage';
 
 // After the page of panelStage.ts is there

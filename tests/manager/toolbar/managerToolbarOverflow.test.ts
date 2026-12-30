@@ -3,8 +3,8 @@ import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as Overflow from '../../../src/ui/manager/toolbar/toolbarOverflow';
-import { flush, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, key, managerConfigScript } from '../../managerBoot';
+import { flush, setupDom } from '../../support/dom';
+import { $, $$, bootManager, entry, key, managerConfigScript } from '../../support/managerBoot';
 
 setupDom(managerConfigScript({ dev: false }));
 

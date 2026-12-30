@@ -16,7 +16,7 @@ import {
   valuesFor,
 } from '../../../../src/ui/addons/devtools/elements/suggest';
 import type { Edit, HtmlEdit, StyleEdit } from '../../../../src/ui/addons/devtools/shared';
-import { setupDom } from '../../../dom';
+import { setupDom } from '../../../support/dom';
 import { installCssom } from './cssom';
 
 setupDom();

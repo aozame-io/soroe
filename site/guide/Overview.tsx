@@ -33,7 +33,7 @@ export function Overview({ base, language }: Props) {
   return (
     <div class="g-wide soroe-shot">
       {isPlaying ? (
-        // oxlint-disable-next-line jsx-a11y/media-has-caption -- 字幕は映像の中に出ている（scripts/demo/stage.ts）
+        // oxlint-disable-next-line jsx-a11y/media-has-caption -- 字幕は映像の中に出ている（scripts/media/demo/stage.ts）
         <video
           ref={video}
           src={base + aboutVideo(language)}

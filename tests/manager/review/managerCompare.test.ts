@@ -1,8 +1,16 @@
 /** Comparing a story with the catalog from before a change (`compare` in the config). */
 import { beforeAll, expect, test } from 'bun:test';
 
-import { deliver, flush, setupDom, waitFor } from '../../dom';
-import { $, $$, bootManager, entry, key, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, flush, setupDom, waitFor } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  key,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript({ compare: { url: 'https://before.example/', title: 'main' } }));
 

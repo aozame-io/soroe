@@ -5,7 +5,7 @@ import type { API } from '../../../src/manager';
 import { type Note, toMarkdown } from '../../../src/ui/addons/pinNotes/notes';
 import { PICK, PICKED, READY, SHOW, type Target } from '../../../src/ui/addons/pinNotes/shared';
 import type { ManagerContext, visiblePanels, visibleTools } from '../../../src/ui/manager/registry';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom('<div id="app"></div>');
 

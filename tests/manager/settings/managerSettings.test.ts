@@ -2,8 +2,16 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import type { API } from '../../../src/ui/manager/apiTypes';
-import { flush, setupDom } from '../../dom';
-import { $, $$, bootManager, entry, key, managerConfigScript, path } from '../../managerBoot';
+import { flush, setupDom } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  key,
+  managerConfigScript,
+  path,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

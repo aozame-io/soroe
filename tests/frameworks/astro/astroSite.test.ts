@@ -2,7 +2,7 @@
  * What an Astro site has around its components, in the catalog: the `vite` part of astro.config,
  * `<style lang="scss">`, Vue and Svelte islands inside an `.astro` file, the `astro:*` modules, and
  * the stylesheets a frontmatter imports. The whole of it runs in a real project with
- * `mise run test:astro` (scripts/appProject.ts).
+ * `mise run test:astro` (scripts/projects/appProject.ts).
  */
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';

@@ -1,5 +1,5 @@
 // Gets the pinned OSS repositories and puts the soroe config of overlays/ into them.
-// Used by setup.ts here and by scripts/siteCatalogs.ts (the catalogs in the site's gallery).
+// Used by setup.ts here and by scripts/site/siteCatalogs.ts (the catalogs in the site's gallery).
 import {
   copyFileSync,
   cpSync,

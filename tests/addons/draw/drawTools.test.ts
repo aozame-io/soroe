@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import { ACT, CAN, PEN } from '../../../src/ui/addons/draw/shared';
-import { flush, waitFor } from '../../dom';
+import { flush, waitFor } from '../../support/dom';
 import {
   all,
   currentStory,
@@ -19,7 +19,7 @@ import {
   shapes,
   take,
   tell,
-} from '../../drawPreview';
+} from '../../support/drawPreview';
 
 test('the pen draws where it went, and says that it can be undone', () => {
   drag([

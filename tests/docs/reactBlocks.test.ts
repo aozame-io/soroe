@@ -28,8 +28,8 @@ import {
   Subtitle,
   Title,
 } from '../../src/ui/preview/mdx/reactBlocks';
-import { flush } from '../dom';
-import { attached, autodocs, cleanups, csf, page } from '../reactDocsPage';
+import { flush } from '../support/dom';
+import { attached, autodocs, cleanups, csf, page } from '../support/reactDocsPage';
 
 type Scrollable = HTMLElement & { scrollIntoView: () => void };
 

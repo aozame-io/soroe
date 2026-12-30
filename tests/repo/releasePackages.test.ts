@@ -1,4 +1,4 @@
-/** npm の今の状態と package.json から、何を出すかを決める所（scripts/releasePackages.ts）。npm と GitHub には届かせない。 */
+/** npm の今の状態と package.json から、何を出すかを決める所（scripts/release/releasePackages.ts）。npm と GitHub には届かせない。 */
 import { afterAll, afterEach, beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 import { chmod, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -15,9 +15,9 @@ import {
   unregistered,
   versioned,
   waitForRegistry,
-} from '../../scripts/releasePackages';
-import { approved } from '../../scripts/releaseRecords';
-import { urlOf } from '../dom';
+} from '../../scripts/release/releasePackages';
+import { approved } from '../../scripts/release/releaseRecords';
+import { urlOf } from '../support/dom';
 
 const ROOT = process.cwd();
 const ENV = { ...process.env };

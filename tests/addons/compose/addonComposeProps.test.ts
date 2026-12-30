@@ -23,9 +23,9 @@ import {
   status,
   tellShown,
   type,
-} from '../../composePanel';
-import { flush } from '../../dom';
-import { range } from '../../range';
+} from '../../support/composePanel';
+import { flush } from '../../support/dom';
+import { range } from '../../support/range';
 
 setupPanel();
 

@@ -8,8 +8,15 @@ import {
   SCROLL_INTO_VIEW,
 } from '../../../src/highlightApi';
 import type { A11yViolation } from '../../../src/shared/channel/channel';
-import { deliver, pick, setupDom, toolSelectOf } from '../../dom';
-import { $, $$, bootManager, entry, managerConfigScript, type Boot } from '../../managerBoot';
+import { deliver, pick, setupDom, toolSelectOf } from '../../support/dom';
+import {
+  $,
+  $$,
+  bootManager,
+  entry,
+  managerConfigScript,
+  type Boot,
+} from '../../support/managerBoot';
 
 setupDom(managerConfigScript());
 

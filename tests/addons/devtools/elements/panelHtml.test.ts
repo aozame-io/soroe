@@ -1,7 +1,7 @@
 /** Writing in the lines of the HTML in the Elements panel (happy-dom). */
 import { expect, test } from 'bun:test';
 
-import { flush } from '../../../dom';
+import { flush } from '../../../support/dom';
 import {
   actions,
   field,

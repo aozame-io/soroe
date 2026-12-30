@@ -31,7 +31,7 @@ import { dirname, join, relative, sep } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { bundleTypes } from './bundleTypes';
+import { bundleTypes } from './vendor/bundleTypes';
 import { PALETTE, SIZES, vendorNajimu } from './vendor/najimu';
 
 const OUT = 'vendor';
@@ -53,7 +53,7 @@ async function stamp(): Promise<string> {
   const files = [
     'bun.lock',
     'scripts/vendor.ts',
-    'scripts/bundleTypes.ts',
+    'scripts/vendor/bundleTypes.ts',
     'scripts/vendor/najimu.ts',
     PALETTE,
     SIZES,

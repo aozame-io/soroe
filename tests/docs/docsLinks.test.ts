@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
 import { followCatalogLinks } from '../../src/ui/preview/docsLinks';
-import { setupDom } from '../dom';
+import { setupDom } from '../support/dom';
 
 setupDom();
 

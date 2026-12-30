@@ -7,7 +7,7 @@ import type {
   ManagerContext,
   visiblePanels as VisiblePanels,
 } from '../../../src/ui/manager/registry';
-import { setupDom } from '../../dom';
+import { setupDom } from '../../support/dom';
 
 setupDom();
 

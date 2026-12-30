@@ -2,7 +2,7 @@
 /**
  * Stories in a Nuxt app of the project (src/compile/frameworks/nuxt/app/): what goes into the app from
  * `nuxt.config` and `parameters.nuxt`, and what is taken away again. Nuxt's own modules are
- * stand-ins that record the calls; the real ones are checked by scripts/nuxtProject.ts.
+ * stand-ins that record the calls; the real ones are checked by scripts/projects/nuxtProject.ts.
  */
 import { beforeAll, expect, mock, test } from 'bun:test';
 
@@ -14,7 +14,7 @@ import type * as NuxtAppModule from '../../../src/compile/frameworks/nuxt/app/nu
 // oxlint-disable-next-line import/no-namespace -- 同上
 import type * as AppRenderer from '../../../src/compile/frameworks/nuxt/app/renderer';
 import type { Parameters, RenderResult, StoryContext } from '../../../src/shared/types';
-import { fakeWindow, setupDom, waitFor } from '../../dom';
+import { fakeWindow, setupDom, waitFor } from '../../support/dom';
 
 setupDom('', { navigation: { disableMainFrameNavigation: true } });
 

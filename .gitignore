@@ -9,7 +9,7 @@ visual-report
 # 例の基準画像はコミットしない（mise.toml の test:visual を参照）
 examples/*/__visual__
 lefthook-local.yml
-# scripts/reviewedShowcase.ts がビルドのあいだだけ作る写し
+# scripts/site/reviewedShowcase.ts がビルドのあいだだけ作る写し
 examples/.showcase-review*
 examples/.showcase-dev*
 e2e/.hmr
@@ -24,7 +24,7 @@ demo-videos
 /dist
 # cargo の出力
 target
-# 型の宣言（scripts/declarations.ts が作り、公開物に入る）
+# 型の宣言（scripts/release/declarations.ts が作り、公開物に入る）
 /dts
 /packages/*/dts
 docs/.snippets
