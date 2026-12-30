@@ -219,7 +219,10 @@
     {
       // Soroe の画面は、同梱した Preact（`#preact`）だけで描く。使う人の手元に React や Preact は無いことがあり、
       // 2 つ目の Preact が入るとフックが壊れる。MDX の React の島（react*.ts）だけは、使う人の React で動く
-      "files": ["src/ui/{common,controls,locales,manager,mdx,preview}/**"],
+      "files": [
+        "src/ui/{common,controls,locales,manager,mdx,preview}/**",
+        "src/shared/{channel,viewport}/**"
+      ],
       "excludeFiles": ["src/ui/preview/mdx/react*.ts"],
       "rules": {
         "no-restricted-imports": [
