@@ -43,7 +43,7 @@ const FRAMEWORKS: [dep: string, setup: (renderer: string) => Setup][] = [
   [
     'next',
     () => ({
-      config: preset('nextjs', 'nextjs({ root: import.meta.dir })'),
+      config: preset('nextjs', 'nextjs({ root: import.meta.dirname })'),
       bunfig: bunfig(
         '@soroe/soroe/nextjs/plugin',
         '# On the dev server, inline process.env.NEXT_PUBLIC_* (soroe build reads .env itself)\nenv = "NEXT_PUBLIC_*"\n',
@@ -74,7 +74,7 @@ const FRAMEWORKS: [dep: string, setup: (renderer: string) => Setup][] = [
       const islands = ['react', 'preact', 'vue'].includes(renderer) ? renderer : undefined;
       const options = islands === undefined ? '' : `islands: '${islands}', `;
       return {
-        config: preset('astro', `astro({ ${options}root: import.meta.dir })`),
+        config: preset('astro', `astro({ ${options}root: import.meta.dirname })`),
         bunfig: bunfig('@soroe/soroe/astro/plugin'),
         example: 'astro',
         // Astro 7 compiles with @astrojs/compiler-rs and no longer brings this one

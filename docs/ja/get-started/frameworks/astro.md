@@ -8,7 +8,7 @@
 import { defineConfig } from '@soroe/soroe';
 import { astro } from '@soroe/soroe/astro';
 
-export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dir }) });
+export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dirname }) });
 ```
 
 ```toml file=bunfig.toml
@@ -87,4 +87,4 @@ export const Warning: Story = { args: { tone: 'warning', title: 'Careful' } };
 - フロントマターでの画像のインポートには対応していません。`public/` のファイルを使ってください。
 - 静的ビルドにはサーバーが無いので、コントロールで `.astro` のストーリーを描画し直すことはできません。
 
-<!-- translated from: 0fc2ddfd79f0 -->
+<!-- translated from: 51d251d38590 -->

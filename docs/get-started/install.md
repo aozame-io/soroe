@@ -29,6 +29,10 @@ gets the preset of its framework in the config instead of `renderer`
 Svelte project whose `vite.config.*` has the Vite plugin for its components gets none, as Soroe reads the
 plugin there ([Projects that use Vite](../configure/vite.md)).
 
+Plain `tsc` does not know what a `.vue`, `.svelte` or `.astro` import is, so it reports one in the example. The page of
+your framework has the declaration to add ([Vue](./frameworks/vue.md), [Svelte](./frameworks/svelte.md),
+[Astro](./frameworks/astro.md)). `vue-tsc` and `svelte-check` need nothing.
+
 ## Packages
 
 | Package on npm                                                               | Install it for                                                                  |

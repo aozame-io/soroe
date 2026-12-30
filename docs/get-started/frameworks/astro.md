@@ -8,7 +8,7 @@ or Vue) get ordinary stories with the matching renderer.
 import { defineConfig } from '@soroe/soroe';
 import { astro } from '@soroe/soroe/astro';
 
-export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dir }) });
+export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dirname }) });
 ```
 
 ```toml file=bunfig.toml

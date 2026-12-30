@@ -112,11 +112,12 @@ export async function storySpecsOf(
 }
 
 /**
- * Story files that are data, not a module with stories: an addon's indexer makes their entries
- * (`*.flow.json`). The test runners import story files themselves, so they leave these out.
+ * Files that `stories` finds but that are no module with stories: pages (Storybook's own setup
+ * lists its MDX files there) and data, whose entries an addon's indexer makes (`*.flow.json`). The
+ * test runners import story files themselves, so they leave these out.
  */
-export const DATA_STORY_FILES = '**/*.{json,jsonc,json5,yaml,yml,toml}';
+export const NO_MODULE_FILES = '**/*.{md,mdx,json,jsonc,json5,yaml,yml,toml}';
 
-const dataFiles = new Bun.Glob(DATA_STORY_FILES);
+const noModule = new Bun.Glob(NO_MODULE_FILES);
 
-export const isDataFile = (file: string): boolean => dataFiles.match(file);
+export const isNoModule = (file: string): boolean => noModule.match(file);

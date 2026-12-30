@@ -34,29 +34,42 @@ export default defineConfig({
 | `staticDirs: ['public']`       | `staticDirs: ['public']`（也可以不写：`public/` 会自动使用）                                                                                                                                                                                                                                                                             |
 | `viteFinal` / `webpackFinal`   | `viteFinal`，并且也会读取 `vite.config.*`（[使用 Vite 的项目](./configure/vite.md)）。webpack 则使用 `bunfig.toml` 中的 Bun 插件（[配置](./configure/index.md#bundler-plugins-bunfigtoml)）。`resolve.alias` 请写成 tsconfig 的 `paths`：在 Bun 1.5 中，由插件解析的文件不会应用其所在文件夹的 tsconfig（例如 `experimentalDecorators`） |
 
+由 Storybook 11 新建的项目用 [`definePreview`](./writing-stories/csf-factories.md) 编写预览，并在其中列出插件。请去掉
+`addonA11y()` 和 `addonDocs()`：Soroe 自己的插件由 `soroe.config.ts` 的 `addons` 启用。故事文件会导入预览，所以也要把路径
+从 `../../.storybook/preview` 改为 `../../.soroe/preview`。
+
+```ts file=.soroe/preview.ts
+import { definePreview } from '@soroe/soroe';
+
+export default definePreview({
+  // was: addons: [addonA11y(), addonDocs()]
+  parameters: { controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } } },
+});
+```
+
 ## 3. 改写导入 {#3-rewrite-imports}
 
-| Storybook                                                                     | Soroe                                                      |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `@storybook/react`（`Meta`、`StoryObj`、`Preview`）、`@storybook/<framework>` | `@soroe/soroe`                                             |
-| Svelte 和 SvelteKit 项目中的 `defineMeta`、`definePreview`                    | `@soroe/soroe/svelte`                                      |
-| `storybook/test`                                                              | `@soroe/soroe/test`                                        |
-| `storybook/actions`（`action`、`actions`）                                    | `@soroe/soroe/actions`                                     |
-| `storybook/preview-api`                                                       | `@soroe/soroe/preview-api`                                 |
-| `storybook/manager-api`                                                       | `@soroe/soroe/manager`                                     |
-| `storybook/theming`                                                           | `@soroe/soroe/theming`                                     |
-| `storybook/viewport`（`INITIAL_VIEWPORTS`、`MINIMAL_VIEWPORTS`）              | `@soroe/soroe/viewport`                                    |
-| `storybook/highlight`                                                         | `@soroe/soroe/highlight`                                   |
-| `storybook/internal/core-events`                                              | `@soroe/soroe/core-events`                                 |
-| `@storybook/addon-docs/blocks`                                                | `@soroe/soroe/blocks`（MDX 页面可以保留 Storybook 的导入） |
-| `@storybook/addon-themes`                                                     | `@soroe/soroe/addons/themes`                               |
-| `@storybook/addon-links`                                                      | `@soroe/soroe/addons/links`                                |
-| `storybook-dark-mode`                                                         | `@soroe/soroe/addons/dark-mode`                            |
-| `storybook-addon-remix-react-router`                                          | `@soroe/soroe/addons/react-router`                         |
-| `@storybook/nextjs-vite/navigation.mock` 等模拟模块                           | `@soroe/soroe/nextjs/navigation.mock`                      |
-| `storybook-react-i18next`                                                     | `@soroe/soroe/addons/react-i18next`                        |
-| `storybook-addon-rtl`                                                         | `@soroe/soroe/addons/rtl`                                  |
-| `msw-storybook-addon`、`msw-storybook-addon/csf3`                             | `@soroe/soroe/addons/msw`、`@soroe/soroe/addons/msw/csf3`  |
+| Storybook                                                                                      | Soroe                                                      |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `@storybook/react`（`Meta`、`StoryObj`、`Preview`、`definePreview`）、`@storybook/<framework>` | `@soroe/soroe`                                             |
+| Svelte 和 SvelteKit 项目中的 `defineMeta`、`definePreview`                                     | `@soroe/soroe/svelte`                                      |
+| `storybook/test`                                                                               | `@soroe/soroe/test`                                        |
+| `storybook/actions`（`action`、`actions`）                                                     | `@soroe/soroe/actions`                                     |
+| `storybook/preview-api`                                                                        | `@soroe/soroe/preview-api`                                 |
+| `storybook/manager-api`                                                                        | `@soroe/soroe/manager`                                     |
+| `storybook/theming`                                                                            | `@soroe/soroe/theming`                                     |
+| `storybook/viewport`（`INITIAL_VIEWPORTS`、`MINIMAL_VIEWPORTS`）                               | `@soroe/soroe/viewport`                                    |
+| `storybook/highlight`                                                                          | `@soroe/soroe/highlight`                                   |
+| `storybook/internal/core-events`                                                               | `@soroe/soroe/core-events`                                 |
+| `@storybook/addon-docs/blocks`                                                                 | `@soroe/soroe/blocks`（MDX 页面可以保留 Storybook 的导入） |
+| `@storybook/addon-themes`                                                                      | `@soroe/soroe/addons/themes`                               |
+| `@storybook/addon-links`                                                                       | `@soroe/soroe/addons/links`                                |
+| `storybook-dark-mode`                                                                          | `@soroe/soroe/addons/dark-mode`                            |
+| `storybook-addon-remix-react-router`                                                           | `@soroe/soroe/addons/react-router`                         |
+| `@storybook/nextjs-vite/navigation.mock` 等模拟模块                                            | `@soroe/soroe/nextjs/navigation.mock`                      |
+| `storybook-react-i18next`                                                                      | `@soroe/soroe/addons/react-i18next`                        |
+| `storybook-addon-rtl`                                                                          | `@soroe/soroe/addons/rtl`                                  |
+| `msw-storybook-addon`、`msw-storybook-addon/csf3`                                              | `@soroe/soroe/addons/msw`、`@soroe/soroe/addons/msw/csf3`  |
 
 搜索并替换 `from '@storybook/react'` 和 `from 'storybook/test'`，就能处理大多数文件。
 
@@ -81,6 +94,18 @@ export default defineConfig({
 | 其他 React 插件                                                                               | 使用[兼容模式](./addons/storybook-addons.md)，或进行移植（[编写插件](./addons/writing-addons.md)）                                       |
 | `@chromatic-com/storybook`                                                                    | 没有对应功能。请使用[视觉测试](./writing-tests/visual-testing.md)，它也会读取 `parameters.chromatic`                                     |
 
+如果用 Vitest 运行故事，Vitest 配置里写着 Storybook 的插件。请换成
+[Soroe 的插件](./writing-tests/integrations/vitest.md)。Soroe 也会读取 `vite.config.*`，因此只要该文件还在导入已删除的包，
+目录就无法启动：
+
+```diff
+-import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
++import { soroeTest } from '@soroe/soroe/vitest';
+
+-plugins: [storybookTest({ configDir: path.join(import.meta.dirname, '.storybook') })],
++plugins: [soroeTest()],
+```
+
 ## 5. 检查差异 {#5-check-the-differences}
 
 - **props 的类型由 Soroe 自己的 [docgen](./writing-docs/autodocs.md#docgen) 读取**，不使用 TypeScript 类型检查器：泛型和条件类型以名称显示，
@@ -95,7 +120,7 @@ export default defineConfig({
 
 为了保持与 Storybook 兼容，除导入路径外，故事无需任何改动。迁移期间，两个工具可以继续使用同一批文件：仅类型的导入
 （`import type { Meta } from '@storybook/react-vite'`）不需要处理，兼容插件会把 `storybook/test`、`storybook/preview-api` 等
-Storybook 模块映射到 Soroe 的模块，其中也包括预览文件从渲染器包调用的函数：`@storybook/vue3` 的 `setup` 和
+Storybook 模块映射到 Soroe 的模块，其中也包括预览文件从渲染器包调用的函数：`definePreview`、`@storybook/vue3` 的 `setup` 和
 `@storybook/web-components` 的 `setCustomElementsManifest`（各自的 `-vite` 包也一样）。导入 `@storybook/angular` 装饰器（`moduleMetadata`、
 `applicationConfig`、`componentWrapperDecorator`、`argsToTemplate`）的故事文件也以同样的方式运行
 （[Angular](./get-started/frameworks/angular.md)）。
@@ -105,9 +130,27 @@ Storybook 模块映射到 Soroe 的模块，其中也包括预览文件从渲染
 plugins = ["@soroe/soroe/storybook-compat"]
 ```
 
+在迁移预览文件之前，可以让 Soroe 的预览直接转出 Storybook 预览所导出的内容：
+
+```ts nocheck
+// .soroe/preview.ts
+export { default } from '../.storybook/preview';
+```
+
 安装了 React 时，这个插件还能让文档页使用你自己的 React 文档块、`useOf` 以及 `parameters.docs.page` / `container` /
 `components`（参见[文档块](./writing-docs/doc-blocks.md#your-own-blocks-in-react)）。
 
 `webpackFinal` 中的别名（`resolve.alias`）可以改成同一列表中的一个小型 Bun 插件，或 tsconfig.json 中的 `paths`。`viteFinal` 中的别名保持不变。
 
-<!-- translated from: 53228b7981b9 -->
+## 7. 移除 Storybook {#7-remove-storybook}
+
+当目录已经满足需要时，删除 `.storybook/`，从 `bunfig.toml` 中去掉兼容插件，并移除这些包：
+
+```sh
+bun remove storybook @storybook/react-vite @storybook/addon-docs @storybook/addon-a11y @storybook/addon-vitest
+```
+
+把 `addons` 中的 Storybook 名称改成你安装的包（`@soroe/addon-a11y`、`@soroe/addon-mdx`），并去掉内置的插件。旧名称仍然有效，
+但对应的包移除后，lint 规则 `no-uninstalled-addons` 会报告它们。
+
+<!-- translated from: aac1e25d5fde -->

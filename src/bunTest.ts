@@ -16,7 +16,7 @@
 import { describe, test } from 'bun:test';
 import { relative } from 'node:path';
 
-import { isDataFile, titleFor } from './compile/indexer/storiesSpec';
+import { isNoModule, titleFor } from './compile/indexer/storiesSpec';
 import { runtimeMockPlugin } from './compile/mocking/modules';
 import { addonPreviews } from './server/config/addonEntries';
 import { loadConfig } from './server/config/config';
@@ -127,7 +127,7 @@ export async function testAllStories(options: BunStoryTestOptions = {}): Promise
     ),
   );
   const files = [...new Set(found.flat())]
-    .filter((f) => !f.includes('/node_modules/') && !isDataFile(f))
+    .filter((f) => !f.includes('/node_modules/') && !isNoModule(f))
     .filter((f) => options.filter === undefined || relative(root, f).includes(options.filter))
     .toSorted();
   const modules = await Promise.all(

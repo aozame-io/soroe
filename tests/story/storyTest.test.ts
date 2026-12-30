@@ -6,6 +6,7 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 // oxlint-disable-next-line import/no-namespace -- testStories はストーリーファイルの export をまとめて受け取る
 import * as AlertStories from '../../examples/vanilla/src/Alert.stories';
 import { testAllStories, testStories } from '../../src/bunTest';
+import { isNoModule } from '../../src/compile/indexer/storiesSpec';
 import type { PlayFunction } from '../../src/shared/types';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
 import * as vanilla from '../../src/story/renderers/vanilla';
@@ -55,6 +56,11 @@ function recorder() {
   };
   return { api, tests, suites };
 }
+
+test('testAllStories leaves out what `stories` finds that is no module: pages and data', () => {
+  const files = ['src/Intro.mdx', 'docs/a.md', 'src/a.flow.json', 'src/A.stories.tsx'];
+  expect(files.filter((file) => !isNoModule(file))).toEqual(['src/A.stories.tsx']);
+});
 
 describe('testMode', () => {
   // The tags are a prepared story's: `dev` and `test` unless `!dev` / `!test` took them away

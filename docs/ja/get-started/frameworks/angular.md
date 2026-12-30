@@ -41,6 +41,28 @@ export class RatingComponent {
   value = model(3);
   /** Emits the new rating when a star is picked. */
   rate = output<number>();
+
+  pick(star: number) {
+    this.value.set(star);
+    this.rate.emit(star);
+  }
+}
+```
+
+```html
+<!-- src/rating.component.html -->
+<span>{{ label() }}</span>
+@for (star of [1, 2, 3, 4, 5]; track star) {
+<button type="button" [attr.aria-pressed]="star <= value()" (click)="pick(star)">
+  {{ star }} ★
+</button>
+}
+```
+
+```css
+/* src/rating.component.css */
+button[aria-pressed='false'] {
+  opacity: 0.5;
 }
 ```
 
@@ -207,4 +229,4 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   Storybook は、省略可能でないメンバーすべてに印を付けます。
 - private と protected のメンバー、ライフサイクルのフック（`ngOnInit` など）は、引数の表に出しません。
 
-<!-- translated from: d834d6048dcd -->
+<!-- translated from: dd6485ae408f -->

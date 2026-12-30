@@ -72,10 +72,10 @@ const PROJECTS: [name: string, deps: string[], named: string[], config: string][
     "renderer: 'angular'",
   ],
   ['plain HTML', [], [], "renderer: 'vanilla'"],
-  ['Next.js', ['react', 'react-dom'], ['next'], '...nextjs({ root: import.meta.dir })'],
+  ['Next.js', ['react', 'react-dom'], ['next'], '...nextjs({ root: import.meta.dirname })'],
   ['Nuxt', ['vue'], ['nuxt'], '...nuxt()'],
   ['SvelteKit', ['svelte'], ['@sveltejs/kit'], '...sveltekit()'],
-  ['Astro', ['astro'], [], '...astro({ root: import.meta.dir })'],
+  ['Astro', ['astro'], [], '...astro({ root: import.meta.dirname })'],
   ['Astro with React', ['astro', 'react', 'react-dom'], [], "astro({ islands: 'react', root"],
 ];
 

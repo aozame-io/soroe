@@ -49,6 +49,23 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
 };
 
 /**
+ * Packages that the project's own files (a preview with `definePreview`, its stories) import by
+ * name → soroe's stand-in. Packages in `node_modules` keep the real ones.
+ */
+const OWN_FILE_MODULES: Readonly<Record<string, OwnModule>> = {
+  '@storybook/react': '#internal/index',
+  '@storybook/react-vite': '#internal/index',
+  '@storybook/react-webpack5': '#internal/index',
+  '@storybook/nextjs': '#internal/index',
+  '@storybook/nextjs-vite': '#internal/index',
+  '@storybook/svelte': '#internal/story/renderers/svelte',
+  '@storybook/svelte-vite': '#internal/story/renderers/svelte',
+  '@storybook/sveltekit': '#internal/story/renderers/svelte',
+  '@storybook/addon-a11y': '#internal/ui/compat/addonFactory',
+  '@storybook/addon-docs': '#internal/ui/compat/addonFactory',
+};
+
+/**
  * msw-storybook-addon's modules → the bundled msw addon, when the project does not install the
  * package (it requires all of Storybook).
  */
@@ -60,7 +77,10 @@ const MSW_MODULES: Readonly<Record<string, OwnModule>> = {
 };
 
 const escape = (s: string): string => s.replaceAll(/[/.]/gu, String.raw`\$&`);
-const FILTER = new RegExp(`^(?:${Object.keys(STORYBOOK_MODULES).map(escape).join('|')})$`, 'u');
+const anyOf = (modules: Readonly<Record<string, OwnModule>>): RegExp =>
+  new RegExp(`^(?:${Object.keys(modules).map(escape).join('|')})$`, 'u');
+const FILTER = anyOf(STORYBOOK_MODULES);
+const IN_PACKAGE = /[/\\]node_modules[/\\]/u;
 
 /**
  * In light mode, the project's own manager file may use the two modules a typical
@@ -81,8 +101,7 @@ export function lightModeGuard(): BunPlugin {
     setup(build) {
       build.onResolve({ filter: FILTER }, (args) => {
         const light = LIGHT_MODULES[args.path];
-        if (light !== undefined && !/[/\\]node_modules[/\\]/u.test(args.importer))
-          return { path: ownPath(light) };
+        if (light !== undefined && !IN_PACKAGE.test(args.importer)) return { path: ownPath(light) };
         throw new Error(
           `${args.importer} imports ${args.path}, a Storybook React addon module. Set managerMode: 'react' in soroe.config.ts to use React addons.`,
         );
@@ -128,6 +147,12 @@ export function storybookCompat(root: string): BunPlugin {
       build.onResolve({ filter: FILTER }, (args) => ({
         path: ownPath(STORYBOOK_MODULES[args.path] ?? '#internal/ui/compat/empty'),
       }));
+      build.onResolve({ filter: anyOf(OWN_FILE_MODULES) }, (args) => {
+        const own = OWN_FILE_MODULES[args.path];
+        return own === undefined || IN_PACKAGE.test(args.importer)
+          ? undefined
+          : { path: ownPath(own) };
+      });
       // Storybook's manager provides its icons to every addon, so an addon may import them without
       // depending on them. A strict node_modules layout then finds them only from `storybook`.
       build.onResolve({ filter: /^@storybook\/icons$/u }, (args) => ({

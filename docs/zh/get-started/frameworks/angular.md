@@ -38,6 +38,28 @@ export class RatingComponent {
   value = model(3);
   /** Emits the new rating when a star is picked. */
   rate = output<number>();
+
+  pick(star: number) {
+    this.value.set(star);
+    this.rate.emit(star);
+  }
+}
+```
+
+```html
+<!-- src/rating.component.html -->
+<span>{{ label() }}</span>
+@for (star of [1, 2, 3, 4, 5]; track star) {
+<button type="button" [attr.aria-pressed]="star <= value()" (click)="pick(star)">
+  {{ star }} ★
+</button>
+}
+```
+
+```css
+/* src/rating.component.css */
+button[aria-pressed='false'] {
+  opacity: 0.5;
 }
 ```
 
@@ -196,4 +218,4 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   非可选成员都标为必填。
 - 私有和受保护的成员以及生命周期钩子（`ngOnInit` 等）不出现在参数表中。
 
-<!-- translated from: d834d6048dcd -->
+<!-- translated from: dd6485ae408f -->

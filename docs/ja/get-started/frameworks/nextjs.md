@@ -8,7 +8,7 @@ React レンダラー、ストーリーの場所、公開用の環境変数を�
 import { defineConfig } from '@soroe/soroe';
 import { nextjs } from '@soroe/soroe/nextjs';
 
-export default defineConfig({ ...nextjs({ root: import.meta.dir }), title: 'Sample Store' });
+export default defineConfig({ ...nextjs({ root: import.meta.dirname }), title: 'Sample Store' });
 ```
 
 ```toml file=bunfig.toml
@@ -243,4 +243,4 @@ Storybook と同じく、`parameters.nextjs.image` で、ストーリーのす�
 
 TypeScript では、`next` を入れてその型を使うか、`tsconfig.json` の `paths` で `next/*` をモックに向けてください。
 
-<!-- translated from: 068c79fe419b -->
+<!-- translated from: 7b4b2892d1ee -->
