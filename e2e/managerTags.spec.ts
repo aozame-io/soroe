@@ -34,9 +34,7 @@ test.describe('tag filters', () => {
     await page.getByRole('button', { name: 'Tag filters' }).click();
     await page.getByRole('checkbox', { name: 'built-in filter: Documentation' }).check();
     await expect(page).toHaveURL(/tags=\$docs/u);
-    await expect(
-      page.locator(`${part('sidebar-body')} ${part('leaf')}[data-nodetype="story"]`),
-    ).toHaveCount(0);
+    await expect(page.locator(`${part('sidebar-body')} a[href*="/story/"]`)).toHaveCount(0);
     // Button has a docs page, Badge none: only Button's branch is left
     await expect(page.getByRole('tree')).toContainText('Button');
     await expect(page.getByRole('tree')).not.toContainText('Badge');

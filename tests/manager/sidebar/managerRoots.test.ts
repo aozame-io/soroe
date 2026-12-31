@@ -4,11 +4,11 @@ import { beforeAll, expect, test } from 'bun:test';
 import { setConfig } from '../../../src/ui/manager/registry';
 import { flush, setupDom } from '../../support/dom';
 import { $$, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
+import { BRANCH } from '../../support/sidebar';
 
 setupDom(managerConfigScript({ dev: false }));
 
-const top = (): string[] =>
-  $$('.soroe-tree > [aria-level="1"]').map((li) => li.querySelector('button')?.textContent ?? '');
+const top = (): string[] => $$('[role="tree"] > [aria-level="1"]').map((li) => li.textContent);
 
 beforeAll(async () => {
   await bootManager({
@@ -31,5 +31,5 @@ test('collapsedRoots takes the id of a root, in any script', async () => {
   setConfig({ sidebar: { showRoots: true, collapsedRoots: ['通常'] } });
   await flush();
   expect(top()).toEqual(['Intro', '通常']);
-  expect($$('.soroe-branch').map((b) => b.textContent)).not.toContain('Button');
+  expect($$(BRANCH).map((b) => b.textContent)).not.toContain('Button');
 });

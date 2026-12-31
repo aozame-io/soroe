@@ -16,6 +16,7 @@ import {
   path,
   sentToDevServer,
 } from '../../support/managerBoot';
+import { leafIds as shown, rowOf as row } from '../../support/sidebar';
 
 setupDom(managerConfigScript({ wsToken: 'secret', serverChannel: true }));
 
@@ -35,13 +36,8 @@ const status = (storyId: string, value: Status['value'], typeId = 'acme/lint'): 
   title: 'Lint',
   description: '',
 });
-const row = (label: string): HTMLElement => {
-  const found = $$('.soroe-sidebar-body .soroe-row').find((n) => n.textContent === label);
-  if (found === undefined) throw new Error(`no row ${label}`);
-  return found;
-};
 const menuButton = (label: string): HTMLElement | null =>
-  row(label).querySelector<HTMLElement>('.soroe-row-menu-button');
+  row(label).querySelector<HTMLElement>('[data-actions] button');
 const titles = (): string[] => $$('.soroe-row-menu .soroe-menu-title').map((el) => el.textContent);
 const pick = async (title: string): Promise<void> => {
   $$('.soroe-row-menu [role="menuitem"]')
@@ -51,8 +47,6 @@ const pick = async (title: string): Promise<void> => {
 };
 /** The type ids of all statuses (a store gives everyone's). */
 const types = (all: object): string[] => Object.values(all).flatMap((s: object) => Object.keys(s));
-const shown = (): string[] =>
-  $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id'] ?? '');
 
 beforeAll(async () => {
   ({ api } = await bootManager({
@@ -134,7 +128,7 @@ describe('row menu', () => {
   });
 
   test('the shortcut opens it for the focused row, with an entry to go there', async () => {
-    row('Primary').querySelector<HTMLElement>('.soroe-node')?.focus();
+    row('Primary').focus();
     key('U', { code: 'KeyU', ctrlKey: true, shiftKey: true });
     expect(titles()).toEqual(['Go to story', 'Open in editor', 'Copy story name']);
     const items = $$('.soroe-row-menu [role="menuitem"]');

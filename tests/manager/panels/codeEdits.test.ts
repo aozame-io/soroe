@@ -11,6 +11,7 @@ import {
   managerConfigScript,
   type Boot,
 } from '../../support/managerBoot';
+import { link } from '../../support/sidebar';
 
 setupDom(managerConfigScript({}));
 
@@ -51,7 +52,7 @@ const type = async (code: string): Promise<void> => {
 const sent = (kind: string): unknown[] =>
   booted.preview.posted.filter((msg) => isRecord(msg) && msg['type'] === kind);
 const pick = async (id: string): Promise<void> => {
-  $(`[data-id="${id}"]`).click();
+  $(link(id)).click();
   await flush();
   await prepared(id);
 };

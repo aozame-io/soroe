@@ -20,7 +20,7 @@ export const BASICS: Chapter[] = [
         zh: '比如打开任务页面，就只会绘制这一个画面。',
       });
       await click(branch(page, 'Task'));
-      await click(page.locator('aside [data-id="pages-task--details"]'));
+      await click(page.locator('aside [data-item="pages-task--details"]'));
       await preview.locator('#storybook-root:not(:empty)').waitFor();
       await say({
         en: 'Search looks inside the documentation too.',
@@ -124,7 +124,7 @@ export const BASICS: Chapter[] = [
         ja: '色を濃くすると|、問題が消えます。',
         zh: '加深颜色后，问题消失了。',
       });
-      await click(page.locator('aside [data-id="quality-accessibility--fixed"]'));
+      await click(page.locator('aside [data-item="quality-accessibility--fixed"]'));
       await preview.locator('.hint:not(.hint--faint)').waitFor();
       await pause(1500);
     },

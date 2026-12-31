@@ -5,6 +5,7 @@ import type { ArgType } from '../../../src/shared/types';
 import { controlFor } from '../../../src/ui/controls/controlInputs';
 import { flush, setupDom } from '../../support/dom';
 import { $, $$, bootManager, entry, key, managerConfigScript } from '../../support/managerBoot';
+import { SELECTED } from '../../support/sidebar';
 
 setupDom(managerConfigScript({ dev: true, wsToken: 'secret' }));
 
@@ -15,8 +16,7 @@ const focused = (): HTMLElement => {
   return el;
 };
 /** The row that has the focus, by its text. */
-const at = (): string | undefined =>
-  focused().querySelector(':scope > .soroe-row .soroe-node-label')?.textContent;
+const at = (): string => focused().textContent.trim();
 const expanded = (el = focused()): string | null => el.getAttribute('aria-expanded');
 const press = async (...keys: string[]): Promise<void> => {
   // oxlint-disable-next-line no-restricted-syntax -- one key after the other
@@ -27,7 +27,7 @@ const press = async (...keys: string[]): Promise<void> => {
   }
 };
 const stops = (): (string | null)[] =>
-  $$('[role="treeitem"][tabindex="0"]').map((row) => row.getAttribute('aria-labelledby'));
+  $$('[role="treeitem"][tabindex="0"]').map((row) => row.dataset['item'] ?? null);
 const size = (el: HTMLElement, width: number, height: number): void => {
   el.getBoundingClientRect = () => new DOMRect(0, 0, width, height);
 };
@@ -50,7 +50,7 @@ beforeAll(async () => {
 
 describe('sidebar tree', () => {
   test('is one tab stop, on the selected story at first', () => {
-    expect(stops()).toEqual(['soroe-row-card--basic']);
+    expect(stops()).toEqual(['card--basic']);
     key('1', { code: 'Digit1' });
     expect(at()).toBe('Basic');
   });
@@ -95,17 +95,14 @@ describe('sidebar tree', () => {
     expect(focused().getAttribute('aria-selected')).toBe('true');
     key('ArrowRight', { altKey: true }, focused());
     await flush();
-    expect($('.soroe-leaf.is-selected').dataset['id']).not.toBe('forms-button--primary');
+    expect($(SELECTED).dataset['item']).not.toBe('forms-button--primary');
   });
 
-  test('a row is named by its own text, and its buttons can be reached from it only', async () => {
-    const button = $('[aria-labelledby="soroe-row-Forms%2FButton"]');
-    button.focus();
-    await flush();
-    expect(document.querySelector('[id="soroe-row-Forms%2FButton"]')?.textContent).toBe('Button');
-    const reachable = $$('.soroe-row-menu-button[tabindex="0"]');
-    expect(reachable).toHaveLength(1);
-    expect(button.contains(reachable[0] ?? null)).toBe(true);
+  test('a row is named by its own text, without that of its buttons', () => {
+    const row = $('[data-item="Forms/Button"]');
+    expect(row.querySelector('[data-actions] [aria-label="Open context menu"]')).not.toBeNull();
+    const name = row.getAttribute('aria-labelledby') ?? '';
+    expect(document.querySelector(`[id="${name}"]`)?.textContent).toBe('Button');
   });
 
   test('the filter says how many components it left', async () => {
@@ -203,7 +200,7 @@ describe('popups', () => {
   });
 
   test('the row menu gives the focus back to the row it was opened from', async () => {
-    const row = $('[aria-labelledby="soroe-row-card--basic"]');
+    const row = $('[data-item="card--basic"]');
     row.focus();
     key('U', { code: 'KeyU', ctrlKey: true, shiftKey: true }, row);
     expect(focused().getAttribute('role')).toBe('menuitem');
@@ -216,7 +213,7 @@ describe('popups', () => {
   });
 
   test('with tests to run it is a dialog, in which Tab goes round', async () => {
-    const row = $('[aria-labelledby="soroe-row-Forms%2FButton"]');
+    const row = $('[data-item="Forms/Button"]');
     row.focus();
     key('U', { code: 'KeyU', ctrlKey: true, shiftKey: true }, row);
     const box = $('.soroe-row-menu');

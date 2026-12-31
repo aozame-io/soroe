@@ -33,7 +33,7 @@ test.describe('keyboard', () => {
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowDown');
     const next = page.locator('[role="treeitem"]:focus');
-    const id = await next.locator('[data-id]').getAttribute('data-id');
+    const id = await next.getAttribute('data-item');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`${id ?? 'none'}$`, 'u'));
     await expect(next).toHaveAttribute('aria-selected', 'true');

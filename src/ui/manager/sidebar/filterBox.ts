@@ -7,11 +7,11 @@ import type { App } from '../app';
 import { debounce } from '../dom';
 import { openSearch } from '../search/openSearch';
 import { state } from '../state';
-import { clearFilter, filterBox, liveText, searchButton, sidebarBody } from '../ui';
+import { clearFilter, filterBox, liveText, searchButton } from '../ui';
 import { closeNarrowSidebar } from './narrowSidebar';
+import { rootRules } from './refs';
 import { sidebarData } from './sidebarData';
-
-import tree from './tree.module.css';
+import { leafOrder } from './sidebarTree';
 
 /** The tree changes away from the box, so a screen reader is told. */
 function resultText(): string {
@@ -42,11 +42,10 @@ export function listenToFilter(app: App): void {
       clear();
       filterBox.blur();
     } else if (e.key === 'Enter') {
-      // Prefer a story over a docs page. A selector list matches in document order, so query twice.
-      const first =
-        sidebarBody.querySelector<HTMLElement>(`.${tree['leaf']}[data-nodetype="story"]`) ??
-        sidebarBody.querySelector<HTMLElement>(`.${tree['leaf']}`);
-      const id = first?.dataset['id'];
+      // Prefer a story over a docs page
+      const { index, matches } = sidebarData();
+      const left = leafOrder(index, rootRules()).filter((x) => matches?.has(x.id) !== false);
+      const id = (left.find((x) => x.type === 'story') ?? left[0])?.id;
       if (id === undefined) return;
       app.select(id);
       closeNarrowSidebar(app);

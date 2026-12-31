@@ -3,6 +3,7 @@ import { beforeAll, expect, test } from 'bun:test';
 
 import { deliver, flush, setupDom, waitFor } from '../../support/dom';
 import { $, $$, bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
+import { BRANCH, leafIds, link } from '../../support/sidebar';
 
 setupDom(
   managerConfigScript({
@@ -123,7 +124,7 @@ test('the page itself is one press away', async () => {
 
 test('an unchanged page stays, and the bar says that it did not change', async () => {
   await press($$('.soroe-changes input')[0]);
-  await press($('.soroe-leaf[data-id="same--docs"]'));
+  await press($(link('same--docs')));
   expect(layer().hidden).toBe(true);
   expect($('.soroe-bar').textContent).toBe('This page has not changed since “origin/main”.');
 });
@@ -177,11 +178,11 @@ test('a row opens to its lines, and to the page', async () => {
 });
 
 const listed = async (): Promise<(string | undefined)[]> => {
-  $$('.soroe-branch').forEach((branch) => {
+  $$(BRANCH).forEach((branch) => {
     if (branch.closest('li')?.getAttribute('aria-expanded') === 'false') branch.click();
   });
   await flush();
-  return $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id']);
+  return leafIds();
 };
 
 test('among the changed stories, a component that changed keeps the page made of them', async () => {
@@ -190,13 +191,13 @@ test('among the changed stories, a component that changed keeps the page made of
 
 test('the mode button leaves the reader on such a page, and takes them away from an unchanged one', async () => {
   const mode = (): Promise<void> => press($('.soroe-sidebar [aria-label="Compare mode"]'));
-  await press($('.soroe-leaf[data-id="button--docs"]'));
+  await press($(link('button--docs')));
   await mode();
   await mode();
   expect(path()).toBe('/docs/button--docs');
   await mode();
   await listed();
-  await press($('.soroe-leaf[data-id="card--docs"]'));
+  await press($(link('card--docs')));
   await mode();
   expect(path()).toBe('/story/button--primary');
 });
@@ -204,7 +205,7 @@ test('the mode button leaves the reader on such a page, and takes them away from
 test('a page made of stories has its changed lines beside the views: the words, props and code', async () => {
   await press($$('.soroe-changes input')[0]);
   await listed();
-  await press($('.soroe-leaf[data-id="button--docs"]'));
+  await press($(link('button--docs')));
   await waitFor(() => layer().querySelector('iframe') !== null);
   await choose('Changed lines');
   await waitFor(() => layer().textContent.includes('Old description'));
@@ -218,7 +219,7 @@ test('a page made of stories has its changed lines beside the views: the words, 
 });
 
 test('the choice stays for the next page, which says when nothing of it changed', async () => {
-  await press($('.soroe-leaf[data-id="card--docs"]'));
+  await press($(link('card--docs')));
   await waitFor(() => layer().textContent.includes('have not changed'));
   await choose('Side by side');
   expect(layer().querySelector('iframe')?.src).toContain('id=card--docs&viewMode=docs');

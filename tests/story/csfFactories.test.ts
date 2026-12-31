@@ -28,6 +28,7 @@ import type { SidebarProps } from '../../src/ui/manager/sidebar/sidebar';
 import { buildTree } from '../../src/ui/manager/sidebar/sidebarTree';
 import { setupDom } from '../support/dom';
 import { drawnSidebar } from '../support/drawnSidebar';
+import { link } from '../support/sidebar';
 
 setupDom();
 
@@ -282,16 +283,16 @@ describe('sidebar', () => {
     const toggled: string[] = [];
     const onToggle = (k: string) => void toggled.push(k);
     const closed = drawnSidebar(props({ onToggle }));
-    expect(closed.querySelector('[data-id="f-button--primary:renders"]')).toBeNull();
-    closed.querySelector<HTMLButtonElement>('.soroe-test-toggle')?.click();
+    expect(closed.querySelector(link('f-button--primary:renders'))).toBeNull();
+    closed.querySelector<HTMLElement>('[data-item="f-button--primary"] > [data-arrow]')?.click();
     expect(toggled).toEqual(['f-button--primary']);
 
     const open = drawnSidebar(props({ selectedId: 'f-button--primary:renders' }));
-    const leaf = open.querySelector<HTMLElement>('[data-id="f-button--primary:renders"]');
-    expect(leaf?.dataset['nodetype']).toBe('test');
-    expect(leaf?.classList.contains('is-selected')).toBe(true);
+    const leaf = open.querySelector<HTMLElement>(link('f-button--primary:renders'));
+    expect(leaf?.getAttribute('href')).toBe('?path=/story/f-button--primary:renders');
+    expect(leaf?.closest('li')?.getAttribute('aria-selected')).toBe('true');
 
     const searched = drawnSidebar(props({ matches: new Set(['f-button--primary:renders']) }));
-    expect(searched.querySelector('[data-id="f-button--primary:renders"]')).not.toBeNull();
+    expect(searched.querySelector(link('f-button--primary:renders'))).not.toBeNull();
   });
 });

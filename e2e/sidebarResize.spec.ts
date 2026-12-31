@@ -157,7 +157,7 @@ test.describe('sidebar width', () => {
       /* oxlint-enable no-await-in-loop */
     }
     await page.setViewportSize({ width: 500, height: 700 });
-    await sidebar.locator('[data-id="components-button--danger"]').click();
+    await sidebar.locator('[data-item="components-button--danger"]').click();
     await expect(page).toHaveURL(/components-button--danger/u);
     await expect(sidebar).toBeVisible();
     await drag(page, await sidebarWidth(page), 290);
@@ -239,7 +239,7 @@ test.describe('sidebar on a phone', () => {
     await page.mouse.click(560, 300);
     await expect(sidebar).toBeHidden();
     await toggle.click();
-    await sidebar.locator('[data-id="components-button--danger"]').click();
+    await sidebar.locator('[data-item="components-button--danger"]').click();
     await expect(sidebar).toBeHidden();
     await expect(page).toHaveURL(/components-button--danger/u);
     await page.setViewportSize({ width: 1280, height: 700 });

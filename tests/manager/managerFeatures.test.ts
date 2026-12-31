@@ -11,6 +11,7 @@ import {
   managerConfigScript,
   type Boot,
 } from '../support/managerBoot';
+import { FILTER_BUTTON, FILTER_PANEL, openFilters } from '../support/sidebar';
 
 const NAMES = [
   'controls',
@@ -59,15 +60,10 @@ test('the shortcut of a tool that is off does nothing', async () => {
 });
 
 test('without tags there is nothing to filter, and without defaults nothing to reset', async () => {
-  const filter = $('.soroe-filter > .soroe-toolbar-tool');
-  expect(filter.classList.contains('soroe-toolbar-is-active')).toBe(false);
-  filter.click();
-  await flush();
-  expect($('.soroe-filter-panel').textContent).toBe(
-    'No tags yet. Add tags to stories to filter them here.',
-  );
+  expect($(FILTER_BUTTON).className).not.toContain('is-on');
+  await openFilters();
+  expect($(FILTER_PANEL).textContent).toBe('No tags yet. Add tags to stories to filter them here.');
   expect($$('#select-all, #deselect-all, #reset-filters')).toEqual([]);
-  filter.click();
 });
 
 test('the sidebar menu shows the shortcuts beside the items, unless they are off', async () => {

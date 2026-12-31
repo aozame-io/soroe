@@ -47,7 +47,7 @@ export class CatalogPage {
 
   /** サイドバーのストーリー・docs の行。 */
   sidebarItem(id: string): Locator {
-    return this.page.locator(`${part('sidebar')} [data-id="${id}"]`);
+    return this.page.locator(`${part('sidebar')} [data-item="${id}"]`);
   }
 
   /** サイドバーからストーリーを開き、描画を待つ。閉じているグループ・コンポーネントは開いてからたどる。 */
@@ -55,7 +55,7 @@ export class CatalogPage {
     const item = this.sidebarItem(id);
     if (!(await item.isVisible())) await this.expandTo(id);
     await item.click();
-    await expect(item).toHaveClass(/is-selected/u);
+    await expect(item).toHaveAttribute('aria-selected', 'true');
     await this.waitUntilLoaded();
   }
 
@@ -73,12 +73,10 @@ export class CatalogPage {
   private async expandPath(level: Locator, [name, ...rest]: string[]): Promise<void> {
     if (name === undefined) return;
     const branch = level.locator(':scope > li[role="treeitem"]').filter({
-      has: this.page.locator(`:scope > ${part('row')} > ${part('node')}`, {
-        hasText: new RegExp(`^${name}$`, 'u'),
-      }),
+      hasText: new RegExp(`^${name}$`, 'u'),
     });
     if ((await branch.getAttribute('aria-expanded')) === 'false') {
-      await branch.locator(`:scope > ${part('row')} > ${part('node')}`).click();
+      await branch.click();
     }
     await this.expandPath(branch.locator(':scope + li[role="none"] > ul'), rest);
   }

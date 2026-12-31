@@ -2,7 +2,8 @@
 import { expect, test } from 'bun:test';
 
 import { setupDom, waitFor } from '../../support/dom';
-import { $$, bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
+import { bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
+import { branches } from '../../support/sidebar';
 
 setupDom(
   managerConfigScript({ refs: [{ id: 'slow', title: 'Slow', url: 'https://slow.example' }] }),
@@ -19,8 +20,6 @@ async function late(): Promise<Response> {
   await answered.promise;
   return refIndex();
 }
-
-const branches = (): string[] => $$('.soroe-branch').map((b) => b.textContent);
 
 test('the own stories are on screen while a composed catalog has not answered, and it joins later', async () => {
   const booted = bootManager({

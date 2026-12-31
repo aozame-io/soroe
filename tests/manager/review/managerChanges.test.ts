@@ -10,6 +10,7 @@ import {
   entry,
   managerConfigScript,
 } from '../../support/managerBoot';
+import { BRANCH, leafIds as shown, rowOf } from '../../support/sidebar';
 
 setupDom(managerConfigScript());
 
@@ -21,18 +22,11 @@ const ENTRIES = [
 ];
 
 const statusesParam = (): string | null => new URLSearchParams(location.search).get('statuses');
-const shown = (): string[] =>
-  $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id'] ?? '');
 /** The status icons of a row, by its label. */
-const icons = (label: string): string[] => {
-  const row = $$('.soroe-sidebar-body .soroe-node').find(
-    (n) => n.querySelector('.soroe-node-label')?.textContent === label,
-  );
-  if (row === undefined) throw new Error(`no row ${label}`);
-  return [...row.querySelectorAll<HTMLElement>('.soroe-status')].map(
+const icons = (label: string): string[] =>
+  [...rowOf(label).querySelectorAll<HTMLElement>('.soroe-status')].map(
     (s) => s.dataset['status'] ?? '',
   );
-};
 /** The choices of the switch, the chosen one in brackets. */
 const choices = (): string[] =>
   $$('.soroe-changes label').map((l) =>
@@ -62,7 +56,7 @@ beforeAll(async () => {
         : undefined,
   });
   await flush();
-  $$('.soroe-branch').forEach((branch) => {
+  $$(BRANCH).forEach((branch) => {
     branch.click();
   });
   await flush();
@@ -92,7 +86,7 @@ describe('change detection', () => {
     await choose('Changed only');
     expect(statusesParam()).toBe('modified;new');
     expect(choices()).toEqual(['All', '[Changed only]']);
-    $$('.soroe-branch').forEach((branch) => {
+    $$(BRANCH).forEach((branch) => {
       if (branch.closest('li')?.getAttribute('aria-expanded') === 'false') branch.click();
     });
     await flush();

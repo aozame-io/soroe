@@ -1,8 +1,7 @@
-/** サイドバーの行の終わりに並ぶもの（変更の印、⋯ のボタン、試験を開く矢印）が、重ならないか。 */
+/** サイドバーの行の終わりに並ぶもの（変更の印、⋯ のボタン、名前）が、重ならないか。 */
 import { devices, type Locator } from '@playwright/test';
 
 import { expect, test, type CatalogPage } from './fixtures';
-import { part } from './part';
 import { urlOf } from './servers';
 
 const STORY = 'web-components-counterbutton--big-steps';
@@ -21,18 +20,18 @@ async function newStoryWithTests(catalog: CatalogPage): Promise<Locator> {
   );
   await page.goto(`${urlOf('vanilla', 'dev')}/?path=/story/${STORY}`);
   await expect(catalog.previewRoot()).toBeVisible();
-  return catalog.sidebarItem(STORY).locator('xpath=..');
+  return catalog.sidebarItem(STORY);
 }
 
-/** From left to right: the name, the ⋯ button, the mark and the arrow, none over another. */
+/** From left to right: the arrow of the tests, the name, the mark and the ⋯ button, none over another. */
 async function expectSideBySide(row: Locator): Promise<void> {
-  const name = await edges(row.locator(part('node-label')));
+  const name = await edges(row.locator('a > span[id]').first());
   const menu = await edges(row.getByRole('button', { name: 'Open context menu' }));
   const mark = await edges(row.locator('[data-status="new"]'));
-  const arrow = await edges(row.getByRole('button', { name: 'Expand tests' }));
+  const arrow = await edges(row.locator('[data-arrow]'));
+  expect(arrow.right).toBeLessThanOrEqual(name.left);
   expect(name.right).toBeLessThanOrEqual(mark.left);
-  expect(menu.right).toBeLessThanOrEqual(mark.left);
-  expect(mark.right).toBeLessThanOrEqual(arrow.left);
+  expect(mark.right).toBeLessThanOrEqual(menu.left);
 }
 
 test.describe('marks of a sidebar row', () => {
@@ -55,7 +54,7 @@ test.describe('marks of a sidebar row on a phone', () => {
     await catalog.page.getByRole('button', { name: /Show sidebar$/u }).tap();
     await expect(row).toBeVisible();
     await expectSideBySide(row);
-    const name = await edges(row.locator(part('node-label')));
+    const name = await edges(row.locator('a > span[id]').first());
     const menu = await edges(row.getByRole('button', { name: 'Open context menu' }));
     expect(name.right).toBeLessThanOrEqual(menu.left);
   });

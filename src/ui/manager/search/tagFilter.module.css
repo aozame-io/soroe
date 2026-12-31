@@ -1,17 +1,3 @@
-.filter {
-  position: static;
-}
-
-.filter-panel {
-  right: 0;
-  left: 0;
-  min-width: 0;
-}
-
-.filter-panel[hidden] {
-  display: none;
-}
-
 .filter-head {
   display: flex;
   gap: var(--soroe-space-s);

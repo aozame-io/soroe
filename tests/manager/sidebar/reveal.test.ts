@@ -7,16 +7,16 @@ import { beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../support/dom';
 
-setupDom('<nav id="side"><ul><li><a id="sel">Story</a></li></ul></nav>');
+setupDom(
+  '<nav id="side"><ul><li role="treeitem" aria-selected="true" id="sel">Story</li></ul></nav>',
+);
 
 let fire: () => void = () => undefined;
 let observed = 0;
 let scrolls = 0;
 
-beforeAll(async () => {
-  const { default: row } = await import('../../../src/ui/manager/sidebar/tree.module.css');
+beforeAll(() => {
   const selected = document.querySelector('#sel');
-  selected?.classList.add(row['is-selected'] ?? '');
   if (selected !== null)
     selected.scrollIntoView = () => {
       scrolls += 1;

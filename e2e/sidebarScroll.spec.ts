@@ -35,7 +35,6 @@ test.describe('scrolled sidebar', () => {
     await catalog.page
       .locator('[role="treeitem"][aria-level="2"][aria-expanded="false"]')
       .last()
-      .locator(`:scope > ${part('row')} > ${part('node')}`)
       // The list grows without a press on it, as it does when rows are drawn late
       .dispatchEvent('click');
     await catalog.page.waitForTimeout(300);
@@ -62,7 +61,7 @@ test.describe('scrolled sidebar', () => {
     await filter.press('Escape');
     await expect(badge(catalog)).toBeAttached();
     await expect(
-      catalog.page.locator(`${part('sidebar')} ${part('is-selected')}`),
+      catalog.page.locator(`${part('sidebar')} [aria-selected="true"]`),
     ).toBeInViewport();
   });
 

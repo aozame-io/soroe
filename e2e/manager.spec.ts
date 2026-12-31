@@ -13,52 +13,46 @@ test.describe('manager', () => {
     }) => {
       await catalog.open('react');
       await expect(catalog.page).toHaveURL(/path=\/docs\/introduction--welcome/u);
-      await expect(catalog.sidebarItem('introduction--welcome')).toHaveClass(/is-selected/u);
+      await expect(catalog.sidebarItem('introduction--welcome')).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
     });
 
     test('navigates to a story and updates the URL', async ({ catalog }) => {
       await catalog.navigateToStory('components-button--danger');
       await expect(catalog.previewRoot().getByRole('button', { name: 'Delete' })).toBeVisible();
-      await expect(catalog.sidebarItem('components-button--danger')).toHaveClass(/is-selected/u);
-      await expect(catalog.sidebarItem('components-button--primary')).not.toHaveClass(
-        /is-selected/u,
+      await expect(catalog.sidebarItem('components-button--danger')).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await expect(catalog.sidebarItem('components-button--primary')).toHaveAttribute(
+        'aria-selected',
+        'false',
       );
     });
 
     test('orders entries by storySort', async ({ catalog }) => {
-      const top = catalog.page.locator(
-        `[role="treeitem"][aria-level="1"] > ${part('row')} > ${part('node')} > span:last-child`,
-      );
+      const top = catalog.page.locator('[role="treeitem"][aria-level="1"]');
       // `*` keeps the file order (method "configure"): Patterns (src/) before Guides (docs/)
       await expect(top).toHaveText(['Introduction', 'Components', 'Patterns', 'Guides']);
-      const components = catalog.page.locator(
-        `[role="treeitem"][aria-level="2"] > ${part('row')} > ${part('node')} > span:last-child`,
-      );
+      const components = catalog.page.locator('[role="treeitem"][aria-level="2"]');
       await expect(components.first()).toHaveText('Button');
     });
 
     test('collapses and expands a component', async ({ catalog }) => {
-      const badge = catalog.page.getByRole('treeitem').filter({
-        has: catalog.page.locator(`:scope > ${part('row')} > ${part('node')}`, {
-          hasText: /^Badge$/u,
-        }),
-      });
-      const toggle = badge.locator(`:scope > ${part('row')} > ${part('node')}`);
+      const badge = catalog.page.getByRole('treeitem').filter({ hasText: /^Badge$/u });
       await expect(badge).toHaveAttribute('aria-expanded', 'false');
-      await toggle.click();
+      await badge.click();
       await expect(badge).toHaveAttribute('aria-expanded', 'true');
       await expect(catalog.sidebarItem('components-badge--info')).toBeVisible();
-      await toggle.click();
+      await badge.click();
       await expect(catalog.sidebarItem('components-badge--info')).toBeHidden();
     });
 
     test('collapses the component that holds the selected story', async ({ catalog }) => {
-      const button = catalog.page.getByRole('treeitem').filter({
-        has: catalog.page.locator(`:scope > ${part('row')} > ${part('node')}`, {
-          hasText: /^Button$/u,
-        }),
-      });
-      await button.locator(`:scope > ${part('row')} > ${part('node')}`).click();
+      const button = catalog.page.getByRole('treeitem').filter({ hasText: /^Button$/u });
+      await button.click();
       await expect(button).toHaveAttribute('aria-expanded', 'false');
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
@@ -70,7 +64,7 @@ test.describe('manager', () => {
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
       // ストーリーの名前では絞り込まない。検索の窓へ、打った語を渡せる
       await catalog.filter().fill('typing');
-      await expect(catalog.page.locator(`${part('sidebar')} a[data-id]`)).toHaveCount(0);
+      await expect(catalog.page.locator(`${part('sidebar')} [role="treeitem"]`)).toHaveCount(0);
       await catalog.page.getByRole('button', { name: 'Search everything' }).click();
       await expect(catalog.search()).toHaveValue('typing');
       await expect(catalog.found(/^Typing/u).first()).toBeVisible();
@@ -186,7 +180,10 @@ test.describe('manager', () => {
       await catalog.navigateToStory('components-badge--success');
       await catalog.page.goBack();
       await expect(catalog.page).toHaveURL(/path=\/story\/components-button--primary/u);
-      await expect(catalog.sidebarItem('components-button--primary')).toHaveClass(/is-selected/u);
+      await expect(catalog.sidebarItem('components-button--primary')).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
     });
 
@@ -200,11 +197,11 @@ test.describe('manager', () => {
     });
 
     test('closes the tag filter when the canvas is pressed', async ({ catalog }) => {
-      const button = catalog.page.getByRole('button', { name: 'Tag filters' });
-      await button.click();
-      await expect(button).toHaveAttribute('aria-expanded', 'true');
+      await catalog.page.getByRole('button', { name: 'Tag filters' }).click();
+      const panel = catalog.page.getByRole('dialog', { name: 'Tag filters' });
+      await expect(panel).toBeVisible();
       await catalog.iframe().click();
-      await expect(button).toHaveAttribute('aria-expanded', 'false');
+      await expect(panel).toBeHidden();
     });
   });
 
