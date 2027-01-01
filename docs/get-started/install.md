@@ -43,7 +43,7 @@ your framework has the declaration to add ([Vue](./frameworks/vue.md), [Svelte](
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | [Lint rules](../configure/integration/eslint-plugin.md) for story files         |
 
 Only the first one is required. Every release publishes all of them with the same version, so keep them
-on the same one. Until 1.0, a new minor version such as 0.2.0 can change how something works; [What's new](../whats-new.md)
+on the same one. Until 1.0, a new minor version such as 0.3.0 can change how something works; [What's new](../whats-new.md)
 lists what each release adds and changes.
 
 ### Pre-releases

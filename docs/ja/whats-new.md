@@ -1,7 +1,8 @@
 # 新着情報
 
-このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。npm にまだ出ていない変更は、
-最初の「0.1.1 より後」にまとめてあります。普通に入れると 0.1.1 になります。
+このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。
+「0.1.1 より後に追加」のように、0.2.0 より前のバージョンの名前で書いてある機能は、すべて 0.2.0 に入っています。
+普通に入れると 0.2.0 になります。
 
 ```sh
 bun add -d @soroe/soroe
@@ -14,12 +15,12 @@ bunx soroe --version
 bun info @soroe/soroe dist-tags
 ```
 
-リリース済みのバージョンのドキュメントはそのタグで読めます（[0.1.1 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.1.1/docs)）。
+リリース済みのバージョンのドキュメントはそのタグで読めます（[0.2.0 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.2.0/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.1 より後 {#after-011}
+## 0.2.0 {#020}
 
-ソースには入っていますが、npm にはまだありません。
+0.1.1 から更新するときは、先に次の 3 つを確かめてください。プロジェクトの書き直しが要ることがあります。
 
 - **`@soroe/soroe` から直接テスト用のヘルパーをインポートしているストーリーは、書き直しが必要です。** この古いヘルパーはなくなりました。代わりに、
   次のものを [`@soroe/soroe/test`](./writing-tests/interaction-testing.md) からインポートしてください。
@@ -47,6 +48,7 @@ bun info @soroe/soroe dist-tags
 
 - [設定](./api/main-config.md)に Soroe に無いオプションがあると、``titel is not an option: did you mean `title`?`` のように警告します
 - `stories` のグロブに合うファイルが 1 つも無いと、`soroe dev`・`build`・`test` が警告します
+- `@soroe/soroe/vue` からも、Svelte や Angular と同じように [`definePreview`](./writing-stories/csf-factories.md) をインポートできます
 
 次の動作が変わりました。
 
@@ -65,6 +67,11 @@ bun info @soroe/soroe dist-tags
   今はほかのストーリーを表示し、サイドバーとターミナルにファイル名と行・列を表示します
 - 正しいストーリーが型エラーになることがありました。コンポーネントの props に無い args を足したとき（`Meta<ButtonProps & { note: string }>`）と、
   クラスコンポーネントを使ったとき、Svelte で `Meta<typeof Component>` を使ったときです
+- Storybook 11 で新しく作ったプロジェクトで[両方を並べて使う](./migration.md#6-run-both-side-by-side)と、プレビューにあるフレームワークの
+  パッケージの `definePreview` と、`addonA11y()`、`addonDocs()` でビルドが止まっていました
+- `stories` に MDX のページも書いてあると、[Vitest と `bun test`](./writing-tests/integrations/vitest.md) が失敗していました。
+  今は MDX のページをテストの対象から外します
+- `soroe init` が Next.js と Astro のプロジェクトに書く設定が型エラーになり、`next build` が止まっていました
 
 ## 0.1.1 {#011}
 
@@ -812,4 +819,4 @@ bun info @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 27e44f97d4c1 -->
+<!-- translated from: 502badf3e99b -->

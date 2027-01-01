@@ -42,7 +42,7 @@ Next.js、Nuxt、SvelteKit、Astro のプロジェクト（依存パッケージ
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | ストーリーファイルの [lint ルール](../configure/integration/eslint-plugin.md)    |
 
 必須なのは最初の 1 つだけです。どれも毎回同じバージョンでリリースされるので、バージョンを揃えてください。1.0 までは、
-0.2.0 のようなマイナーバージョンで動作が変わることがあります。各リリースで増えた機能と変わった動作は[新着情報](../whats-new.md)に
+0.3.0 のようなマイナーバージョンで動作が変わることがあります。各リリースで増えた機能と変わった動作は[新着情報](../whats-new.md)に
 まとめています。
 
 ### プレリリース {#pre-releases}
@@ -104,4 +104,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: 6d96f4d60c03 -->
+<!-- translated from: c423713a3691 -->

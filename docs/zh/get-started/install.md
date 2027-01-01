@@ -39,7 +39,7 @@ Next.js、Nuxt、SvelteKit 或 Astro 项目（依赖中有 `next`、`nuxt`、`@s
 | [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX 页面](../writing-docs/mdx.md)                                      |
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | 针对故事文件的 [lint 规则](../configure/integration/eslint-plugin.md)   |
 
-只有第一个是必需的。每次发布都会以相同的版本发布所有这些包，因此请让它们保持同一版本。在 1.0 之前，像 0.2.0 这样的次版本可能改变某些行为；[更新内容](../whats-new.md)列出了每个版本新增和变更的内容。
+只有第一个是必需的。每次发布都会以相同的版本发布所有这些包，因此请让它们保持同一版本。在 1.0 之前，像 0.3.0 这样的次版本可能改变某些行为；[更新内容](../whats-new.md)列出了每个版本新增和变更的内容。
 
 ### 预发布版本 {#pre-releases}
 
@@ -92,4 +92,4 @@ Bun 的二进制文件是可选的 peer dependency，因此包管理器不会自
 
 Soroe 读取同样的故事文件。让 `stories` 指向它们，把 `.storybook/preview.ts` 的内容移到 `.soroe/preview.ts`，并更改导入即可。完整步骤见[迁移指南](../migration.md)。
 
-<!-- translated from: 6d96f4d60c03 -->
+<!-- translated from: c423713a3691 -->
