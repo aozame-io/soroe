@@ -18,6 +18,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import {
+  secondsOf,
   showPointer,
   startRecording,
   toWav,
@@ -213,8 +214,8 @@ async function play(screen: Screen, { url }: Catalog, chapter: Chapter): Promise
     film = program === undefined ? undefined : await startRecording(page, { ffmpeg: program });
     const title = language === 'ja' ? await read?.(opening?.words ?? heading[language]) : undefined;
     if (title !== undefined) await hear(title.sound);
-    const { samples, rate } = title?.sound ?? { samples: [], rate: 1 };
-    await page.waitForTimeout(Math.max(TITLE_TIME / speed, (samples.length / rate) * 1000));
+    const spoken = title === undefined ? 0 : secondsOf(title.sound) * 1000;
+    await page.waitForTimeout(Math.max(TITLE_TIME / speed, spoken));
     await hideTitle();
     await chapter.act(stage);
     await stage.quiet();
