@@ -39,4 +39,29 @@ test.describe('tag filters', () => {
     await expect(page.getByRole('tree')).toContainText('Button');
     await expect(page.getByRole('tree')).not.toContainText('Badge');
   });
+
+  // The press is an event of the canvas's document, which the manager does not see
+  test('closes the tag filter when the canvas is pressed', async ({ catalog }) => {
+    await catalog.page.getByRole('button', { name: 'Tag filters' }).click();
+    const panel = catalog.page.getByRole('dialog', { name: 'Tag filters' });
+    await expect(panel).toBeVisible();
+    await catalog.iframe().click();
+    await expect(panel).toBeHidden();
+  });
+
+  test('closes the tag filter with Escape and a press elsewhere', async ({ catalog }) => {
+    const { page } = catalog;
+    const button = page.getByRole('button', { name: 'Tag filters' });
+    const panel = page.getByRole('dialog', { name: 'Tag filters' });
+    await button.click();
+    await page.keyboard.press('Tab');
+    await expect(panel.getByRole('button', { name: 'Select all' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(button).toBeFocused();
+    await button.click();
+    await expect(panel).toBeVisible();
+    await catalog.filter().click();
+    await expect(panel).toBeHidden();
+  });
 });

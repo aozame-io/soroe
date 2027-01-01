@@ -96,7 +96,10 @@ export const WEBKIT_PICKS: Picks = {
   'manager.spec.ts': [
     'goes back to the previous story with the browser history',
     'closes the settings menu when the canvas is pressed',
+  ],
+  'managerTags.spec.ts': [
     'closes the tag filter when the canvas is pressed',
+    'closes the tag filter with Escape and a press elsewhere',
   ],
   // dev サーバーとのつなぎ。2 つめと最初の訪問は、WebKit でだけ揺れたことがある
   'hmr.spec.ts': [

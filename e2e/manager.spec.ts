@@ -195,14 +195,6 @@ test.describe('manager', () => {
       await catalog.iframe().click();
       await expect(menu).toBeHidden();
     });
-
-    test('closes the tag filter when the canvas is pressed', async ({ catalog }) => {
-      await catalog.page.getByRole('button', { name: 'Tag filters' }).click();
-      const panel = catalog.page.getByRole('dialog', { name: 'Tag filters' });
-      await expect(panel).toBeVisible();
-      await catalog.iframe().click();
-      await expect(panel).toBeHidden();
-    });
   });
 
   test.describe('layout', () => {
