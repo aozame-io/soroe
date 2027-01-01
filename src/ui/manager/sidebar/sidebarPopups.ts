@@ -7,6 +7,7 @@ import { TagFilter } from '../search/tagFilterPanel';
 import { searchRow, sidebarHead } from '../ui';
 import { SidebarMenu } from './sidebarMenu';
 
+import filter from '../search/tagFilter.module.css';
 import menu from './sidebarMenu.module.css';
 
 export function installSidebarMenu(app: App): void {
@@ -17,7 +18,7 @@ export function installSidebarMenu(app: App): void {
 
 /** Adds the button; returns a function that redraws it after the selection or index changed. */
 export function installTagFilter(app: App): () => void {
-  const place = h('div');
+  const place = h('div', { class: filter['filter-place'] });
   searchRow.append(place);
   const draw = (): void => render(jsx(TagFilter, { app }), place);
   draw();

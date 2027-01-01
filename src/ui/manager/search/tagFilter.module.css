@@ -1,3 +1,8 @@
+/* Safari's engine: after a press on the icon, Tab passed by the open panel. It goes in when the button itself is pressed. */
+.filter-place [commandfor] > * {
+  pointer-events: none;
+}
+
 .filter-head {
   display: flex;
   gap: var(--soroe-space-s);
