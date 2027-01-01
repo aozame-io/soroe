@@ -7,12 +7,11 @@
  * back to the config's default selection.
  */
 import { FilterIcon, ResetIcon } from '#ui/icons';
-import { Button, Choice, IconButton, MenuBody, Muted, Tool } from '#ui/jsx';
+import { Button, Choice, IconButton, Muted, Popover } from '#ui/jsx';
 
 import type { IndexEntry } from '../../../shared/types';
 import { t, tNodes } from '../../common/i18n';
 import type { App } from '../app';
-import { Icon } from '../icon';
 import { toStatusSelection, type StatusSelection } from '../sidebar/statuses';
 import { state } from '../state';
 import { statusFilterItems } from '../statusApi';
@@ -189,50 +188,37 @@ function Filters({ change, changeStatuses }: FiltersProps) {
   );
 }
 
-type TagFilterProps = { app: App; open: boolean; setOpen: (open: boolean) => void };
-
 /** The button and the panel it opens. The sidebar draws both again (`App.renderSidebar`). */
-export function TagFilter({ app, open, setOpen }: TagFilterProps) {
+export function TagFilter({ app }: { app: App }) {
   const n = active();
-  const label =
-    n === 0
-      ? t('Tag filters')
-      : t(n === 1 ? '{n} active tag filter' : '{n} active tag filters', { n });
   const changed = (): void => {
     syncUrl();
     app.renderSidebar();
   };
   return (
-    <>
-      <Tool
-        aria-haspopup="dialog"
-        aria-expanded={open ? 'true' : 'false'}
-        aria-label={label}
-        title={label}
-        active={n > 0}
-        onClick={() => setOpen(!open)}
-      >
-        <Icon name={FilterIcon} size="l" />
-      </Tool>
-      <MenuBody
-        className={s['filter-panel']}
-        role="dialog"
-        aria-label={t('Tag filters')}
-        hidden={!open}
-      >
-        {open ? (
-          <Filters
-            change={(next) => {
-              state.tagFilters = next;
-              changed();
-            }}
-            changeStatuses={(next) => {
-              state.statusFilters = next;
-              changed();
-            }}
-          />
-        ) : null}
-      </MenuBody>
-    </>
+    <Popover
+      icon={<FilterIcon />}
+      label={
+        n === 0
+          ? t('Tag filters')
+          : t(n === 1 ? '{n} active tag filter' : '{n} active tag filters', { n })
+      }
+      title={t('Tag filters')}
+      align="end"
+      active={n > 0}
+    >
+      {() => (
+        <Filters
+          change={(next) => {
+            state.tagFilters = next;
+            changed();
+          }}
+          changeStatuses={(next) => {
+            state.statusFilters = next;
+            changed();
+          }}
+        />
+      )}
+    </Popover>
   );
 }

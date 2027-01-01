@@ -114,6 +114,10 @@ function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
+/** Escape closes an open popover first. The browser does it, unless the event is taken. */
+const closesPopover = (e: KeyboardEvent): boolean =>
+  e.key === 'Escape' && document.querySelector('[popover="auto"]:popover-open') !== null;
+
 export function installKeyboard(app: App): void {
   document.addEventListener('keydown', (e) => {
     const combo = {
@@ -125,6 +129,6 @@ export function installKeyboard(app: App): void {
     };
     // ⌘K still works while typing; everything else waits until typing stops.
     if (isTyping(e.target) && matchShortcut(combo) !== 'search') return;
-    if (handleShortcut(app, combo)) e.preventDefault();
+    if (!closesPopover(e) && handleShortcut(app, combo)) e.preventDefault();
   });
 }

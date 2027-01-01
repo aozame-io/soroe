@@ -157,7 +157,7 @@ test.describe('sidebar width', () => {
       /* oxlint-enable no-await-in-loop */
     }
     await page.setViewportSize({ width: 500, height: 700 });
-    await sidebar.locator('[data-id="components-button--danger"]').click();
+    await sidebar.locator('[data-item="components-button--danger"]').click();
     await expect(page).toHaveURL(/components-button--danger/u);
     await expect(sidebar).toBeVisible();
     await drag(page, await sidebarWidth(page), 290);
@@ -201,8 +201,8 @@ test.describe('sidebar scrolling', () => {
     const { page } = catalog;
     await page.setViewportSize({ width: 1280, height: 320 });
     await page.goto(`${urlOf('react', catalog.mode)}/?path=/story/components-button--primary`);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const last = page.locator(part('sidebar-menu')).getByRole('menuitem').last();
+    await catalog.settingsButton().click();
+    const last = page.getByRole('menu', { name: 'Settings' }).getByRole('menuitem').last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 1 });
   });
@@ -239,7 +239,7 @@ test.describe('sidebar on a phone', () => {
     await page.mouse.click(560, 300);
     await expect(sidebar).toBeHidden();
     await toggle.click();
-    await sidebar.locator('[data-id="components-button--danger"]').click();
+    await sidebar.locator('[data-item="components-button--danger"]').click();
     await expect(sidebar).toBeHidden();
     await expect(page).toHaveURL(/components-button--danger/u);
     await page.setViewportSize({ width: 1280, height: 700 });

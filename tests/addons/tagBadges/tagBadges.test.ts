@@ -26,6 +26,7 @@ import {
 import { buildTree } from '../../../src/ui/manager/sidebar/sidebarTree';
 import { loadAddons } from '../../../src/ui/manager/storybookApi';
 import { drawnSidebar } from '../../support/drawnSidebar';
+import { link } from '../../support/sidebar';
 
 beforeAll(() => {
   GlobalRegistrator.register({ url: 'http://localhost:6006/' });
@@ -229,17 +230,15 @@ describe('the addon in the manager', () => {
     });
     const badge = (sel: string): string | null | undefined =>
       tree.querySelector(`${sel} .soroe-tag-badge`)?.textContent;
-    const button = [...tree.querySelectorAll('button.is-component')].find((b) =>
-      b.textContent.includes('Button'),
-    );
+    const button = tree.querySelector('[data-item="Forms/Button"]');
     expect(button?.querySelector('.soroe-tag-badge')?.textContent).toBe('New');
     expect(button?.getAttribute('aria-label')).toBe('Button. New');
     // The component shows New and 1.0.0 (it has both), so its stories skip both.
-    expect(badge('[data-id="forms-button--primary"]')).toBeUndefined();
-    expect(badge('[data-id="forms-button--ghost"]')).toBe('Deprecated');
-    expect(badge('[data-id="forms-input--basic"]')).toBeUndefined();
-    expect(badge('[data-id="forms-input--basic-test"]')).toBe('Danger');
-    expect(tree.querySelector('button.is-group .soroe-tag-badge')).toBeNull();
+    expect(badge(link('forms-button--primary'))).toBeUndefined();
+    expect(badge(link('forms-button--ghost'))).toBe('Deprecated');
+    expect(badge(link('forms-input--basic'))).toBeUndefined();
+    expect(badge(link('forms-input--basic-test'))).toBe('Danger');
+    expect(tree.querySelector('[data-item="Forms"] .soroe-tag-badge')).toBeNull();
   });
 
   test('compact sidebar shows the short text with the full text as title', async () => {

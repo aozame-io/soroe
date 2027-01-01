@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import type * as TagFilter from '../../../src/ui/manager/search/tagFilter';
 import { flush, setupDom } from '../../support/dom';
 import { $, $$, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
+import { FILTER_BUTTON, FILTER_PANEL, leafIds as shown, openFilters } from '../../support/sidebar';
 
 setupDom(
   managerConfigScript({
@@ -34,13 +35,11 @@ const ENTRIES = [
   }),
 ];
 
-const shown = (): string[] =>
-  $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id'] ?? '');
-const button = (): HTMLElement => $('.soroe-filter > .soroe-toolbar-tool');
+const button = (): HTMLElement => $(FILTER_BUTTON);
 const tags = (): string | null => new URLSearchParams(location.search).get('tags');
 const checkbox = (label: string): HTMLInputElement => {
   const el = document.querySelector<HTMLInputElement>(
-    `.soroe-filter-panel input[aria-label="${label}"]`,
+    `${FILTER_PANEL} input[aria-label="${label}"]`,
   );
   if (el === null) throw new Error(`no checkbox ${label}`);
   return el;
@@ -92,8 +91,9 @@ describe('sidebar', () => {
     expect(tags()).toBeNull(); // the default selection is not written
   });
 
-  test('the panel: built-ins and tags with counts, include, exclude, reset', () => {
-    button().click();
+  test('the panel: built-ins and tags with counts, include, exclude, reset', async () => {
+    expect($(FILTER_PANEL).textContent).toBe('');
+    await openFilters();
     const labels = $$('.soroe-filter-label > span').map((s) => s.textContent);
     expect(labels).toEqual([
       'Documentation',
@@ -132,17 +132,6 @@ describe('sidebar', () => {
     experimental?.querySelector<HTMLElement>('.soroe-filter-invert')?.click();
     expect(shown()).toEqual(['button--beta']);
     click('#reset-filters');
-
-    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    expect($('.soroe-filter-panel').hidden).toBe(true);
-    button().click();
-    button().click();
-    expect($('.soroe-filter-panel').hidden).toBe(true);
-    // A press in the canvas is an event of its own document: here, the window loses the focus
-    button().click();
-    expect($('.soroe-filter-panel').hidden).toBe(false);
-    globalThis.dispatchEvent(new Event('blur'));
-    expect($('.soroe-filter-panel').hidden).toBe(true);
   });
 
   test('a tags= URL wins over the default selection (back / forward too)', async () => {

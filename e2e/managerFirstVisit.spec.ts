@@ -26,7 +26,7 @@ test.describe('language of the components on a first visit', () => {
     await expect(html).toHaveAttribute('lang', 'en');
 
     // 設定ページの「自動」で、ブラウザの言語に戻る
-    await page.getByRole('button', { name: '設定' }).click();
+    await catalog.settingsButton().click();
     await page.getByRole('menuitem', { name: '言語' }).click();
     const components = page.getByRole('radiogroup', { name: 'コンポーネントの言語' });
     await components.getByRole('radio', { name: '自動（日本語）' }).click();

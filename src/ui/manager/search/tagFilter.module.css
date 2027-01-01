@@ -1,15 +1,6 @@
-.filter {
-  position: static;
-}
-
-.filter-panel {
-  right: 0;
-  left: 0;
-  min-width: 0;
-}
-
-.filter-panel[hidden] {
-  display: none;
+/* Safari's engine: after a press on the icon, Tab passed by the open panel. It goes in when the button itself is pressed. */
+.filter-place [commandfor] > * {
+  pointer-events: none;
 }
 
 .filter-head {

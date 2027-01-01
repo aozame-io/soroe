@@ -23,7 +23,6 @@ import type { TreeNode } from './sidebarTree';
 import { focusedRow } from './treeKeys';
 
 import s from './rowMenu.module.css';
-import tree from './tree.module.css';
 
 type OpenedBy = 'pointer' | 'keyboard';
 
@@ -190,7 +189,7 @@ export const openRowMenuFrom = (button: Element): void => openers.get(button)?.(
 
 /** Opens the menu of the focused row, or of the selected story. */
 export function openRowMenu(): void {
-  const row = focusedRow() ?? sidebarBody.querySelector(`.${tree['is-selected']}`)?.closest('li');
-  const button = row?.querySelector(`:scope > .${tree['row']} > .${tree['row-menu-button']}`);
+  const row = focusedRow() ?? sidebarBody.querySelector('[role="treeitem"][aria-selected="true"]');
+  const button = row?.querySelector(':scope > [data-actions] > button');
   if (button instanceof Element) openers.get(button)?.('keyboard');
 }

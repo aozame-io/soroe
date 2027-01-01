@@ -10,12 +10,12 @@
  * changes the height of the tree, too. The scrollbar sends no pointer events in Safari: the place
  * itself tells that the reader has scrolled.
  */
-import row from './tree.module.css';
-
 const SETTLE_MS = 5000;
 
 function scrollToSelected(sidebarBody: HTMLElement): void {
-  sidebarBody.querySelector(`.${row['is-selected']}`)?.scrollIntoView({ block: 'nearest' });
+  sidebarBody
+    .querySelector('[role="treeitem"][aria-selected="true"]')
+    ?.scrollIntoView({ block: 'nearest' });
 }
 
 /** Where a sidebar was before a search, or the entries opened last, took the place of the whole tree. */

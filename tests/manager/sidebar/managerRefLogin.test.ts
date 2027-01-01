@@ -6,6 +6,7 @@ import { beforeAll, expect, spyOn, test } from 'bun:test';
 
 import { setupDom, waitFor } from '../../support/dom';
 import { $, $$, bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
+import { branches } from '../../support/sidebar';
 
 setupDom(
   managerConfigScript({
@@ -48,7 +49,6 @@ beforeAll(async () => {
   });
 });
 
-const branches = (): string[] => $$('.soroe-branch').map((b) => b.textContent);
 const block = (): string[] => $$('.soroe-ref-login').map((b) => b.textContent);
 
 test('asks without cookies first, then with them', () => {

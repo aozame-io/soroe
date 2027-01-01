@@ -11,6 +11,7 @@ import {
   path,
   type Boot,
 } from '../support/managerBoot';
+import { link } from '../support/sidebar';
 
 const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
 const COMPUTER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
@@ -69,7 +70,7 @@ test('it starts closed, whatever a wide window stored', () => {
 test('picking a story closes it', () => {
   booted.api.toggleNav(true);
   expect(isHidden()).toBe(false);
-  $('[data-id="button--danger"]').click();
+  $(link('button--danger')).click();
   expect(path()).toBe('/story/button--danger');
   expect(isHidden()).toBe(true);
 });
@@ -94,7 +95,7 @@ test('a wide window keeps its own state', () => {
   expect(stored()).toBe('true');
   resize(false);
   expect(isHidden()).toBe(false);
-  $('[data-id="button--primary"]').click();
+  $(link('button--primary')).click();
   expect(isHidden()).toBe(false);
   resize(true);
   expect(isHidden()).toBe(true);
@@ -161,7 +162,7 @@ test('a slim window of a computer keeps the sidebar on the left, and the panel g
   expect(has('is-narrow')).toBe(false);
   expect(bar()).toEqual([]);
   expect(has('panel-right')).toBe(false);
-  $('[data-id="button--danger"]').click();
+  $(link('button--danger')).click();
   expect(isHidden()).toBe(false);
   resize(false);
   expect(has('panel-right')).toBe(true);
@@ -194,6 +195,7 @@ test('the menu of the sidebar closes it, unless what it does shows in the sideba
     [...document.querySelectorAll<HTMLElement>('.soroe-sidebar [role^="menuitem"]')]
       .find((item) => item.textContent.includes(name))
       ?.click();
+    await flush();
   };
   await pick('Collapse all');
   expect(isHidden()).toBe(false);

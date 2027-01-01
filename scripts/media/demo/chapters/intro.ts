@@ -88,7 +88,7 @@ export const INTRO: Chapter[] = [
         zh: '在左侧选择一个，无需启动应用，就能单独查看它。',
       });
       await click(branch(page, 'Button'));
-      await click(page.locator('aside [data-id="components-button--primary"]'));
+      await click(page.locator('aside [data-item="components-button--primary"]'));
       await preview.locator('#storybook-root:not(:empty)').waitFor();
       await say({
         en: 'You can try its inputs, test it and review changes here too.',

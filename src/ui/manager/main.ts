@@ -100,7 +100,7 @@ const app: App = {
         modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
         selectedId: isGrid(state.page) ? undefined : state.selectedId,
         expanded: state.expanded,
-        rowMenu: (n, isRoot, current) => jsx(RowMenuButton, { app, n, isRoot, current }),
+        rowMenu: (n, isRoot) => jsx(RowMenuButton, { app, n, isRoot }),
         onSelect: (id) => {
           app.select(id);
           closeNarrowSidebar(app);

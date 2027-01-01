@@ -30,14 +30,14 @@ export const FEATURES: Feature[] = [
     name: 'tag-filter',
     query: story('components-promobanner--playground'),
     async act({ page }) {
-      await page.locator('aside button[aria-haspopup="dialog"]').last().click();
+      await page.locator('aside [command="toggle-popover"]').click();
     },
   },
   {
     name: 'settings-menu',
     query: story('pages-dashboard--default'),
-    async act({ button }) {
-      await button('Settings').click();
+    async act({ page }) {
+      await page.locator('aside summary[aria-haspopup="menu"]').click();
     },
   },
   { name: 'grid', query: 'path=/grid/', preview: false },

@@ -17,6 +17,7 @@ import {
   urlOf,
 } from '../support/dom';
 import { range } from '../support/range';
+import { BRANCH, LEAF, SECTION, SELECTED, link } from '../support/sidebar';
 
 const REFS = [
   { id: 'design', title: 'Design', url: 'https://design.example', expanded: true },
@@ -232,13 +233,8 @@ describe('manager', () => {
     expect(document.title).toBe('Button › Secondary · My Catalog');
     expect($('.soroe-logo').textContent).toContain('My Catalog');
     // "Intro" holds only a docs page, so it is that page (Storybook's hoisting)
-    expect($$('.soroe-leaf').map((a) => a.textContent)).toEqual([
-      'Intro',
-      'Docs',
-      'Primary',
-      'Secondary',
-    ]);
-    expect($('.soroe-leaf.is-selected').dataset['id']).toBe('components-button--secondary');
+    expect($$(LEAF).map((a) => a.textContent)).toEqual(['Intro', 'Docs', 'Primary', 'Secondary']);
+    expect($(SELECTED).dataset['item']).toBe('components-button--secondary');
     expect($('main').style.getPropertyValue('--panel-h')).toBe('240px');
     expect(sockets[0]?.url).toBe('ws://localhost:6006/__soroe/ws');
     // Nothing else is sent before the preview says it is ready.
@@ -495,7 +491,7 @@ describe('manager', () => {
   });
 
   /** The story the sidebar has selected: the preview speaks about that one. */
-  const onScreen = (): string => $('.soroe-leaf.is-selected').dataset['id'] ?? '';
+  const onScreen = (): string => $(SELECTED).dataset['item'] ?? '';
 
   test('Actions tab collapses repeated calls and can be cleared', () => {
     tab('Actions').click();
@@ -891,7 +887,7 @@ describe('manager', () => {
   });
 
   test('sidebar: select, collapse, modifier clicks, search', async () => {
-    const primary = $('.soroe-leaf[data-id="components-button--primary"]');
+    const primary = $(link('components-button--primary'));
     primary.click();
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
@@ -900,26 +896,26 @@ describe('manager', () => {
     );
 
     const before = preview.posted.length;
-    $('.soroe-leaf[data-id="components-button--secondary"]').dispatchEvent(
+    $(link('components-button--secondary')).dispatchEvent(
       new MouseEvent('click', { metaKey: true, bubbles: true, cancelable: true }),
     );
     expect(preview.posted.length).toBe(before);
 
     const branch = (label: string): HTMLElement => {
-      const found = $$('.soroe-branch').find((b) => b.textContent === label);
+      const found = $$(BRANCH).find((b) => b.textContent === label);
       if (found === undefined) throw new Error(`no branch ${label}`);
       return found;
     };
     branch('Badge').click();
-    expect($$('.soroe-leaf').map((a) => a.textContent)).toContain('Success');
+    expect($$(LEAF).map((a) => a.textContent)).toContain('Success');
     branch('Badge').click();
-    expect($$('.soroe-leaf').map((a) => a.textContent)).not.toContain('Success');
+    expect($$(LEAF).map((a) => a.textContent)).not.toContain('Success');
 
     const search = $('.soroe-search', 'input');
     search.value = 'components/badge';
     change(search, 'input');
     await flush(100);
-    expect($$('.soroe-leaf').map((a) => a.textContent)).toContain('Success');
+    expect($$(LEAF).map((a) => a.textContent)).toContain('Success');
     key('Enter', {}, search);
     await flush();
     expect(lastPost()).toMatchObject({ id: 'components-badge--success' });
@@ -927,7 +923,7 @@ describe('manager', () => {
     search.value = 'button';
     change(search, 'input');
     await flush(100);
-    expect($$('.soroe-leaf')[0]?.dataset['id']).toBe('components-button--docs');
+    expect($$(LEAF)[0]?.dataset['item']).toBe('components-button--docs');
     key('Enter', {}, search);
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
@@ -958,8 +954,8 @@ describe('manager', () => {
     search.blur();
     expect($('.soroe-sidebar-body').textContent).not.toContain('No component');
     // Top-level groups are section headers (Storybook's showRoots); composed catalogs stay branches.
-    expect($$('.soroe-root-label').map((b) => b.textContent)).toEqual(['Components']);
-    expect($$('.soroe-branch').map((b) => b.textContent)).toEqual([
+    expect($$(SECTION).map((b) => b.textContent)).toEqual(['Components']);
+    expect($$(BRANCH).map((b) => b.textContent)).toEqual([
       // composed catalogs come after the roots ("Intro", a single docs page, is a leaf before them)
       'Button',
       'Badge',
@@ -969,7 +965,7 @@ describe('manager', () => {
   });
 
   test('keyboard shortcuts (Storybook defaults), also forwarded from the preview', async () => {
-    const selected = (): string | undefined => $('.soroe-leaf.is-selected').dataset['id'];
+    const selected = (): string | undefined => $(SELECTED).dataset['item'];
     const start = selected();
     key('ArrowLeft', { altKey: true });
     expect(selected()).not.toBe(start);
@@ -1030,9 +1026,9 @@ describe('manager', () => {
     key('3', { code: 'Digit3' });
 
     key('ArrowUp', { metaKey: true, shiftKey: true });
-    expect($$('.soroe-branch').map((b) => b.textContent)).not.toContain('Card');
+    expect($$(BRANCH).map((b) => b.textContent)).not.toContain('Card');
     key('ArrowDown', { ctrlKey: true, shiftKey: true });
-    expect($$('.soroe-branch').map((b) => b.textContent)).toContain('Card');
+    expect($$(BRANCH).map((b) => b.textContent)).toContain('Card');
 
     key('r', { code: 'KeyR', altKey: true });
     expect(lastPost()).toMatchObject({ type: 'rerun' });
@@ -1183,7 +1179,7 @@ describe('manager', () => {
     expect(document.title).toContain('Secondary');
     localIndex = indexOf([...ENTRIES, entry('New', 'One')]);
     await send({ type: 'index', indexChanged: true });
-    expect($$('.soroe-branch').map((b) => b.textContent)).toContain('New');
+    expect($$(BRANCH).map((b) => b.textContent)).toContain('New');
     // Reconnects after the socket closes. The first socket's opening loaded nothing again
     const reload = spyOn(location, 'reload').mockImplementation(() => undefined);
     socket?.listeners.get('open')?.({ data: undefined });
@@ -1199,13 +1195,13 @@ describe('manager', () => {
   });
 
   test('composed catalogs (refs): sidebar, canvas and panel', async () => {
-    const branches = (): string[] => $$('.soroe-branch').map((b) => b.textContent);
+    const branches = (): string[] => $$(BRANCH).map((b) => b.textContent);
     // A ref that fails to load is left out; an expanded one is open.
     expect(branches()).toContain('Design');
     expect(branches()).not.toContain('Broken');
     // "Expand all" above opened the ref's components too.
     tab('Code').click();
-    $('.soroe-leaf[data-id="design_card--basic"]').click();
+    $(link('design_card--basic')).click();
     const iframe = $('.soroe-iframe', 'iframe');
     expect(iframe.src).toBe('https://design.example/iframe.html?id=card--basic&viewMode=story');
     expect($('.soroe-panel-body a').getAttribute('href')).toBe(
@@ -1217,7 +1213,7 @@ describe('manager', () => {
     expect(document.title).toContain('Basic');
     tool('Open canvas in new tab').click();
     expect(opened.at(-1)).toBe('https://design.example/iframe.html?id=card--basic&viewMode=story');
-    $('.soroe-leaf[data-id="design_card--docs"]').click();
+    $(link('design_card--docs')).click();
     expect($('.soroe-panel-body').textContent).toContain('This page comes from');
 
     // Back to a local story: our preview is loaded again and asked once it is ready.

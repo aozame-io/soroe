@@ -5,13 +5,19 @@ import { urlOf } from './servers';
 test.describe('preview-api', () => {
   test('should open a story from a direct link', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/patterns-loginform--empty');
-    await expect(catalog.sidebarItem('patterns-loginform--empty')).toHaveClass(/is-selected/u);
+    await expect(catalog.sidebarItem('patterns-loginform--empty')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await expect(catalog.previewRoot().locator('form')).toBeVisible();
   });
 
   test('should open a docs page from a direct link', async ({ catalog }) => {
     await catalog.open('react', 'path=/docs/components-button--docs');
-    await expect(catalog.sidebarItem('components-button--docs')).toHaveClass(/is-selected/u);
+    await expect(catalog.sidebarItem('components-button--docs')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await expect(catalog.docsRoot()).toBeVisible();
   });
 

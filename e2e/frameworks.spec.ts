@@ -51,10 +51,10 @@ test.describe('framework-vanilla', () => {
     await expect(catalog.previewRoot().locator('counter-button')).toContainText('10');
     const testId = 'web-components-counterbutton--big-steps:adds-ten-per-click';
     await expect(catalog.sidebarItem(testId)).toHaveCount(0);
-    const row = catalog.sidebarItem('web-components-counterbutton--big-steps').locator('xpath=..');
-    await row.getByRole('button', { name: 'Expand tests' }).click();
+    const row = catalog.sidebarItem('web-components-counterbutton--big-steps');
+    await row.locator('[data-arrow]').click();
     await catalog.sidebarItem(testId).click();
-    await expect(catalog.sidebarItem(testId)).toHaveClass(/is-selected/u);
+    await expect(catalog.sidebarItem(testId)).toHaveAttribute('aria-selected', 'true');
     await catalog.viewAddonPanel('Interactions');
     await expect(catalog.panelContent().locator(part('play-status'))).toHaveText('Pass');
     await expect(catalog.previewRoot().locator('counter-button')).toContainText('20');

@@ -45,4 +45,4 @@ export const LABEL = { en: 'Add a subtask', ja: 'サブタスクを足す', zh: 
 
 /** サイドバーの部品の行。閉じているので、押して中のストーリーを出す */
 export const branch = (page: Page, name: string): Locator =>
-  page.locator('aside').getByRole('treeitem').getByRole('button', { name, exact: true });
+  page.locator('aside').getByRole('treeitem', { name, exact: true });

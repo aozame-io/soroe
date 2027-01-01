@@ -18,6 +18,15 @@ import {
   managerConfigScript,
   type Boot,
 } from '../../support/managerBoot';
+import {
+  FILTER_BUTTON,
+  FILTER_PANEL,
+  BRANCH,
+  SECTION,
+  leafIds as shown,
+  openFilters,
+  link,
+} from '../../support/sidebar';
 
 setupDom(managerConfigScript());
 
@@ -45,8 +54,6 @@ const status = (storyId: string, typeId: string, value: Status['value']): Status
 
 const rowStatus = (selector: string): string | undefined =>
   document.querySelector<HTMLElement>(`${selector} .soroe-status`)?.dataset['status'];
-const shown = (): string[] =>
-  $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id'] ?? '');
 const statusesParam = (): string | null => new URLSearchParams(location.search).get('statuses');
 const addonEvents = (boot: Boot): Record<string, unknown>[] =>
   (boot.preview.posted as Record<string, unknown>[]).filter((m) => m['type'] === 'addonEvent');
@@ -69,7 +76,7 @@ beforeAll(async () => {
   // every click redraws the tree, so look for the next collapsed branch each time
   // oxlint-disable-next-line no-restricted-syntax -- every click redraws the tree: goes on until no branch is closed
   for (;;) {
-    const collapsed = $$('.soroe-branch').find(
+    const collapsed = $$(BRANCH).find(
       (b) => b.closest('li')?.getAttribute('aria-expanded') === 'false',
     );
     if (collapsed === undefined) break;
@@ -93,13 +100,13 @@ describe('statuses in the sidebar', () => {
       .set([status('button--primary', 'acme/lint', 'status-value:pending')]);
     await flush();
     // the review status is not the row's status
-    expect(rowStatus('.soroe-leaf[data-id="button--primary"]')).toBe('success');
-    expect(rowStatus('.soroe-leaf[data-id="button--secondary"]')).toBeUndefined();
-    expect(rowStatus('.soroe-leaf[data-id="form-input--basic"]')).toBe('warning');
+    expect(rowStatus(link('button--primary'))).toBe('success');
+    expect(rowStatus(link('button--secondary'))).toBeUndefined();
+    expect(rowStatus(link('form-input--basic'))).toBe('warning');
     // the story holding a failing test
-    expect(rowStatus('.soroe-leaf[data-id="form-input--clicks"]')).toBe('error');
-    expect($('.soroe-leaf[data-id="form-input--clicks"]').className).toContain('has-status-error');
-    expect(rowStatus('.soroe-root-label')).toBeDefined();
+    expect(rowStatus(link('form-input--clicks'))).toBe('error');
+    expect($(link('form-input--clicks')).innerHTML).toContain('has-status-error');
+    expect(rowStatus(SECTION)).toBeDefined();
     expect(
       $$('.soroe-status')
         .map((s) => s.dataset['status'])
@@ -146,10 +153,10 @@ describe('status filters', () => {
   });
 
   test('the filter panel lists the change-detection statuses', async () => {
-    $('.soroe-filter > .soroe-toolbar-tool').click();
+    await openFilters();
     const box = (label: string): HTMLInputElement => {
       const el = document.querySelector<HTMLInputElement>(
-        `.soroe-filter-panel input[aria-label="${label}"]`,
+        `${FILTER_PANEL} input[aria-label="${label}"]`,
       );
       if (el === null) throw new Error(`no checkbox ${label}`);
       return el;
@@ -160,14 +167,11 @@ describe('status filters', () => {
     box('status filter: New').click();
     expect(statusesParam()).toBe('new');
     expect(shown()).toEqual(['button--primary']);
-    expect($('.soroe-filter > .soroe-toolbar-tool').getAttribute('aria-label')).toBe(
-      '1 active tag filter',
-    );
-    $('.soroe-filter-panel button[aria-label="Exclude status: Related"]').click();
+    expect($(FILTER_BUTTON).getAttribute('aria-label')).toBe('1 active tag filter');
+    $('button[aria-label="Exclude status: Related"]').click();
     expect(statusesParam()).toBe('new;!related');
     $('#deselect-all').click();
     expect(statusesParam()).toBeNull();
-    $('.soroe-filter > .soroe-toolbar-tool').click();
     manager.internal_fullStatusStore.unset();
     await flush();
   });
@@ -204,7 +208,7 @@ describe('sync with the preview', () => {
     );
     await flush();
     expect(Object.keys(manager.internal_fullStatusStore.getAll())).toEqual(['button--primary']);
-    expect(rowStatus('.soroe-leaf[data-id="button--primary"]')).toBe('warning');
+    expect(rowStatus(link('button--primary'))).toBe('warning');
     expect(addonEvents(boot)).toHaveLength(before);
   });
 });

@@ -57,9 +57,9 @@ const label = (name: string, inside?: string): string | null =>
   control(name, inside).getAttribute('aria-label');
 const icon = (): string => $('link[rel="icon"]').getAttribute('href') ?? '';
 const openMenu = (row: string): void => {
-  $$('.soroe-sidebar-body .soroe-row')
+  $$('[role="treeitem"]')
     .find((el) => el.textContent.startsWith(row))
-    ?.querySelector<HTMLElement>('.soroe-row-menu-button')
+    ?.querySelector<HTMLElement>('[data-actions] button')
     ?.click();
 };
 
@@ -201,7 +201,7 @@ test('problems are counted, and lead to their story and panel', async () => {
 test('a filter shows only the stories with a problem, and ends with the last of them', async () => {
   const filter = (): (string | null)[] =>
     ['aria-pressed', 'title'].map((name) => $('#errors-found-filter').getAttribute(name));
-  const rows = (): number => $$('.soroe-sidebar-body .soroe-row').length;
+  const rows = (): number => $$('[role="treeitem"]').length;
   const all = rows();
   await setStatuses(['button--primary', TEST, 'status-value:error']);
   const [, showErrors] = filter();

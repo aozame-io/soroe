@@ -133,7 +133,7 @@ async function fromNow(page: Page, { now, before, id, near }: Pair): Promise<voi
   await page.getByText('loud', { exact: true }).click();
   await s.shows('globals が伝わらない', 'loud');
 
-  await page.locator('a[data-id="card--second"]').click();
+  await page.locator('[data-item="card--second"] > a').click();
   await s.shows('別のストーリーに移らない', 'Second');
 
   // 別のオリジンのスクロールは、相手の版が知っているときだけ揃う（0.0.4 から）

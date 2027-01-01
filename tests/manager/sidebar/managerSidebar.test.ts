@@ -5,6 +5,7 @@ import type { API } from '../../../src/ui/manager/apiTypes';
 import { setConfig } from '../../../src/ui/manager/registry';
 import { flush, setupDom } from '../../support/dom';
 import { $, $$, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
+import { leafIds, link, rowOf as node, SELECTED } from '../../support/sidebar';
 
 setupDom(managerConfigScript({ dev: false }));
 
@@ -28,16 +29,10 @@ beforeAll(async () => {
   }));
 });
 
-const node = (label: string): HTMLElement => {
-  const found = $$('.soroe-sidebar-body .soroe-node').find((n) => n.textContent === label);
-  if (found === undefined) throw new Error(`no row ${label}`);
-  return found;
-};
-const leaf = (id: string): HTMLElement => $(`.soroe-leaf[data-id="${id}"]`);
+const leaf = (id: string): HTMLElement => $(link(id));
 const isOpen = (el: HTMLElement): string | null | undefined =>
   el.closest('li')?.getAttribute('aria-expanded');
-const selected = (): (string | undefined)[] =>
-  $$('.soroe-sidebar-body .is-selected').map((el) => el.dataset['id']);
+const selected = (): (string | undefined)[] => $$(SELECTED).map((el) => el.dataset['item']);
 const search = async (text: string): Promise<void> => {
   const box = $('.soroe-search') as HTMLInputElement;
   box.value = text;
@@ -70,7 +65,6 @@ describe('sidebar', () => {
 
     await press(button);
     expect(isOpen(button)).toBe('false');
-    expect(button.querySelector('.soroe-chevron')?.classList.contains('is-open')).toBe(false);
     expect(document.activeElement).toBe(button);
     expect(primary.isConnected).toBe(false);
     await press(button);
@@ -81,7 +75,7 @@ describe('sidebar', () => {
     const forms = node('Forms');
     await press(forms);
     expect(isOpen(forms)).toBe('false');
-    expect($$('.soroe-leaf').map((el) => el.dataset['id'])).not.toContain('forms-button--primary');
+    expect(leafIds()).not.toContain('forms-button--primary');
     await press(forms);
     expect(document.activeElement).toBe(forms);
     expect(isOpen(node('Button'))).toBe('true');
@@ -107,18 +101,20 @@ describe('sidebar', () => {
     expect(selected()).toEqual(['forms-input-text--basic']);
   });
 
-  test("a story's tests: the toggle keeps the focus, a selected test keeps them open", async () => {
+  test("a story's tests: the arrow opens and closes them, a selected test keeps them open", async () => {
     const story = leaf('forms-button--primary');
-    const toggle = $('.soroe-test-toggle');
-    expect(toggle.getAttribute('aria-label')).toBe('Expand tests');
-    await press(toggle);
-    expect(toggle.getAttribute('aria-label')).toBe('Collapse tests');
-    expect(document.activeElement).toBe(toggle);
+    const toggle = $('[data-item="forms-button--primary"] > [data-arrow]');
+    expect(isOpen(toggle)).toBe('false');
+    toggle.click();
+    await flush();
+    expect(isOpen(toggle)).toBe('true');
+    expect(selected()).not.toEqual(['forms-button--primary']); // the arrow only opens
     await press(leaf(TEST));
-    await press(toggle);
+    toggle.click();
+    await flush();
     expect(selected()).toEqual([TEST]);
     await press(leaf('forms-button--secondary'));
-    expect($$(`[data-id="${TEST}"]`)).toEqual([]);
+    expect($$(link(TEST))).toEqual([]);
     expect(leaf('forms-button--primary')).toBe(story);
   });
 
@@ -146,10 +142,9 @@ describe('sidebar', () => {
     expect(leaf('forms-button--secondary')).toBe(story);
     expect(leaf('forms-button--secondary').querySelector('[data-status="error"]')).not.toBeNull();
     expect(document.activeElement).toBe(leaf('forms-button--secondary'));
-    $('.soroe-test-toggle').focus();
     storeOf('acme/lint').unset();
     await flush();
-    expect(document.activeElement).toBe($('.soroe-test-toggle'));
+    expect(document.activeElement).toBe(story);
   });
 
   test('labels that depend on the globals follow them, on a row that stays where it is', async () => {

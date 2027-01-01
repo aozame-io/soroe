@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../support/dom';
 import { $, $$, bootManager, entry, managerConfigScript } from '../../support/managerBoot';
+import { BRANCH } from '../../support/sidebar';
 
 setupDom(managerConfigScript({}));
 
@@ -29,5 +30,5 @@ test('nothing is said about missing stories before the index has come', async ()
 
   answered.resolve(undefined);
   await booted;
-  expect($$('.soroe-branch').map((b) => b.textContent)).toContain('Button');
+  expect($$(BRANCH).map((b) => b.textContent)).toContain('Button');
 });

@@ -14,7 +14,7 @@ test.describe('settings', () => {
     catalog,
   }) => {
     const { page } = catalog;
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await catalog.settingsButton().click();
     await page.getByRole('menuitem', { name: /Keyboard shortcuts/u }).click();
     await expect(page).toHaveURL(/path=\/settings\/shortcuts/u);
     await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeVisible();
@@ -59,10 +59,10 @@ test.describe('settings', () => {
 
   test('should toggle the layout from the sidebar menu', async ({ catalog }) => {
     const { page } = catalog;
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await catalog.settingsButton().click();
     await page.getByRole('menuitemcheckbox', { name: /Show toolbar/u }).click();
     await expect(page.getByRole('toolbar')).toBeHidden();
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await catalog.settingsButton().click();
     await expect(page.getByRole('menuitemcheckbox', { name: /Show toolbar/u })).toHaveAttribute(
       'aria-checked',
       'false',

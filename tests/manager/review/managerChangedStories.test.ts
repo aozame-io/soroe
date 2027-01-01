@@ -3,6 +3,7 @@ import { beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../support/dom';
 import { $, $$, bootManager, entry, managerConfigScript, path } from '../../support/managerBoot';
+import { BRANCH, leafIds, link } from '../../support/sidebar';
 
 setupDom(
   managerConfigScript({
@@ -65,10 +66,9 @@ test('the short address opens the grid with only what changed', () => {
 
 const modeButton = (): HTMLElement => $('.soroe-sidebar [aria-label="Compare mode"]');
 const inCompareMode = (): boolean => modeButton().getAttribute('aria-pressed') === 'true';
-const listed = (): string[] =>
-  $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id'] ?? '');
+const listed = (): string[] => leafIds();
 const openBranches = async (): Promise<void> => {
-  $$('.soroe-branch').forEach((branch) => {
+  $$(BRANCH).forEach((branch) => {
     if (branch.closest('li')?.getAttribute('aria-expanded') === 'false') branch.click();
   });
   await flush();
@@ -140,7 +140,7 @@ test('a component opens with the story that changed, in the comparison, and the 
 });
 
 test('a story chosen in the sidebar has the bar, too, which counts nothing', async () => {
-  $('.soroe-leaf[data-id="button--secondary"]').click();
+  $(link('button--secondary')).click();
   await flush();
   expect($('.soroe-review-bar').hidden).toBe(false);
   expect(document.querySelector('.soroe-review-progress')).toBeNull();
@@ -167,7 +167,7 @@ test('and into the mode: a changed story is compared where it is, from another o
   expect(location.search).toContain('compare=slider');
   modeButton().click();
   await flush();
-  $('.soroe-leaf[data-id="card--same"]').click();
+  $(link('card--same')).click();
   await flush();
   modeButton().click();
   await flush();

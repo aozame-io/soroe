@@ -20,7 +20,7 @@ test.describe('language of the UI', () => {
     test('should keep the language chosen on the settings page', async ({ catalog }) => {
       await catalog.open('vanilla');
       const { page } = catalog;
-      await page.getByRole('button', { name: '設定' }).click();
+      await catalog.settingsButton().click();
       await page.getByRole('menuitem', { name: '言語' }).click();
       await expect(page.getByRole('radio', { name: '自動（日本語）' })).toBeChecked();
       await page.getByRole('radio', { name: '简体中文' }).click();

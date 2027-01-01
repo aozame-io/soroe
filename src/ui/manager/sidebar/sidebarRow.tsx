@@ -1,64 +1,34 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-/** One row of the sidebar tree: the entry, its ⋯ button, and the toggle of a story's tests. */
-import type { ComponentChildren } from '#preact';
+/** What a row of the sidebar tree shows: its icon, its label, and its statuses. Najimu's `Tree` draws the row. */
 import { cx } from '#ui';
-import {
-  ChevronRightIcon,
-  ComponentIcon,
-  FileIcon,
-  FileTextIcon,
-  FlaskIcon,
-  FolderIcon,
-} from '#ui/icons';
-import { IconButton } from '#ui/jsx';
+import { ComponentIcon, FileIcon, FileTextIcon, FlaskIcon, FolderIcon } from '#ui/icons';
 
 import { STATUS_DESCRIPTIONS, statusValueShortName } from '../../../shared/status/statusStore';
 import { t } from '../../common/i18n';
-import { Dom } from '../canvas/view';
 import { Icon } from '../icon';
-import type { SidebarItem, SidebarOptions } from './sidebarOptions';
+import { RowLabel, type RowLabelProps } from './rowLabel';
+import type { SidebarItem } from './sidebarOptions';
 import { statusIcons, statusRowClass, type RowStatus } from './sidebarStatus';
-import { rowId, type TreeNode } from './sidebarTree';
+import type { TreeNode } from './sidebarTree';
 
 import s from './tree.module.css';
 
-/** What the rows show, apart from the selection and the open branches. The same object means the same rows. */
-export type SidebarRows = {
-  options?: SidebarOptions | undefined;
-  tree: TreeNode[];
-  matches: Set<string> | null;
-  /** Another object when `options.renderLabel` may give other labels. */
-  labelGlobals?: object | undefined;
-  /** Status of each row that has one, by node key (`treeStatuses`). */
-  statuses?: Map<string, RowStatus> | undefined;
-  /** The modified filter is on: modified rows show their change icon. */
-  modifiedFilter?: boolean | undefined;
-  /** The ⋯ button of a row (dev server only). */
-  rowMenu?: ((n: TreeNode, isRoot: boolean, current: boolean) => ComponentChildren) | undefined;
-  onSelect: (entryId: string) => void;
-  onToggle: (key: string) => void;
-};
+const KIND_ICONS = {
+  group: [FolderIcon, s['is-muted']],
+  component: [ComponentIcon, s['is-component']],
+  docs: [FileTextIcon, s['is-docs']],
+  story: [FileIcon, s['is-muted']],
+  test: [FlaskIcon, s['is-muted']],
+} as const;
 
-type RowProps = {
-  n: TreeNode;
-  rows: SidebarRows;
-  depth: number;
-  /** A top-level group shown as a section header. */
-  isRoot: boolean;
-  selected: boolean;
-  open: boolean;
-  /** The row the Tab key comes to: only its buttons are tab stops. */
-  current: boolean;
-};
+export function iconOf(kind: TreeNode['kind']) {
+  const [Drawing, color] = KIND_ICONS[kind];
+  return <Drawing className={color} />;
+}
 
-const LEAF_ICONS = { docs: FileTextIcon, story: FileIcon };
-
-/** Of each level: a chevron and its gap, so an entry's icon is under its parent's. */
-const INDENT = 20;
-const indent = (depth: number): string => `padding-left:${String(8 + depth * INDENT)}px`;
-
-const itemOf = (n: TreeNode, type: SidebarItem['type']): SidebarItem => ({
+/** What the project's own functions for labels get. */
+export const itemOf = (n: TreeNode, type: SidebarItem['type']): SidebarItem => ({
   id: n.id ?? n.key,
   name: n.label,
   type,
@@ -67,138 +37,36 @@ const itemOf = (n: TreeNode, type: SidebarItem['type']): SidebarItem => ({
   parent: n.parent,
 });
 
-// The parts below are called, not rendered as components, which would cost time in a long tree.
-
-function label({ n, rows }: RowProps, type: SidebarItem['type']) {
-  const custom = rows.options?.renderLabel?.(itemOf(n, type)) ?? n.label;
-  return custom instanceof Node ? (
-    <Dom class={s['node-label']} node={custom} />
-  ) : (
-    <span class={s['node-label']}>{custom}</span>
-  );
+/** What shows in place of the name: nothing, for most rows. */
+export function labelOf({ item, options }: RowLabelProps, status: RowStatus | undefined) {
+  const color = item.type === 'root' ? undefined : statusRowClass(status);
+  const own =
+    options?.renderLabel === undefined ? undefined : <RowLabel item={item} options={options} />;
+  return color === undefined ? own : <span class={color}>{own ?? item.name}</span>;
 }
 
-function statuses({ n, rows }: RowProps) {
-  const icons = statusIcons(rows.statuses?.get(n.key), rows.modifiedFilter).map((it) => {
-    const name = statusValueShortName(it.value);
-    return (
-      <span
-        key={it.value}
-        class={cx(s['status'], s[`is-${name}`])}
-        title={t(STATUS_DESCRIPTIONS[it.value])}
-        data-status={name}
-      >
-        <Icon name={it.icon} />
-      </span>
-    );
-  });
-  return icons.length > 1 ? <span class={s['statuses']}>{icons}</span> : icons;
-}
+export const nameOf = ({ item, options }: RowLabelProps): string | undefined =>
+  item.type === 'root' ? undefined : options?.renderAriaLabel?.(item);
 
-function chevron({ open }: RowProps) {
+/** The status icons at the end of a row. */
+export function markOf(status: RowStatus | undefined, modifiedFilter: boolean | undefined) {
+  const icons = statusIcons(status, modifiedFilter);
+  if (icons.length === 0) return undefined;
   return (
-    <span class={cx(s['chevron'], open && s['is-open'])}>
-      <Icon name={ChevronRightIcon} size="s" />
+    <span class={s['statuses']}>
+      {icons.map((it) => {
+        const name = statusValueShortName(it.value);
+        return (
+          <span
+            key={it.value}
+            class={cx(s['status'], s[`is-${name}`])}
+            title={t(STATUS_DESCRIPTIONS[it.value])}
+            data-status={name}
+          >
+            <Icon name={it.icon} />
+          </span>
+        );
+      })}
     </span>
-  );
-}
-
-function header(p: RowProps) {
-  return (
-    // oxlint-disable-next-line react/forbid-elements -- 数千行を 1 度に描くので、行ごとに部品を挟まない。見た目もツリーだけのもの
-    <button
-      id={rowId(p.n)}
-      type="button"
-      tabIndex={-1}
-      class={cx(s['node'], s['root-label'])}
-      onClick={() => p.rows.onToggle(`root:${p.n.key}`)}
-    >
-      {chevron(p)}
-      {label(p, 'root')}
-      {statuses(p)}
-    </button>
-  );
-}
-
-function branch(p: RowProps) {
-  const { n, rows } = p;
-  return (
-    // oxlint-disable-next-line react/forbid-elements -- 数千行を 1 度に描くので、行ごとに部品を挟まない。見た目もツリーだけのもの
-    <button
-      id={rowId(n)}
-      type="button"
-      tabIndex={-1}
-      class={cx(
-        s['node'],
-        s['branch'],
-        s[`is-${n.kind}`],
-        statusRowClass(rows.statuses?.get(n.key)),
-      )}
-      style={indent(p.depth)}
-      aria-label={rows.options?.renderAriaLabel?.(itemOf(n, n.kind))}
-      onClick={() => rows.onToggle(n.key)}
-    >
-      {chevron(p)}
-      <Icon name={n.kind === 'component' ? ComponentIcon : FolderIcon} />
-      {label(p, n.kind)}
-      {statuses(p)}
-    </button>
-  );
-}
-
-function leaf(p: RowProps, id: string) {
-  const { n, rows } = p;
-  const kind = n.kind === 'docs' ? 'docs' : 'story';
-  return (
-    // oxlint-disable-next-line react/forbid-elements -- 数千行を 1 度に描くので、行ごとに部品を挟まない。見た目もツリーだけのもの
-    <a
-      id={rowId(n)}
-      tabIndex={-1}
-      class={cx(
-        s['node'],
-        s['leaf'],
-        s[`is-${n.kind}`],
-        statusRowClass(rows.statuses?.get(n.key)),
-        p.selected && s['is-selected'],
-      )}
-      href={`?path=/${kind}/${id}`}
-      data-id={id}
-      data-nodetype={n.kind}
-      aria-label={rows.options?.renderAriaLabel?.(itemOf(n, n.kind))}
-      style={indent(p.depth)}
-      onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        rows.onSelect(id);
-      }}
-    >
-      <Icon name={n.kind === 'test' ? FlaskIcon : LEAF_ICONS[kind]} />
-      {label(p, n.kind)}
-      {statuses(p)}
-    </a>
-  );
-}
-
-function testToggle({ n, rows, open, current }: RowProps) {
-  return (
-    <IconButton
-      icon={<ChevronRightIcon />}
-      label={t(open ? 'Collapse tests' : 'Expand tests')}
-      tabIndex={current ? 0 : -1}
-      className={cx(s['test-toggle'], open && s['is-open'])}
-      onClick={() => rows.onToggle(n.key)}
-    />
-  );
-}
-
-export function row(p: RowProps) {
-  const { n, rows, isRoot, current } = p;
-  const entry = isRoot ? header : branch;
-  return (
-    <div class={s['row']}>
-      {n.id === undefined ? entry(p) : leaf(p, n.id)}
-      {rows.rowMenu?.(n, isRoot, current)}
-      {n.id !== undefined && n.children.length > 0 ? testToggle(p) : null}
-    </div>
   );
 }

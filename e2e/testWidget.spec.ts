@@ -26,7 +26,7 @@ test.describe('testing widget', () => {
     await expect(widget).toContainText(/Ran \d+ tests just now/u, { timeout: 45_000 });
     await expect(widget.getByRole('button', { name: 'Component tests passed' })).toBeVisible();
 
-    const row = catalog.page.locator(`${part('row')}:has(> ${part('node')})`).first();
+    const row = catalog.page.getByRole('treeitem').first();
     await row.hover();
     await row.getByRole('button', { name: 'Open context menu' }).click();
     const menu = catalog.page.getByRole('dialog', { name: 'Context menu' });

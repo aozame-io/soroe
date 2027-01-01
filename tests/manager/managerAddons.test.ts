@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import type { IndexEntry } from '../../src/shared/types';
 import type { API } from '../../src/ui/manager/apiTypes';
 import { deliver, fakeWindow, flush, pick, setupDom, toolSelectOf } from '../support/dom';
+import { SECTION, link } from '../support/sidebar';
 
 setupDom(
   `<div id="app"></div><script type="application/json" id="soroe-config">${JSON.stringify({ title: 'Addons', dev: false, version: '0.0.1', features: { outline: false } })}</script>`,
@@ -141,7 +142,7 @@ describe('addons in the manager', () => {
   test('config: hidden toolbar items, features and sidebar options', () => {
     expect(document.querySelector('.soroe-toolbar [title^="Zoom in"]')).toBeNull();
     expect(document.querySelector('.soroe-toolbar [title^="Apply outlines"]')).toBeNull();
-    expect(document.querySelector('.soroe-root-label')).toBeNull();
+    expect(document.querySelector(SECTION)).toBeNull();
     expect(document.querySelector('.soroe-toolbar [title="Pseudo states"]')).not.toBeNull();
   });
 
@@ -371,7 +372,7 @@ describe('addons in the manager', () => {
     expect($('.acme-page').textContent).toBe('Acme page');
     expect(pageRenders.length).toBeGreaterThan(0);
     expect(location.search).toContain('path=/acme');
-    $('.soroe-leaf[data-id="card--basic"]').click();
+    $(link('card--basic')).click();
     await flush();
     expect($('#app').classList.contains('is-page')).toBe(false);
   });

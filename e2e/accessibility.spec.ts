@@ -44,9 +44,10 @@ async function violations(page: Page, frame?: string): Promise<Violation[]> {
   const target =
     frame === undefined ? page.mainFrame() : page.frame({ url: new RegExp(frame, 'u') });
   if (target === null) throw new Error(`no frame ${frame ?? ''}`);
-  // 開く・閉じるの動きが終わってから、色を読む
+  // 開く・閉じるの動きが終わってから、色を読む。スクロールに合わせて動くもの（表の見出し）には終わりが無い
   await target.evaluate(async () => {
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+    const timed = document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline);
+    await Promise.all(timed.map((a) => a.finished.catch(() => undefined)));
   });
   await target.evaluate(await readFile(AXE, 'utf8'));
   const found = await target.evaluate(async (runOnly) => {
@@ -84,7 +85,7 @@ const SCREENS: Record<string, Screen> = {
   Code: { open: panel(/^Code/u) },
   Console: { open: panel(/^Console/u) },
   'the settings menu': {
-    open: ({ page }) => page.getByRole('button', { name: 'Settings' }).click(),
+    open: (catalog) => catalog.settingsButton().click(),
   },
   'the tag filter': {
     open: ({ page }) => page.getByRole('button', { name: /tag filter/iu }).click(),

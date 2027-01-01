@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../support/dom';
 import { $, $$, bootManager, entry, key, managerConfigScript } from '../../support/managerBoot';
+import { leafIds } from '../../support/sidebar';
 
 setupDom(managerConfigScript());
 
@@ -25,7 +26,7 @@ describe('the filter of the sidebar', () => {
     el.dispatchEvent(new Event('input'));
     await flush(90); // the box waits 60 ms for more typing
   };
-  const leaves = (): (string | undefined)[] => $$('.soroe-leaf').map((el) => el.dataset['id']);
+  const leaves = (): (string | undefined)[] => leafIds();
 
   test('it leaves whole components, by their names only', async () => {
     await filter('butt');
