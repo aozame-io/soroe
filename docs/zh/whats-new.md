@@ -1,6 +1,6 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。尚未发布到 npm 的更改列在最前面的“0.1.1 之后”中。普通安装得到的是 0.1.1：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.1.1 之后新增”等、以 0.2.0 之前的版本标注的功能，都已包含在 0.2.0 中。普通安装得到的是 0.2.0：
 
 ```sh
 bun add -d @soroe/soroe
@@ -13,12 +13,12 @@ bunx soroe --version
 bun info @soroe/soroe dist-tags
 ```
 
-要阅读某个已发布版本的文档，请打开对应的标签：[0.1.1 的文档](https://github.com/aozame-io/soroe/tree/v0.1.1/docs)。各版本的发布说明见
+要阅读某个已发布版本的文档，请打开对应的标签：[0.2.0 的文档](https://github.com/aozame-io/soroe/tree/v0.2.0/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.1 之后 {#after-011}
+## 0.2.0 {#020}
 
-已在源代码中，但尚未发布到 npm。
+从 0.1.1 更新时，请先确认以下三项，你的项目可能需要修改：
 
 - **如果你的故事直接从 `@soroe/soroe` 导入测试辅助函数，就需要修改。** 这些旧的辅助函数已被移除。请改为从
   [`@soroe/soroe/test`](./writing-tests/interaction-testing.md) 导入：
@@ -44,6 +44,7 @@ bun info @soroe/soroe dist-tags
 
 - [配置](./api/main-config.md)中有 Soroe 没有的选项时会发出警告，例如 ``titel is not an option: did you mean `title`?``
 - `stories` 中的某个 glob 没有匹配到文件时，`soroe dev`、`build` 和 `test` 会发出警告
+- `@soroe/soroe/vue` 现在也提供 [`definePreview`](./writing-stories/csf-factories.md)，与 Svelte 和 Angular 的入口相同
 
 变更：
 
@@ -61,6 +62,10 @@ bun info @soroe/soroe dist-tags
   文件、行和列
 - 正确的故事有时会出现类型错误：使用组件 props 之外的 args（`Meta<ButtonProps & { note: string }>`）时、使用类组件时，以及在 Svelte 中
   使用 `Meta<typeof Component>` 时
+- 由 Storybook 11 新建的项目无法[并行使用两个工具](./migration.md#6-run-both-side-by-side)：构建会在预览文件中框架包的 `definePreview`、
+  `addonA11y()` 和 `addonDocs()` 处停止
+- `stories` 中也列出 MDX 页面时，[Vitest 和 `bun test`](./writing-tests/integrations/vitest.md) 会失败。现在会跳过这些页面
+- `soroe init` 为 Next.js 和 Astro 项目写入的配置无法通过类型检查，导致 `next build` 停止
 
 ## 0.1.1 {#011}
 
@@ -634,4 +639,4 @@ bun info @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 27e44f97d4c1 -->
+<!-- translated from: 502badf3e99b -->
